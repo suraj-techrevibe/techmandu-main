@@ -6,16 +6,26 @@ import { LoaderFunctionArgs } from '@remix-run/server-runtime';
 import { useTranslation } from 'react-i18next';
 import Hero from '~/components/HomePage/Hero/Hero';
 import Solutions from '~/components/HomePage/OurSolutions/Solutions';
+import { getHighestSellingProducts } from '~/providers/highestSelling/highestSellingProducts';
+import HighestSellingProducts from '~/components/HomePage/HighestSellingProducts/HighestSellingProducts';
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const collections = await getCollections(request, { take: 20 });
+  const collectionsPromise = getCollections(request, { take: 20 });
+  const highestSellingProductsPromise = getHighestSellingProducts();
+
+  const [collections, highestSellingProducts] = await Promise.all([
+    collectionsPromise,
+    highestSellingProductsPromise
+  ])
+
   return {
     collections,
+    highestSellingProducts : highestSellingProducts.products
   };
 }
 
 export default function Index() {
-  const { collections } = useLoaderData<typeof loader>();
+  const { collections, highestSellingProducts } = useLoaderData<typeof loader>();
   const { t } = useTranslation();
   const headerImage = collections[0]?.featuredAsset?.preview;
 
@@ -27,6 +37,10 @@ export default function Index() {
 
       <section>
         <Solutions />
+      </section>
+
+      <section>
+        {highestSellingProducts.items.length > 0 && <HighestSellingProducts products={highestSellingProducts} />}
       </section>
 
       <section
