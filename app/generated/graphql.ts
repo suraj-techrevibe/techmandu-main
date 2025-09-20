@@ -3705,10 +3705,12 @@ export type ActiveCustomerOrderListQueryVariables = Exact<{
 
 export type ActiveCustomerOrderListQuery = { __typename?: 'Query', activeCustomer?: { __typename?: 'Customer', orders: { __typename?: 'OrderList', totalItems: number, items: Array<{ __typename?: 'Order', code: string, state: string, orderPlacedAt?: any | null, currencyCode: CurrencyCode, subTotal: number, subTotalWithTax: number, total: number, totalWithTax: number, shippingWithTax: number, shippingLines: Array<{ __typename?: 'ShippingLine', priceWithTax: number }>, taxSummary: Array<{ __typename?: 'OrderTaxSummary', taxBase: number, taxTotal: number }>, discounts: Array<{ __typename?: 'Discount', amountWithTax: number }>, fulfillments?: Array<{ __typename?: 'Fulfillment', trackingCode?: string | null }> | null, lines: Array<{ __typename?: 'OrderLine', quantity: number, discountedLinePriceWithTax: number, discountedUnitPriceWithTax: number, fulfillmentLines?: Array<{ __typename?: 'FulfillmentLine', quantity: number, fulfillment: { __typename?: 'Fulfillment', state: string, updatedAt: any } }> | null, featuredAsset?: { __typename?: 'Asset', name: string, source: string, preview: string } | null, productVariant: { __typename?: 'ProductVariant', name: string, sku: string, currencyCode: CurrencyCode, priceWithTax: number, product: { __typename?: 'Product', slug: string } } }> }> } } | null };
 
-export type Test_HighestSellingProductsInfoQueryVariables = Exact<{ [key: string]: never; }>;
+export type Test_HighestSellingProductsInfoQueryVariables = Exact<{
+  options?: InputMaybe<ProductListOptions>;
+}>;
 
 
-export type Test_HighestSellingProductsInfoQuery = { __typename?: 'Query', products: { __typename?: 'ProductList', items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, variants: Array<{ __typename?: 'ProductVariant', id: string, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> } };
+export type Test_HighestSellingProductsInfoQuery = { __typename?: 'Query', products: { __typename?: 'ProductList', totalItems: number, items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, variants: Array<{ __typename?: 'ProductVariant', id: string, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> } };
 
 export type SetCustomerForOrderMutationVariables = Exact<{
   input: CreateCustomerInput;
@@ -4279,8 +4281,8 @@ export const ActiveCustomerOrderListDocument = gql`
 }
     `;
 export const Test_HighestSellingProductsInfoDocument = gql`
-    query Test_HighestSellingProductsInfo {
-  products(options: {take: 20}) {
+    query Test_HighestSellingProductsInfo($options: ProductListOptions) {
+  products(options: $options) {
     items {
       id
       name
@@ -4296,6 +4298,7 @@ export const Test_HighestSellingProductsInfoDocument = gql`
         preview
       }
     }
+    totalItems
   }
 }
     `;

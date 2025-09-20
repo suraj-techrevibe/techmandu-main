@@ -1,18 +1,22 @@
 import gql from 'graphql-tag';
+import { ProductListOptions } from '~/generated/graphql';
 import { QueryOptions, sdk } from '~/graphqlWrapper';
 
-export function getHighestSellingProducts() {
-    return sdk.Test_HighestSellingProductsInfo();
+export function getHighestSellingProducts(
+  productOptions : ProductListOptions,
+  options : QueryOptions
+) {
+    return sdk.Test_HighestSellingProductsInfo({options : productOptions} , options);
 }
 
 gql`
-query Test_HighestSellingProductsInfo {
-     products(options: {take: 20}) {
+query Test_HighestSellingProductsInfo($options: ProductListOptions) {
+     products(options: $options) {
     items {
       id
       name
       slug
-   		variants{
+      variants{
         id
         productId
         price
@@ -23,9 +27,10 @@ query Test_HighestSellingProductsInfo {
         preview
       }
     }
-    
+    totalItems
   }
 }`
+
 
 //TODO : Once backend is implemented we should get HighestSellingProducts from there using this query
 // gql`
