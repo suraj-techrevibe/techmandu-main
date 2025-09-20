@@ -13,11 +13,12 @@ const TopNav = ({
   cartQuantity: number;
   isSignedIn: boolean;
 }) => {
+  console.log(cartQuantity);
   const { t } = useTranslation();
   const [showMobileSearch, setShowMobileSearch] = useState(false);
   return (
     <div className="fixed top-0 left-0 right-0 z-50 bg-white shadow-sm">
-      <div className="flex flex-wrap items-center justify-between px-4 py-4 bg-white border-b border-gray-200 md:px-8">
+      <div className="flex flex-wrap items-center justify-evenly px-4 py-4 bg-white border-b border-gray-200 md:px-8">
         {/* Logo */}
         <Link to="/" className="flex-shrink-0 order-1 md:order-none md:mr-8">
           <img
@@ -63,7 +64,7 @@ const TopNav = ({
           >
             <ShoppingCartIcon className="w-5 h-5" />
             {cartQuantity ? (
-              <div className="absolute rounded-full -top-1 -right-1 bg-primary-600 min-w-5 min-h-5 flex items-center justify-center text-xs text-white">
+              <div className="absolute bg-primary2 rounded-full -top-1 -right-1 bg-primary-600 min-w-5 min-h-5 flex items-center justify-center text-xs text-white">
                 {cartQuantity > 9 ? '9+' : cartQuantity}
               </div>
             ) : null}
