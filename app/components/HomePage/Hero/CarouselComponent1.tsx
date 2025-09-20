@@ -2,7 +2,7 @@ import React from 'react';
 
 const CarouselComponent1 = () => {
   return (
-    <div className="flex flex-col lg:flex-row items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl lg:rounded-3xl p-4 sm:p-6 md:p-8 lg:p-12 w-full min-h-[400px] sm:min-h-[450px] lg:min-h-[500px] overflow-hidden">
+    <div className="flex flex-col lg:flex-row items-center justify-center gap-10 md:gap-20 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl lg:rounded-3xl p-4 sm:p-6 md:p-8 lg:p-12 w-full min-h-[400px] sm:min-h-[450px] lg:min-h-[500px] overflow-hidden">
       {/* Left Side: Text Content */}
       <div className="w-full lg:max-w-xl text-center lg:text-left mb-6 sm:mb-8 lg:mb-0 lg:mr-8 xl:mr-12">
         <div className="text-primary mb-2 sm:mb-3 text-xs sm:text-sm font-semibold tracking-wider uppercase">HOT PRODUCT</div>

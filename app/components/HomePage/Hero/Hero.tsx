@@ -19,8 +19,8 @@ const Hero = () => {
           }),
         ]}>
         <CarouselContent>
-          <CarouselItem><CarouselComponent1 /></CarouselItem>
-          <CarouselItem><CarouselComponent1 /></CarouselItem>
+          {/* <CarouselItem><CarouselComponent1 /></CarouselItem>
+          <CarouselItem><CarouselComponent1 /></CarouselItem> */}
           <CarouselItem><CarouselComponent1 /></CarouselItem>
         </CarouselContent>
         <CarouselPrevious className="hidden sm:flex" />

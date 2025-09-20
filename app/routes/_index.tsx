@@ -8,6 +8,9 @@ import Hero from '~/components/HomePage/Hero/Hero';
 import Solutions from '~/components/HomePage/OurSolutions/Solutions';
 import { getHighestSellingProducts } from '~/providers/highestSelling/highestSellingProducts';
 import HighestSellingProducts from '~/components/HomePage/HighestSellingProducts/HighestSellingProducts';
+import OurBussinessComponent from '~/components/HomePage/OurBusiness/OurBussinessComponent';
+import CustomizationComponent from '~/components/HomePage/Customization/CustomizationComponent';
+import NewsLetter from '~/components/NewsLetter/NewsLetter';
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const collectionsPromise = getCollections(request, { take: 20 });
@@ -20,7 +23,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   return {
     collections,
-    highestSellingProducts : highestSellingProducts.products
+    highestSellingProducts: highestSellingProducts.products
   };
 }
 
@@ -40,10 +43,22 @@ export default function Index() {
       </section>
 
       <section>
+        <OurBussinessComponent />
+      </section>
+
+      <section>
         {highestSellingProducts.items.length > 0 && <HighestSellingProducts products={highestSellingProducts} />}
       </section>
 
-      <section
+      <section>
+        <CustomizationComponent />
+      </section>
+
+      <section>
+        <NewsLetter />
+      </section>
+
+      {/* <section
 
         aria-labelledby="category-heading"
         className="pt-24 sm:pt-32 xl:max-w-7xl xl:mx-auto xl:px-8"
@@ -78,7 +93,7 @@ export default function Index() {
             <span aria-hidden="true"> &rarr;</span>
           </a>
         </div>
-      </section>
+      </section> */}
     </div>
   );
 }
