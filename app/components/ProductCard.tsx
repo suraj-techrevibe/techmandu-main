@@ -1,7 +1,8 @@
 import React from 'react';
-import { Link, useFetcher } from '@remix-run/react';
+import { Link, useFetcher, useOutletContext } from '@remix-run/react';
 import { Loader2Icon } from 'lucide-react';
 import { CurrencyCode } from '~/generated/graphql';
+import { OutletContext } from '~/types';
 
 export interface ProductCardProps {
     name: string;
@@ -22,11 +23,13 @@ const ProductCard = ({
     productVariantId,
     stock
 }: ProductCardProps) => {
-    const fetcher = useFetcher();
+    // const fetcher = useFetcher();
+    const { activeOrderFetcher } = useOutletContext<OutletContext>();
+    const isBeingAddedToCart = activeOrderFetcher.formData?.get('variantId') === productVariantId && activeOrderFetcher.state !== 'idle';
 
     return (
         <div className="bg-white rounded-lg shadow-sm hover:shadow-lg transition-shadow duration-300 overflow-hidden w-full border border-gray-100">
-            <fetcher.Form
+            <activeOrderFetcher.Form
                 method="post"
                 action="/api/active-order"
                 className="h-full flex flex-col"
@@ -69,12 +72,11 @@ const ProductCard = ({
                     {/* Add to Cart Button */}
                     <button
                         type="submit"
-                        className={`w-full text-xs sm:text-sm font-medium py-2 px-3 rounded-md transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${
-                            stock === 'OUT_OF_STOCK' 
-                                ? 'bg-gray-200 text-gray-500' 
-                                : 'bg-primary hover:bg-primary-dark text-white hover:shadow-md'
-                        }`}
-                        disabled={fetcher.state !== 'idle' || stock === 'OUT_OF_STOCK'}
+                        className={`w-full text-xs sm:text-sm font-medium py-2 px-3 rounded-md transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${stock === 'OUT_OF_STOCK'
+                            ? 'bg-gray-200 text-gray-500'
+                            : 'bg-primary hover:bg-primary-dark text-white hover:shadow-md'
+                            }`}
+                        disabled={isBeingAddedToCart || stock === 'OUT_OF_STOCK'}
                     >
                         {stock === 'OUT_OF_STOCK' ? (
                             'Out of Stock'
@@ -82,14 +84,14 @@ const ProductCard = ({
                             <>
                                 <span className="text-base sm:text-lg">+</span>
                                 Add to Cart
-                                {fetcher.state !== 'idle' && (
+                                {isBeingAddedToCart && (
                                     <Loader2Icon size={14} className="animate-spin" />
                                 )}
                             </>
                         )}
                     </button>
                 </div>
-            </fetcher.Form>
+            </activeOrderFetcher.Form>
         </div>
     );
 };

@@ -1,15 +1,19 @@
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { StarIcon } from '@heroicons/react/24/solid'
-import { StarIcon as StarOutlineIcon } from '@heroicons/react/24/outline'
+import { ArrowPathIcon, StarIcon as StarOutlineIcon } from '@heroicons/react/24/outline'
 import { MinusIcon, PlusIcon, CheckIcon } from '@heroicons/react/24/outline'
 import { Facebook, Instagram, Linkedin } from 'lucide-react';
 import { FetcherWithComponents, useOutletContext } from '@remix-run/react';
 import { CartLoaderData } from '~/routes/api.active-order';
+import { QuantityAdjuster } from '../cart/QuantityAdjuster';
+import { Button } from '../Button';
 
 interface Variant {
     id: string;
     name: string;
     priceWithTax: number;
+    sku: string;
+    currencyCode: string;
     stockLevel: string;
 }
 
@@ -30,7 +34,7 @@ const ProductDetail = ({
     images,
     variants,
     collections,
-    facetValues
+    facetValues,
 }: ProductDetailProps) => {
     const [selectedImage, setSelectedImage] = useState(0);
     const [selectedVariantId, setSelectedVariantId] = useState(variants[0]?.id || '');
@@ -78,9 +82,20 @@ const ProductDetail = ({
     }>();
     const { activeOrder } = activeOrderFetcher.data ?? {};
 
+    const currentProductVariantLineId = useMemo(() => {
+
+        const lineVariant = activeOrder?.lines?.find(
+            (line) => line.productVariant.id === selectedVariantId,
+        );
+
+        return lineVariant?.id;
+    }, [activeOrder?.lines, selectedVariantId]);
+
     // Find order line for current variant
     const orderLine = activeOrder?.lines.find((l) => l.productVariant.id === selectedVariantId);
     const qtyInCart = orderLine?.quantity ?? 0;
+
+
 
     const socialIcons = [
         { name: 'Facebook', icon: <Facebook />, color: 'bg-blue-600' },
@@ -227,61 +242,73 @@ const ProductDetail = ({
                     </div>
 
                     {/* Cart Controls */}
-                    <activeOrderFetcher.Form method="post" action="/api/active-order">
-                        <input type="hidden" name="variantId" value={selectedVariantId} />
-                        
-                        {qtyInCart === 0 ? (
-                            // Add to Cart Button
-                            <button
-                                type="submit"
-                                name="action"
-                                value="addItemToOrder"
-                                className={`w-full px-6 py-3 rounded-lg font-medium transition-colors ${
-                                    selectedVariant?.stockLevel === 'OUT_OF_STOCK' || activeOrderFetcher.state !== 'idle'
-                                        ? 'bg-gray-400 text-gray-600 cursor-not-allowed'
-                                        : 'bg-primary hover:bg-primary-dark text-white'
-                                }`}
-                                disabled={selectedVariant?.stockLevel === 'OUT_OF_STOCK' || activeOrderFetcher.state !== 'idle'}
-                            >
-                                {selectedVariant?.stockLevel === 'OUT_OF_STOCK' ? 'Out of Stock' : 'Add to Cart'}
-                            </button>
-                        ) : (
-                            // Quantity Controls
-                            <div className="flex items-center gap-4">
-                                {/* Decrease Quantity */}
-                                <button
-                                    type="submit"
-                                    name="action"
-                                    value={qtyInCart === 1 ? "removeItem" : "adjustItem"}
-                                    className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                                    disabled={activeOrderFetcher.state !== 'idle'}
-                                >
-                                    <input type="hidden" name="lineId" value={orderLine?.id} />
-                                    {qtyInCart > 1 && <input type="hidden" name="quantity" value={qtyInCart - 1} />}
-                                    <MinusIcon className="w-4 h-4" />
-                                </button>
-
-                                {/* Quantity Display */}
-                                <div className="flex items-center gap-2 px-4 py-2 bg-green-50 border border-green-200 rounded-lg">
-                                    <CheckIcon className="w-4 h-4 text-green-600" />
-                                    <span className="font-medium text-green-800">{qtyInCart} in Cart</span>
+                    <activeOrderFetcher.Form method='post' action='/api/active-order'>
+                        <input type="hidden" name="action" value="addItemToOrder" />
+                        {
+                            variants.length > 1 ? (
+                                <div className="mt-4">
+                                    <label
+                                        htmlFor="option"
+                                        className="block text-sm font-medium text-gray-700"
+                                    >
+                                        Select option
+                                    </label>
+                                    <select
+                                        className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm rounded-md"
+                                        id="productVariant"
+                                        value={selectedVariantId}
+                                        name="variantId"
+                                        onChange={(e) => {
+                                            setSelectedVariantId(e.target.value);
+                                        }}
+                                    >
+                                        {variants.map((variant) => (
+                                            <option key={variant.id} value={variant.id}>
+                                                {variant.name}
+                                            </option>
+                                        ))}
+                                    </select>
                                 </div>
+                            ) : (
+                                <input
+                                    type='hidden'
+                                    name='variantId'
+                                    value={selectedVariantId}
+                                />
+                            )
+                        }
 
-                                {/* Increase Quantity */}
-                                <button
-                                    type="submit"
-                                    name="action"
-                                    value="adjustItem"
-                                    className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                                    disabled={activeOrderFetcher.state !== 'idle'}
-                                >
-                                    <input type="hidden" name="lineId" value={orderLine?.id} />
-                                    <input type="hidden" name="quantity" value={qtyInCart + 1} />
-                                    <PlusIcon className="w-4 h-4" />
-                                </button>
-                            </div>
+                        {currentProductVariantLineId && (
+                            <QuantityAdjuster
+                                lineId={currentProductVariantLineId}
+                                quantity={qtyInCart}
+                            />
                         )}
+
+                        <Button
+                            type="submit"
+                            disabled={
+                                activeOrderFetcher.state !== 'idle' ||
+                                selectedVariant?.stockLevel === 'OUT_OF_STOCK'
+                            }
+                        >
+                            {qtyInCart ? (
+                                <span className="flex items-center">
+                                    <CheckIcon className="w-5 h-5 mr-1" /> {qtyInCart} in
+                                    cart
+                                </span>
+                            ) : activeOrderFetcher.state === 'submitting' ? (
+                                <span className="flex items-center gap-3">
+                                    Adding
+                                    <ArrowPathIcon className="w-4 h-4 animate-spin" />
+                                </span>
+                            ) : (
+                                'Add to Cart'
+                            )}
+                        </Button>
+
                     </activeOrderFetcher.Form>
+
 
                     {/* Product Details */}
                     <div className="space-y-3 pt-4">

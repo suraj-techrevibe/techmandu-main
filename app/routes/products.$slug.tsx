@@ -75,11 +75,12 @@ export const shouldRevalidate: ShouldRevalidateFunction = () => true;
 export default function ProductSlug() {
   const { product, error, relatedProducts } = useLoaderData<typeof loader>();
 
-  const { activeOrderFetcher } = useOutletContext<{
-    activeOrderFetcher: FetcherWithComponents<CartLoaderData>;
-  }>();
-  const { activeOrder } = activeOrderFetcher.data ?? {};
-  const addItemToOrderError = getAddItemToOrderError(error);
+  // const { activeOrderFetcher } = useOutletContext<{
+  //   activeOrderFetcher: FetcherWithComponents<CartLoaderData>;
+  // }>();
+  // const { activeOrder } = activeOrderFetcher.data ?? {};
+
+  // const addItemToOrderError = getAddItemToOrderError(error);
   const { t } = useTranslation();
 
   if (!product) {
@@ -89,54 +90,36 @@ export default function ProductSlug() {
   const findVariantById = (id: string) =>
     product.variants.find((v) => v.id === id);
 
-  const [selectedVariantId, setSelectedVariantId] = useState(
-    product.variants[0].id,
-  );
-  const selectedVariant = findVariantById(selectedVariantId);
-  if (!selectedVariant) {
-    setSelectedVariantId(product.variants[0].id);
-  }
+  // const [selectedVariantId, setSelectedVariantId] = useState(
+  //   product.variants[0].id,
+  // );
+  // const selectedVariant = findVariantById(selectedVariantId);
+  // if (!selectedVariant) {
+  //   setSelectedVariantId(product.variants[0].id);
+  // }
 
-  const qtyInCart =
-    activeOrder?.lines.find((l) => l.productVariant.id === selectedVariantId)
-      ?.quantity ?? 0;
+  // const qtyInCart =
+  //   activeOrder?.lines.find((l) => l.productVariant.id === selectedVariantId)
+  //     ?.quantity ?? 0;
 
-  const asset = product.assets[0];
-  const brandName = product.facetValues.find(
-    (fv) => fv.facet.code === 'brand',
-  )?.name;
+  // const asset = product.assets[0];
+  // const brandName = product.facetValues.find(
+  //   (fv) => fv.facet.code === 'brand',
+  // )?.name;
 
-  const [featuredAsset, setFeaturedAsset] = useState(
-    selectedVariant?.featuredAsset,
-  );
+  // const [featuredAsset, setFeaturedAsset] = useState(
+  //   selectedVariant?.featuredAsset,
+  // );
 
   // TODO : Remove this mock data once backend is integrated properly
   const mockProductData = {
-    name: "Matrix H61 NVME motherboard",
     discountPercent: 30,
-    description: "Matrix H61 NVME motherboard is an entry-level option designed for 2nd and 3rd-generation Intel Core processors. It offers essential features like USB ports, basic expansion slots, and connectivity options for straightforward computing tasks. This no-frills motherboard is a budget-friendly choice for users seeking a reliable platform for basic computing needs without the need for advanced features or gaming capabilities.",
     images: [
-      "https://readonlydemo.vendure.io/assets/preview/71/derick-david-409858-unsplash__preview.jpg?w=800",
+      product.assets[0].preview,
       "https://readonlydemo.vendure.io/assets/preview/a1/oscar-ivan-esquivel-arteaga-687447-unsplash__preview.jpg",
       "https://readonlydemo.vendure.io/assets/preview/71/derick-david-409858-unsplash__preview.jpg?w=800",
       "https://readonlydemo.vendure.io/assets/preview/a1/oscar-ivan-esquivel-arteaga-687447-unsplash__preview.jpg",
-    ],
-    variants: [
-      {
-        id: "variant-1",
-        name: "Standard Edition",
-        priceWithTax: 58.46,
-        stockLevel: "IN_STOCK"
-      },
-      {
-        id: "variant-2",
-        name: "Premium Edition",
-        priceWithTax: 75.99,
-        stockLevel: "LOW_STOCK"
-      }
-    ],
-    collections: ["SSD", "Storage", "Computer Components"],
-    facetValues: ["Mouse", "Keyboard", "Desktop", "512GB", "NVME", "Matrix", "Motherboard"]
+    ]
   };
 
   return (
@@ -154,13 +137,13 @@ export default function ProductSlug() {
 
         <section>
           <ProductDetail
-            name={mockProductData.name}
+            name={product.name}
             discountPercent={mockProductData.discountPercent}
-            description={mockProductData.description}
+            description={product.description}
             images={mockProductData.images}
-            variants={mockProductData.variants}
-            collections={mockProductData.collections}
-            facetValues={mockProductData.facetValues}
+            variants={product.variants}
+            collections={product.collections.map(c => c.name)}
+            facetValues={product.facetValues.map(fv => fv.name)}
           />
         </section>
 
