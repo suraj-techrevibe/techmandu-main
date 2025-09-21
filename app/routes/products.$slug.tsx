@@ -1,7 +1,7 @@
 import { DataFunctionArgs, json } from '@remix-run/server-runtime';
 import { useState } from 'react';
 import { Price } from '~/components/products/Price';
-import { getProductBySlug } from '~/providers/products/products';
+import { getHighestSellingProducts, getProductBySlug } from '~/providers/products/products';
 import {
   FetcherWithComponents,
   ShouldRevalidateFunction,
@@ -22,6 +22,7 @@ import { ScrollableContainer } from '~/components/products/ScrollableContainer';
 import { useTranslation } from 'react-i18next';
 import ProductDetail from '~/components/products/ProductDetail';
 import DetailsTabsComponent from '~/components/products/DetailsTabsComponent';
+import RelatedProducts from '~/components/products/RelatedProducts';
 
 export const meta: MetaFunction = ({ data }) => {
   return [
@@ -34,19 +35,33 @@ export const meta: MetaFunction = ({ data }) => {
 };
 
 export async function loader({ params, request }: DataFunctionArgs) {
-  const { product } = await getProductBySlug(params.slug!, { request });
+  // const { product } = await getProductBySlug(params.slug!, { request });
+  const productPromise = getProductBySlug(params.slug!, { request });
+
+  const relatedProductsPromise = getHighestSellingProducts({ take: 6 }, { request });
+
+  const [product, relatedProducts] = await Promise.all([
+    productPromise,
+    relatedProductsPromise
+  ])
+
   if (!product) {
     throw new Response('Not Found', {
       status: 404,
     });
   }
+
   const sessionStorage = await getSessionStorage();
   const session = await sessionStorage.getSession(
     request?.headers.get('Cookie'),
   );
   const error = session.get('activeOrderError');
   return json(
-    { product: product!, error },
+    {
+      product: product.product!,
+      error,
+      relatedProducts: relatedProducts.products
+    },
     {
       headers: {
         'Set-Cookie': await sessionStorage.commitSession(session),
@@ -58,12 +73,14 @@ export async function loader({ params, request }: DataFunctionArgs) {
 export const shouldRevalidate: ShouldRevalidateFunction = () => true;
 
 export default function ProductSlug() {
-  const { product, error } = useLoaderData<typeof loader>();
-  const { activeOrderFetcher } = useOutletContext<{
-    activeOrderFetcher: FetcherWithComponents<CartLoaderData>;
-  }>();
-  const { activeOrder } = activeOrderFetcher.data ?? {};
-  const addItemToOrderError = getAddItemToOrderError(error);
+  const { product, error, relatedProducts } = useLoaderData<typeof loader>();
+
+  // const { activeOrderFetcher } = useOutletContext<{
+  //   activeOrderFetcher: FetcherWithComponents<CartLoaderData>;
+  // }>();
+  // const { activeOrder } = activeOrderFetcher.data ?? {};
+
+  // const addItemToOrderError = getAddItemToOrderError(error);
   const { t } = useTranslation();
 
   if (!product) {
@@ -73,54 +90,36 @@ export default function ProductSlug() {
   const findVariantById = (id: string) =>
     product.variants.find((v) => v.id === id);
 
-  const [selectedVariantId, setSelectedVariantId] = useState(
-    product.variants[0].id,
-  );
-  const selectedVariant = findVariantById(selectedVariantId);
-  if (!selectedVariant) {
-    setSelectedVariantId(product.variants[0].id);
-  }
+  // const [selectedVariantId, setSelectedVariantId] = useState(
+  //   product.variants[0].id,
+  // );
+  // const selectedVariant = findVariantById(selectedVariantId);
+  // if (!selectedVariant) {
+  //   setSelectedVariantId(product.variants[0].id);
+  // }
 
-  const qtyInCart =
-    activeOrder?.lines.find((l) => l.productVariant.id === selectedVariantId)
-      ?.quantity ?? 0;
+  // const qtyInCart =
+  //   activeOrder?.lines.find((l) => l.productVariant.id === selectedVariantId)
+  //     ?.quantity ?? 0;
 
-  const asset = product.assets[0];
-  const brandName = product.facetValues.find(
-    (fv) => fv.facet.code === 'brand',
-  )?.name;
+  // const asset = product.assets[0];
+  // const brandName = product.facetValues.find(
+  //   (fv) => fv.facet.code === 'brand',
+  // )?.name;
 
-  const [featuredAsset, setFeaturedAsset] = useState(
-    selectedVariant?.featuredAsset,
-  );
+  // const [featuredAsset, setFeaturedAsset] = useState(
+  //   selectedVariant?.featuredAsset,
+  // );
 
   // TODO : Remove this mock data once backend is integrated properly
   const mockProductData = {
-    name: "Matrix H61 NVME motherboard",
     discountPercent: 30,
-    description: "Matrix H61 NVME motherboard is an entry-level option designed for 2nd and 3rd-generation Intel Core processors. It offers essential features like USB ports, basic expansion slots, and connectivity options for straightforward computing tasks. This no-frills motherboard is a budget-friendly choice for users seeking a reliable platform for basic computing needs without the need for advanced features or gaming capabilities.",
     images: [
-      "https://readonlydemo.vendure.io/assets/preview/71/derick-david-409858-unsplash__preview.jpg?w=800",
+      product.assets[0].preview,
       "https://readonlydemo.vendure.io/assets/preview/a1/oscar-ivan-esquivel-arteaga-687447-unsplash__preview.jpg",
       "https://readonlydemo.vendure.io/assets/preview/71/derick-david-409858-unsplash__preview.jpg?w=800",
       "https://readonlydemo.vendure.io/assets/preview/a1/oscar-ivan-esquivel-arteaga-687447-unsplash__preview.jpg",
-    ],
-    variants: [
-      {
-        id: "variant-1",
-        name: "Standard Edition",
-        priceWithTax: 58.46,
-        stockLevel: "IN_STOCK"
-      },
-      {
-        id: "variant-2",
-        name: "Premium Edition",
-        priceWithTax: 75.99,
-        stockLevel: "LOW_STOCK"
-      }
-    ],
-    collections: ["SSD", "Storage", "Computer Components"],
-    facetValues: ["Mouse", "Keyboard", "Desktop", "512GB", "NVME", "Matrix", "Motherboard"]
+    ]
   };
 
   return (
@@ -138,13 +137,13 @@ export default function ProductSlug() {
 
         <section>
           <ProductDetail
-            name={mockProductData.name}
+            name={product.name}
             discountPercent={mockProductData.discountPercent}
-            description={mockProductData.description}
+            description={product.description}
             images={mockProductData.images}
-            variants={mockProductData.variants}
-            collections={mockProductData.collections}
-            facetValues={mockProductData.facetValues}
+            variants={product.variants}
+            collections={product.collections.map(c => c.name)}
+            facetValues={product.facetValues.map(fv => fv.name)}
           />
         </section>
 
@@ -152,170 +151,10 @@ export default function ProductSlug() {
           <DetailsTabsComponent />
         </section>
 
-        <div className="lg:grid lg:grid-cols-2 lg:gap-x-8 lg:items-start mt-4 md:mt-12">
-          {/* Image gallery */}
-          <div className="w-full max-w-2xl mx-auto sm:block lg:max-w-none">
-            <span className="rounded-md overflow-hidden">
-              <div className="w-full h-full object-center object-cover rounded-lg">
-                <img
-                  src={
-                    (featuredAsset?.preview || product.featuredAsset?.preview) +
-                    '?w=800'
-                  }
-                  alt={product.name}
-                  className="w-full h-full object-center object-cover rounded-lg"
-                />
-              </div>
-            </span>
+        <section>
+          {relatedProducts.items.length > 0 && <RelatedProducts products={relatedProducts} />}
+        </section>
 
-            {product.assets.length > 1 && (
-              <ScrollableContainer>
-                {product.assets.map((asset) => (
-                  <div
-                    className={`basis-1/3 md:basis-1/4 flex-shrink-0 select-none touch-pan-x rounded-lg ${featuredAsset?.id == asset.id
-                      ? 'outline outline-2 outline-primary outline-offset-[-2px]'
-                      : ''
-                      }`}
-                    onClick={() => {
-                      setFeaturedAsset(asset);
-                    }}
-                  >
-                    <img
-                      draggable="false"
-                      className="rounded-lg select-none h-24 w-full object-cover"
-                      src={
-                        asset.preview +
-                        '?preset=full' /* not ideal, but technically prevents loading 2 seperate images */
-                      }
-                    />
-                  </div>
-                ))}
-              </ScrollableContainer>
-            )}
-          </div>
-
-          {/* Product info */}
-          <div className="mt-10 px-4 sm:px-0 sm:mt-16 lg:mt-0">
-            <div className="">
-              <h3 className="sr-only">{t('product.description')}</h3>
-
-              <div
-                className="text-base text-gray-700"
-                dangerouslySetInnerHTML={{
-                  __html: product.description,
-                }}
-              />
-            </div>
-            <activeOrderFetcher.Form method="post" action="/api/active-order">
-              <input type="hidden" name="action" value="addItemToOrder" />
-              {1 < product.variants.length ? (
-                <div className="mt-4">
-                  <label
-                    htmlFor="option"
-                    className="block text-sm font-medium text-gray-700"
-                  >
-                    {t('product.selectOption')}
-                  </label>
-                  <select
-                    className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm rounded-md"
-                    id="productVariant"
-                    value={selectedVariantId}
-                    name="variantId"
-                    onChange={(e) => {
-                      setSelectedVariantId(e.target.value);
-
-                      const variant = findVariantById(e.target.value);
-                      if (variant) {
-                        setFeaturedAsset(variant!.featuredAsset);
-                      }
-                    }}
-                  >
-                    {product.variants.map((variant) => (
-                      <option key={variant.id} value={variant.id}>
-                        {variant.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              ) : (
-                <input
-                  type="hidden"
-                  name="variantId"
-                  value={selectedVariantId}
-                ></input>
-              )}
-
-              <div className="mt-10 flex flex-col sm:flex-row sm:items-center">
-                <p className="text-3xl text-gray-900 mr-4">
-                  <Price
-                    priceWithTax={selectedVariant?.priceWithTax}
-                    currencyCode={selectedVariant?.currencyCode}
-                  ></Price>
-                </p>
-                <div className="flex sm:flex-col1 align-baseline">
-                  <button
-                    type="submit"
-                    className={`max-w-xs flex-1 ${activeOrderFetcher.state !== 'idle'
-                      ? 'bg-gray-400'
-                      : qtyInCart === 0
-                        ? 'bg-primary-600 hover:bg-primary-700'
-                        : 'bg-green-600 active:bg-green-700 hover:bg-green-700'
-                      }
-                                     transition-colors border border-transparent rounded-md py-3 px-8 flex items-center
-                                      justify-center text-base font-medium text-white focus:outline-none
-                                      focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-primary-500 sm:w-full`}
-                    disabled={activeOrderFetcher.state !== 'idle'}
-                  >
-                    {qtyInCart ? (
-                      <span className="flex items-center">
-                        <CheckIcon className="w-5 h-5 mr-1" /> {qtyInCart}{' '}
-                        {t('product.inCart')}
-                      </span>
-                    ) : (
-                      t('product.addToCart')
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    className="ml-4 py-3 px-3 rounded-md flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-gray-500"
-                  >
-                    <HeartIcon
-                      className="h-6 w-6 flex-shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span className="sr-only">
-                      {t('product.addToFavorites')}
-                    </span>
-                  </button>
-                </div>
-              </div>
-              <div className="mt-2 flex items-center space-x-2">
-                <span className="text-gray-500">{selectedVariant?.sku}</span>
-                <StockLevelLabel stockLevel={selectedVariant?.stockLevel} />
-              </div>
-              {addItemToOrderError && (
-                <div className="mt-4">
-                  <Alert message={addItemToOrderError} />
-                </div>
-              )}
-
-              <section className="mt-12 pt-12 border-t text-xs">
-                <h3 className="text-gray-600 font-bold mb-2">
-                  {t('product.shippingAndReturns')}
-                </h3>
-                <div className="text-gray-500 space-y-1">
-                  <p>{t('product.shippingInfo')}</p>
-                  <p>{t('product.shippingCostsInfo')}</p>
-                  <p>{t('product.returnsInfo')}</p>
-                </div>
-              </section>
-            </activeOrderFetcher.Form>
-          </div>
-        </div>
-      </div>
-      <div className="mt-24">
-        <TopReviews></TopReviews>
       </div>
     </div>
   );

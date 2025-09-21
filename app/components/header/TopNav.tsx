@@ -13,7 +13,6 @@ const TopNav = ({
   cartQuantity: number;
   isSignedIn: boolean;
 }) => {
-  console.log(cartQuantity);
   const { t } = useTranslation();
   const [showMobileSearch, setShowMobileSearch] = useState(false);
   return (
