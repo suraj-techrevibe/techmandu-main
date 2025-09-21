@@ -6,7 +6,7 @@ import { LoaderFunctionArgs } from '@remix-run/server-runtime';
 import { useTranslation } from 'react-i18next';
 import Hero from '~/components/HomePage/Hero/Hero';
 import Solutions from '~/components/HomePage/OurSolutions/Solutions';
-import { getHighestSellingProducts } from '~/providers/highestSelling/highestSellingProducts';
+import { getHighestSellingProducts } from '~/providers/products/products'; 
 import HighestSellingProducts from '~/components/HomePage/HighestSellingProducts/HighestSellingProducts';
 import OurBussinessComponent from '~/components/HomePage/OurBusiness/OurBussinessComponent';
 import CustomizationComponent from '~/components/HomePage/Customization/CustomizationComponent';

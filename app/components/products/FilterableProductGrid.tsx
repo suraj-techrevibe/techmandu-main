@@ -1,5 +1,6 @@
 import FacetFilterControls from '~/components/facet-filter/FacetFilterControls';
 import { ProductCard } from '~/components/products/ProductCard';
+// import ProductCard from '../ProductCard';
 import {
   translatePaginationFrom,
   translatePaginationTo,
@@ -51,6 +52,16 @@ export function FilterableProductGrid({
           <div className="grid grid-cols-1 gap-y-10 gap-x-6 sm:grid-cols-2 lg:grid-cols-4 xl:gap-x-8">
             {result.items.map((item) => (
               <ProductCard key={item.productId} {...item} />
+              // <ProductCard
+              //   key={item.productId}
+              //   name={item.productName}
+              //   slug={item.slug}
+              //   img={item.productAsset?.preview}
+              //   priceWithTax={item.priceWithTax}
+              //   productId={item.productId}
+              //   productVariantId={item.productId}
+              //   stock={item.__typename}
+              //   />
             ))}
           </div>
 

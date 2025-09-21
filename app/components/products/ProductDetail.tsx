@@ -1,0 +1,283 @@
+import React, { useState } from 'react'
+import { StarIcon } from '@heroicons/react/24/solid'
+import { StarIcon as StarOutlineIcon } from '@heroicons/react/24/outline'
+import { HeartIcon, MinusIcon, PlusIcon } from '@heroicons/react/24/outline'
+import { Facebook, Instagram, Linkedin } from 'lucide-react';
+
+interface Variant {
+    id: string;
+    name: string;
+    priceWithTax: number;
+    stockLevel: string;
+}
+
+interface ProductDetailProps {
+    name: string;
+    discountPercent: number;
+    description: string;
+    images: string[];
+    variants: Variant[];
+    collections: string[];
+    facetValues: string[];
+}
+
+const ProductDetail = ({
+    name,
+    discountPercent,
+    description,
+    images,
+    variants,
+    collections,
+    facetValues
+}: ProductDetailProps) => {
+    const [selectedImage, setSelectedImage] = useState(0);
+    const [quantity, setQuantity] = useState(1);
+    const [selectedVariantId, setSelectedVariantId] = useState(variants[0]?.id || '');
+
+    // Get selected variant
+    const selectedVariant = variants.find(v => v.id === selectedVariantId) || variants[0];
+
+    // Calculate prices based on selected variant
+    const originalPrice = selectedVariant?.priceWithTax || 58.46;
+    const discountedPrice = originalPrice * (1 - discountPercent / 100);
+
+    // TODO : Replace this mock data with real data once backend is implemented
+    const rating = 4;
+    const reviewCount = 23;
+
+    // Get current page URL for sharing
+    const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
+    const shareText = `Check out this amazing product: ${name}`;
+
+    const handleSocialShare = (platform: string) => {
+        let url = '';
+
+        switch (platform) {
+            case 'Facebook':
+                url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=This%20Product%20is%20amazing!`;
+                break;
+            case 'Instagram':
+                // Instagram doesn't support direct URL sharing, so we'll copy to clipboard
+                navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
+                alert('Link copied to clipboard! You can now paste it on Instagram.');
+                return;
+            case 'LinkedIn':
+                url = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}&quote=This%20Product%20is%20amazing!`;
+                break;
+            default:
+                return;
+        }
+
+        if (url) {
+            window.open(url, '_blank', 'width=600,height=400');
+        }
+    };
+
+    const socialIcons = [
+        { name: 'Facebook', icon: <Facebook />, color: 'bg-blue-600' },
+        // { name: 'Facebook', icon: '📘', color: 'bg-blue-600' },
+        { name: 'Instagram', icon: <Instagram />, color: 'bg-pink-500' },
+        { name: 'LinkedIn', icon: <Linkedin />, color: 'bg-blue-700' }
+    ];
+
+    return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+                {/* Left Side - Images */}
+                <div className="flex flex-col-reverse sm:flex-row gap-4">
+                    {/* Thumbnail Images */}
+                    <div className="flex sm:flex-col gap-2 overflow-auto">
+                        {images.map((image, index) => (
+                            <button
+                                key={index}
+                                onClick={() => setSelectedImage(index)}
+                                className={`flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 border-2 rounded-lg overflow-hidden ${selectedImage === index ? 'border-primary' : 'border-gray-200'
+                                    }`}
+                            >
+                                <img
+                                    src={image}
+                                    alt={`${name} view ${index + 1}`}
+                                    className="w-full h-full object-cover"
+                                />
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Main Image */}
+                    <div className="flex-1 bg-gray-50 rounded-lg overflow-hidden">
+                        <img
+                            src={images[selectedImage] || images[0]}
+                            alt={name}
+                            className="w-full h-96 sm:h-[500px] object-cover"
+                        />
+                    </div>
+                </div>
+
+                {/* Right Side - Product Info */}
+                <div className="space-y-6">
+                    {/* Discount Badge */}
+                    {discountPercent > 0 && (
+                        <div className="inline-block bg-red-100 text-red-600 px-3 py-1 rounded-full text-sm font-medium">
+                            {discountPercent}% OFF
+                        </div>
+                    )}
+
+                    {/* Price */}
+                    <div className="flex items-center gap-3">
+                        <span className="text-3xl font-bold text-gray-900">
+                            ${discountedPrice.toFixed(2)}
+                        </span>
+                        {discountPercent > 0 && (
+                            <>
+                                <span className="text-lg text-gray-500 line-through">
+                                    ${originalPrice.toFixed(2)}
+                                </span>
+                                <span className="text-green-600 font-medium">
+                                    ({discountPercent}% off)
+                                </span>
+                            </>
+                        )}
+                    </div>
+
+                    {/* Rating */}
+                    <div className="flex items-center gap-2">
+                        <div className="flex">
+                            {[...Array(5)].map((_, i) => (
+                                i < rating ? (
+                                    <StarIcon key={i} className="w-5 h-5 text-yellow-400" />
+                                ) : (
+                                    <StarOutlineIcon key={i} className="w-5 h-5 text-gray-300" />
+                                )
+                            ))}
+                        </div>
+                        <span className="text-sm text-gray-600">
+                            {reviewCount} Customer Review{reviewCount !== 1 ? 's' : ''}
+                        </span>
+                    </div>
+
+                    {/* Product Name */}
+                    <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">{name}</h1>
+
+                    {/* Description */}
+                    <p className="text-gray-600 leading-relaxed">{description}</p>
+
+                    {/* Variant Selection */}
+                    {variants.length > 1 && (
+                        <div className="space-y-3">
+                            <label className="text-sm font-medium text-gray-700">
+                                Choose Variant:
+                            </label>
+                            <select
+                                value={selectedVariantId}
+                                onChange={(e) => setSelectedVariantId(e.target.value)}
+                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+                            >
+                                {variants.map((variant) => (
+                                    <option key={variant.id} value={variant.id}>
+                                        {variant.name} - ${variant.priceWithTax.toFixed(2)}
+                                        {variant.stockLevel === 'OUT_OF_STOCK' ? ' (Out of Stock)' : ''}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                    )}
+
+                    {/* Stock Status */}
+                    <div className="text-sm">
+                        <span className={`font-medium ${selectedVariant?.stockLevel === 'OUT_OF_STOCK'
+                            ? 'text-red-600'
+                            : selectedVariant?.stockLevel === 'LOW_STOCK'
+                                ? 'text-orange-600'
+                                : 'text-green-600'
+                            }`}>
+                            {selectedVariant?.stockLevel === 'OUT_OF_STOCK'
+                                ? 'Out of Stock'
+                                : selectedVariant?.stockLevel === 'LOW_STOCK'
+                                    ? 'Low Stock'
+                                    : 'In Stock'
+                            }
+                        </span>
+                    </div>
+
+                    {/* Share Items */}
+                    <div className="border-t border-b border-gray-200 py-4">
+                        <div className="flex items-center gap-3">
+                            <span className="text-sm font-medium text-gray-700">Share item:</span>
+                            <div className="flex gap-2">
+                                {socialIcons.map((social) => (
+                                    <button
+                                        key={social.name}
+                                        onClick={() => handleSocialShare(social.name)}
+                                        className={`w-8 h-8 rounded-full ${social.color} text-white flex items-center justify-center text-xs hover:opacity-80 transition-opacity`}
+                                        title={`Share on ${social.name}`}
+                                    >
+                                        {social.icon}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Quantity and Add to Cart */}
+                    <div className="flex flex-col sm:flex-row gap-4">
+                        {/* Quantity Selector */}
+                        <div className="flex items-center border border-gray-300 rounded-lg">
+                            <button
+                                onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                                className="p-2 hover:bg-gray-50 transition-colors"
+                                disabled={selectedVariant?.stockLevel === 'OUT_OF_STOCK'}
+                            >
+                                <MinusIcon className="w-4 h-4" />
+                            </button>
+                            <span className="px-4 py-2 font-medium">{quantity}</span>
+                            <button
+                                onClick={() => setQuantity(quantity + 1)}
+                                className="p-2 hover:bg-gray-50 transition-colors"
+                                disabled={selectedVariant?.stockLevel === 'OUT_OF_STOCK'}
+                            >
+                                <PlusIcon className="w-4 h-4" />
+                            </button>
+                        </div>
+
+                        {/* Add to Cart Button */}
+                        <button
+                            className={`flex-1 px-6 py-3 rounded-lg font-medium transition-colors ${selectedVariant?.stockLevel === 'OUT_OF_STOCK'
+                                ? 'bg-gray-400 text-gray-600 cursor-not-allowed'
+                                : 'bg-primary hover:bg-primary-dark text-white'
+                                }`}
+                            disabled={selectedVariant?.stockLevel === 'OUT_OF_STOCK'}
+                        >
+                            {selectedVariant?.stockLevel === 'OUT_OF_STOCK' ? 'Out of Stock' : 'Add to Cart'}
+                        </button>
+
+                    </div>
+
+                    {/* Buy Now Button */}
+                    <button
+                        className={`w-full px-6 py-3 rounded-lg font-medium transition-colors ${selectedVariant?.stockLevel === 'OUT_OF_STOCK'
+                            ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
+                            : 'border border-gray-300 hover:bg-gray-50 text-gray-700'
+                            }`}
+                        disabled={selectedVariant?.stockLevel === 'OUT_OF_STOCK'}
+                    >
+                        Buy Now
+                    </button>
+
+                    {/* Product Details */}
+                    <div className="space-y-3 pt-4">
+                        <div>
+                            <span className="font-medium text-gray-700">Category: </span>
+                            <span className="text-gray-600">{collections.join(', ')}</span>
+                        </div>
+                        <div>
+                            <span className="font-medium text-gray-700">Tags: </span>
+                            <span className="text-gray-600">{facetValues.join(', ')}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+export default ProductDetail

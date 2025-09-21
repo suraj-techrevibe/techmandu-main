@@ -1,6 +1,6 @@
 import gql from 'graphql-tag';
 import { QueryOptions, sdk } from '../../graphqlWrapper';
-import { SearchQueryVariables } from '~/generated/graphql';
+import { ProductListOptions, SearchQueryVariables } from '~/generated/graphql';
 
 export function search(variables: SearchQueryVariables, options: QueryOptions) {
   return sdk.search(variables, options);
@@ -15,6 +15,13 @@ export function searchFacetValues(
 
 export function getProductBySlug(slug: string, options: QueryOptions) {
   return sdk.product({ slug }, options);
+}
+
+export function getHighestSellingProducts(
+  productOptions: ProductListOptions,
+  options: QueryOptions
+) {
+  return sdk.Test_HighestSellingProductsInfo({ options: productOptions }, options);
 }
 
 export const detailedProductFragment = gql`
@@ -137,3 +144,49 @@ gql`
   }
   ${listedProductFragment}
 `;
+
+gql`
+query Test_HighestSellingProductsInfo($options: ProductListOptions) {
+     products(options: $options) {
+    items {
+      id
+      name
+      slug
+      variants{
+        id
+        productId
+        price
+        currencyCode
+        stockLevel
+      }
+      featuredAsset{
+        preview
+      }
+    }
+    totalItems
+  }
+}`
+
+
+//TODO : Once backend is implemented we should get HighestSellingProducts from there using this query
+// gql`
+//   query HighestSellingProductsInfo {
+//     highestSellingProductsInfo(options: {take: 20}) {
+//     items {
+//       id
+//       name
+//       slug
+//    		variants{
+//         id
+//         productId
+//         price
+//         currencyCode
+//         stockLevel
+//       }
+//       featuredAsset{
+//         preview
+//       }
+//     }
+//   }
+//   }
+// `;
