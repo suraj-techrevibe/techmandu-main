@@ -20,6 +20,8 @@ import { StockLevelLabel } from '~/components/products/StockLevelLabel';
 import TopReviews from '~/components/products/TopReviews';
 import { ScrollableContainer } from '~/components/products/ScrollableContainer';
 import { useTranslation } from 'react-i18next';
+import ProductDetail from '~/components/products/ProductDetail';
+import DetailsTabsComponent from '~/components/products/DetailsTabsComponent';
 
 export const meta: MetaFunction = ({ data }) => {
   return [
@@ -92,6 +94,35 @@ export default function ProductSlug() {
     selectedVariant?.featuredAsset,
   );
 
+  // TODO : Remove this mock data once backend is integrated properly
+  const mockProductData = {
+    name: "Matrix H61 NVME motherboard",
+    discountPercent: 30,
+    description: "Matrix H61 NVME motherboard is an entry-level option designed for 2nd and 3rd-generation Intel Core processors. It offers essential features like USB ports, basic expansion slots, and connectivity options for straightforward computing tasks. This no-frills motherboard is a budget-friendly choice for users seeking a reliable platform for basic computing needs without the need for advanced features or gaming capabilities.",
+    images: [
+      "https://readonlydemo.vendure.io/assets/preview/71/derick-david-409858-unsplash__preview.jpg?w=800",
+      "https://readonlydemo.vendure.io/assets/preview/a1/oscar-ivan-esquivel-arteaga-687447-unsplash__preview.jpg",
+      "https://readonlydemo.vendure.io/assets/preview/71/derick-david-409858-unsplash__preview.jpg?w=800",
+      "https://readonlydemo.vendure.io/assets/preview/a1/oscar-ivan-esquivel-arteaga-687447-unsplash__preview.jpg",
+    ],
+    variants: [
+      {
+        id: "variant-1",
+        name: "Standard Edition",
+        priceWithTax: 58.46,
+        stockLevel: "IN_STOCK"
+      },
+      {
+        id: "variant-2",
+        name: "Premium Edition",
+        priceWithTax: 75.99,
+        stockLevel: "LOW_STOCK"
+      }
+    ],
+    collections: ["SSD", "Storage", "Computer Components"],
+    facetValues: ["Mouse", "Keyboard", "Desktop", "512GB", "NVME", "Matrix", "Motherboard"]
+  };
+
   return (
     <div>
       <div className="max-w-6xl mx-auto px-4">
@@ -104,6 +135,23 @@ export default function ProductSlug() {
             []
           }
         ></Breadcrumbs>
+
+        <section>
+          <ProductDetail
+            name={mockProductData.name}
+            discountPercent={mockProductData.discountPercent}
+            description={mockProductData.description}
+            images={mockProductData.images}
+            variants={mockProductData.variants}
+            collections={mockProductData.collections}
+            facetValues={mockProductData.facetValues}
+          />
+        </section>
+
+        <section>
+          <DetailsTabsComponent />
+        </section>
+
         <div className="lg:grid lg:grid-cols-2 lg:gap-x-8 lg:items-start mt-4 md:mt-12">
           {/* Image gallery */}
           <div className="w-full max-w-2xl mx-auto sm:block lg:max-w-none">
@@ -124,11 +172,10 @@ export default function ProductSlug() {
               <ScrollableContainer>
                 {product.assets.map((asset) => (
                   <div
-                    className={`basis-1/3 md:basis-1/4 flex-shrink-0 select-none touch-pan-x rounded-lg ${
-                      featuredAsset?.id == asset.id
-                        ? 'outline outline-2 outline-primary outline-offset-[-2px]'
-                        : ''
-                    }`}
+                    className={`basis-1/3 md:basis-1/4 flex-shrink-0 select-none touch-pan-x rounded-lg ${featuredAsset?.id == asset.id
+                      ? 'outline outline-2 outline-primary outline-offset-[-2px]'
+                      : ''
+                      }`}
                     onClick={() => {
                       setFeaturedAsset(asset);
                     }}
@@ -208,13 +255,12 @@ export default function ProductSlug() {
                 <div className="flex sm:flex-col1 align-baseline">
                   <button
                     type="submit"
-                    className={`max-w-xs flex-1 ${
-                      activeOrderFetcher.state !== 'idle'
-                        ? 'bg-gray-400'
-                        : qtyInCart === 0
+                    className={`max-w-xs flex-1 ${activeOrderFetcher.state !== 'idle'
+                      ? 'bg-gray-400'
+                      : qtyInCart === 0
                         ? 'bg-primary-600 hover:bg-primary-700'
                         : 'bg-green-600 active:bg-green-700 hover:bg-green-700'
-                    }
+                      }
                                      transition-colors border border-transparent rounded-md py-3 px-8 flex items-center
                                       justify-center text-base font-medium text-white focus:outline-none
                                       focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-primary-500 sm:w-full`}

@@ -44,6 +44,7 @@ export const links: LinksFunction = () => [
 const devMode =
   typeof process !== 'undefined' && process.env.NODE_ENV === 'development';
 
+
 // The root data does not change once loaded.
 export const shouldRevalidate: ShouldRevalidateFunction = ({
   nextUrl,
@@ -81,6 +82,7 @@ export async function loader({ request, params, context }: DataFunctionArgs) {
   const locale = await getI18NextServer().then((i18next) =>
     i18next.getLocale(request),
   );
+
   const loaderData: RootLoaderData = {
     activeCustomer,
     activeChannel: await activeChannel({ request }),
@@ -106,7 +108,6 @@ export default function App() {
   } = useActiveOrder();
 
   useChangeLanguage(locale);
-
   useEffect(() => {
     // When the loader has run, this implies we should refresh the contents
     // of the activeOrder as the user may have signed in or out.
@@ -127,7 +128,7 @@ export default function App() {
           onCartIconClick={() => setOpen(!open)}
           cartQuantity={activeOrder?.totalQuantity ?? 0}
         />
-        <main className="">
+        <main className="pt-20 md:pt-24">
           <Outlet
             context={{
               activeOrderFetcher,
@@ -148,7 +149,7 @@ export default function App() {
         <Scripts />
         <Footer collections={collections}></Footer>
 
-        {devMode && <LiveReload />}
+        <LiveReload />
       </body>
     </html>
   );
@@ -202,7 +203,7 @@ function DefaultSparseErrorPage({
         </main>
         <ScrollRestoration />
         <Scripts />
-        {devMode && <LiveReload />}
+        <LiveReload />
       </body>
     </html>
   );
