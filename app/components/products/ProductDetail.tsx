@@ -1,8 +1,10 @@
 import React, { useState } from 'react'
 import { StarIcon } from '@heroicons/react/24/solid'
 import { StarIcon as StarOutlineIcon } from '@heroicons/react/24/outline'
-import { HeartIcon, MinusIcon, PlusIcon } from '@heroicons/react/24/outline'
+import { MinusIcon, PlusIcon, CheckIcon } from '@heroicons/react/24/outline'
 import { Facebook, Instagram, Linkedin } from 'lucide-react';
+import { FetcherWithComponents, useOutletContext } from '@remix-run/react';
+import { CartLoaderData } from '~/routes/api.active-order';
 
 interface Variant {
     id: string;
@@ -31,7 +33,6 @@ const ProductDetail = ({
     facetValues
 }: ProductDetailProps) => {
     const [selectedImage, setSelectedImage] = useState(0);
-    const [quantity, setQuantity] = useState(1);
     const [selectedVariantId, setSelectedVariantId] = useState(variants[0]?.id || '');
 
     // Get selected variant
@@ -57,7 +58,6 @@ const ProductDetail = ({
                 url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=This%20Product%20is%20amazing!`;
                 break;
             case 'Instagram':
-                // Instagram doesn't support direct URL sharing, so we'll copy to clipboard
                 navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
                 alert('Link copied to clipboard! You can now paste it on Instagram.');
                 return;
@@ -73,9 +73,17 @@ const ProductDetail = ({
         }
     };
 
+    const { activeOrderFetcher } = useOutletContext<{
+        activeOrderFetcher: FetcherWithComponents<CartLoaderData>;
+    }>();
+    const { activeOrder } = activeOrderFetcher.data ?? {};
+
+    // Find order line for current variant
+    const orderLine = activeOrder?.lines.find((l) => l.productVariant.id === selectedVariantId);
+    const qtyInCart = orderLine?.quantity ?? 0;
+
     const socialIcons = [
         { name: 'Facebook', icon: <Facebook />, color: 'bg-blue-600' },
-        // { name: 'Facebook', icon: '📘', color: 'bg-blue-600' },
         { name: 'Instagram', icon: <Instagram />, color: 'bg-pink-500' },
         { name: 'LinkedIn', icon: <Linkedin />, color: 'bg-blue-700' }
     ];
@@ -218,50 +226,62 @@ const ProductDetail = ({
                         </div>
                     </div>
 
-                    {/* Quantity and Add to Cart */}
-                    <div className="flex flex-col sm:flex-row gap-4">
-                        {/* Quantity Selector */}
-                        <div className="flex items-center border border-gray-300 rounded-lg">
+                    {/* Cart Controls */}
+                    <activeOrderFetcher.Form method="post" action="/api/active-order">
+                        <input type="hidden" name="variantId" value={selectedVariantId} />
+                        
+                        {qtyInCart === 0 ? (
+                            // Add to Cart Button
                             <button
-                                onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                                className="p-2 hover:bg-gray-50 transition-colors"
-                                disabled={selectedVariant?.stockLevel === 'OUT_OF_STOCK'}
-                            >
-                                <MinusIcon className="w-4 h-4" />
-                            </button>
-                            <span className="px-4 py-2 font-medium">{quantity}</span>
-                            <button
-                                onClick={() => setQuantity(quantity + 1)}
-                                className="p-2 hover:bg-gray-50 transition-colors"
-                                disabled={selectedVariant?.stockLevel === 'OUT_OF_STOCK'}
-                            >
-                                <PlusIcon className="w-4 h-4" />
-                            </button>
-                        </div>
-
-                        {/* Add to Cart Button */}
-                        <button
-                            className={`flex-1 px-6 py-3 rounded-lg font-medium transition-colors ${selectedVariant?.stockLevel === 'OUT_OF_STOCK'
-                                ? 'bg-gray-400 text-gray-600 cursor-not-allowed'
-                                : 'bg-primary hover:bg-primary-dark text-white'
+                                type="submit"
+                                name="action"
+                                value="addItemToOrder"
+                                className={`w-full px-6 py-3 rounded-lg font-medium transition-colors ${
+                                    selectedVariant?.stockLevel === 'OUT_OF_STOCK' || activeOrderFetcher.state !== 'idle'
+                                        ? 'bg-gray-400 text-gray-600 cursor-not-allowed'
+                                        : 'bg-primary hover:bg-primary-dark text-white'
                                 }`}
-                            disabled={selectedVariant?.stockLevel === 'OUT_OF_STOCK'}
-                        >
-                            {selectedVariant?.stockLevel === 'OUT_OF_STOCK' ? 'Out of Stock' : 'Add to Cart'}
-                        </button>
+                                disabled={selectedVariant?.stockLevel === 'OUT_OF_STOCK' || activeOrderFetcher.state !== 'idle'}
+                            >
+                                {selectedVariant?.stockLevel === 'OUT_OF_STOCK' ? 'Out of Stock' : 'Add to Cart'}
+                            </button>
+                        ) : (
+                            // Quantity Controls
+                            <div className="flex items-center gap-4">
+                                {/* Decrease Quantity */}
+                                <button
+                                    type="submit"
+                                    name="action"
+                                    value={qtyInCart === 1 ? "removeItem" : "adjustItem"}
+                                    className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                                    disabled={activeOrderFetcher.state !== 'idle'}
+                                >
+                                    <input type="hidden" name="lineId" value={orderLine?.id} />
+                                    {qtyInCart > 1 && <input type="hidden" name="quantity" value={qtyInCart - 1} />}
+                                    <MinusIcon className="w-4 h-4" />
+                                </button>
 
-                    </div>
+                                {/* Quantity Display */}
+                                <div className="flex items-center gap-2 px-4 py-2 bg-green-50 border border-green-200 rounded-lg">
+                                    <CheckIcon className="w-4 h-4 text-green-600" />
+                                    <span className="font-medium text-green-800">{qtyInCart} in Cart</span>
+                                </div>
 
-                    {/* Buy Now Button */}
-                    <button
-                        className={`w-full px-6 py-3 rounded-lg font-medium transition-colors ${selectedVariant?.stockLevel === 'OUT_OF_STOCK'
-                            ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
-                            : 'border border-gray-300 hover:bg-gray-50 text-gray-700'
-                            }`}
-                        disabled={selectedVariant?.stockLevel === 'OUT_OF_STOCK'}
-                    >
-                        Buy Now
-                    </button>
+                                {/* Increase Quantity */}
+                                <button
+                                    type="submit"
+                                    name="action"
+                                    value="adjustItem"
+                                    className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                                    disabled={activeOrderFetcher.state !== 'idle'}
+                                >
+                                    <input type="hidden" name="lineId" value={orderLine?.id} />
+                                    <input type="hidden" name="quantity" value={qtyInCart + 1} />
+                                    <PlusIcon className="w-4 h-4" />
+                                </button>
+                            </div>
+                        )}
+                    </activeOrderFetcher.Form>
 
                     {/* Product Details */}
                     <div className="space-y-3 pt-4">
