@@ -95,6 +95,18 @@ const ProductDetail = ({
     const orderLine = activeOrder?.lines.find((l) => l.productVariant.id === selectedVariantId);
     const qtyInCart = orderLine?.quantity ?? 0;
 
+    const handleAddToCartAndCheckout = async (variantId: string) => {
+        activeOrderFetcher.submit(
+            {
+                action: 'addItemToOrderAndCheckout',
+                variantId: variantId,
+            },
+            {
+                method: 'post',
+                action: '/api/active-order',
+            },
+        );
+    };
 
 
     const socialIcons = [
@@ -184,27 +196,6 @@ const ProductDetail = ({
                     {/* Description */}
                     <p className="text-gray-600 leading-relaxed">{description}</p>
 
-                    {/* Variant Selection */}
-                    {variants.length > 1 && (
-                        <div className="space-y-3">
-                            <label className="text-sm font-medium text-gray-700">
-                                Choose Variant:
-                            </label>
-                            <select
-                                value={selectedVariantId}
-                                onChange={(e) => setSelectedVariantId(e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
-                            >
-                                {variants.map((variant) => (
-                                    <option key={variant.id} value={variant.id}>
-                                        {variant.name} - ${variant.priceWithTax.toFixed(2)}
-                                        {variant.stockLevel === 'OUT_OF_STOCK' ? ' (Out of Stock)' : ''}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                    )}
-
                     {/* Stock Status */}
                     <div className="text-sm">
                         <span className={`font-medium ${selectedVariant?.stockLevel === 'OUT_OF_STOCK'
@@ -242,72 +233,94 @@ const ProductDetail = ({
                     </div>
 
                     {/* Cart Controls */}
-                    <activeOrderFetcher.Form method='post' action='/api/active-order'>
+                    <activeOrderFetcher.Form method='post' action='/api/active-order' className="space-y-6">
                         <input type="hidden" name="action" value="addItemToOrder" />
-                        {
-                            variants.length > 1 ? (
-                                <div className="mt-4">
-                                    <label
-                                        htmlFor="option"
-                                        className="block text-sm font-medium text-gray-700"
-                                    >
-                                        Select option
-                                    </label>
-                                    <select
-                                        className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm rounded-md"
-                                        id="productVariant"
-                                        value={selectedVariantId}
-                                        name="variantId"
-                                        onChange={(e) => {
-                                            setSelectedVariantId(e.target.value);
-                                        }}
-                                    >
-                                        {variants.map((variant) => (
-                                            <option key={variant.id} value={variant.id}>
-                                                {variant.name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                            ) : (
-                                <input
-                                    type='hidden'
-                                    name='variantId'
-                                    value={selectedVariantId}
-                                />
-                            )
-                        }
 
-                        {currentProductVariantLineId && (
-                            <QuantityAdjuster
-                                lineId={currentProductVariantLineId}
-                                quantity={qtyInCart}
+                        {/* Variant Selection */}
+                        {variants.length > 1 ? (
+                            <div className="space-y-3">
+                                <label
+                                    htmlFor="productVariant"
+                                    className="block text-sm font-semibold text-gray-800"
+                                >
+                                    Select Variant
+                                </label>
+                                <select
+                                    className="w-full px-4 py-3 text-base border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors shadow-sm hover:border-gray-400"
+                                    id="productVariant"
+                                    value={selectedVariantId}
+                                    name="variantId"
+                                    onChange={(e) => {
+                                        setSelectedVariantId(e.target.value);
+                                    }}
+                                >
+                                    {variants.map((variant) => (
+                                        <option key={variant.id} value={variant.id}>
+                                            {variant.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        ) : (
+                            <input
+                                type='hidden'
+                                name='variantId'
+                                value={selectedVariantId}
                             />
                         )}
 
+                        {/* Quantity Adjuster */}
+                        {currentProductVariantLineId && (
+                            <div className="flex justify-center">
+                                <div className="inline-flex items-center bg-gray-50 rounded-lg p-1 border border-gray-200">
+                                    <span className="text-sm font-medium text-gray-600 px-3 py-2">Quantity:</span>
+                                    <QuantityAdjuster
+                                        lineId={currentProductVariantLineId}
+                                        quantity={qtyInCart}
+                                    />
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Add to Cart Button */}
                         <Button
                             type="submit"
+                            className={`w-full py-4 px-6 text-base font-semibold rounded-lg transition-all duration-200 shadow-sm ${activeOrderFetcher.state !== 'idle' || selectedVariant?.stockLevel === 'OUT_OF_STOCK'
+                                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                                : qtyInCart > 0
+                                    ? 'bg-green-600 hover:bg-green-700 text-white shadow-md hover:shadow-lg'
+                                    : 'bg-primary hover:bg-primary-dark text-white shadow-md hover:shadow-lg'
+                                }`}
                             disabled={
                                 activeOrderFetcher.state !== 'idle' ||
                                 selectedVariant?.stockLevel === 'OUT_OF_STOCK'
                             }
                         >
                             {qtyInCart ? (
-                                <span className="flex items-center">
-                                    <CheckIcon className="w-5 h-5 mr-1" /> {qtyInCart} in
-                                    cart
+                                <span className="flex items-center justify-center gap-2">
+                                    <CheckIcon className="w-5 h-5" />
+                                    <span>{qtyInCart} in cart</span>
                                 </span>
                             ) : activeOrderFetcher.state === 'submitting' ? (
-                                <span className="flex items-center gap-3">
-                                    Adding
-                                    <ArrowPathIcon className="w-4 h-4 animate-spin" />
+                                <span className="flex items-center justify-center gap-3">
+                                    <span>Adding to cart</span>
+                                    <ArrowPathIcon className="w-5 h-5 animate-spin" />
                                 </span>
+                            ) : selectedVariant?.stockLevel === 'OUT_OF_STOCK' ? (
+                                'Out of Stock'
                             ) : (
                                 'Add to Cart'
                             )}
                         </Button>
-
                     </activeOrderFetcher.Form>
+
+                    <Button className={`w-full py-4 px-6 text-base font-semibold rounded-lg transition-all duration-200 shadow-sm ${activeOrderFetcher.state !== 'idle' || selectedVariant?.stockLevel === 'OUT_OF_STOCK'
+                        ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                        : 'bg-primary hover:bg-primary-dark text-white shadow-md hover:shadow-lg'
+                        }`}
+                        onClick={() => handleAddToCartAndCheckout(selectedVariantId)}>
+                        Order Now
+                    </Button>
 
 
                     {/* Product Details */}
