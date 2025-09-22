@@ -8,10 +8,10 @@ export interface ProductCardProps {
     name: string;
     slug: string;
     img?: string | null;
-    priceWithTax: any;
+    priceWithTax?: any;   // TODO : fix this according to the backend
     productId: string;
     productVariantId: string;
-    stock: string;
+    stock?: string;
 }
 
 const ProductCard = ({
