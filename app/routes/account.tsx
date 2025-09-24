@@ -48,24 +48,32 @@ export default function AccountDashboard() {
   ];
 
   return (
-    <div className="max-w-6xl xl:mx-auto px-4">
-      <h2 className="text-3xl sm:text-5xl font-light text-gray-900 my-8">
-        {t('account.myAccount')}
-      </h2>
-      <p className="text-gray-700 text-lg -mt-4">
-        {t('account.welcomeBack')}, {firstName} {lastName}
-      </p>
-      <Form method="post" action="/api/logout">
-        <button
-          type="submit"
-          className="underline text-primary-600 hover:text-primary-800"
-        >
-          {t('account.signOut')}
-        </button>
-      </Form>
-      <TabsContainer tabs={tabs}>
-        <Outlet></Outlet>
-      </TabsContainer>
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-4xl mx-auto px-4 py-8">
+        <div className="bg-white rounded-lg shadow-sm p-8 mb-8">
+          <h2 className="text-3xl font-bold text-gray-900 mb-2">
+            {t('account.myAccount')}
+          </h2>
+          <p className="text-gray-600 mb-6">
+            {t('account.welcomeBack')}, {firstName} {lastName}
+          </p>
+          <Form method="post" action="/api/logout">
+            <button
+              type="submit"
+              className="inline-flex text-white items-center px-4 py-2 text-sm font-medium  bg-red-600 hover:bg-red-800 rounded-md transition-colors"
+            >
+              {t('account.signOut')}
+            </button>
+          </Form>
+        </div>
+        <div className="bg-white rounded-lg shadow-sm">
+          <TabsContainer tabs={tabs}>
+            <div className="p-6">
+              <Outlet />
+            </div>
+          </TabsContainer>
+        </div>
+      </div>
     </div>
   );
 }
