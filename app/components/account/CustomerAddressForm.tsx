@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { RefObject } from 'react';
 import { ValidatedForm } from 'remix-validated-form';
 import { Address, AvailableCountriesQuery } from '~/generated/graphql';
-import { Input } from '~/components/Input';
+import { ValidatedInput } from '~/components/Input';
 import { Select } from '~/components/Select';
 import { useTranslation } from 'react-i18next';
 

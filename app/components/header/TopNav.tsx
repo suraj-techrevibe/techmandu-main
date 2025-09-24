@@ -16,7 +16,7 @@ const TopNav = ({
   const { t } = useTranslation();
   const [showMobileSearch, setShowMobileSearch] = useState(false);
   return (
-    <div className="fixed top-0 left-0 right-0 z-50 bg-white shadow-sm">
+    <div className="bg-white shadow-sm">
       <div className="flex flex-wrap items-center justify-evenly px-4 py-4 bg-white border-b border-gray-200 md:px-8">
         {/* Logo */}
         <Link to="/" className="flex-shrink-0 order-1 md:order-none md:mr-8">

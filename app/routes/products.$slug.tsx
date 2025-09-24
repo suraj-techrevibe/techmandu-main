@@ -75,42 +75,6 @@ export const shouldRevalidate: ShouldRevalidateFunction = () => true;
 export default function ProductSlug() {
   const { product, error, relatedProducts } = useLoaderData<typeof loader>();
 
-  // const { activeOrderFetcher } = useOutletContext<{
-  //   activeOrderFetcher: FetcherWithComponents<CartLoaderData>;
-  // }>();
-  // const { activeOrder } = activeOrderFetcher.data ?? {};
-
-  // const addItemToOrderError = getAddItemToOrderError(error);
-  const { t } = useTranslation();
-
-  if (!product) {
-    return <div>{t('product.notFound')}</div>;
-  }
-
-  const findVariantById = (id: string) =>
-    product.variants.find((v) => v.id === id);
-
-  // const [selectedVariantId, setSelectedVariantId] = useState(
-  //   product.variants[0].id,
-  // );
-  // const selectedVariant = findVariantById(selectedVariantId);
-  // if (!selectedVariant) {
-  //   setSelectedVariantId(product.variants[0].id);
-  // }
-
-  // const qtyInCart =
-  //   activeOrder?.lines.find((l) => l.productVariant.id === selectedVariantId)
-  //     ?.quantity ?? 0;
-
-  // const asset = product.assets[0];
-  // const brandName = product.facetValues.find(
-  //   (fv) => fv.facet.code === 'brand',
-  // )?.name;
-
-  // const [featuredAsset, setFeaturedAsset] = useState(
-  //   selectedVariant?.featuredAsset,
-  // );
-
   // TODO : Remove this mock data once backend is integrated properly
   const mockProductData = {
     discountPercent: 30,
