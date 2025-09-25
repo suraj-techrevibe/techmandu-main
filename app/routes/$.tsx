@@ -1,4 +1,5 @@
 import React from 'react'
+import ErrorImage from '~/assets/images/errorPage.png'
 import { Link } from '@remix-run/react'
 import { HomeIcon, MagnifyingGlassIcon, ArrowLeftIcon } from '@heroicons/react/24/outline'
 
@@ -10,7 +11,7 @@ const NotFoundPage = () => {
                 <div className="mb-8">
                     <div className="relative">
                         <img
-                            src="/assets/images/errorPage.png"
+                            src={ErrorImage}
                             alt="404 Error"
                             className="w-80 h-80 mx-auto object-contain"
                         />

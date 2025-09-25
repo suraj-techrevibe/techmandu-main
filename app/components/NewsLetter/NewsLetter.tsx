@@ -1,4 +1,5 @@
 import React from 'react'
+import NewsLetterIcon from '~/assets/svgs/NewsLetter.svg'
 
 const NewsLetter = () => {
   return (
@@ -30,7 +31,7 @@ const NewsLetter = () => {
           {/* Right Side - Newsletter Image */}
           <div className="w-full lg:w-1/2 flex justify-center lg:justify-end">
             <img
-              src="/assets/svgs/NewsLetter.svg"
+              src={NewsLetterIcon}
               alt="Newsletter Subscription"
               className="w-full max-w-sm sm:max-w-md lg:max-w-lg xl:max-w-xl h-auto object-contain"
             />

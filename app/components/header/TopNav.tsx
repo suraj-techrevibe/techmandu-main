@@ -3,6 +3,7 @@ import { SearchBar } from './SearchBar'
 import { MagnifyingGlassIcon, ShoppingBagIcon, ShoppingCartIcon, UserIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
+import navLogo from '~/assets/images/navLogo.png';
 
 const TopNav = ({
   onCartIconClick,
@@ -21,7 +22,7 @@ const TopNav = ({
         {/* Logo */}
         <Link to="/" className="flex-shrink-0 order-1 md:order-none md:mr-8">
           <img
-            src="/assets/images/navLogo.png"
+            src={navLogo}
             width={90}
             height={58}
             alt={t('commmon.logoAlt')}

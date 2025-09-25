@@ -13,10 +13,10 @@ import { getFixedT } from '~/i18next.server';
 import { getActiveCustomer } from '~/providers/customer/customer';
 import { useState } from 'react';
 import Container from '~/components/Container';
-import TechManduImage from 'public/assets/images/Hero_Image.png';
+import TechManduImage from '~/assets/images/Hero_Image.png';
 import Input from '~/components/Input';
-import PasswordShowIcon from 'public/assets/icons/PasswordShowIcon';
-import PasswordHideIcon from 'public/assets/icons/PasswordHideIcon';
+import PasswordShowIcon from '~/assets/icons/PasswordShowIcon';
+import PasswordHideIcon from '~/assets/icons/PasswordHideIcon';
 import { Button } from '~/components/Button';
 export async function loader({ request }: DataFunctionArgs) {
   const activeCustomer = await getActiveCustomer({ request });

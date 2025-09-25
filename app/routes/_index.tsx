@@ -10,7 +10,6 @@ import OurBussinessComponent from '~/components/HomePage/OurBusiness/OurBussines
 import CustomizationComponent from '~/components/HomePage/Customization/CustomizationComponent';
 import NewsLetter from '~/components/NewsLetter/NewsLetter';
 import OurProducts from '~/components/HomePage/OurProduct/OurProducts';
-import SecondNav from '~/components/header/SecondNav';
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const collectionsPromise = getCollections(request, { take: 20 });
@@ -32,8 +31,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export default function Index() {
   const { collections, highestSellingProducts , ourProducts } = useLoaderData<typeof loader>();
-  const { t } = useTranslation();
-  const headerImage = collections[0]?.featuredAsset?.preview;
 
   return (
     <div>

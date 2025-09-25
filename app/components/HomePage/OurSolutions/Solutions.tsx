@@ -1,31 +1,38 @@
 import { ArrowRightCircleIcon } from '@heroicons/react/24/outline'
+import mobileAppDevSvg from '~/assets/svgs/mobile_app_dev.svg'
+import ecommerceDevSvg from '~/assets/svgs/ecommerce_development.svg'
+import websiteDesignSvg from '~/assets/svgs/website_design.svg'
+import softwareDevSvg from '~/assets/svgs/software_development.svg'
+import cloudDevOpsSvg from '~/assets/svgs/cloud_devops.svg'
+import digitalMarketingSvg from '~/assets/svgs/digital_marketing.svg'
 
 const services = [
   {
     title: "Mobile App Development",
-    icon: "/assets/svgs/mobile_app_dev.svg",
+    icon: mobileAppDevSvg,
   },
   {
     title: "E-commerce Development",
-    icon: "/assets/svgs/ecommerce_development.svg",
+    icon: ecommerceDevSvg,
   },
   {
     title: "Website Design",
-    icon: "/assets/svgs/website_design.svg",
+    icon: websiteDesignSvg,
   },
   {
     title: "Software Development",
-    icon: "/assets/svgs/software_development.svg",
+    icon: softwareDevSvg,
   },
   {
     title: "Cloud & DevOps",
-    icon: "/assets/svgs/cloud_devops.svg",
+    icon: cloudDevOpsSvg,
   },
   {
     title: "Digital Marketing",
-    icon: "/assets/svgs/digital_marketing.svg",
+    icon: digitalMarketingSvg,
   },
 ]
+
 
 const Solutions = () => {
   return (

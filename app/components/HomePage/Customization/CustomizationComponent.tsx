@@ -1,4 +1,6 @@
 import React from 'react'
+import customDesktop from '~/assets/images/customDesktop.png';
+
 
 const CustomizationComponent = () => {
   const products = [
@@ -6,7 +8,7 @@ const CustomizationComponent = () => {
       id: 1,
       category: "Custom Desktop",
       title: "SATA SSD III 128 GB",
-      image: "/assets/images/customDesktop.png",
+      image: customDesktop,
       specifications: [
         "Interface: SATA III, SATA 3.0 (6gb/s)",
         "Flash type: 3D NAND Flash",
@@ -20,7 +22,7 @@ const CustomizationComponent = () => {
       id: 2,
       category: "Custom Desktop",
       title: "M.2 SSD 128 GB",
-      image: "/assets/images/customDesktop.png",
+      image: customDesktop,
       specifications: [
         "Interface: M.2 2280",
         "Sequential read: Up to 560mb/s",
@@ -41,13 +43,12 @@ const CustomizationComponent = () => {
       {/* Products Grid */}
       <div className="space-y-12 lg:space-y-16">
         {products.map((product, index) => (
-          <div 
+          <div
             key={product.id}
-            className={`flex flex-col gap-8 lg:gap-12 ${
-              index % 2 === 0 
-                ? 'lg:flex-row' 
+            className={`flex flex-col gap-8 lg:gap-12 ${index % 2 === 0
+                ? 'lg:flex-row'
                 : 'lg:flex-row-reverse'
-            }`}
+              }`}
           >
             {/* Product Image */}
             <div className="w-full lg:w-1/2 flex justify-center">
@@ -68,7 +69,7 @@ const CustomizationComponent = () => {
               <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-6">
                 {product.title}
               </h2>
-              
+
               {/* Specifications List */}
               <ul className="space-y-3 mb-8">
                 {product.specifications.map((spec, specIndex) => (
