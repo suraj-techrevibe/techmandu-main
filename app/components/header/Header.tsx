@@ -7,6 +7,7 @@ import { useScrollingUp } from '~/utils/use-scrolling-up';
 import { classNames } from '~/utils/class-names';
 import { useTranslation } from 'react-i18next';
 import TopNav from './TopNav';
+import SecondNav from './SecondNav';
 
 export function Header({
   onCartIconClick,
@@ -19,12 +20,13 @@ export function Header({
   const isSignedIn = !!data.activeCustomer.activeCustomer?.id;
 
   return (
-    <header className="bg-white shadow">
+    <header className="bg-white sticky top-0 z-50">
       <TopNav
         onCartIconClick={onCartIconClick}
         cartQuantity={cartQuantity}
         isSignedIn={isSignedIn}
       />
+      <SecondNav />
     </header>
   );
 

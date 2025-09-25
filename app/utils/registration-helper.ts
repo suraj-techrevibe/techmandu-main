@@ -7,6 +7,7 @@ export type RegisterValidationErrors = {
   email?: string;
   password?: string;
   repeatPassword?: string;
+  phoneNumber?: string;
 };
 
 export const validateRegistrationForm = (

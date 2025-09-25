@@ -7,7 +7,7 @@ import {
   setOrderShippingAddress,
   setOrderShippingMethod,
 } from '~/providers/orders/order';
-import { DataFunctionArgs, json } from '@remix-run/server-runtime';
+import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
 import {
   CreateAddressInput,
   CreateCustomerInput,
@@ -135,6 +135,25 @@ export async function action({ request, params }: DataFunctionArgs) {
       });
       if (result.addItemToOrder.__typename === 'Order') {
         activeOrder = result.addItemToOrder;
+      } else {
+        error = result.addItemToOrder;
+      }
+      break;
+    }
+    case 'addItemToOrderAndCheckout': {
+      const variantId = body.get('variantId')?.toString();
+      const quantity = 1;
+      if (!variantId || !(quantity > 0)) {
+        throw new Error(
+          `Invalid input: variantId ${variantId}, quantity ${quantity}`,
+        );
+      }
+      const result = await addItemToOrder(variantId, quantity, {
+        request,
+      });
+      if (result.addItemToOrder.__typename === 'Order') {
+        activeOrder = result.addItemToOrder;
+        return redirect('/checkout');
       } else {
         error = result.addItemToOrder;
       }

@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { Button } from '~/components/Button';
 import { ErrorMessage } from '~/components/ErrorMessage';
 import { HighlightedButton } from '~/components/HighlightedButton';
-import { Input } from '~/components/Input';
+import { ValidatedInput } from '~/components/Input';
 import { SuccessMessage } from '~/components/SuccessMessage';
 import { updateCustomerPassword } from '~/providers/account/account';
 import {

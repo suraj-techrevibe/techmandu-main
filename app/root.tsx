@@ -128,7 +128,7 @@ export default function App() {
           onCartIconClick={() => setOpen(!open)}
           cartQuantity={activeOrder?.totalQuantity ?? 0}
         />
-        <main className="pt-20 md:pt-24">
+        <main className="">
           <Outlet
             context={{
               activeOrderFetcher,
