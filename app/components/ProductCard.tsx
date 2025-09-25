@@ -1,7 +1,5 @@
-import React from 'react';
-import { Link, useFetcher, useOutletContext } from '@remix-run/react';
+import { Link, useOutletContext } from '@remix-run/react';
 import { Loader2Icon } from 'lucide-react';
-import { CurrencyCode } from '~/generated/graphql';
 import { OutletContext } from '~/types';
 
 export interface ProductCardProps {

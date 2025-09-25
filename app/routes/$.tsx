@@ -1,7 +1,6 @@
-import React from 'react'
-import ErrorImage from '~/assets/images/errorPage.png'
+import { ArrowLeftIcon, HomeIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline'
 import { Link } from '@remix-run/react'
-import { HomeIcon, MagnifyingGlassIcon, ArrowLeftIcon } from '@heroicons/react/24/outline'
+import ErrorImage from '~/assets/images/errorPage.png'
 
 const NotFoundPage = () => {
     return (

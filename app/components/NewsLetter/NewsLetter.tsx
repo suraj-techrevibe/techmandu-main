@@ -22,7 +22,7 @@ const NewsLetter = () => {
                 placeholder="Enter your email address"
                 className="flex-1 px-4 py-3 rounded-lg border-0 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-white focus:ring-opacity-50"
               />
-              <button className="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-lg font-semibold transition-colors">
+              <button className="bg-primary2 hover:bg-orange-500 text-white px-6 py-3 rounded-lg font-semibold transition-colors">
                 Subscribe
               </button>
             </div>
