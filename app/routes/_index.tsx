@@ -1,16 +1,14 @@
 import { useLoaderData } from '@remix-run/react';
-import { getCollections } from '~/providers/collections/collections';
 import { LoaderFunctionArgs } from '@remix-run/server-runtime';
-import { useTranslation } from 'react-i18next';
+import CustomizationComponent from '~/components/HomePage/Customization/CustomizationComponent';
 import Hero from '~/components/HomePage/Hero/Hero';
-import Solutions from '~/components/HomePage/OurSolutions/Solutions';
-import { getHighestSellingProducts } from '~/providers/products/products'; 
 import HighestSellingProducts from '~/components/HomePage/HighestSellingProducts/HighestSellingProducts';
 import OurBussinessComponent from '~/components/HomePage/OurBusiness/OurBussinessComponent';
-import CustomizationComponent from '~/components/HomePage/Customization/CustomizationComponent';
-import NewsLetter from '~/components/NewsLetter/NewsLetter';
 import OurProducts from '~/components/HomePage/OurProduct/OurProducts';
-import SecondNav from '~/components/header/SecondNav';
+import Solutions from '~/components/HomePage/OurSolutions/Solutions';
+import NewsLetter from '~/components/NewsLetter/NewsLetter';
+import { getCollections } from '~/providers/collections/collections';
+import { getHighestSellingProducts } from '~/providers/products/products';
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const collectionsPromise = getCollections(request, { take: 20 });
@@ -32,8 +30,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export default function Index() {
   const { collections, highestSellingProducts , ourProducts } = useLoaderData<typeof loader>();
-  const { t } = useTranslation();
-  const headerImage = collections[0]?.featuredAsset?.preview;
 
   return (
     <div>

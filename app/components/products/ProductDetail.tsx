@@ -139,7 +139,7 @@ const ProductDetail = ({
                     </div>
 
                     {/* Main Image */}
-                    <div className="flex-1 bg-gray-50 rounded-lg overflow-hidden">
+                    <div className="flex-1 rounded-lg overflow-hidden">
                         <img
                             src={images[selectedImage] || images[0]}
                             alt={name}

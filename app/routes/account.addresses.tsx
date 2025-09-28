@@ -66,18 +66,19 @@ export default function AccountAddresses() {
   const { activeCustomerAddresses } = useLoaderData<typeof loader>();
 
   return (
-    <>
-      <Outlet></Outlet>
-      <div className="w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1 mt-4">
-          <AddAddressCard />
-          {activeCustomerAddresses?.addresses!.map((address) => {
-            return (
-              <EditAddressCard address={address as Address} key={address.id} />
-            );
-          })}
-        </div>
+  <>
+    <Outlet />
+    <div className="space-y-6">
+      <h3 className="text-lg font-semibold text-gray-900">Saved Addresses</h3>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <AddAddressCard />
+        {activeCustomerAddresses?.addresses!.map((address) => {
+          return (
+            <EditAddressCard address={address as Address} key={address.id} />
+          );
+        })}
       </div>
-    </>
-  );
+    </div>
+  </>
+);
 }

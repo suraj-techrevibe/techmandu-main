@@ -56,40 +56,40 @@ export default function CustomerAddressForm({
       <input type="hidden" name="intent" value="updateAddress" />
       <div className="grid grid-cols-1 gap-y-2 my-8">
         <div className="grid grid-cols-2 gap-x-2">
-          <Input
+          <ValidatedInput
             label={t('account.fullName')}
             name="fullName"
             required
             autoComplete="full-name"
           />
         </div>
-        <Input label={t('address.company')} name="company" />
-        <Input
+        <ValidatedInput label={t('address.company')} name="company" />
+        <ValidatedInput
           label={t('address.streetLine1')}
           name="streetLine1"
           required
           autoComplete="address-line1"
         />
-        <Input
+        <ValidatedInput
           label={t('address.streetLine2')}
           name="streetLine2"
           autoComplete="address-line2"
         />
         <div className="grid grid-cols-[144px_1fr] gap-x-2">
-          <Input
+          <ValidatedInput
             label={t('address.postalCode')}
             name="postalCode"
             required
             autoComplete="postal-code"
           />
-          <Input
+          <ValidatedInput
             label={t('address.city')}
             name="city"
             required
             autoComplete="locality"
           />
         </div>
-        <Input
+        <ValidatedInput
           label={t('address.province')}
           name="province"
           autoComplete="address-level1"
@@ -107,7 +107,7 @@ export default function CustomerAddressForm({
             </option>
           ))}
         </Select>
-        <Input
+        <ValidatedInput
           label={t('address.phoneNumber')}
           name="phone"
           autoComplete="phone"

@@ -1,7 +1,5 @@
-import React from 'react';
-import { Link, useFetcher, useOutletContext } from '@remix-run/react';
+import { Link, useOutletContext } from '@remix-run/react';
 import { Loader2Icon } from 'lucide-react';
-import { CurrencyCode } from '~/generated/graphql';
 import { OutletContext } from '~/types';
 
 export interface ProductCardProps {
@@ -41,7 +39,7 @@ const ProductCard = ({
                 <div className="relative bg-gray-50 aspect-square overflow-hidden">
                     {img ? (
                         <img
-                            src={img}
+                            src={img + '?w=340&h=340&format=webp'}
                             alt={name}
                             className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                         />

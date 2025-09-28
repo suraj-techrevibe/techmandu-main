@@ -212,14 +212,14 @@ export default function AccountDetails() {
                   name="intent"
                   value={FormIntent.UpdateEmail}
                 />
-                <Input
+                <ValidatedInput
                   ref={emailInputRef}
                   autoFocus
                   label={t('account.changeEmailModal.new')}
                   name="email"
                   required
                 />
-                <Input
+                <ValidatedInput
                   label={t('account.password')}
                   type="password"
                   name="password"
@@ -297,7 +297,7 @@ export default function AccountDetails() {
             <div className="gap-4 grid sm:grid-cols-2">
               {isEditing && (
                 <div className="col-span-2">
-                  <Input
+                  <ValidatedInput
                     label={t('account.title')}
                     name="title"
                     className="sm:w-1/4"
@@ -307,14 +307,14 @@ export default function AccountDetails() {
               {isEditing ? (
                 <>
                   <div>
-                    <Input
+                    <ValidatedInput
                       label={t('account.firstName')}
                       name="firstName"
                       required
                     />
                   </div>
                   <div>
-                    <Input
+                    <ValidatedInput
                       label={t('account.lastName')}
                       name="lastName"
                       required
@@ -332,7 +332,7 @@ export default function AccountDetails() {
 
               <div>
                 {isEditing ? (
-                  <Input label={t('account.phoneNumber')} name="phoneNumber" />
+                  <ValidatedInput label={t('account.phoneNumber')} name="phoneNumber" />
                 ) : (
                   <div>
                     <h3 className="text-sm text-gray-500">
