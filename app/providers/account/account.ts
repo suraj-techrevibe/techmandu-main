@@ -3,6 +3,7 @@ import {
   CreateAddressInput,
   LoginMutation,
   LogoutMutation,
+  Query,
   RegisterCustomerAccountMutation,
   RegisterCustomerAccountMutationVariables,
   UpdateAddressInput,
@@ -118,7 +119,6 @@ export async function updateCustomerPassword(
     .then((res) => res.updateCustomerPassword);
 }
 
-
 export async function requestPasswordReset(emailAddress: string) {
   return sdk
     .requestPasswordReset({ emailAddress })
@@ -130,6 +130,20 @@ export async function resetPassword(token: string, password: string) {
     .resetPassword({ token, password })
     .then((res) => res.resetPassword);
 }
+
+// export async function registerSellerAccount = async (
+//   options: QueryOptions,
+//   variables: RegisterSellerAccountMutationVariables
+// ): Promise<
+//   WithHeaders<RegisterSellerAccountMutation['registerSellerAccount']
+//   >
+//  => {
+//   return sdk.regsiterSellerAccount(variables, options).then((res) => ({
+//     ...res.registerSellerAccount,
+//     _headers: res._headers,
+//   }));
+// }
+
 
 gql`
   mutation login($email: String!, $password: String!, $rememberMe: Boolean) {
@@ -290,6 +304,21 @@ gql`
       __typename
       ... on CurrentUser {
         identifier
+      }
+      ... on ErrorResult {
+        errorCode
+        message
+      }
+    }
+  }
+`;
+
+gql`
+ mutation registerSellerAccount($input: RegisterSellerInput!) {
+    registerSellerAccount(input: $input) {
+      __typename
+      ... on Success {
+        success
       }
       ... on ErrorResult {
         errorCode
