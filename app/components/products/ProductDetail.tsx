@@ -222,10 +222,12 @@ const ProductDetail = ({
                                     <button
                                         key={social.name}
                                         onClick={() => handleSocialShare(social.name)}
-                                        className={`w-8 h-8 rounded-full ${social.color} text-white flex items-center justify-center text-xs hover:opacity-80 transition-opacity`}
+                                        className={`w-12 h-12 rounded-2xl ${social.color} text-white flex items-center justify-center shadow-sm hover:shadow-md transform hover:scale-105 transition-all duration-200 border border-white/10`}
                                         title={`Share on ${social.name}`}
                                     >
-                                        {social.icon}
+                                        <span className="w-6 h-6">
+                                            {social.icon}
+                                        </span>
                                     </button>
                                 ))}
                             </div>
