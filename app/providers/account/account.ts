@@ -6,6 +6,8 @@ import {
   Query,
   RegisterCustomerAccountMutation,
   RegisterCustomerAccountMutationVariables,
+  RegisterSellerAccountMutation,
+  RegisterSellerAccountMutationVariables,
   UpdateAddressInput,
   UpdateCustomerInput,
   VerifyCustomerAccountMutation,
@@ -131,19 +133,16 @@ export async function resetPassword(token: string, password: string) {
     .then((res) => res.resetPassword);
 }
 
-// export async function registerSellerAccount = async (
-//   options: QueryOptions,
-//   variables: RegisterSellerAccountMutationVariables
-// ): Promise<
-//   WithHeaders<RegisterSellerAccountMutation['registerSellerAccount']
-//   >
-//  => {
-//   return sdk.regsiterSellerAccount(variables, options).then((res) => ({
-//     ...res.registerSellerAccount,
-//     _headers: res._headers,
-//   }));
-// }
-
+export async function registerSellerAccount(
+  options: QueryOptions,
+  variables: RegisterSellerAccountMutationVariables
+): Promise<WithHeaders<RegisterSellerAccountMutation['createSellerRegistration']>
+> {
+  return sdk.registerSellerAccount(variables, options).then((res) => ({
+    ...res.createSellerRegistration,
+    _headers: res._headers,
+  }));
+}
 
 gql`
   mutation login($email: String!, $password: String!, $rememberMe: Boolean) {
@@ -314,16 +313,19 @@ gql`
 `;
 
 gql`
- mutation registerSellerAccount($input: RegisterSellerInput!) {
-    registerSellerAccount(input: $input) {
-      __typename
-      ... on Success {
-        success
-      }
-      ... on ErrorResult {
-        errorCode
-        message
-      }
+  mutation registerSellerAccount($input: CreateSellerRegistrationInput!) {
+    createSellerRegistration(input: $input) {
+      id
+      panNo
+      businessName
+      businessRegistrationNo
+      address
+      ownerName
+      phone
+      email
+      isVerified
+      createdAt
+      updatedAt
     }
   }
 `;

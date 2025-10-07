@@ -1,44 +1,47 @@
 import { BuildingOfficeIcon } from "@heroicons/react/24/outline"
-import { Link } from "@remix-run/react"
-import { DataFunctionArgs, json } from "@remix-run/server-runtime"
+import { Link, useActionData } from "@remix-run/react"
+import { DataFunctionArgs, json, redirect } from "@remix-run/server-runtime"
 import { withZod } from "@remix-validated-form/with-zod"
 import { UserPlusIcon } from "lucide-react"
 import { ValidatedForm, validationError } from "remix-validated-form"
 import { z } from "zod"
 import { ValidatedInput } from "~/components/Input"
+import { registerSellerAccount } from "~/providers/account/account"
 
-// export async function action({request} : DataFunctionArgs) {
-//     const body = await request.formData();
-//     const result = await validator.validate(body);
-//     if (result.error) {
-//         return validationError(result.error);
-//     }
+export async function action({ request }: DataFunctionArgs) {
+    const body = await request.formData();
+    const result = await validator.validate(body);
+    if (result.error) {
+        return validationError(result.error);
+    }
 
-//     const { bussinessName, bussinessRegistrationNumber, ownerName, address, phoneNumber, email, panNumber } = result.data;
+    const { businessName, businessRegistrationNo, ownerName, address, phone, email, panNo } = result.data;
 
-//     const res = await registerSellerAccount({ bussinessName, bussinessRegistrationNumber, ownerName, address, phoneNumber, email, panNumber }, { request });
+    const res = await registerSellerAccount({ request }, {input : { businessName, businessRegistrationNo, ownerName, address, phone, email, panNo }});
+    
+    if (res.__typename !== "Success") {
+        // Return failure data .
+        return json({ error: "Failed to register as seller" }, { status: 400 });
+    }
 
-//     if (res.__typename !== "Success") {
-//         return json(res, { status: 401 });
-//     }
-
-//     return json(res);
-
-// }
+    return redirect('/seller-registration/success');
+}
 
 const validator = withZod(
     z.object({
-        bussinessName: z.string().min(1, { message: "Business name is required" }),
-        bussinessRegistrationNumber: z.string().min(1, { message: "Business registration number is required" }),
+        businessName: z.string().min(1, { message: "Business name is required" }),
+        businessRegistrationNo: z.string().min(1, { message: "Business registration number is required" }),
         ownerName: z.string().min(1, { message: "Owner name is required" }),
         address: z.string().min(1, { message: "Address is required" }),
-        phoneNumber: z.string().min(1, { message: "Phone number is required" }),
+        phone: z.string().min(1, { message: "Phone number is required" }),
         email: z.string().email({ message: "Invalid email address" }),
-        panNumber: z.string().min(1, { message: "PAN number is required" }),
+        panNo: z.string().min(1, { message: "PAN number is required" }),
     })
 )
 
 const SellerRegistrationForm = () => {
+    const actionData = useActionData<typeof action>();
+
     return (
         <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl mx-auto">
@@ -51,6 +54,27 @@ const SellerRegistrationForm = () => {
                         Become a Seller
                     </h1>
                 </div>
+
+                {/* Error Message Display */}
+                {actionData?.error && (
+                    <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
+                        <div className="flex">
+                            <div className="flex-shrink-0">
+                                <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                                </svg>
+                            </div>
+                            <div className="ml-3">
+                                <h3 className="text-sm font-medium text-red-800">
+                                    Registration Failed
+                                </h3>
+                                <div className="mt-2 text-sm text-red-700">
+                                    {actionData.error}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 {/* Form Card */}
                 <div className="bg-white shadow-lg rounded-lg p-8">
@@ -71,7 +95,7 @@ const SellerRegistrationForm = () => {
                                 <div className="md:col-span-2">
                                     <ValidatedInput
                                         label="Business Name"
-                                        name="bussinessName"
+                                        name="businessName"
                                         required
                                         autoComplete="organization"
                                     />
@@ -79,14 +103,14 @@ const SellerRegistrationForm = () => {
 
                                 <ValidatedInput
                                     label="Business Registration Number"
-                                    name="bussinessRegistrationNumber"
+                                    name="businessRegistrationNo"
                                     required
                                     autoComplete="off"
                                 />
 
                                 <ValidatedInput
                                     label="PAN Number"
-                                    name="panNumber"
+                                    name="panNo"
                                     required
                                     autoComplete="off"
                                 />
@@ -110,7 +134,7 @@ const SellerRegistrationForm = () => {
 
                                 <ValidatedInput
                                     label="Phone Number"
-                                    name="phoneNumber"
+                                    name="phone"
                                     type="tel"
                                     required
                                     autoComplete="tel"
