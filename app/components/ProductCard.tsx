@@ -1,12 +1,15 @@
 import { Link, useOutletContext } from '@remix-run/react';
 import { Loader2Icon } from 'lucide-react';
 import { OutletContext } from '~/types';
+import { Price } from './products/Price';
+import { CurrencyCode } from '~/generated/graphql';
 
 export interface ProductCardProps {
     name: string;
     slug: string;
     img?: string | null;
-    priceWithTax?: any;   // TODO : fix this according to the backend
+    currency?: string | null;
+    priceWithTax?: any;
     productId: string;
     productVariantId: string;
     stock?: string;
@@ -16,6 +19,7 @@ const ProductCard = ({
     name,
     slug,
     img,
+    currency,
     priceWithTax,
     productId,
     productVariantId,
@@ -64,7 +68,15 @@ const ProductCard = ({
 
                     {/* Price */}
                     <div className="text-sm sm:text-base md:text-lg font-bold text-gray-900 mb-3 flex-1">
-                        Rs. {priceWithTax}
+                        <Price
+                            currencyCode={
+                                currency === CurrencyCode.Aud
+                                    ? CurrencyCode.Aud
+                                    : currency === CurrencyCode.Usd
+                                        ? CurrencyCode.Usd
+                                        : CurrencyCode.Npr}
+                            priceWithTax={priceWithTax}
+                        />
                     </div>
 
                     {/* Add to Cart Button */}

@@ -65,17 +65,7 @@ export const shouldRevalidate: ShouldRevalidateFunction = () => true;
 
 export default function ProductSlug() {
   const { product, error, relatedProducts } = useLoaderData<typeof loader>();
-
-  // TODO : Remove this mock data once backend is integrated properly
-  const mockProductData = {
-    discountPercent: 30,
-    images: [
-      product.assets[0].preview,
-      "https://readonlydemo.vendure.io/assets/preview/a1/oscar-ivan-esquivel-arteaga-687447-unsplash__preview.jpg",
-      "https://readonlydemo.vendure.io/assets/preview/71/derick-david-409858-unsplash__preview.jpg?w=800",
-      "https://readonlydemo.vendure.io/assets/preview/a1/oscar-ivan-esquivel-arteaga-687447-unsplash__preview.jpg",
-    ]
-  };
+  const assets = product.assets.map(a => a.preview);
 
   return (
     <div>
@@ -93,9 +83,9 @@ export default function ProductSlug() {
         <section>
           <ProductDetail
             name={product.name}
-            discountPercent={mockProductData.discountPercent}
+            // discountPercent={30} // TODO: get this from product  
             description={product.description}
-            images={mockProductData.images}
+            images={assets}
             variants={product.variants}
             collections={product.collections.map(c => c.name)}
             facetValues={product.facetValues.map(fv => fv.name)}

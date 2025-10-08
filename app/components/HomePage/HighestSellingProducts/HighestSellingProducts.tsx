@@ -16,11 +16,11 @@ const HighestSellingProducts = ({ products }: Props) => {
                 <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-primary2 mb-4 sm:mb-0">
                     Highest Selling Products
                 </h1>
-                <Link 
+                <Link
                     to="/search"
                     className="flex items-center gap-2 text-primary hover:text-primary-dark font-medium text-sm sm:text-base transition-colors group"
                 >
-                    See All Products 
+                    See All Products
                     <ArrowRightCircleIcon className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" />
                 </Link>
             </div>
@@ -33,10 +33,11 @@ const HighestSellingProducts = ({ products }: Props) => {
                         name={product.name}
                         slug={product.slug}
                         img={product.featuredAsset?.preview}
+                        currency={product.variants[0]?.currencyCode}
                         priceWithTax={product.variants[0]?.price}
                         productId={product.id}
                         productVariantId={product.variants[0]?.id || ''}
-                        stock={product.variants[0]?.stockLevel || '0'} 
+                        stock={product.variants[0]?.stockLevel || '0'}
                     />
                 ))}
             </div>
