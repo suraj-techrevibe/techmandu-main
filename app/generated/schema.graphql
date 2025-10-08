@@ -12,7 +12,7 @@ type Address implements Node {
   company: String
   country: Country!
   createdAt: DateTime!
-  customFields: JSON
+  customFields: AddressCustomFields
   defaultBillingAddress: Boolean
   defaultShippingAddress: Boolean
   fullName: String
@@ -23,6 +23,10 @@ type Address implements Node {
   streetLine1: String!
   streetLine2: String
   updatedAt: DateTime!
+}
+
+type AddressCustomFields {
+  vat: String
 }
 
 type Adjustment {
@@ -152,7 +156,7 @@ type Collection implements Node {
   breadcrumbs: [CollectionBreadcrumb!]!
   children: [Collection!]
   createdAt: DateTime!
-  customFields: JSON
+  customFields: CollectionCustomFields
   description: String!
   featuredAsset: Asset
   filters: [ConfigurableOperation!]!
@@ -174,6 +178,10 @@ type CollectionBreadcrumb {
   slug: String!
 }
 
+type CollectionCustomFields {
+  popularityScore: Int
+}
+
 input CollectionFilterParameter {
   _and: [CollectionFilterParameter!]
   _or: [CollectionFilterParameter!]
@@ -183,6 +191,7 @@ input CollectionFilterParameter {
   languageCode: StringOperators
   name: StringOperators
   parentId: IDOperators
+  popularityScore: NumberOperators
   position: NumberOperators
   slug: StringOperators
   updatedAt: DateOperators
@@ -228,6 +237,7 @@ input CollectionSortParameter {
   id: SortOrder
   name: SortOrder
   parentId: SortOrder
+  popularityScore: SortOrder
   position: SortOrder
   slug: SortOrder
   updatedAt: SortOrder
@@ -335,6 +345,10 @@ type CouponCodeLimitError implements ErrorResult {
   message: String!
 }
 
+input CreateAddressCustomFieldsInput {
+  vat: String
+}
+
 """
 Input used to create an Address.
 
@@ -346,7 +360,7 @@ input CreateAddressInput {
   city: String
   company: String
   countryCode: String!
-  customFields: JSON
+  customFields: CreateAddressCustomFieldsInput
   defaultBillingAddress: Boolean
   defaultShippingAddress: Boolean
   fullName: String
@@ -357,13 +371,27 @@ input CreateAddressInput {
   streetLine2: String
 }
 
+input CreateCustomerCustomFieldsInput {
+  bankAccount: CustomerBankAccountStructInput
+}
+
 input CreateCustomerInput {
-  customFields: JSON
+  customFields: CreateCustomerCustomFieldsInput
   emailAddress: String!
   firstName: String!
   lastName: String!
   phoneNumber: String
   title: String
+}
+
+input CreateSellerRegistrationInput {
+  address: String!
+  businessName: String!
+  businessRegistrationNo: String!
+  email: String!
+  ownerName: String!
+  panNo: String!
+  phone: String!
 }
 
 """
@@ -876,7 +904,7 @@ union CustomFieldConfig = BooleanCustomFieldConfig | DateTimeCustomFieldConfig |
 type Customer implements Node {
   addresses: [Address!]
   createdAt: DateTime!
-  customFields: JSON
+  customFields: CustomerCustomFields
   emailAddress: String!
   firstName: String!
   id: ID!
@@ -886,6 +914,22 @@ type Customer implements Node {
   title: String
   updatedAt: DateTime!
   user: User
+}
+
+type CustomerBankAccountStruct {
+  accountNumber: String
+  bankName: String
+  branchName: String
+}
+
+input CustomerBankAccountStructInput {
+  accountNumber: String
+  bankName: String
+  branchName: String
+}
+
+type CustomerCustomFields {
+  bankAccount: CustomerBankAccountStruct
 }
 
 input CustomerFilterParameter {
@@ -1071,6 +1115,10 @@ enum ErrorCode {
 interface ErrorResult {
   errorCode: ErrorCode!
   message: String!
+}
+
+type ExampleType {
+  name: String
 }
 
 type Facet implements Node {
@@ -1460,6 +1508,41 @@ type InvalidCredentialsError implements ErrorResult {
   authenticationError: String!
   errorCode: ErrorCode!
   message: String!
+}
+
+type Invoice {
+  accountingReference: InvoiceAccountingReference
+  createdAt: DateTime
+  downloadUrl: String!
+  id: ID!
+  invoiceNumber: Int!
+  isCreditInvoice: Boolean!
+  orderCode: String!
+  orderId: ID!
+  orderTotals: InvoiceOrderTotals!
+}
+
+type InvoiceAccountingReference {
+  errorMessage: String
+  link: String
+  reference: String
+}
+
+"""
+The order totals that were used to generate the invoice.
+These are used to generate credit invoices.
+"""
+type InvoiceOrderTotals {
+  taxSummaries: [InvoiceTaxSummary!]!
+  total: Money!
+  totalWithTax: Money!
+}
+
+type InvoiceTaxSummary {
+  description: String!
+  taxBase: Money!
+  taxRate: Money!
+  taxTotal: Money!
 }
 
 """
@@ -2022,6 +2105,8 @@ type Mutation {
 
   """Create a new Customer Address"""
   createCustomerAddress(input: CreateAddressInput!): Address!
+  createSeller(input: createSellerUserInput!): createSellerResponse
+  createSellerRegistration(input: CreateSellerRegistrationInput!): SellerRegistration!
   createStripePaymentIntent: String
 
   """Delete an existing Address"""
@@ -2223,12 +2308,13 @@ type Order implements Node {
   couponCodes: [String!]!
   createdAt: DateTime!
   currencyCode: CurrencyCode!
-  customFields: JSON
+  customFields: OrderCustomFields
   customer: Customer
   discounts: [Discount!]!
   fulfillments: [Fulfillment!]
   history(options: HistoryEntryListOptions): HistoryEntryList!
   id: ID!
+  invoices: [Invoice!]!
   lines: [OrderLine!]!
 
   """
@@ -2287,13 +2373,18 @@ type OrderAddress {
   company: String
   country: String
   countryCode: String
-  customFields: JSON
+  customFields: AddressCustomFields
   fullName: String
   phoneNumber: String
   postalCode: String
   province: String
   streetLine1: String
   streetLine2: String
+}
+
+type OrderCustomFields {
+  paymentId: String
+  scanDetails: [OrderScanDetailsStruct!]
 }
 
 input OrderFilterParameter {
@@ -2305,6 +2396,7 @@ input OrderFilterParameter {
   currencyCode: StringOperators
   id: IDOperators
   orderPlacedAt: DateOperators
+  paymentId: StringOperators
   shipping: NumberOperators
   shippingWithTax: NumberOperators
   state: StringOperators
@@ -2457,11 +2549,22 @@ type OrderPaymentStateError implements ErrorResult {
   message: String!
 }
 
+type OrderScanDetailsStruct {
+  serialNumber: String
+  variantName: String
+}
+
+input OrderScanDetailsStructInput {
+  serialNumber: String
+  variantName: String
+}
+
 input OrderSortParameter {
   code: SortOrder
   createdAt: SortOrder
   id: SortOrder
   orderPlacedAt: SortOrder
+  paymentId: SortOrder
   shipping: SortOrder
   shippingWithTax: SortOrder
   state: SortOrder
@@ -2504,6 +2607,152 @@ enum OrderType {
   Aggregate
   Regular
   Seller
+}
+
+type Page implements Node {
+  content: String!
+  createdAt: DateTime!
+  enabled: Boolean!
+  group: PageGroup
+  id: ID!
+  languageCode: LanguageCode
+  metaDescription: String
+  metaKeywords: String
+  metaTitle: String
+  slug: String!
+  title: String!
+  translations: [PageTranslation!]!
+  updatedAt: DateTime!
+}
+
+input PageFilterParameter {
+  _and: [PageFilterParameter!]
+  _or: [PageFilterParameter!]
+  content: StringOperators
+  createdAt: DateOperators
+  enabled: BooleanOperators
+  id: IDOperators
+  languageCode: StringOperators
+  metaDescription: StringOperators
+  metaKeywords: StringOperators
+  metaTitle: StringOperators
+  slug: StringOperators
+  title: StringOperators
+  updatedAt: DateOperators
+}
+
+type PageGroup implements Node {
+  createdAt: DateTime!
+  enabled: Boolean!
+  id: ID!
+  languageCode: LanguageCode
+  name: String!
+  pages(options: PageListOptions): PageList!
+  slug: String!
+  translations: [PageGroupTranslation!]!
+  updatedAt: DateTime!
+}
+
+input PageGroupFilterParameter {
+  _and: [PageGroupFilterParameter!]
+  _or: [PageGroupFilterParameter!]
+  createdAt: DateOperators
+  enabled: BooleanOperators
+  id: IDOperators
+  languageCode: StringOperators
+  name: StringOperators
+  slug: StringOperators
+  updatedAt: DateOperators
+}
+
+type PageGroupList implements PaginatedList {
+  items: [PageGroup!]!
+  totalItems: Int!
+}
+
+input PageGroupListOptions {
+  """Allows the results to be filtered"""
+  filter: PageGroupFilterParameter
+
+  """
+  Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND.
+  """
+  filterOperator: LogicalOperator
+
+  """Skips the first n results, for use in pagination"""
+  skip: Int
+
+  """Specifies which properties to sort the results by"""
+  sort: PageGroupSortParameter
+
+  """Takes n results, for use in pagination"""
+  take: Int
+}
+
+input PageGroupSortParameter {
+  createdAt: SortOrder
+  id: SortOrder
+  name: SortOrder
+  slug: SortOrder
+  updatedAt: SortOrder
+}
+
+type PageGroupTranslation implements Node {
+  createdAt: DateTime!
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  slug: String!
+  updatedAt: DateTime!
+}
+
+type PageList implements PaginatedList {
+  items: [Page!]!
+  totalItems: Int!
+}
+
+input PageListOptions {
+  """Allows the results to be filtered"""
+  filter: PageFilterParameter
+
+  """
+  Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND.
+  """
+  filterOperator: LogicalOperator
+
+  """Skips the first n results, for use in pagination"""
+  skip: Int
+
+  """Specifies which properties to sort the results by"""
+  sort: PageSortParameter
+
+  """Takes n results, for use in pagination"""
+  take: Int
+}
+
+input PageSortParameter {
+  content: SortOrder
+  createdAt: SortOrder
+  id: SortOrder
+  metaDescription: SortOrder
+  metaKeywords: SortOrder
+  metaTitle: SortOrder
+  slug: SortOrder
+  title: SortOrder
+  updatedAt: SortOrder
+}
+
+type PageTranslation implements Node {
+  content: String!
+  createdAt: DateTime!
+  id: ID!
+  languageCode: LanguageCode!
+  metaDescription: String
+  metaKeywords: String
+  metaTitle: String
+  slug: String!
+  title: String!
+  updatedAt: DateTime!
 }
 
 interface PaginatedList {
@@ -2655,6 +2904,9 @@ of the resource has access. If not, then it is the equivalent of using `Permissi
 @docsCategory common
 """
 enum Permission {
+  """Allow this user to enable invoice generation"""
+  AllowInvoicesPermission
+
   """Authenticated means simply that the user is logged in"""
   Authenticated
 
@@ -2663,6 +2915,9 @@ enum Permission {
 
   """Grants permission to create Asset"""
   CreateAsset
+
+  """Grants permission to create Blogs"""
+  CreateBlogs
 
   """Grants permission to create Products, Facets, Assets, Collections"""
   CreateCatalog
@@ -2687,6 +2942,9 @@ enum Permission {
 
   """Grants permission to create Order"""
   CreateOrder
+
+  """Grants permission to create Page"""
+  CreatePage
 
   """Grants permission to create PaymentMethod"""
   CreatePaymentMethod
@@ -2732,6 +2990,9 @@ enum Permission {
   """Grants permission to delete Asset"""
   DeleteAsset
 
+  """Grants permission to delete Blogs"""
+  DeleteBlogs
+
   """Grants permission to delete Products, Facets, Assets, Collections"""
   DeleteCatalog
 
@@ -2755,6 +3016,9 @@ enum Permission {
 
   """Grants permission to delete Order"""
   DeleteOrder
+
+  """Grants permission to delete Page"""
+  DeletePage
 
   """Grants permission to delete PaymentMethod"""
   DeletePaymentMethod
@@ -2794,6 +3058,9 @@ enum Permission {
   """Grants permission to delete Zone"""
   DeleteZone
 
+  """Allows administrator to export orders"""
+  ExportOrders
+
   """Owner means the user owns this entity, e.g. a Customer's own Order"""
   Owner
 
@@ -2805,6 +3072,9 @@ enum Permission {
 
   """Grants permission to read Asset"""
   ReadAsset
+
+  """Grants permission to read Blogs"""
+  ReadBlogs
 
   """Grants permission to read Products, Facets, Assets, Collections"""
   ReadCatalog
@@ -2829,6 +3099,9 @@ enum Permission {
 
   """Grants permission to read Order"""
   ReadOrder
+
+  """Grants permission to read Page"""
+  ReadPage
 
   """Grants permission to read PaymentMethod"""
   ReadPaymentMethod
@@ -2877,6 +3150,9 @@ enum Permission {
   """Grants permission to update Asset"""
   UpdateAsset
 
+  """Grants permission to update Blogs"""
+  UpdateBlogs
+
   """Grants permission to update Products, Facets, Assets, Collections"""
   UpdateCatalog
 
@@ -2903,6 +3179,9 @@ enum Permission {
 
   """Grants permission to update Order"""
   UpdateOrder
+
+  """Grants permission to update Page"""
+  UpdatePage
 
   """Grants permission to update PaymentMethod"""
   UpdatePaymentMethod
@@ -2953,7 +3232,7 @@ type Product implements Node {
   assets: [Asset!]!
   collections: [Collection!]!
   createdAt: DateTime!
-  customFields: JSON
+  customFields: ProductCustomFields
   description: String!
   enabled: Boolean!
   facetValues: [FacetValue!]!
@@ -2973,15 +3252,22 @@ type Product implements Node {
   variants: [ProductVariant!]!
 }
 
+type ProductCustomFields {
+  additionalInfo: String
+  popularityScore: Int
+}
+
 input ProductFilterParameter {
   _and: [ProductFilterParameter!]
   _or: [ProductFilterParameter!]
+  additionalInfo: StringOperators
   createdAt: DateOperators
   description: StringOperators
   enabled: BooleanOperators
   id: IDOperators
   languageCode: StringOperators
   name: StringOperators
+  popularityScore: NumberOperators
   slug: StringOperators
   updatedAt: DateOperators
 }
@@ -3052,10 +3338,12 @@ type ProductOptionTranslation {
 }
 
 input ProductSortParameter {
+  additionalInfo: SortOrder
   createdAt: SortOrder
   description: SortOrder
   id: SortOrder
   name: SortOrder
+  popularityScore: SortOrder
   slug: SortOrder
   updatedAt: SortOrder
 }
@@ -3243,6 +3531,8 @@ type Query {
 
   """An array of supported Countries"""
   availableCountries: [Country!]!
+  blogBySlug(slug: String!): blog!
+  blogs(options: blogListOptions): blogList!
 
   """
   Returns a Collection either by its id or slug. If neither 'id' nor 'slug' is specified, an error will result.
@@ -3290,6 +3580,14 @@ type Query {
   general anonymous access to Order data.
   """
   orderByCode(code: String!): Order
+
+  """
+  Get a Page either by id or slug. If neither id nor slug is specified, an error will result.
+  """
+  page(id: ID, slug: String): Page
+  pageGroup(id: ID, slug: String): PageGroup
+  pageGroups(options: PageGroupListOptions): PageGroupList!
+  pages(options: PageListOptions): PageList!
 
   """
   Get a Product either by id or slug. If neither 'id' nor 'slug' is specified, an error will result.
@@ -3355,7 +3653,12 @@ type RegionTranslation {
 
 union RegisterCustomerAccountResult = MissingPasswordError | NativeAuthStrategyError | PasswordValidationError | Success
 
+input RegisterCustomerCustomFieldsInput {
+  bankAccount: CustomerBankAccountStructInput
+}
+
 input RegisterCustomerInput {
+  customFields: RegisterCustomerCustomFieldsInput
   emailAddress: String!
   firstName: String
   lastName: String
@@ -3407,6 +3710,7 @@ input SearchInput {
   collectionSlug: String
   facetValueFilters: [FacetValueFilterInput!]
   groupByProduct: Boolean
+  inStock: Boolean
   skip: Int
   sort: SearchResultSortParameter
   take: Int
@@ -3418,21 +3722,10 @@ type SearchReindexResponse {
 }
 
 type SearchResponse {
-  cacheIdentifier: SearchResponseCacheIdentifier
   collections: [CollectionResult!]!
   facetValues: [FacetValueResult!]!
   items: [SearchResult!]!
   totalItems: Int!
-}
-
-"""
-This type is here to allow us to easily purge the Stellate cache
-of any search results where the collectionSlug is used. We cannot rely on
-simply purging the SearchResult type, because in the case of an empty 'items'
-array, Stellate cannot know that that particular query now needs to be purged.
-"""
-type SearchResponseCacheIdentifier {
-  collectionSlug: String
 }
 
 type SearchResult {
@@ -3442,6 +3735,7 @@ type SearchResult {
   description: String!
   facetIds: [ID!]!
   facetValueIds: [ID!]!
+  inStock: Boolean!
   price: SearchResultPrice!
   priceWithTax: SearchResultPrice!
   productAsset: SearchResultAsset
@@ -3480,6 +3774,20 @@ type Seller implements Node {
   customFields: JSON
   id: ID!
   name: String!
+  updatedAt: DateTime!
+}
+
+type SellerRegistration implements Node {
+  address: String!
+  businessName: String!
+  businessRegistrationNo: String!
+  createdAt: DateTime!
+  email: String!
+  id: ID!
+  isVerified: Boolean!
+  ownerName: String!
+  panNo: String!
+  phone: String!
   updatedAt: DateTime!
 }
 
@@ -3714,6 +4022,10 @@ type TextStructFieldConfig implements StructField {
 
 union TransitionOrderToStateResult = Order | OrderStateTransitionError
 
+input UpdateAddressCustomFieldsInput {
+  vat: String
+}
+
 """
 Input used to update an Address.
 
@@ -3725,7 +4037,7 @@ input UpdateAddressInput {
   city: String
   company: String
   countryCode: String
-  customFields: JSON
+  customFields: UpdateAddressCustomFieldsInput
   defaultBillingAddress: Boolean
   defaultShippingAddress: Boolean
   fullName: String
@@ -3737,10 +4049,14 @@ input UpdateAddressInput {
   streetLine2: String
 }
 
+input UpdateCustomerCustomFieldsInput {
+  bankAccount: CustomerBankAccountStructInput
+}
+
 union UpdateCustomerEmailAddressResult = IdentifierChangeTokenExpiredError | IdentifierChangeTokenInvalidError | NativeAuthStrategyError | Success
 
 input UpdateCustomerInput {
-  customFields: JSON
+  customFields: UpdateCustomerCustomFieldsInput
   firstName: String
   lastName: String
   phoneNumber: String
@@ -3749,8 +4065,13 @@ input UpdateCustomerInput {
 
 union UpdateCustomerPasswordResult = InvalidCredentialsError | NativeAuthStrategyError | PasswordValidationError | Success
 
+input UpdateOrderCustomFieldsInput {
+  paymentId: String
+  scanDetails: [OrderScanDetailsStructInput!]
+}
+
 input UpdateOrderInput {
-  customFields: JSON
+  customFields: UpdateOrderCustomFieldsInput
 }
 
 union UpdateOrderItemsResult = InsufficientStockError | NegativeQuantityError | Order | OrderInterceptorError | OrderLimitError | OrderModificationError
@@ -3797,4 +4118,76 @@ type Zone implements Node {
   members: [Region!]!
   name: String!
   updatedAt: DateTime!
+}
+
+type blog implements Node {
+  content: String!
+  createdAt: DateTime!
+  id: ID!
+  metaDescription: String
+  metaTags: String
+  metaTitle: String
+  name: String!
+  slug: String!
+  updatedAt: DateTime!
+}
+
+input blogFilterParameter {
+  _and: [blogFilterParameter!]
+  _or: [blogFilterParameter!]
+  content: StringOperators
+  createdAt: DateOperators
+  id: IDOperators
+  metaDescription: StringOperators
+  metaTags: StringOperators
+  metaTitle: StringOperators
+  name: StringOperators
+  slug: StringOperators
+  updatedAt: DateOperators
+}
+
+type blogList implements PaginatedList {
+  items: [blog!]!
+  totalItems: Int!
+}
+
+input blogListOptions {
+  """Allows the results to be filtered"""
+  filter: blogFilterParameter
+
+  """
+  Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND.
+  """
+  filterOperator: LogicalOperator
+
+  """Skips the first n results, for use in pagination"""
+  skip: Int
+
+  """Specifies which properties to sort the results by"""
+  sort: blogSortParameter
+
+  """Takes n results, for use in pagination"""
+  take: Int
+}
+
+input blogSortParameter {
+  content: SortOrder
+  createdAt: SortOrder
+  id: SortOrder
+  metaDescription: SortOrder
+  metaTags: SortOrder
+  metaTitle: SortOrder
+  name: SortOrder
+  slug: SortOrder
+  updatedAt: SortOrder
+}
+
+type createSellerResponse {
+  message: String!
+  status: Boolean!
+}
+
+input createSellerUserInput {
+  password: String!
+  registrationId: String!
 }

@@ -3,8 +3,11 @@ import {
   CreateAddressInput,
   LoginMutation,
   LogoutMutation,
+  Query,
   RegisterCustomerAccountMutation,
   RegisterCustomerAccountMutationVariables,
+  RegisterSellerAccountMutation,
+  RegisterSellerAccountMutationVariables,
   UpdateAddressInput,
   UpdateCustomerInput,
   VerifyCustomerAccountMutation,
@@ -118,7 +121,6 @@ export async function updateCustomerPassword(
     .then((res) => res.updateCustomerPassword);
 }
 
-
 export async function requestPasswordReset(emailAddress: string) {
   return sdk
     .requestPasswordReset({ emailAddress })
@@ -129,6 +131,17 @@ export async function resetPassword(token: string, password: string) {
   return sdk
     .resetPassword({ token, password })
     .then((res) => res.resetPassword);
+}
+
+export async function registerSellerAccount(
+  options: QueryOptions,
+  variables: RegisterSellerAccountMutationVariables
+): Promise<WithHeaders<RegisterSellerAccountMutation['createSellerRegistration']>
+> {
+  return sdk.registerSellerAccount(variables, options).then((res) => ({
+    ...res.createSellerRegistration,
+    _headers: res._headers,
+  }));
 }
 
 gql`
@@ -295,6 +308,25 @@ gql`
         errorCode
         message
       }
+    }
+  }
+`;
+
+gql`
+  mutation registerSellerAccount($input: CreateSellerRegistrationInput!) {
+    createSellerRegistration(input: $input) {
+      __typename
+      id
+      panNo
+      businessName
+      businessRegistrationNo
+      address
+      ownerName
+      phone
+      email
+      isVerified
+      createdAt
+      updatedAt
     }
   }
 `;
