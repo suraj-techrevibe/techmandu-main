@@ -1,7 +1,7 @@
 export const APP_META_TITLE = 'TechMandu';
 export const APP_META_DESCRIPTION =
   'The best place to buy tech products online in Nepal';
-export const DEMO_API_URL = 'https://readonlydemo.vendure.io/shop-api';
+export const DEMO_API_URL = 'https://techmandu-admin.hyperce.io/shop-api';
 export let API_URL =
   typeof process !== 'undefined'
     ? process.env.VENDURE_API_URL ?? DEMO_API_URL

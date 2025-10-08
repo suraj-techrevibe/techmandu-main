@@ -7,6 +7,8 @@ import { FetcherWithComponents, useOutletContext } from '@remix-run/react';
 import { CartLoaderData } from '~/routes/api.active-order';
 import { QuantityAdjuster } from '../cart/QuantityAdjuster';
 import { Button } from '../Button';
+import { Price } from './Price';
+import { CurrencyCode } from '~/generated/graphql';
 
 interface Variant {
     id: string;
@@ -19,7 +21,7 @@ interface Variant {
 
 interface ProductDetailProps {
     name: string;
-    discountPercent: number;
+    discountPercent?: number;
     description: string;
     images: string[];
     variants: Variant[];
@@ -43,12 +45,10 @@ const ProductDetail = ({
     const selectedVariant = variants.find(v => v.id === selectedVariantId) || variants[0];
 
     // Calculate prices based on selected variant
+    const currencyCode = selectedVariant?.currencyCode;
     const originalPrice = selectedVariant?.priceWithTax || 58.46;
-    const discountedPrice = originalPrice * (1 - discountPercent / 100);
-
-    // TODO : Replace this mock data with real data once backend is implemented
-    const rating = 4;
-    const reviewCount = 23;
+    let discountedPrice = originalPrice
+    if (discountPercent) discountedPrice = originalPrice * (1 - discountPercent / 100);
 
     // Get current page URL for sharing
     const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
@@ -151,7 +151,7 @@ const ProductDetail = ({
                 {/* Right Side - Product Info */}
                 <div className="space-y-6">
                     {/* Discount Badge */}
-                    {discountPercent > 0 && (
+                    {discountPercent && discountPercent > 0 && (
                         <div className="inline-block bg-red-100 text-red-600 px-3 py-1 rounded-full text-sm font-medium">
                             {discountPercent}% OFF
                         </div>
@@ -160,9 +160,18 @@ const ProductDetail = ({
                     {/* Price */}
                     <div className="flex items-center gap-3">
                         <span className="text-3xl font-bold text-gray-900">
-                            ${discountedPrice.toFixed(2)}
+                            {/* {currencyCode} {discountedPrice.toFixed(2)} */}
+                            <Price
+                                currencyCode={
+                                    currencyCode === CurrencyCode.Aud
+                                        ? CurrencyCode.Aud
+                                        : currencyCode === CurrencyCode.Usd
+                                            ? CurrencyCode.Usd
+                                            : CurrencyCode.Npr}
+                                priceWithTax={discountedPrice}
+                            />
                         </span>
-                        {discountPercent > 0 && (
+                        {discountPercent && discountPercent > 0 && (
                             <>
                                 <span className="text-lg text-gray-500 line-through">
                                     ${originalPrice.toFixed(2)}
@@ -174,27 +183,16 @@ const ProductDetail = ({
                         )}
                     </div>
 
-                    {/* Rating */}
-                    <div className="flex items-center gap-2">
-                        <div className="flex">
-                            {[...Array(5)].map((_, i) => (
-                                i < rating ? (
-                                    <StarIcon key={i} className="w-5 h-5 text-yellow-400" />
-                                ) : (
-                                    <StarOutlineIcon key={i} className="w-5 h-5 text-gray-300" />
-                                )
-                            ))}
-                        </div>
-                        <span className="text-sm text-gray-600">
-                            {reviewCount} Customer Review{reviewCount !== 1 ? 's' : ''}
-                        </span>
-                    </div>
-
                     {/* Product Name */}
                     <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">{name}</h1>
 
                     {/* Description */}
-                    <p className="text-gray-600 leading-relaxed">{description}</p>
+                    <div
+                        className="text-gray-600 leading-relaxed"
+                        dangerouslySetInnerHTML={{
+                            __html: description,
+                        }}
+                    />
 
                     {/* Stock Status */}
                     <div className="text-sm">
