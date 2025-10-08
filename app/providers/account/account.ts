@@ -315,6 +315,7 @@ gql`
 gql`
   mutation registerSellerAccount($input: CreateSellerRegistrationInput!) {
     createSellerRegistration(input: $input) {
+      __typename
       id
       panNo
       businessName

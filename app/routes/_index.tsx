@@ -54,7 +54,7 @@ export default function Index() {
       </section>
 
       <section>
-        <CustomizationComponent />
+        <CustomizationComponent products={ourProducts} />
       </section>
 
       <section>

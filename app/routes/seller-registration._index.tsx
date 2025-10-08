@@ -17,14 +17,18 @@ export async function action({ request }: DataFunctionArgs) {
 
     const { businessName, businessRegistrationNo, ownerName, address, phone, email, panNo } = result.data;
 
-    const res = await registerSellerAccount({ request }, {input : { businessName, businessRegistrationNo, ownerName, address, phone, email, panNo }});
-    
-    if (res.__typename !== "Success") {
-        // Return failure data .
+    try {
+        const res = await registerSellerAccount({ request }, { input: { businessName, businessRegistrationNo, ownerName, address, phone, email, panNo } });
+        if (res.__typename === "SellerRegistration") {
+            return redirect('/seller-registration/success');
+        }
+        else {
+            throw new Error("Registration failed");
+        }
+    } catch (error) {
         return json({ error: "Failed to register as seller" }, { status: 400 });
     }
 
-    return redirect('/seller-registration/success');
 }
 
 const validator = withZod(

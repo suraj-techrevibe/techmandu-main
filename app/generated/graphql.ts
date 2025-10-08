@@ -4069,7 +4069,7 @@ export type RegisterSellerAccountMutationVariables = Exact<{
 }>;
 
 
-export type RegisterSellerAccountMutation = { __typename?: 'Mutation', createSellerRegistration: { __typename?: 'SellerRegistration', id: string, panNo: string, businessName: string, businessRegistrationNo: string, address: string, ownerName: string, phone: string, email: string, isVerified: boolean, createdAt: any, updatedAt: any } };
+export type RegisterSellerAccountMutation = { __typename?: 'Mutation', createSellerRegistration: { __typename: 'SellerRegistration', id: string, panNo: string, businessName: string, businessRegistrationNo: string, address: string, ownerName: string, phone: string, email: string, isVerified: boolean, createdAt: any, updatedAt: any } };
 
 export type ActiveChannelQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -4539,6 +4539,7 @@ export const ResetPasswordDocument = gql`
 export const RegisterSellerAccountDocument = gql`
     mutation registerSellerAccount($input: CreateSellerRegistrationInput!) {
   createSellerRegistration(input: $input) {
+    __typename
     id
     panNo
     businessName
