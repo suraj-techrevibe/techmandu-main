@@ -50,11 +50,6 @@ const ProductDetail = ({
     let discountedPrice = originalPrice
     if (discountPercent) discountedPrice = originalPrice * (1 - discountPercent / 100);
 
-
-    // TODO : Replace this mock data with real data once backend is implemented
-    const rating = 4;
-    const reviewCount = 23;
-
     // Get current page URL for sharing
     const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
     const shareText = `Check out this amazing product: ${name}`;
@@ -186,22 +181,6 @@ const ProductDetail = ({
                                 </span>
                             </>
                         )}
-                    </div>
-
-                    {/* Rating */}
-                    <div className="flex items-center gap-2">
-                        <div className="flex">
-                            {[...Array(5)].map((_, i) => (
-                                i < rating ? (
-                                    <StarIcon key={i} className="w-5 h-5 text-yellow-400" />
-                                ) : (
-                                    <StarOutlineIcon key={i} className="w-5 h-5 text-gray-300" />
-                                )
-                            ))}
-                        </div>
-                        <span className="text-sm text-gray-600">
-                            {reviewCount} Customer Review{reviewCount !== 1 ? 's' : ''}
-                        </span>
                     </div>
 
                     {/* Product Name */}

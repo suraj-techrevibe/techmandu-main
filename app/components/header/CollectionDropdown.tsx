@@ -15,7 +15,6 @@ export function CollectionDropdown({ collections }: Props) {
       </div>
       <div
         className="mr-1 text-sm font-medium text-white"
-        onClick={() => navigate('/collections')}
       >
         Categories
       </div>
