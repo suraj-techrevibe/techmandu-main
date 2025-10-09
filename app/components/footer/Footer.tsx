@@ -22,7 +22,6 @@ export default function Footer({
 }: {
   collections: RootLoaderData['collections'];
 }) {
-  console.log(collections);
   const { t } = useTranslation();
 
   return (

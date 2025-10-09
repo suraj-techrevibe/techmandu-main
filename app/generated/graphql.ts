@@ -4260,6 +4260,13 @@ export type Test_HighestSellingProductsInfoQueryVariables = Exact<{
 
 export type Test_HighestSellingProductsInfoQuery = { __typename?: 'Query', products: { __typename?: 'ProductList', totalItems: number, items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, variants: Array<{ __typename?: 'ProductVariant', id: string, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> } };
 
+export type CustomProductQueryVariables = Exact<{
+  options?: InputMaybe<ProductListOptions>;
+}>;
+
+
+export type CustomProductQuery = { __typename?: 'Query', products: { __typename?: 'ProductList', items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, description: string, assets: Array<{ __typename?: 'Asset', source: string, preview: string }>, customFields?: { __typename?: 'ProductCustomFields', additionalInfo?: string | null } | null }> } };
+
 export const OrderDetailFragmentDoc = gql`
     fragment OrderDetail on Order {
   __typename
@@ -4959,6 +4966,25 @@ export const Test_HighestSellingProductsInfoDocument = gql`
   }
 }
     `;
+export const CustomProductDocument = gql`
+    query CustomProduct($options: ProductListOptions) {
+  products(options: $options) {
+    items {
+      id
+      name
+      slug
+      description
+      assets {
+        source
+        preview
+      }
+      customFields {
+        additionalInfo
+      }
+    }
+  }
+}
+    `;
 export type Requester<C = {}, E = unknown> = <R, V>(doc: DocumentNode, vars?: V, options?: C) => Promise<R> | AsyncIterable<R>
 export function getSdk<C, E>(requester: Requester<C, E>) {
   return {
@@ -5090,6 +5116,9 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     Test_HighestSellingProductsInfo(variables?: Test_HighestSellingProductsInfoQueryVariables, options?: C): Promise<Test_HighestSellingProductsInfoQuery> {
       return requester<Test_HighestSellingProductsInfoQuery, Test_HighestSellingProductsInfoQueryVariables>(Test_HighestSellingProductsInfoDocument, variables, options) as Promise<Test_HighestSellingProductsInfoQuery>;
+    },
+    CustomProduct(variables?: CustomProductQueryVariables, options?: C): Promise<CustomProductQuery> {
+      return requester<CustomProductQuery, CustomProductQueryVariables>(CustomProductDocument, variables, options) as Promise<CustomProductQuery>;
     }
   };
 }

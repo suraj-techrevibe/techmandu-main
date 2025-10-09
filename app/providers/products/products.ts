@@ -24,6 +24,13 @@ export function getHighestSellingProducts(
   return sdk.Test_HighestSellingProductsInfo({ options: productOptions }, options);
 }
 
+export function getCustomProducts(
+  productOptions: ProductListOptions,
+  options: QueryOptions
+) {
+  return sdk.CustomProduct({ options: productOptions }, options);
+}
+
 export const detailedProductFragment = gql`
   fragment DetailedProduct on Product {
     id
@@ -167,6 +174,25 @@ query Test_HighestSellingProductsInfo($options: ProductListOptions) {
   }
 }`
 
+gql`
+query CustomProduct($options : ProductListOptions) {
+  products(options: $options) { 
+    items{
+      id
+      name
+      slug
+      description
+      assets {
+        source
+        preview
+      }
+      customFields{
+        additionalInfo
+      }
+    }
+  }
+}
+`
 
 //TODO : Once backend is implemented we should get HighestSellingProducts from there using this query
 // gql`
