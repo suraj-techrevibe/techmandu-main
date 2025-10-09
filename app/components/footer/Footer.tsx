@@ -22,11 +22,12 @@ export default function Footer({
 }: {
   collections: RootLoaderData['collections'];
 }) {
+  console.log(collections);
   const { t } = useTranslation();
 
   return (
     <footer
-      className="mt-24 border-t bg-gray-50"
+      className="mt-24 border-t bg-gray-50 border-2 border-red-700"
       aria-labelledby="footer-heading"
     >
       <h2 id="footer-heading" className="sr-only">
@@ -40,7 +41,7 @@ export default function Footer({
                 <h3 className="text-sm font-semibold text-gray-500 tracking-wider uppercase">
                   {t('footer.shop')}
                 </h3>
-                <ul role="list" className="mt-4 space-y-4">
+                <ul role="list" className="mt-4 space-y-4 border-2 border-red-700">
                   {collections.map((collection) => (
                     <li key={collection.id}>
                       <Link
