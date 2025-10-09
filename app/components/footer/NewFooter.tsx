@@ -79,7 +79,7 @@ const NewFooter = ({ collections, staticPages }: FooterProps) => {
                             {companyLinks.map((link) => (
                                 <li key={link.name}>
                                     <Link
-                                        to={link.href}
+                                        to={`static/${link.href}`}
                                         className="text-gray-600 hover:text-gray-900 text-sm transition-colors"
                                     >
                                         {link.name}

@@ -4220,6 +4220,13 @@ export type GetStaticPagesQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetStaticPagesQuery = { __typename?: 'Query', pages: { __typename?: 'PageList', items: Array<{ __typename?: 'Page', id: string, title: string, slug: string }> } };
 
+export type GetStaticPageQueryVariables = Exact<{
+  slug: Scalars['String'];
+}>;
+
+
+export type GetStaticPageQuery = { __typename?: 'Query', page?: { __typename?: 'Page', id: string, title: string, content: string, slug: string } | null };
+
 export type DetailedProductFragment = { __typename?: 'Product', id: string, name: string, description: string, collections: Array<{ __typename?: 'Collection', id: string, slug: string, name: string, breadcrumbs: Array<{ __typename?: 'CollectionBreadcrumb', id: string, name: string, slug: string }> }>, facetValues: Array<{ __typename?: 'FacetValue', id: string, code: string, name: string, facet: { __typename?: 'Facet', id: string, code: string, name: string } }>, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, assets: Array<{ __typename?: 'Asset', id: string, preview: string }>, variants: Array<{ __typename?: 'ProductVariant', id: string, name: string, priceWithTax: number, currencyCode: CurrencyCode, sku: string, stockLevel: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null }> };
 
 export type ProductQueryVariables = Exact<{
@@ -4874,6 +4881,16 @@ export const GetStaticPagesDocument = gql`
   }
 }
     `;
+export const GetStaticPageDocument = gql`
+    query getStaticPage($slug: String!) {
+  page(slug: $slug) {
+    id
+    title
+    content
+    slug
+  }
+}
+    `;
 export const ProductDocument = gql`
     query product($slug: String, $id: ID) {
   product(slug: $slug, id: $id) {
@@ -5058,6 +5075,9 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     getStaticPages(variables?: GetStaticPagesQueryVariables, options?: C): Promise<GetStaticPagesQuery> {
       return requester<GetStaticPagesQuery, GetStaticPagesQueryVariables>(GetStaticPagesDocument, variables, options) as Promise<GetStaticPagesQuery>;
+    },
+    getStaticPage(variables: GetStaticPageQueryVariables, options?: C): Promise<GetStaticPageQuery> {
+      return requester<GetStaticPageQuery, GetStaticPageQueryVariables>(GetStaticPageDocument, variables, options) as Promise<GetStaticPageQuery>;
     },
     product(variables?: ProductQueryVariables, options?: C): Promise<ProductQuery> {
       return requester<ProductQuery, ProductQueryVariables>(ProductDocument, variables, options) as Promise<ProductQuery>;
