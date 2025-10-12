@@ -29,11 +29,11 @@ export async function loader({ params, request }: DataFunctionArgs) {
   // const { product } = await getProductBySlug(params.slug!, { request });
   const productPromise = getProductBySlug(params.slug!, { request });
 
-  const relatedProductsPromise = getHighestSellingProducts({ take: 6 }, { request });
+  // const relatedProductsPromise = getHighestSellingProducts({ take: 6 }, { request });
 
-  const [product, relatedProducts] = await Promise.all([
+  const [product] = await Promise.all([
     productPromise,
-    relatedProductsPromise
+    // relatedProductsPromise
   ])
 
   if (!product) {
@@ -51,7 +51,7 @@ export async function loader({ params, request }: DataFunctionArgs) {
     {
       product: product.product!,
       error,
-      relatedProducts: relatedProducts.products
+      // relatedProducts: relatedProducts.products
     },
     {
       headers: {
@@ -64,8 +64,18 @@ export async function loader({ params, request }: DataFunctionArgs) {
 export const shouldRevalidate: ShouldRevalidateFunction = () => true;
 
 export default function ProductSlug() {
-  const { product, error, relatedProducts } = useLoaderData<typeof loader>();
+  const { product, error } = useLoaderData<typeof loader>();
   const assets = product.assets.map(a => a.preview);
+
+  console.log(product);
+  // const relatedProducts = [];
+  // if (product.collections.length) {
+  //   for (const collection of product.collections) {
+  //     for (const item of collection.productVariants.items) {
+  //       if (item.product.id !== product.id) relatedProducts.push(item.product);
+  //     }
+  //   }
+  // }
 
   return (
     <div>

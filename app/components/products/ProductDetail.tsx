@@ -325,14 +325,18 @@ const ProductDetail = ({
 
                     {/* Product Details */}
                     <div className="space-y-3 pt-4">
-                        <div>
-                            <span className="font-medium text-gray-700">Category: </span>
-                            <span className="text-gray-600">{collections.join(', ')}</span>
-                        </div>
-                        <div>
-                            <span className="font-medium text-gray-700">Tags: </span>
-                            <span className="text-gray-600">{facetValues.join(', ')}</span>
-                        </div>
+                        {
+                            collections.length > 0 &&
+                            <div>
+                                <span className="font-medium text-gray-700">Category: </span>
+                                <span className="text-gray-600">{collections.join(', ')}</span>
+                            </div>
+                        }
+                        {facetValues.length > 0 &&
+                            <div>
+                                <span className="font-medium text-gray-700">Tags: </span>
+                                <span className="text-gray-600">{facetValues.join(', ')}</span>
+                            </div>}
                     </div>
                 </div>
             </div>
