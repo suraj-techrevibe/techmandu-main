@@ -1,9 +1,9 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { StarIcon } from '@heroicons/react/24/solid'
 import { ArrowPathIcon, StarIcon as StarOutlineIcon } from '@heroicons/react/24/outline'
 import { MinusIcon, PlusIcon, CheckIcon } from '@heroicons/react/24/outline'
 import { Facebook, Instagram, Linkedin } from 'lucide-react';
-import { FetcherWithComponents, useOutletContext } from '@remix-run/react';
+import { FetcherWithComponents, useNavigate, useOutletContext } from '@remix-run/react';
 import { CartLoaderData } from '~/routes/api.active-order';
 import { QuantityAdjuster } from '../cart/QuantityAdjuster';
 import { Button } from '../Button';
@@ -40,7 +40,8 @@ const ProductDetail = ({
 }: ProductDetailProps) => {
     const [selectedImage, setSelectedImage] = useState(0);
     const [selectedVariantId, setSelectedVariantId] = useState(variants[0]?.id || '');
-
+    const [shouldRedirect, setShouldRedirect] = useState(false);
+    const navigate = useNavigate();
     // Get selected variant
     const selectedVariant = variants.find(v => v.id === selectedVariantId) || variants[0];
 
@@ -78,7 +79,7 @@ const ProductDetail = ({
     };
 
     const { activeOrderFetcher } = useOutletContext<{
-        activeOrderFetcher: FetcherWithComponents<CartLoaderData>;
+        activeOrderFetcher: FetcherWithComponents<CartLoaderData & { shouldRedirect: boolean }>;
     }>();
     const { activeOrder } = activeOrderFetcher.data ?? {};
 
@@ -108,6 +109,11 @@ const ProductDetail = ({
         );
     };
 
+    useEffect(() => {
+        if (activeOrderFetcher.data?.shouldRedirect) {
+            window.location.href = '/checkout';
+        }
+    }, [activeOrderFetcher.data]);
 
     const socialIcons = [
         { name: 'Facebook', icon: <Facebook />, color: 'bg-blue-600' },
@@ -312,16 +318,14 @@ const ProductDetail = ({
                                 'Add to Cart'
                             )}
                         </Button>
+                        <Button type='button' className={`w-full py-4 px-6 text-base font-semibold rounded-lg transition-all duration-200 shadow-sm ${activeOrderFetcher.state !== 'idle' || selectedVariant?.stockLevel === 'OUT_OF_STOCK'
+                            ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                            : 'bg-primary hover:bg-primary-dark text-white shadow-md hover:shadow-lg'
+                            }`}
+                            onClick={() => handleAddToCartAndCheckout(selectedVariantId)}>
+                            Order Now
+                        </Button>
                     </activeOrderFetcher.Form>
-
-                    <Button className={`w-full py-4 px-6 text-base font-semibold rounded-lg transition-all duration-200 shadow-sm ${activeOrderFetcher.state !== 'idle' || selectedVariant?.stockLevel === 'OUT_OF_STOCK'
-                        ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                        : 'bg-primary hover:bg-primary-dark text-white shadow-md hover:shadow-lg'
-                        }`}
-                        onClick={() => handleAddToCartAndCheckout(selectedVariantId)}>
-                        Order Now
-                    </Button>
-
 
                     {/* Product Details */}
                     <div className="space-y-3 pt-4">
