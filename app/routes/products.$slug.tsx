@@ -31,7 +31,7 @@ export async function loader({ params, request }: DataFunctionArgs) {
 
   // const relatedProductsPromise = getHighestSellingProducts({ take: 6 }, { request });
 
-  const [product] = await Promise.all([
+  const [{product}] = await Promise.all([
     productPromise,
     // relatedProductsPromise
   ])
@@ -49,7 +49,7 @@ export async function loader({ params, request }: DataFunctionArgs) {
   const error = session.get('activeOrderError');
   return json(
     {
-      product: product.product!,
+      product: product!,
       error,
       // relatedProducts: relatedProducts.products
     },
@@ -67,16 +67,15 @@ export default function ProductSlug() {
   const { product, error } = useLoaderData<typeof loader>();
   const assets = product.assets.map(a => a.preview);
 
-  console.log(product);
-  // const relatedProducts = [];
-  // if (product.collections.length) {
-  //   for (const collection of product.collections) {
-  //     for (const item of collection.productVariants.items) {
-  //       if (item.product.id !== product.id) relatedProducts.push(item.product);
-  //     }
-  //   }
-  // }
-
+  const relatedProducts = [];
+  if (product.collections.length) {
+    for (const collection of product.collections) {
+      for (const item of collection.productVariants.items) {
+        if (item.product.id !== product.id) relatedProducts.push(item.product);
+      }
+    }
+  }
+  console.log(relatedProducts);
   return (
     <div>
       <div className="max-w-6xl mx-auto px-4">
@@ -107,7 +106,7 @@ export default function ProductSlug() {
         </section>
 
         <section>
-          {relatedProducts.items.length > 0 && <RelatedProducts products={relatedProducts} />}
+          {relatedProducts.length > 0 && <RelatedProducts products={relatedProducts} />}
         </section>
 
       </div>

@@ -97,6 +97,7 @@ gql`
                             id
                             priceWithTax
                             currencyCode
+                            stockLevel
                         }
                         featuredAsset{
                             id
