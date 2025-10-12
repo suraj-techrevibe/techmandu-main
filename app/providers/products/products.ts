@@ -83,6 +83,30 @@ gql`
   query product($slug: String, $id: ID) {
     product(slug: $slug, id: $id) {
       ...DetailedProduct
+      collections {
+        id
+        slug
+         productVariants {
+                items{
+                    product{
+                        id
+                        slug
+                        name
+                        description
+                        variants {
+                            id
+                            priceWithTax
+                            currencyCode
+                            stockLevel
+                        }
+                        featuredAsset{
+                            id
+                            preview
+                        }
+                    }
+                }
+            }
+      }
     }
   }
 `;
