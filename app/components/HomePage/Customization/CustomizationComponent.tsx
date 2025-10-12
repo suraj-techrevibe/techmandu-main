@@ -1,14 +1,14 @@
 import { Link } from '@remix-run/react';
 import React from 'react'
 import customDesktop from '~/assets/images/customDesktop.png';
-import { Test_HighestSellingProductsInfoQuery } from '~/generated/graphql';
+import { CustomProductQuery } from '~/generated/graphql';
 
 interface Props {
-  products: Test_HighestSellingProductsInfoQuery['products']
+  products: CustomProductQuery['products']
 }
 
 const CustomizationComponent = ({ products }: Props) => {
-  const customProducts = products.items.slice(0, 2);
+  console.log(products);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16">
@@ -19,7 +19,7 @@ const CustomizationComponent = ({ products }: Props) => {
 
       {/* Products Grid */}
       <div className="space-y-12 lg:space-y-16">
-        {customProducts.map((product, index) => (
+        {products.items.map((product, index) => (
           <div
             key={product.id}
             className={`flex flex-col gap-8 lg:gap-12 ${index % 2 === 0
@@ -31,7 +31,7 @@ const CustomizationComponent = ({ products }: Props) => {
             <div className="w-full lg:w-1/2 flex justify-center">
               <div className="rounded-lg p-6 sm:p-8 lg:p-12 w-full max-w-md lg:max-w-lg">
                 <img
-                  src={product.featuredAsset?.preview || customDesktop}
+                  src={product.assets[0]?.preview || customDesktop}
                   alt={product.name}
                   className="w-full h-auto object-contain"
                 />
@@ -39,45 +39,18 @@ const CustomizationComponent = ({ products }: Props) => {
             </div>
 
             {/* Product Details */}
-            <div className="w-full lg:w-1/2 flex flex-col justify-center">
-              <div className="text-gray-400 text-sm sm:text-base mb-2 font-medium">
-                Custom Desktop
+            <div className="w-full lg:w-1/2 gap-4 flex flex-col justify-center">
+              <div>
+                <span className="text-primary2 text-sm font-medium uppercase tracking-wide">Custom Product</span>
+                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 mt-2 leading-tight">
+                  {product.name}
+                </h2>
               </div>
-              <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-6">
-                {product.name}
-              </h2>
 
-              {/* Product Info List */}
-              <ul className="space-y-3 mb-8">
-                <li className="flex items-start">
-                  <span className="w-2 h-2 bg-gray-400 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                  <span className="text-gray-700 text-sm sm:text-base leading-relaxed">
-                    Product ID: {product.id}
-                  </span>
-                </li>
-                <li className="flex items-start">
-                  <span className="w-2 h-2 bg-gray-400 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                  <span className="text-gray-700 text-sm sm:text-base leading-relaxed">
-                    Available Variants: {product.variants.length}
-                  </span>
-                </li>
-                {product.variants.slice(0, 3).map((variant, variantIndex) => (
-                  <li key={variant.id} className="flex items-start">
-                    <span className="w-2 h-2 bg-gray-400 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                    <span className="text-gray-700 text-sm sm:text-base leading-relaxed">
-                      Price: {variant.currencyCode} {(variant.price / 100).toFixed(2)} - Stock: {variant.stockLevel}
-                    </span>
-                  </li>
-                ))}
-                {product.variants.length > 3 && (
-                  <li className="flex items-start">
-                    <span className="w-2 h-2 bg-gray-400 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                    <span className="text-gray-700 text-sm sm:text-base leading-relaxed">
-                      +{product.variants.length - 3} more variants available
-                    </span>
-                  </li>
-                )}
-              </ul>
+              <div
+                className="text-gray-600 leading-relaxed prose prose-gray max-w-none"
+                dangerouslySetInnerHTML={{ __html: product.description || '' }}
+              />
 
               {/* View Product Button */}
               <Link

@@ -31,6 +31,8 @@ import { useActiveOrder } from '~/utils/use-active-order';
 import { useChangeLanguage } from 'remix-i18next';
 import { useTranslation } from 'react-i18next';
 import { getI18NextServer } from '~/i18next.server';
+import NewFooter from './components/footer/NewFooter';
+import { getStaticPages } from './providers/pages/pages';
 
 export const meta: MetaFunction = () => {
   return [{ title: APP_META_TITLE }, { description: APP_META_DESCRIPTION }];
@@ -70,11 +72,13 @@ export type RootLoaderData = {
   activeCustomer: Awaited<ReturnType<typeof getActiveCustomer>>;
   activeChannel: Awaited<ReturnType<typeof activeChannel>>;
   collections: Awaited<ReturnType<typeof getCollections>>;
+  staticPages: Awaited<ReturnType<typeof getStaticPages>>;
   locale: string;
 };
 
 export async function loader({ request, params, context }: DataFunctionArgs) {
   const collections = await getCollections(request, { take: 20 });
+  const staticPages = await getStaticPages();
   const topLevelCollections = collections.filter(
     (collection) => collection.parent?.name === '__root_collection__',
   );
@@ -87,6 +91,7 @@ export async function loader({ request, params, context }: DataFunctionArgs) {
     activeCustomer,
     activeChannel: await activeChannel({ request }),
     collections: topLevelCollections,
+    staticPages: staticPages,
     locale,
   };
 
@@ -96,7 +101,7 @@ export async function loader({ request, params, context }: DataFunctionArgs) {
 export default function App() {
   const [open, setOpen] = useState(false);
   const loaderData = useLoaderData<RootLoaderData>();
-  const { collections } = loaderData;
+  const { collections,staticPages } = loaderData;
   const { locale } = useLoaderData<typeof loader>();
   const { i18n } = useTranslation();
   const {
@@ -147,7 +152,8 @@ export default function App() {
         />
         <ScrollRestoration />
         <Scripts />
-        <Footer collections={collections}></Footer>
+        {/* <Footer collections={collections}></Footer> */}
+        <NewFooter collections={collections} staticPages={staticPages} />
 
         <LiveReload />
       </body>

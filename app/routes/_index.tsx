@@ -8,28 +8,31 @@ import OurProducts from '~/components/HomePage/OurProduct/OurProducts';
 import Solutions from '~/components/HomePage/OurSolutions/Solutions';
 import NewsLetter from '~/components/NewsLetter/NewsLetter';
 import { getCollections } from '~/providers/collections/collections';
-import { getHighestSellingProducts } from '~/providers/products/products';
+import { getCustomProducts, getHighestSellingProducts } from '~/providers/products/products';
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const collectionsPromise = getCollections(request, { take: 20 });
   const ourProductsPromise = getHighestSellingProducts({ take: 6 }, { request });
   const highestSellingProductsPromise = getHighestSellingProducts({ take: 16 }, { request });
+  const customProductsPromise = getCustomProducts({ take: 2 }, { request });
 
-  const [collections, highestSellingProducts, ourProducts] = await Promise.all([
+  const [collections, highestSellingProducts, ourProducts, customProducts] = await Promise.all([
     collectionsPromise,
     highestSellingProductsPromise,
-    ourProductsPromise
+    ourProductsPromise,
+    customProductsPromise
   ])
 
   return {
     collections,
     highestSellingProducts: highestSellingProducts.products,
-    ourProducts: ourProducts.products
+    ourProducts: ourProducts.products,
+    customProducts : customProducts.products
   };
 }
 
 export default function Index() {
-  const { collections, highestSellingProducts , ourProducts } = useLoaderData<typeof loader>();
+  const { collections, highestSellingProducts , ourProducts, customProducts } = useLoaderData<typeof loader>();
 
   return (
     <div>
@@ -54,7 +57,7 @@ export default function Index() {
       </section>
 
       <section>
-        <CustomizationComponent products={ourProducts} />
+        <CustomizationComponent products={customProducts} />
       </section>
 
       <section>
