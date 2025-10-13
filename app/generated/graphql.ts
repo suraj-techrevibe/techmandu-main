@@ -118,6 +118,16 @@ export type AuthenticationMethod = Node & {
 
 export type AuthenticationResult = CurrentUser | InvalidCredentialsError | NotVerifiedError;
 
+export type Banner = {
+  __typename?: 'Banner';
+  ctaLink: Scalars['String'];
+  ctaText: Scalars['String'];
+  description: Scalars['String'];
+  id: Scalars['ID'];
+  image: Asset;
+  title: Scalars['String'];
+};
+
 export type BooleanCustomFieldConfig = CustomField & {
   __typename?: 'BooleanCustomFieldConfig';
   description?: Maybe<Array<LocalizedString>>;
@@ -161,7 +171,7 @@ export type Channel = Node & {
   createdAt: Scalars['DateTime'];
   /** @deprecated Use defaultCurrencyCode instead */
   currencyCode: CurrencyCode;
-  customFields?: Maybe<Scalars['JSON']>;
+  customFields?: Maybe<ChannelCustomFields>;
   defaultCurrencyCode: CurrencyCode;
   defaultLanguageCode: LanguageCode;
   defaultShippingZone?: Maybe<Zone>;
@@ -175,6 +185,13 @@ export type Channel = Node & {
   /** Not yet used - will be implemented in a future release. */
   trackInventory?: Maybe<Scalars['Boolean']>;
   updatedAt: Scalars['DateTime'];
+};
+
+export type ChannelCustomFields = {
+  __typename?: 'ChannelCustomFields';
+  loyaltyCodeName?: Maybe<Scalars['String']>;
+  loyaltyCurrencyCode?: Maybe<Scalars['String']>;
+  loyaltyCurrencyRate?: Maybe<Scalars['Float']>;
 };
 
 export type Collection = Node & {
@@ -1832,6 +1849,7 @@ export type Mutation = {
   createSeller?: Maybe<CreateSellerResponse>;
   createSellerRegistration: SellerRegistration;
   createStripePaymentIntent?: Maybe<Scalars['String']>;
+  createTestBanner: Banner;
   /** Delete an existing Address */
   deleteCustomerAddress: Success;
   /**
@@ -1961,6 +1979,15 @@ export type MutationCreateSellerArgs = {
 
 export type MutationCreateSellerRegistrationArgs = {
   input: CreateSellerRegistrationInput;
+};
+
+
+export type MutationCreateTestBannerArgs = {
+  ctaLink: Scalars['String'];
+  ctaText: Scalars['String'];
+  description: Scalars['String'];
+  imageId: Scalars['ID'];
+  title: Scalars['String'];
 };
 
 
@@ -2958,13 +2985,16 @@ export type ProductVariantListArgs = {
 export type ProductCustomFields = {
   __typename?: 'ProductCustomFields';
   additionalInfo?: Maybe<Scalars['String']>;
+  additionalInformation?: Maybe<Scalars['String']>;
   popularityScore?: Maybe<Scalars['Int']>;
+  youtubeVideoLink?: Maybe<Scalars['String']>;
 };
 
 export type ProductFilterParameter = {
   _and?: InputMaybe<Array<ProductFilterParameter>>;
   _or?: InputMaybe<Array<ProductFilterParameter>>;
   additionalInfo?: InputMaybe<StringOperators>;
+  additionalInformation?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
   description?: InputMaybe<StringOperators>;
   enabled?: InputMaybe<BooleanOperators>;
@@ -2974,6 +3004,7 @@ export type ProductFilterParameter = {
   popularityScore?: InputMaybe<NumberOperators>;
   slug?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
+  youtubeVideoLink?: InputMaybe<StringOperators>;
 };
 
 export type ProductList = PaginatedList & {
@@ -3042,6 +3073,7 @@ export type ProductOptionTranslation = {
 
 export type ProductSortParameter = {
   additionalInfo?: InputMaybe<SortOrder>;
+  additionalInformation?: InputMaybe<SortOrder>;
   createdAt?: InputMaybe<SortOrder>;
   description?: InputMaybe<SortOrder>;
   id?: InputMaybe<SortOrder>;
@@ -3049,6 +3081,7 @@ export type ProductSortParameter = {
   popularityScore?: InputMaybe<SortOrder>;
   slug?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
+  youtubeVideoLink?: InputMaybe<SortOrder>;
 };
 
 export type ProductTranslation = {
@@ -3076,6 +3109,7 @@ export type ProductVariant = Node & {
   options: Array<ProductOption>;
   price: Scalars['Money'];
   priceWithTax: Scalars['Money'];
+  prices: Array<ProductVariantPrice>;
   product: Product;
   productId: Scalars['ID'];
   sku: Scalars['String'];
@@ -3119,6 +3153,22 @@ export type ProductVariantListOptions = {
   sort?: InputMaybe<ProductVariantSortParameter>;
   /** Takes n results, for use in pagination */
   take?: InputMaybe<Scalars['Int']>;
+};
+
+export type ProductVariantPrice = {
+  __typename?: 'ProductVariantPrice';
+  currencyCode: Scalars['String'];
+  currencyCodeName: Scalars['String'];
+  customFields?: Maybe<ProductVariantPriceCustomFields>;
+  discountPrice: Scalars['Money'];
+  isDefault: Scalars['Boolean'];
+  price: Scalars['Money'];
+};
+
+export type ProductVariantPriceCustomFields = {
+  __typename?: 'ProductVariantPriceCustomFields';
+  discountPercentage?: Maybe<Scalars['Int']>;
+  discountPrice?: Maybe<Scalars['Int']>;
 };
 
 export type ProductVariantSortParameter = {
@@ -3250,6 +3300,7 @@ export type Query = {
   /** A list of Facets available to the shop */
   facets: FacetList;
   generateBraintreeClientToken?: Maybe<Scalars['String']>;
+  heroSectionBanners: Array<Banner>;
   /** Returns information about the current authenticated User */
   me?: Maybe<CurrentUser>;
   /** Returns the possible next states that the activeOrder can transition to */
@@ -3275,6 +3326,7 @@ export type Query = {
   product?: Maybe<Product>;
   /** Get a list of Products */
   products: ProductList;
+  relatedProducts: Array<Product>;
   /** Search Products based on the criteria set by the `SearchInput` */
   search: SearchResponse;
 };
@@ -3351,6 +3403,11 @@ export type QueryProductArgs = {
 
 export type QueryProductsArgs = {
   options?: InputMaybe<ProductListOptions>;
+};
+
+
+export type QueryRelatedProductsArgs = {
+  productSlug: Scalars['String'];
 };
 
 
@@ -4227,7 +4284,7 @@ export type GetStaticPageQueryVariables = Exact<{
 
 export type GetStaticPageQuery = { __typename?: 'Query', page?: { __typename?: 'Page', id: string, title: string, content: string, slug: string } | null };
 
-export type DetailedProductFragment = { __typename?: 'Product', id: string, name: string, description: string, collections: Array<{ __typename?: 'Collection', id: string, slug: string, name: string, breadcrumbs: Array<{ __typename?: 'CollectionBreadcrumb', id: string, name: string, slug: string }> }>, facetValues: Array<{ __typename?: 'FacetValue', id: string, code: string, name: string, facet: { __typename?: 'Facet', id: string, code: string, name: string } }>, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, assets: Array<{ __typename?: 'Asset', id: string, preview: string }>, variants: Array<{ __typename?: 'ProductVariant', id: string, name: string, priceWithTax: number, currencyCode: CurrencyCode, sku: string, stockLevel: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null }> };
+export type DetailedProductFragment = { __typename?: 'Product', id: string, name: string, description: string, collections: Array<{ __typename?: 'Collection', id: string, slug: string, name: string, breadcrumbs: Array<{ __typename?: 'CollectionBreadcrumb', id: string, name: string, slug: string }> }>, facetValues: Array<{ __typename?: 'FacetValue', id: string, code: string, name: string, facet: { __typename?: 'Facet', id: string, code: string, name: string } }>, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, assets: Array<{ __typename?: 'Asset', id: string, preview: string }>, variants: Array<{ __typename?: 'ProductVariant', id: string, name: string, priceWithTax: number, currencyCode: CurrencyCode, sku: string, stockLevel: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, prices: Array<{ __typename?: 'ProductVariantPrice', customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }> };
 
 export type ProductQueryVariables = Exact<{
   slug?: InputMaybe<Scalars['String']>;
@@ -4235,7 +4292,7 @@ export type ProductQueryVariables = Exact<{
 }>;
 
 
-export type ProductQuery = { __typename?: 'Query', product?: { __typename?: 'Product', id: string, name: string, description: string, collections: Array<{ __typename?: 'Collection', id: string, slug: string, name: string, productVariants: { __typename?: 'ProductVariantList', items: Array<{ __typename?: 'ProductVariant', product: { __typename?: 'Product', id: string, slug: string, name: string, description: string, variants: Array<{ __typename?: 'ProductVariant', id: string, priceWithTax: number, currencyCode: CurrencyCode, stockLevel: string }>, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null } }> }, breadcrumbs: Array<{ __typename?: 'CollectionBreadcrumb', id: string, name: string, slug: string }> }>, facetValues: Array<{ __typename?: 'FacetValue', id: string, code: string, name: string, facet: { __typename?: 'Facet', id: string, code: string, name: string } }>, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, assets: Array<{ __typename?: 'Asset', id: string, preview: string }>, variants: Array<{ __typename?: 'ProductVariant', id: string, name: string, priceWithTax: number, currencyCode: CurrencyCode, sku: string, stockLevel: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null }> } | null };
+export type ProductQuery = { __typename?: 'Query', product?: { __typename?: 'Product', id: string, name: string, description: string, collections: Array<{ __typename?: 'Collection', id: string, slug: string, name: string, productVariants: { __typename?: 'ProductVariantList', items: Array<{ __typename?: 'ProductVariant', product: { __typename?: 'Product', id: string, slug: string, name: string, description: string, variants: Array<{ __typename?: 'ProductVariant', id: string, priceWithTax: number, currencyCode: CurrencyCode, stockLevel: string }>, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null } }> }, breadcrumbs: Array<{ __typename?: 'CollectionBreadcrumb', id: string, name: string, slug: string }> }>, facetValues: Array<{ __typename?: 'FacetValue', id: string, code: string, name: string, facet: { __typename?: 'Facet', id: string, code: string, name: string } }>, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, assets: Array<{ __typename?: 'Asset', id: string, preview: string }>, variants: Array<{ __typename?: 'ProductVariant', id: string, name: string, priceWithTax: number, currencyCode: CurrencyCode, sku: string, stockLevel: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, prices: Array<{ __typename?: 'ProductVariantPrice', customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }> } | null };
 
 export type ListedProductFragment = { __typename?: 'SearchResult', productId: string, productName: string, slug: string, currencyCode: CurrencyCode, productAsset?: { __typename?: 'SearchResultAsset', id: string, preview: string } | null, priceWithTax: { __typename?: 'PriceRange', min: number, max: number } | { __typename?: 'SinglePrice', value: number } };
 
@@ -4381,6 +4438,12 @@ export const DetailedProductFragmentDoc = gql`
     featuredAsset {
       id
       preview
+    }
+    prices {
+      customFields {
+        discountPrice
+        discountPercentage
+      }
     }
   }
 }

@@ -75,7 +75,6 @@ export default function ProductSlug() {
       }
     }
   }
-  console.log(relatedProducts);
   return (
     <div>
       <div className="max-w-6xl mx-auto px-4">
@@ -92,7 +91,6 @@ export default function ProductSlug() {
         <section>
           <ProductDetail
             name={product.name}
-            // discountPercent={30} // TODO: get this from product  
             description={product.description}
             images={assets}
             variants={product.variants}
