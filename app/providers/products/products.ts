@@ -82,6 +82,11 @@ export const detailedProductFragment = gql`
         }
       }
     }
+    customFields {
+      additionalInfo
+      additionalInformation
+      youtubeVideoLink
+    }
   }
 `;
 
