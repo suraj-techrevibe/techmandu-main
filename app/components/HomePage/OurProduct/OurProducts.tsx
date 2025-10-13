@@ -47,6 +47,7 @@ const OurProducts = ({ products }: Props) => {
                     name={product.name}
                     slug={product.slug}
                     img={product.featuredAsset?.preview}
+                    currency={product.variants[0]?.currencyCode}
                     priceWithTax={product.variants[0]?.price}
                     productId={product.id}
                     productVariantId={product.variants[0]?.id || ''}

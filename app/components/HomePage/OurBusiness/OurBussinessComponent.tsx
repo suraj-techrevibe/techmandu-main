@@ -21,14 +21,18 @@ const OurBussinessComponent = () => {
   ]
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16">
-      {/* Header */}
-      <h1 className="text-2xl sm:text-3xl font-bold text-primary2 mb-8 sm:mb-12">
-        Our Business
-      </h1>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16">
+      {/* Header Section - Match HighestSellingProducts structure */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 sm:mb-8 lg:mb-10">
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-primary2 mb-4 sm:mb-0">
+          Our Business
+        </h1>
+        {/* Optional: Add a link or keep empty for alignment */}
+        <div className="hidden sm:block"></div>
+      </div>
 
-      {/* Stats Grid */}
-      <div className="grid mx-auto grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+      {/* Stats Grid - Match the grid structure */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
         {businessStats.map((stat, index) => (
           <div 
             key={index} 

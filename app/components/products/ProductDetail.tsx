@@ -1,12 +1,14 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { StarIcon } from '@heroicons/react/24/solid'
 import { ArrowPathIcon, StarIcon as StarOutlineIcon } from '@heroicons/react/24/outline'
 import { MinusIcon, PlusIcon, CheckIcon } from '@heroicons/react/24/outline'
 import { Facebook, Instagram, Linkedin } from 'lucide-react';
-import { FetcherWithComponents, useOutletContext } from '@remix-run/react';
+import { FetcherWithComponents, useNavigate, useOutletContext } from '@remix-run/react';
 import { CartLoaderData } from '~/routes/api.active-order';
 import { QuantityAdjuster } from '../cart/QuantityAdjuster';
 import { Button } from '../Button';
+import { Price } from './Price';
+import { CurrencyCode } from '~/generated/graphql';
 
 interface Variant {
     id: string;
@@ -19,7 +21,7 @@ interface Variant {
 
 interface ProductDetailProps {
     name: string;
-    discountPercent: number;
+    discountPercent?: number;
     description: string;
     images: string[];
     variants: Variant[];
@@ -38,17 +40,16 @@ const ProductDetail = ({
 }: ProductDetailProps) => {
     const [selectedImage, setSelectedImage] = useState(0);
     const [selectedVariantId, setSelectedVariantId] = useState(variants[0]?.id || '');
-
+    const [shouldRedirect, setShouldRedirect] = useState(false);
+    const navigate = useNavigate();
     // Get selected variant
     const selectedVariant = variants.find(v => v.id === selectedVariantId) || variants[0];
 
     // Calculate prices based on selected variant
+    const currencyCode = selectedVariant?.currencyCode;
     const originalPrice = selectedVariant?.priceWithTax || 58.46;
-    const discountedPrice = originalPrice * (1 - discountPercent / 100);
-
-    // TODO : Replace this mock data with real data once backend is implemented
-    const rating = 4;
-    const reviewCount = 23;
+    let discountedPrice = originalPrice
+    if (discountPercent) discountedPrice = originalPrice * (1 - discountPercent / 100);
 
     // Get current page URL for sharing
     const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
@@ -78,7 +79,7 @@ const ProductDetail = ({
     };
 
     const { activeOrderFetcher } = useOutletContext<{
-        activeOrderFetcher: FetcherWithComponents<CartLoaderData>;
+        activeOrderFetcher: FetcherWithComponents<CartLoaderData & { shouldRedirect: boolean }>;
     }>();
     const { activeOrder } = activeOrderFetcher.data ?? {};
 
@@ -108,6 +109,11 @@ const ProductDetail = ({
         );
     };
 
+    useEffect(() => {
+        if (activeOrderFetcher.data?.shouldRedirect) {
+            window.location.href = '/checkout';
+        }
+    }, [activeOrderFetcher.data]);
 
     const socialIcons = [
         { name: 'Facebook', icon: <Facebook />, color: 'bg-blue-600' },
@@ -139,7 +145,7 @@ const ProductDetail = ({
                     </div>
 
                     {/* Main Image */}
-                    <div className="flex-1 bg-gray-50 rounded-lg overflow-hidden">
+                    <div className="flex-1 rounded-lg overflow-hidden">
                         <img
                             src={images[selectedImage] || images[0]}
                             alt={name}
@@ -151,7 +157,7 @@ const ProductDetail = ({
                 {/* Right Side - Product Info */}
                 <div className="space-y-6">
                     {/* Discount Badge */}
-                    {discountPercent > 0 && (
+                    {discountPercent && discountPercent > 0 && (
                         <div className="inline-block bg-red-100 text-red-600 px-3 py-1 rounded-full text-sm font-medium">
                             {discountPercent}% OFF
                         </div>
@@ -160,9 +166,18 @@ const ProductDetail = ({
                     {/* Price */}
                     <div className="flex items-center gap-3">
                         <span className="text-3xl font-bold text-gray-900">
-                            ${discountedPrice.toFixed(2)}
+                            {/* {currencyCode} {discountedPrice.toFixed(2)} */}
+                            <Price
+                                currencyCode={
+                                    currencyCode === CurrencyCode.Aud
+                                        ? CurrencyCode.Aud
+                                        : currencyCode === CurrencyCode.Usd
+                                            ? CurrencyCode.Usd
+                                            : CurrencyCode.Npr}
+                                priceWithTax={discountedPrice}
+                            />
                         </span>
-                        {discountPercent > 0 && (
+                        {discountPercent && discountPercent > 0 && (
                             <>
                                 <span className="text-lg text-gray-500 line-through">
                                     ${originalPrice.toFixed(2)}
@@ -174,27 +189,16 @@ const ProductDetail = ({
                         )}
                     </div>
 
-                    {/* Rating */}
-                    <div className="flex items-center gap-2">
-                        <div className="flex">
-                            {[...Array(5)].map((_, i) => (
-                                i < rating ? (
-                                    <StarIcon key={i} className="w-5 h-5 text-yellow-400" />
-                                ) : (
-                                    <StarOutlineIcon key={i} className="w-5 h-5 text-gray-300" />
-                                )
-                            ))}
-                        </div>
-                        <span className="text-sm text-gray-600">
-                            {reviewCount} Customer Review{reviewCount !== 1 ? 's' : ''}
-                        </span>
-                    </div>
-
                     {/* Product Name */}
                     <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">{name}</h1>
 
                     {/* Description */}
-                    <p className="text-gray-600 leading-relaxed">{description}</p>
+                    <div
+                        className="text-gray-600 leading-relaxed"
+                        dangerouslySetInnerHTML={{
+                            __html: description,
+                        }}
+                    />
 
                     {/* Stock Status */}
                     <div className="text-sm">
@@ -222,10 +226,12 @@ const ProductDetail = ({
                                     <button
                                         key={social.name}
                                         onClick={() => handleSocialShare(social.name)}
-                                        className={`w-8 h-8 rounded-full ${social.color} text-white flex items-center justify-center text-xs hover:opacity-80 transition-opacity`}
+                                        className={`w-12 h-12 rounded-2xl ${social.color} text-white flex items-center justify-center shadow-sm hover:shadow-md transform hover:scale-105 transition-all duration-200 border border-white/10`}
                                         title={`Share on ${social.name}`}
                                     >
-                                        {social.icon}
+                                        <span className="w-6 h-6">
+                                            {social.icon}
+                                        </span>
                                     </button>
                                 ))}
                             </div>
@@ -312,27 +318,29 @@ const ProductDetail = ({
                                 'Add to Cart'
                             )}
                         </Button>
+                        <Button type='button' className={`w-full py-4 px-6 text-base font-semibold rounded-lg transition-all duration-200 shadow-sm ${activeOrderFetcher.state !== 'idle' || selectedVariant?.stockLevel === 'OUT_OF_STOCK'
+                            ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                            : 'bg-primary hover:bg-primary-dark text-white shadow-md hover:shadow-lg'
+                            }`}
+                            onClick={() => handleAddToCartAndCheckout(selectedVariantId)}>
+                            Order Now
+                        </Button>
                     </activeOrderFetcher.Form>
-
-                    <Button className={`w-full py-4 px-6 text-base font-semibold rounded-lg transition-all duration-200 shadow-sm ${activeOrderFetcher.state !== 'idle' || selectedVariant?.stockLevel === 'OUT_OF_STOCK'
-                        ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                        : 'bg-primary hover:bg-primary-dark text-white shadow-md hover:shadow-lg'
-                        }`}
-                        onClick={() => handleAddToCartAndCheckout(selectedVariantId)}>
-                        Order Now
-                    </Button>
-
 
                     {/* Product Details */}
                     <div className="space-y-3 pt-4">
-                        <div>
-                            <span className="font-medium text-gray-700">Category: </span>
-                            <span className="text-gray-600">{collections.join(', ')}</span>
-                        </div>
-                        <div>
-                            <span className="font-medium text-gray-700">Tags: </span>
-                            <span className="text-gray-600">{facetValues.join(', ')}</span>
-                        </div>
+                        {
+                            collections.length > 0 &&
+                            <div>
+                                <span className="font-medium text-gray-700">Category: </span>
+                                <span className="text-gray-600">{collections.join(', ')}</span>
+                            </div>
+                        }
+                        {facetValues.length > 0 &&
+                            <div>
+                                <span className="font-medium text-gray-700">Tags: </span>
+                                <span className="text-gray-600">{facetValues.join(', ')}</span>
+                            </div>}
                     </div>
                 </div>
             </div>

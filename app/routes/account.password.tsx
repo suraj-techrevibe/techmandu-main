@@ -87,72 +87,75 @@ export default function AccountPassword() {
   }, [actionDataHook]);
 
   return (
+  <div className="bg-gray-50 p-6 rounded-lg">
+    <h3 className="text-lg font-semibold text-gray-900 mb-6">Change Password</h3>
+    
     <ValidatedForm validator={validator} method="post" formRef={formRef}>
-      <div className="p-4 space-y-4">
+      <div className="space-y-6">
         {editing && (
-          <>
-            <div className="gap-4 grid grid-cols-1 md:grid-cols-2">
-              <div>
-                <Input
-                  required
-                  label={t('account.currentPassword')}
-                  name="currentPassword"
-                  type="password"
-                />
-              </div>
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <ValidatedInput
+                required
+                label={t('account.currentPassword')}
+                name="currentPassword"
+                type="password"
+              />
             </div>
-            <div className="gap-4 grid grid-cols-1 md:grid-cols-2">
-              <div>
-                <Input
-                  required
-                  label={t('account.newPassword')}
-                  name="newPassword"
-                  type="password"
-                />
-              </div>
-              <div>
-                <Input
-                  required
-                  label={t('account.confirmPassword')}
-                  name="confirmPassword"
-                  type="password"
-                />
-              </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <ValidatedInput
+                required
+                label={t('account.newPassword')}
+                name="newPassword"
+                type="password"
+              />
+              <ValidatedInput
+                required
+                label={t('account.confirmPassword')}
+                name="confirmPassword"
+                type="password"
+              />
             </div>
-          </>
-        )}
-        {isSaved && (
-          <SuccessMessage
-            heading={t('account.pwdSuccessHeading')}
-            message={t('account.pwdSuccessMessage')}
-          />
-        )}
-        {errorMessage && (
-          <ErrorMessage
-            heading={t('account.pwdErrorMessage')}
-            message={errorMessage}
-          />
-        )}
-        {editing ? (
-          <div className="flex gap-3">
-            <HighlightedButton
-              type="submit"
-              isSubmitting={state === 'submitting'}
-            >
-              {t('account.savePassword')}
-            </HighlightedButton>
-            <Button type="reset" onClick={() => setEditing(false)}>
-              {t('common.cancel')}
-            </Button>
           </div>
-        ) : (
-          <>
-            <HighlightedButton type="button" onClick={() => setEditing(true)}>
-              <PencilIcon className="w-4 h-4" /> {t('account.changePassword')}
-            </HighlightedButton>
-          </>
         )}
+
+        {isSaved && (
+          <div className="bg-green-50 border border-green-200 p-4 rounded-lg">
+            <SuccessMessage
+              heading={t('account.pwdSuccessHeading')}
+              message={t('account.pwdSuccessMessage')}
+            />
+          </div>
+        )}
+
+        {errorMessage && (
+          <div className="bg-red-50 border border-red-200 p-4 rounded-lg">
+            <ErrorMessage
+              heading={t('account.pwdErrorMessage')}
+              message={errorMessage}
+            />
+          </div>
+        )}
+
+        <div className="pt-4">
+          {editing ? (
+            <div className="flex gap-3">
+              <HighlightedButton type="submit" isSubmitting={state === 'submitting'}>
+                {t('account.savePassword')}
+              </HighlightedButton>
+              <Button type="reset" onClick={() => setEditing(false)}>
+                {t('common.cancel')}
+              </Button>
+            </div>
+          ) : (
+            <HighlightedButton type="button" onClick={() => setEditing(true)}>
+              <PencilIcon className="w-4 h-4 mr-2" />
+              {t('account.changePassword')}
+            </HighlightedButton>
+          )}
+        </div>
       </div>
     </ValidatedForm>
-  );
+  </div>
+);
 }

@@ -1,39 +1,38 @@
 import { useLoaderData } from '@remix-run/react';
-import { getCollections } from '~/providers/collections/collections';
 import { LoaderFunctionArgs } from '@remix-run/server-runtime';
-import { useTranslation } from 'react-i18next';
+import CustomizationComponent from '~/components/HomePage/Customization/CustomizationComponent';
 import Hero from '~/components/HomePage/Hero/Hero';
-import Solutions from '~/components/HomePage/OurSolutions/Solutions';
-import { getHighestSellingProducts } from '~/providers/products/products'; 
 import HighestSellingProducts from '~/components/HomePage/HighestSellingProducts/HighestSellingProducts';
 import OurBussinessComponent from '~/components/HomePage/OurBusiness/OurBussinessComponent';
-import CustomizationComponent from '~/components/HomePage/Customization/CustomizationComponent';
-import NewsLetter from '~/components/NewsLetter/NewsLetter';
 import OurProducts from '~/components/HomePage/OurProduct/OurProducts';
-import SecondNav from '~/components/header/SecondNav';
+import Solutions from '~/components/HomePage/OurSolutions/Solutions';
+import NewsLetter from '~/components/NewsLetter/NewsLetter';
+import { getCollections } from '~/providers/collections/collections';
+import { getCustomProducts, getHighestSellingProducts } from '~/providers/products/products';
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const collectionsPromise = getCollections(request, { take: 20 });
   const ourProductsPromise = getHighestSellingProducts({ take: 6 }, { request });
   const highestSellingProductsPromise = getHighestSellingProducts({ take: 16 }, { request });
+  const customProductsPromise = getCustomProducts({ take: 2 }, { request });
 
-  const [collections, highestSellingProducts, ourProducts] = await Promise.all([
+  const [collections, highestSellingProducts, ourProducts, customProducts] = await Promise.all([
     collectionsPromise,
     highestSellingProductsPromise,
-    ourProductsPromise
+    ourProductsPromise,
+    customProductsPromise
   ])
 
   return {
     collections,
     highestSellingProducts: highestSellingProducts.products,
-    ourProducts: ourProducts.products
+    ourProducts: ourProducts.products,
+    customProducts : customProducts.products
   };
 }
 
 export default function Index() {
-  const { collections, highestSellingProducts , ourProducts } = useLoaderData<typeof loader>();
-  const { t } = useTranslation();
-  const headerImage = collections[0]?.featuredAsset?.preview;
+  const { collections, highestSellingProducts , ourProducts, customProducts } = useLoaderData<typeof loader>();
 
   return (
     <div>
@@ -58,7 +57,7 @@ export default function Index() {
       </section>
 
       <section>
-        <CustomizationComponent />
+        <CustomizationComponent products={customProducts} />
       </section>
 
       <section>

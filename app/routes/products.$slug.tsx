@@ -1,28 +1,19 @@
-import { DataFunctionArgs, json } from '@remix-run/server-runtime';
-import { useState } from 'react';
-import { Price } from '~/components/products/Price';
-import { getHighestSellingProducts, getProductBySlug } from '~/providers/products/products';
+import { PhotoIcon } from '@heroicons/react/24/solid';
 import {
-  FetcherWithComponents,
-  ShouldRevalidateFunction,
-  useLoaderData,
-  useOutletContext,
   MetaFunction,
+  ShouldRevalidateFunction,
+  useLoaderData
 } from '@remix-run/react';
-import { CheckIcon, HeartIcon, PhotoIcon } from '@heroicons/react/24/solid';
-import { Breadcrumbs } from '~/components/Breadcrumbs';
-import { APP_META_TITLE } from '~/constants';
-import { CartLoaderData } from '~/routes/api.active-order';
-import { getSessionStorage } from '~/sessions';
-import { ErrorCode, ErrorResult } from '~/generated/graphql';
-import Alert from '~/components/Alert';
-import { StockLevelLabel } from '~/components/products/StockLevelLabel';
-import TopReviews from '~/components/products/TopReviews';
-import { ScrollableContainer } from '~/components/products/ScrollableContainer';
+import { DataFunctionArgs, json } from '@remix-run/server-runtime';
 import { useTranslation } from 'react-i18next';
-import ProductDetail from '~/components/products/ProductDetail';
+import { Breadcrumbs } from '~/components/Breadcrumbs';
 import DetailsTabsComponent from '~/components/products/DetailsTabsComponent';
+import ProductDetail from '~/components/products/ProductDetail';
 import RelatedProducts from '~/components/products/RelatedProducts';
+import { APP_META_TITLE } from '~/constants';
+import { ErrorCode, ErrorResult } from '~/generated/graphql';
+import { getHighestSellingProducts, getProductBySlug } from '~/providers/products/products';
+import { getSessionStorage } from '~/sessions';
 
 export const meta: MetaFunction = ({ data }) => {
   return [
@@ -38,11 +29,11 @@ export async function loader({ params, request }: DataFunctionArgs) {
   // const { product } = await getProductBySlug(params.slug!, { request });
   const productPromise = getProductBySlug(params.slug!, { request });
 
-  const relatedProductsPromise = getHighestSellingProducts({ take: 6 }, { request });
+  // const relatedProductsPromise = getHighestSellingProducts({ take: 6 }, { request });
 
-  const [product, relatedProducts] = await Promise.all([
+  const [{product}] = await Promise.all([
     productPromise,
-    relatedProductsPromise
+    // relatedProductsPromise
   ])
 
   if (!product) {
@@ -58,9 +49,9 @@ export async function loader({ params, request }: DataFunctionArgs) {
   const error = session.get('activeOrderError');
   return json(
     {
-      product: product.product!,
+      product: product!,
       error,
-      relatedProducts: relatedProducts.products
+      // relatedProducts: relatedProducts.products
     },
     {
       headers: {
@@ -73,19 +64,18 @@ export async function loader({ params, request }: DataFunctionArgs) {
 export const shouldRevalidate: ShouldRevalidateFunction = () => true;
 
 export default function ProductSlug() {
-  const { product, error, relatedProducts } = useLoaderData<typeof loader>();
+  const { product, error } = useLoaderData<typeof loader>();
+  const assets = product.assets.map(a => a.preview);
 
-  // TODO : Remove this mock data once backend is integrated properly
-  const mockProductData = {
-    discountPercent: 30,
-    images: [
-      product.assets[0].preview,
-      "https://readonlydemo.vendure.io/assets/preview/a1/oscar-ivan-esquivel-arteaga-687447-unsplash__preview.jpg",
-      "https://readonlydemo.vendure.io/assets/preview/71/derick-david-409858-unsplash__preview.jpg?w=800",
-      "https://readonlydemo.vendure.io/assets/preview/a1/oscar-ivan-esquivel-arteaga-687447-unsplash__preview.jpg",
-    ]
-  };
-
+  const relatedProducts = [];
+  if (product.collections.length) {
+    for (const collection of product.collections) {
+      for (const item of collection.productVariants.items) {
+        if (item.product.id !== product.id) relatedProducts.push(item.product);
+      }
+    }
+  }
+  console.log(relatedProducts);
   return (
     <div>
       <div className="max-w-6xl mx-auto px-4">
@@ -102,9 +92,9 @@ export default function ProductSlug() {
         <section>
           <ProductDetail
             name={product.name}
-            discountPercent={mockProductData.discountPercent}
+            // discountPercent={30} // TODO: get this from product  
             description={product.description}
-            images={mockProductData.images}
+            images={assets}
             variants={product.variants}
             collections={product.collections.map(c => c.name)}
             facetValues={product.facetValues.map(fv => fv.name)}
@@ -116,7 +106,7 @@ export default function ProductSlug() {
         </section>
 
         <section>
-          {relatedProducts.items.length > 0 && <RelatedProducts products={relatedProducts} />}
+          {relatedProducts.length > 0 && <RelatedProducts products={relatedProducts} />}
         </section>
 
       </div>

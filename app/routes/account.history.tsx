@@ -76,20 +76,26 @@ export default function AccountHistory() {
   );
 
   return (
-    <div className="pt-10 relative">
-      {/* Loading-Overlay */}
+    <div className="space-y-6">
+      <h3 className="text-lg font-semibold text-gray-900">Order History</h3>
+
+      {/* Loading Overlay */}
       {navigation.state !== 'idle' && (
-        <div className="absolute top-0 left-0 w-full h-full z-100 bg-white bg-opacity-75"></div>
+        <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-10">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
       )}
 
       {orderList.items.length === 0 && (
-        <div className="py-16 text-3xl text-center italic text-gray-300 select-none flex justify-center items-center">
-          {orderList.totalItems === 0
-            ? t('order.historyEmpty')
-            : t('order.historyEnd')}
+        <div className="text-center py-12">
+          <div className="text-gray-400 text-lg">
+            {orderList.totalItems === 0
+              ? t('order.historyEmpty')
+              : t('order.historyEnd')}
+          </div>
         </div>
       )}
-      {/* The actual orders */}
+
       {orderList.items?.map((item) => (
         <OrderHistoryItem
           key={item.code}
@@ -101,20 +107,16 @@ export default function AccountHistory() {
       ))}
 
       {/* Pagination */}
-      <div className="flex flex-row justify-between items-center gap-4">
-        <span className="self-start text-gray-500 text-sm ml-4 lg:ml-6 mt-2">
+      <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-6 border-t">
+        <span className="text-sm text-gray-600">
           Showing orders {showingOrdersFrom} to {showingOrdersTo} of{' '}
           {orderList.totalItems}
         </span>
 
         <ValidatedForm
-          validator={withZod(
-            paginationValidationSchema(allowedPaginationLimits),
-          )}
+          validator={withZod(paginationValidationSchema(allowedPaginationLimits))}
           method="get"
-          onChange={(e) =>
-            submit(e.currentTarget, { preventScrollReset: true })
-          }
+          onChange={(e) => submit(e.currentTarget, { preventScrollReset: true })}
           preventScrollReset
         >
           <Pagination
@@ -128,3 +130,4 @@ export default function AccountHistory() {
     </div>
   );
 }
+

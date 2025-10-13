@@ -7,10 +7,10 @@ import { Button } from '~/components/Button';
 import { getActiveCustomer } from '~/providers/customer/customer';
 import Input from '~/components/Input';
 import { useState } from 'react';
-import PasswordShowIcon from 'public/assets/icons/PasswordShowIcon';
-import PasswordHideIcon from 'public/assets/icons/PasswordHideIcon';
+import PasswordShowIcon from '~/assets/icons/PasswordShowIcon';
+import PasswordHideIcon from '~/assets/icons/PasswordHideIcon';
 import { Loader2Icon } from 'lucide-react';
-import TechManduImage from 'public/assets/images/Hero_Image.png';
+import TechManduImage from '~/assets/images/Hero_Image.png';
 import Container from '~/components/Container';
 
 export async function loader({ request }: DataFunctionArgs) {

@@ -17,6 +17,7 @@ import {
 } from '~/generated/graphql';
 import { getSessionStorage } from '~/sessions';
 import { shippingFormDataIsValid } from '~/utils/validation';
+import { BedDouble } from 'lucide-react';
 
 export type CartLoaderData = Awaited<ReturnType<typeof loader>>;
 
@@ -28,6 +29,7 @@ export async function loader({ request }: DataFunctionArgs) {
 
 export async function action({ request, params }: DataFunctionArgs) {
   const body = await request.formData();
+  let shouldRedirect = false;
   const formAction = body.get('action');
   let activeOrder: OrderDetailFragment | undefined = undefined;
   let error: ErrorResult = {
@@ -152,8 +154,9 @@ export async function action({ request, params }: DataFunctionArgs) {
         request,
       });
       if (result.addItemToOrder.__typename === 'Order') {
+        shouldRedirect = true;
         activeOrder = result.addItemToOrder;
-        return redirect('/checkout');
+        // return redirect('/checkout');
       } else {
         error = result.addItemToOrder;
       }
@@ -174,7 +177,7 @@ export async function action({ request, params }: DataFunctionArgs) {
     'Set-Cookie': await sessionStorage.commitSession(session),
   };
   return json(
-    { activeOrder: activeOrder || (await getActiveOrder({ request })) },
+    { activeOrder: activeOrder || (await getActiveOrder({ request })) , shouldRedirect },
     {
       headers,
     },

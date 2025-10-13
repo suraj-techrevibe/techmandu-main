@@ -1,10 +1,10 @@
 import React from 'react'
-import { Test_HighestSellingProductsInfoQuery } from '~/generated/graphql'
+import { ProductQuery, Test_HighestSellingProductsInfoQuery } from '~/generated/graphql'
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '../ui/carousel'
 import ProductCard from '../ProductCard'
 
 interface Props {
-    products: Test_HighestSellingProductsInfoQuery['products']
+    products: Array<NonNullable<ProductQuery['product']>['collections'][0]['productVariants']['items'][0]['product']>
 }
 
 const RelatedProducts = ({ products }: Props) => {
@@ -28,7 +28,7 @@ const RelatedProducts = ({ products }: Props) => {
                     className="w-full"
                 >
                     <CarouselContent className="-ml-1 sm:-ml-2 md:-ml-3">
-                        {products.items.length > 0 && products.items.map((product) => (
+                        {products.length > 0 && products.map((product) => (
                             <CarouselItem
                                 key={product.id}
                                 className="pl-1 sm:pl-2 md:pl-3 basis-1/2 md:basis-1/4"
@@ -38,7 +38,8 @@ const RelatedProducts = ({ products }: Props) => {
                                         name={product.name}
                                         slug={product.slug}
                                         img={product.featuredAsset?.preview}
-                                        priceWithTax={product.variants[0]?.price}
+                                        currency={product.variants[0]?.currencyCode}
+                                        priceWithTax={product.variants[0]?.priceWithTax}
                                         productId={product.id}
                                         productVariantId={product.variants[0]?.id || ''}
                                         stock={product.variants[0]?.stockLevel || '0'}
@@ -53,7 +54,7 @@ const RelatedProducts = ({ products }: Props) => {
             </div>
 
             {/* Empty State */}
-            {products.items.length === 0 && (
+            {products.length === 0 && (
                 <div className="text-center py-12">
                     <div className="text-gray-400 text-lg mb-2">No products found</div>
                     <p className="text-gray-500 text-sm">Check back later for new products!</p>
