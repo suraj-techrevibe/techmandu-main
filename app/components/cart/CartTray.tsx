@@ -106,26 +106,34 @@ export function CartTray({
                       <p className="mt-0.5 text-sm text-gray-500">
                         Shipping will be calculated at checkout.
                       </p>
-                      <div
-                        className="mt-6 flex items-center gap-3">
-                        <Button>
+
+                      {/* Updated button layout */}
+                      <div className="mt-6 space-y-3">
+                        {/* Checkout Button */}
+                        <Button className="w-full">
                           <Link
                             to="/checkout"
                             onClick={() => onClose(false)}
+                            className="block w-full"
                           >
                             Checkout
                           </Link>
                         </Button>
-                        {navigation.state !== 'idle' && (
-                          <ArrowPathIcon className="animate-spin h-6 w-6 text-gray-500" />
-                        )}
-                      </div>
-                      <div className="mt-3">
+
+                        {/* Continue Shopping Button */}
                         <Button
                           onClick={() => onClose(false)}
+                          className="w-full"
                         >
                           Continue Shopping
                         </Button>
+
+                        {/* Loading indicator */}
+                        {navigation.state !== 'idle' && (
+                          <div className="flex justify-center">
+                            <ArrowPathIcon className="animate-spin h-6 w-6 text-gray-500" />
+                          </div>
+                        )}
                       </div>
                     </div>
                   )}

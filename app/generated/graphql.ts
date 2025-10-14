@@ -4133,6 +4133,11 @@ export type ActiveChannelQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type ActiveChannelQuery = { __typename?: 'Query', activeChannel: { __typename?: 'Channel', id: string, currencyCode: CurrencyCode } };
 
+export type GetBannerQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetBannerQuery = { __typename?: 'Query', heroSectionBanners: Array<{ __typename?: 'Banner', id: string, title: string, description: string, ctaLink: string, ctaText: string, image: { __typename?: 'Asset', mimeType: string, preview: string, source: string } }> };
+
 export type EligibleShippingMethodsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -4649,6 +4654,22 @@ export const ActiveChannelDocument = gql`
   }
 }
     `;
+export const GetBannerDocument = gql`
+    query getBanner {
+  heroSectionBanners {
+    id
+    title
+    description
+    ctaLink
+    ctaText
+    image {
+      mimeType
+      preview
+      source
+    }
+  }
+}
+    `;
 export const EligibleShippingMethodsDocument = gql`
     query eligibleShippingMethods {
   eligibleShippingMethods {
@@ -5124,6 +5145,9 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     activeChannel(variables?: ActiveChannelQueryVariables, options?: C): Promise<ActiveChannelQuery> {
       return requester<ActiveChannelQuery, ActiveChannelQueryVariables>(ActiveChannelDocument, variables, options) as Promise<ActiveChannelQuery>;
+    },
+    getBanner(variables?: GetBannerQueryVariables, options?: C): Promise<GetBannerQuery> {
+      return requester<GetBannerQuery, GetBannerQueryVariables>(GetBannerDocument, variables, options) as Promise<GetBannerQuery>;
     },
     eligibleShippingMethods(variables?: EligibleShippingMethodsQueryVariables, options?: C): Promise<EligibleShippingMethodsQuery> {
       return requester<EligibleShippingMethodsQuery, EligibleShippingMethodsQueryVariables>(EligibleShippingMethodsDocument, variables, options) as Promise<EligibleShippingMethodsQuery>;
