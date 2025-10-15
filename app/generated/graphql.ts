@@ -120,12 +120,14 @@ export type AuthenticationResult = CurrentUser | InvalidCredentialsError | NotVe
 
 export type Banner = {
   __typename?: 'Banner';
+  createdAt: Scalars['DateTime'];
   ctaLink: Scalars['String'];
   ctaText: Scalars['String'];
   description: Scalars['String'];
   id: Scalars['ID'];
   image: Asset;
   title: Scalars['String'];
+  updatedAt: Scalars['DateTime'];
 };
 
 export type BooleanCustomFieldConfig = CustomField & {
@@ -956,6 +958,11 @@ export type DateTimeStructFieldConfig = StructField & {
   step?: Maybe<Scalars['Int']>;
   type: Scalars['String'];
   ui?: Maybe<Scalars['JSON']>;
+};
+
+export type DeleteBannerResponse = {
+  __typename?: 'DeleteBannerResponse';
+  result: Scalars['Boolean'];
 };
 
 export type DeletionResponse = {
@@ -1850,6 +1857,7 @@ export type Mutation = {
   createSellerRegistration: SellerRegistration;
   createStripePaymentIntent?: Maybe<Scalars['String']>;
   createTestBanner: Banner;
+  deleteBanner: DeleteBannerResponse;
   /** Delete an existing Address */
   deleteCustomerAddress: Success;
   /**
@@ -1918,6 +1926,7 @@ export type Mutation = {
   unsetOrderBillingAddress: ActiveOrderResult;
   /** Unsets the shipping address for the active Order. Available since version 3.1.0 */
   unsetOrderShippingAddress: ActiveOrderResult;
+  updateBanner: Banner;
   /** Update an existing Customer */
   updateCustomer: Customer;
   /** Update an existing Address */
@@ -1988,6 +1997,11 @@ export type MutationCreateTestBannerArgs = {
   description: Scalars['String'];
   imageId: Scalars['ID'];
   title: Scalars['String'];
+};
+
+
+export type MutationDeleteBannerArgs = {
+  id: Scalars['ID'];
 };
 
 
@@ -2067,6 +2081,16 @@ export type MutationSetOrderShippingMethodArgs = {
 
 export type MutationTransitionOrderToStateArgs = {
   state: Scalars['String'];
+};
+
+
+export type MutationUpdateBannerArgs = {
+  ctaLink: Scalars['String'];
+  ctaText: Scalars['String'];
+  description: Scalars['String'];
+  id: Scalars['ID'];
+  imageId: Scalars['ID'];
+  title: Scalars['String'];
 };
 
 
@@ -3300,7 +3324,9 @@ export type Query = {
   /** A list of Facets available to the shop */
   facets: FacetList;
   generateBraintreeClientToken?: Maybe<Scalars['String']>;
+  heroSectionBanner?: Maybe<Banner>;
   heroSectionBanners: Array<Banner>;
+  highestSellingProduct?: Maybe<Array<Maybe<ProductList>>>;
   /** Returns information about the current authenticated User */
   me?: Maybe<CurrentUser>;
   /** Returns the possible next states that the activeOrder can transition to */
@@ -3360,6 +3386,16 @@ export type QueryFacetArgs = {
 
 export type QueryFacetsArgs = {
   options?: InputMaybe<FacetListOptions>;
+};
+
+
+export type QueryHeroSectionBannerArgs = {
+  id: Scalars['ID'];
+};
+
+
+export type QueryHighestSellingProductArgs = {
+  take: Scalars['Int'];
 };
 
 
@@ -4315,12 +4351,19 @@ export type SearchFacetValuesQueryVariables = Exact<{
 
 export type SearchFacetValuesQuery = { __typename?: 'Query', search: { __typename?: 'SearchResponse', totalItems: number, facetValues: Array<{ __typename?: 'FacetValueResult', count: number, facetValue: { __typename?: 'FacetValue', id: string, name: string, facet: { __typename?: 'Facet', id: string, name: string } } }> } };
 
-export type Test_HighestSellingProductsInfoQueryVariables = Exact<{
+export type HighestSellingProductsQueryVariables = Exact<{
+  take: Scalars['Int'];
+}>;
+
+
+export type HighestSellingProductsQuery = { __typename?: 'Query', highestSellingProduct?: Array<{ __typename?: 'ProductList', totalItems: number, items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, variants: Array<{ __typename?: 'ProductVariant', id: string, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> } | null> | null };
+
+export type OurProductsQueryVariables = Exact<{
   options?: InputMaybe<ProductListOptions>;
 }>;
 
 
-export type Test_HighestSellingProductsInfoQuery = { __typename?: 'Query', products: { __typename?: 'ProductList', totalItems: number, items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, variants: Array<{ __typename?: 'ProductVariant', id: string, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> } };
+export type OurProductsQuery = { __typename?: 'Query', products: { __typename?: 'ProductList', totalItems: number, items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, variants: Array<{ __typename?: 'ProductVariant', id: string, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> } };
 
 export type CustomProductQueryVariables = Exact<{
   options?: InputMaybe<ProductListOptions>;
@@ -5057,8 +5100,31 @@ export const SearchFacetValuesDocument = gql`
   }
 }
     `;
-export const Test_HighestSellingProductsInfoDocument = gql`
-    query Test_HighestSellingProductsInfo($options: ProductListOptions) {
+export const HighestSellingProductsDocument = gql`
+    query HighestSellingProducts($take: Int!) {
+  highestSellingProduct(take: $take) {
+    totalItems
+    items {
+      id
+      name
+      slug
+      variants {
+        id
+        productId
+        price
+        currencyCode
+        stockLevel
+      }
+      featuredAsset {
+        preview
+      }
+    }
+    totalItems
+  }
+}
+    `;
+export const OurProductsDocument = gql`
+    query ourProducts($options: ProductListOptions) {
   products(options: $options) {
     items {
       id
@@ -5230,8 +5296,11 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     searchFacetValues(variables: SearchFacetValuesQueryVariables, options?: C): Promise<SearchFacetValuesQuery> {
       return requester<SearchFacetValuesQuery, SearchFacetValuesQueryVariables>(SearchFacetValuesDocument, variables, options) as Promise<SearchFacetValuesQuery>;
     },
-    Test_HighestSellingProductsInfo(variables?: Test_HighestSellingProductsInfoQueryVariables, options?: C): Promise<Test_HighestSellingProductsInfoQuery> {
-      return requester<Test_HighestSellingProductsInfoQuery, Test_HighestSellingProductsInfoQueryVariables>(Test_HighestSellingProductsInfoDocument, variables, options) as Promise<Test_HighestSellingProductsInfoQuery>;
+    HighestSellingProducts(variables: HighestSellingProductsQueryVariables, options?: C): Promise<HighestSellingProductsQuery> {
+      return requester<HighestSellingProductsQuery, HighestSellingProductsQueryVariables>(HighestSellingProductsDocument, variables, options) as Promise<HighestSellingProductsQuery>;
+    },
+    ourProducts(variables?: OurProductsQueryVariables, options?: C): Promise<OurProductsQuery> {
+      return requester<OurProductsQuery, OurProductsQueryVariables>(OurProductsDocument, variables, options) as Promise<OurProductsQuery>;
     },
     CustomProduct(variables?: CustomProductQueryVariables, options?: C): Promise<CustomProductQuery> {
       return requester<CustomProductQuery, CustomProductQueryVariables>(CustomProductDocument, variables, options) as Promise<CustomProductQuery>;

@@ -152,7 +152,6 @@ export default function App() {
         />
         <ScrollRestoration />
         <Scripts />
-        {/* <Footer collections={collections}></Footer> */}
         <NewFooter collections={collections} staticPages={staticPages} />
 
         <LiveReload />

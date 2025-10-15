@@ -18,10 +18,17 @@ export function getProductBySlug(slug: string, options: QueryOptions) {
 }
 
 export function getHighestSellingProducts(
+  take: number,
+  options: QueryOptions
+) {
+  return sdk.HighestSellingProducts({ take }, options);
+}
+
+export function getOurProducts(
   productOptions: ProductListOptions,
   options: QueryOptions
 ) {
-  return sdk.Test_HighestSellingProductsInfo({ options: productOptions }, options);
+  return sdk.ourProducts({ options: productOptions }, options);
 }
 
 export function getCustomProducts(
@@ -188,9 +195,10 @@ gql`
 `;
 
 gql`
-query Test_HighestSellingProductsInfo($options: ProductListOptions) {
-     products(options: $options) {
-    items {
+query HighestSellingProducts($take: Int!) {
+      highestSellingProduct(take: $take) {
+    totalItems
+   items {
       id
       name
       slug
@@ -210,6 +218,28 @@ query Test_HighestSellingProductsInfo($options: ProductListOptions) {
 }`
 
 gql`
+query ourProducts($options: ProductListOptions) {
+     products(options: $options) {
+       items {
+      id
+      name
+      slug
+      variants{
+        id
+        productId
+        price
+        currencyCode
+        stockLevel
+      }
+      featuredAsset{
+        preview
+      }
+    }
+    totalItems
+  }
+}
+`
+gql`
 query CustomProduct($options : ProductListOptions) {
   products(options: $options) { 
     items{
@@ -228,26 +258,3 @@ query CustomProduct($options : ProductListOptions) {
   }
 }
 `
-
-//TODO : Once backend is implemented we should get HighestSellingProducts from there using this query
-// gql`
-//   query HighestSellingProductsInfo {
-//     highestSellingProductsInfo(options: {take: 20}) {
-//     items {
-//       id
-//       name
-//       slug
-//    		variants{
-//         id
-//         productId
-//         price
-//         currencyCode
-//         stockLevel
-//       }
-//       featuredAsset{
-//         preview
-//       }
-//     }
-//   }
-//   }
-// `;

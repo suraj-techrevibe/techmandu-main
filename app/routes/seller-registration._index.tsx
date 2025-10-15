@@ -193,16 +193,6 @@ const SellerRegistrationForm = () => {
 
                     </ValidatedForm>
                 </div>
-
-                {/* Help Section */}
-                <div className="mt-8 text-center">
-                    <p className="text-sm text-gray-500">
-                        Need help with registration?{' '}
-                        <Link to="/support" className="text-blue-600 hover:text-blue-800">
-                            Contact Support
-                        </Link>
-                    </p>
-                </div>
             </div>
         </div>
     )

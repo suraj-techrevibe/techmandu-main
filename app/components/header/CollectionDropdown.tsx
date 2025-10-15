@@ -1,5 +1,4 @@
-import { ChevronDownIcon } from '@heroicons/react/24/outline';
-import { Link, useNavigate } from '@remix-run/react';
+import { Link } from '@remix-run/react';
 import { Menu } from 'lucide-react';
 import { CollectionsQuery } from '~/generated/graphql';
 
@@ -7,7 +6,6 @@ interface Props {
   collections: CollectionsQuery['collections']['items'];
 }
 export function CollectionDropdown({ collections }: Props) {
-  const navigate = useNavigate();
   return (
     <section className="hidden bg-primary2 rounded-md lg:flex cursor-pointer items-center space-x-2  px-2 py-2 group relative">
       <div>
@@ -20,7 +18,7 @@ export function CollectionDropdown({ collections }: Props) {
       </div>
 
       <div className="absolute top-full z-50 group-hover:block hidden w-52 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-        <ul className="p-1 max-h-[500px] overflow-y-auto">
+        <ul className="p-1 max-h-[300px] overflow-y-auto">
           {collections?.map((collection) => (
             <li
               key={collection.id}
