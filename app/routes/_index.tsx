@@ -7,16 +7,19 @@ import OurBussinessComponent from '~/components/HomePage/OurBusiness/OurBussines
 import OurProducts from '~/components/HomePage/OurProduct/OurProducts';
 import Solutions from '~/components/HomePage/OurSolutions/Solutions';
 import NewsLetter from '~/components/NewsLetter/NewsLetter';
+import { getBanner } from '~/providers/channel/channel';
 import { getCollections } from '~/providers/collections/collections';
 import { getCustomProducts, getHighestSellingProducts } from '~/providers/products/products';
 
 export async function loader({ request }: LoaderFunctionArgs) {
+  const bannersPromise = getBanner({ request });
   const collectionsPromise = getCollections(request, { take: 20 });
   const ourProductsPromise = getHighestSellingProducts({ take: 6 }, { request });
   const highestSellingProductsPromise = getHighestSellingProducts({ take: 16 }, { request });
   const customProductsPromise = getCustomProducts({ take: 2 }, { request });
 
-  const [collections, highestSellingProducts, ourProducts, customProducts] = await Promise.all([
+  const [banners, collections, highestSellingProducts, ourProducts, customProducts] = await Promise.all([
+    bannersPromise,
     collectionsPromise,
     highestSellingProductsPromise,
     ourProductsPromise,
@@ -24,20 +27,22 @@ export async function loader({ request }: LoaderFunctionArgs) {
   ])
 
   return {
+    banners,
     collections,
     highestSellingProducts: highestSellingProducts.products,
     ourProducts: ourProducts.products,
-    customProducts : customProducts.products
+    customProducts: customProducts.products
   };
 }
 
 export default function Index() {
-  const { collections, highestSellingProducts , ourProducts, customProducts } = useLoaderData<typeof loader>();
+  const { banners, collections, highestSellingProducts, ourProducts, customProducts } = useLoaderData<typeof loader>();
+  console.log(banners);
 
   return (
     <div>
       <section className='mx-10 my-10 rounded-md'>
-        <Hero />
+        <Hero banners={banners} />
       </section>
 
       <section>

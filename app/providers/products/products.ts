@@ -75,6 +75,17 @@ export const detailedProductFragment = gql`
         id
         preview
       }
+       prices {
+        customFields {
+          discountPrice
+          discountPercentage
+        }
+      }
+    }
+    customFields {
+      additionalInfo
+      additionalInformation
+      youtubeVideoLink
     }
   }
 `;
