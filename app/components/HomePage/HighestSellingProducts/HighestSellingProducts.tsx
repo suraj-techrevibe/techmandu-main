@@ -2,10 +2,10 @@ import { ArrowRightCircleIcon } from '@heroicons/react/24/outline'
 import { Link } from '@remix-run/react'
 import React from 'react'
 import ProductCard from '~/components/ProductCard'
-import { Test_HighestSellingProductsInfoQuery } from '~/generated/graphql'
+import { HighestSellingProductsQuery } from '~/generated/graphql'
 
 interface Props {
-    products: Test_HighestSellingProductsInfoQuery['products']
+    products: HighestSellingProductsQuery['highestSellingProduct']
 }
 
 const HighestSellingProducts = ({ products }: Props) => {
@@ -27,23 +27,26 @@ const HighestSellingProducts = ({ products }: Props) => {
 
             {/* Products Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
-                {products.items.length > 0 && products.items.map((product) => (
-                    <ProductCard
-                        key={product.id}
-                        name={product.name}
-                        slug={product.slug}
-                        img={product.featuredAsset?.preview}
-                        currency={product.variants[0]?.currencyCode}
-                        priceWithTax={product.variants[0]?.price}
-                        productId={product.id}
-                        productVariantId={product.variants[0]?.id || ''}
-                        stock={product.variants[0]?.stockLevel || '0'}
-                    />
-                ))}
+                {
+                    products[0].items.length > 0
+                    &&
+                    products[0]?.items.map((product) => (
+                        <ProductCard
+                            key={product.id}
+                            name={product.name}
+                            slug={product.slug}
+                            img={product.featuredAsset?.preview}
+                            currency={product.variants[0]?.currencyCode}
+                            priceWithTax={product.variants[0]?.price}
+                            productId={product.id}
+                            productVariantId={product.variants[0]?.id || ''}
+                            stock={product.variants[0]?.stockLevel || '0'}
+                        />
+                    ))}
             </div>
 
             {/* Empty State */}
-            {products.items.length === 0 && (
+            {products[0].items.length === 0 && (
                 <div className="text-center py-12">
                     <div className="text-gray-400 text-lg mb-2">No products found</div>
                     <p className="text-gray-500 text-sm">Check back later for new products!</p>

@@ -29,7 +29,7 @@ const Hero = ({ banners }: HeroProps) => {
             <CarouselContent>
               {
                 banners.map((banner) => (
-                  <CarouselItem><CarouselComponent1 banner={banner} /></CarouselItem>
+                  <CarouselItem key={banner.id}><CarouselComponent1 banner={banner} /></CarouselItem>
                 ))
               }
             </CarouselContent>

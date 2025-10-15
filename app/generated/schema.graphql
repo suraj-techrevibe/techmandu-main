@@ -95,12 +95,14 @@ type AuthenticationMethod implements Node {
 union AuthenticationResult = CurrentUser | InvalidCredentialsError | NotVerifiedError
 
 type Banner {
+  createdAt: DateTime!
   ctaLink: String!
   ctaText: String!
   description: String!
   id: ID!
   image: Asset!
   title: String!
+  updatedAt: DateTime!
 }
 
 type BooleanCustomFieldConfig implements CustomField {
@@ -1062,6 +1064,10 @@ type DateTimeStructFieldConfig implements StructField {
   step: Int
   type: String!
   ui: JSON
+}
+
+type DeleteBannerResponse {
+  result: Boolean!
 }
 
 type DeletionResponse {
@@ -2124,6 +2130,7 @@ type Mutation {
   createSellerRegistration(input: CreateSellerRegistrationInput!): SellerRegistration!
   createStripePaymentIntent: String
   createTestBanner(ctaLink: String!, ctaText: String!, description: String!, imageId: ID!, title: String!): Banner!
+  deleteBanner(id: ID!): DeleteBannerResponse!
 
   """Delete an existing Address"""
   deleteCustomerAddress(id: ID!): Success!
@@ -2221,6 +2228,7 @@ type Mutation {
   Unsets the shipping address for the active Order. Available since version 3.1.0
   """
   unsetOrderShippingAddress: ActiveOrderResult!
+  updateBanner(ctaLink: String!, ctaText: String!, description: String!, id: ID!, imageId: ID!, title: String!): Banner!
 
   """Update an existing Customer"""
   updateCustomer(input: UpdateCustomerInput!): Customer!
@@ -3595,7 +3603,9 @@ type Query {
   """A list of Facets available to the shop"""
   facets(options: FacetListOptions): FacetList!
   generateBraintreeClientToken: String
+  heroSectionBanner(id: ID!): Banner
   heroSectionBanners: [Banner!]!
+  highestSellingProduct(take: Int!): [ProductList]
 
   """Returns information about the current authenticated User"""
   me: CurrentUser
