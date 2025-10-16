@@ -35,12 +35,26 @@ const DetailsTabsComponent = ({
         { id: 'additional', label: 'Additional Information' },
     ];
 
-    const convertToEmbedUrl = (url?: string) => {
-        if (!url) return '';
+    function extractYouTubeId(url: string): string | null {
+        // Remove any leading/trailing whitespace
+        const cleanUrl = url.trim();
 
-        const videoId = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/)?.[1];
-        return videoId ? `https://www.youtube.com/embed/${videoId}` : url;
-    };
+        // Match patterns for both YouTube URL formats
+        const patterns = [
+            /(?:youtube\.com\/watch\?v=)([a-zA-Z0-9_-]+)/, // https://www.youtube.com/watch?v=VIDEO_ID
+            /(?:youtu\.be\/)([a-zA-Z0-9_-]+)/, // https://youtu.be/VIDEO_ID
+        ];
+
+        for (const pattern of patterns) {
+            const match = cleanUrl.match(pattern);
+            if (match) {
+                return match[1];
+            }
+        }
+
+        return null;
+    }
+    const youtubeVideoId = extractYouTubeId(youtubeVideoLink || '');
 
     return (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -85,7 +99,7 @@ const DetailsTabsComponent = ({
                     {/* Video */}
                     <div className="bg-gray-100 rounded-lg overflow-hidden">
                         <iframe
-                            src={convertToEmbedUrl(youtubeVideoLink)}
+                            src={`https://www.youtube.com/embed/${youtubeVideoId}`}
                             title="Product Demo Video"
                             className="w-full aspect-video"
                             frameBorder="0"

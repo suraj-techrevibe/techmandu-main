@@ -37,7 +37,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export default function Index() {
   const { banners, collections, highestSellingProducts, ourProducts, customProducts } = useLoaderData<typeof loader>();
-  console.log(highestSellingProducts);
 
   return (
     <div>
