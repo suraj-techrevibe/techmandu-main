@@ -11,6 +11,15 @@ export function getBanner(options: QueryOptions) {
   return sdk.getBanner(undefined, options).then(({ heroSectionBanners }) => heroSectionBanners);
 }
 
+export function subscribeToNewsLetter(
+  input: { email: string },
+  options: QueryOptions
+) {
+  return sdk
+    .Newsletter({ input }, options)
+    .then(({ subscribeToNewsletter }) => subscribeToNewsletter);
+}
+
 gql`
   query activeChannel {
     activeChannel {
@@ -36,3 +45,12 @@ gql`
   }
   }
 `
+gql`
+  mutation Newsletter($input: SubscribeToNewsletterInput!) {
+    subscribeToNewsletter(input: $input) {
+      created
+      success
+      __typename
+    }
+  }
+`;
