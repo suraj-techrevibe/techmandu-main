@@ -80,13 +80,13 @@ export default function OrderHistoryItem({
           <div className="flex" role="group">
             <Button
               title={t('order.actionsMessage')}
-              className="bg-white text-sm rounded-r-none border-r-0"
+              className="bg-primary2 text-sm rounded-r-none border-r-0"
             >
               <span className="text-xs hidden">{t('order.actions')}</span>
               <EllipsisVerticalIcon className="w-5 h-5" />
             </Button>
             <Button
-              className="bg-white text-sm rounded-l-none"
+              className="bg-primary2 text-sm rounded-l-none"
               onClick={() => setIsExpanded(!isExpanded)}
               title={t('order.expand')}
             >

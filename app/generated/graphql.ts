@@ -1920,12 +1920,14 @@ export type Mutation = {
    * shipping method will apply to.
    */
   setOrderShippingMethod: SetOrderShippingMethodResult;
+  subscribeToNewsletter: SubscribeToNewsletterResult;
   /** Transitions an Order to a new state. Valid next states can be found by querying `nextOrderStates` */
   transitionOrderToState?: Maybe<TransitionOrderToStateResult>;
   /** Unsets the billing address for the active Order. Available since version 3.1.0 */
   unsetOrderBillingAddress: ActiveOrderResult;
   /** Unsets the shipping address for the active Order. Available since version 3.1.0 */
   unsetOrderShippingAddress: ActiveOrderResult;
+  unsubscribeFromNewsletter: UnsubscribeFromNewsletterResult;
   updateBanner: Banner;
   /** Update an existing Customer */
   updateCustomer: Customer;
@@ -2079,8 +2081,18 @@ export type MutationSetOrderShippingMethodArgs = {
 };
 
 
+export type MutationSubscribeToNewsletterArgs = {
+  input: SubscribeToNewsletterInput;
+};
+
+
 export type MutationTransitionOrderToStateArgs = {
   state: Scalars['String'];
+};
+
+
+export type MutationUnsubscribeFromNewsletterArgs = {
+  input: UnsubscribeFromNewsletterInput;
 };
 
 
@@ -2865,6 +2877,8 @@ export enum Permission {
   DeleteZone = 'DeleteZone',
   /** Allows administrator to export orders */
   ExportOrders = 'ExportOrders',
+  /** Allows staff to manage newsletter subscribers. */
+  ManageNewsletter = 'ManageNewsletter',
   /** Owner means the user owns this entity, e.g. a Customer's own Order */
   Owner = 'Owner',
   /** Public means any unauthenticated user may perform the operation */
@@ -3326,7 +3340,7 @@ export type Query = {
   generateBraintreeClientToken?: Maybe<Scalars['String']>;
   heroSectionBanner?: Maybe<Banner>;
   heroSectionBanners: Array<Banner>;
-  highestSellingProduct?: Maybe<Array<Maybe<ProductList>>>;
+  highestSellingProduct?: Maybe<ProductList>;
   /** Returns information about the current authenticated User */
   me?: Maybe<CurrentUser>;
   /** Returns the possible next states that the activeOrder can transition to */
@@ -3395,6 +3409,7 @@ export type QueryHeroSectionBannerArgs = {
 
 
 export type QueryHighestSellingProductArgs = {
+  options?: InputMaybe<ProductListOptions>;
   take: Scalars['Int'];
 };
 
@@ -3799,6 +3814,18 @@ export type StructField = {
 
 export type StructFieldConfig = BooleanStructFieldConfig | DateTimeStructFieldConfig | FloatStructFieldConfig | IntStructFieldConfig | StringStructFieldConfig | TextStructFieldConfig;
 
+export type SubscribeToNewsletterInput = {
+  email: Scalars['String'];
+  name?: InputMaybe<Scalars['String']>;
+  source?: InputMaybe<Scalars['String']>;
+};
+
+export type SubscribeToNewsletterResult = {
+  __typename?: 'SubscribeToNewsletterResult';
+  created: Scalars['Boolean'];
+  success: Scalars['Boolean'];
+};
+
 /** Indicates that an operation succeeded, where we do not want to return any more specific information. */
 export type Success = {
   __typename?: 'Success';
@@ -3893,6 +3920,16 @@ export type TextStructFieldConfig = StructField & {
 };
 
 export type TransitionOrderToStateResult = Order | OrderStateTransitionError;
+
+export type UnsubscribeFromNewsletterInput = {
+  email: Scalars['String'];
+};
+
+export type UnsubscribeFromNewsletterResult = {
+  __typename?: 'UnsubscribeFromNewsletterResult';
+  removed: Scalars['Boolean'];
+  success: Scalars['Boolean'];
+};
 
 export type UpdateAddressCustomFieldsInput = {
   vat?: InputMaybe<Scalars['String']>;
@@ -4174,6 +4211,13 @@ export type GetBannerQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetBannerQuery = { __typename?: 'Query', heroSectionBanners: Array<{ __typename?: 'Banner', id: string, title: string, description: string, ctaLink: string, ctaText: string, image: { __typename?: 'Asset', mimeType: string, preview: string, source: string } }> };
 
+export type NewsletterMutationVariables = Exact<{
+  input: SubscribeToNewsletterInput;
+}>;
+
+
+export type NewsletterMutation = { __typename?: 'Mutation', subscribeToNewsletter: { __typename: 'SubscribeToNewsletterResult', created: boolean, success: boolean } };
+
 export type EligibleShippingMethodsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -4356,7 +4400,7 @@ export type HighestSellingProductsQueryVariables = Exact<{
 }>;
 
 
-export type HighestSellingProductsQuery = { __typename?: 'Query', highestSellingProduct?: Array<{ __typename?: 'ProductList', totalItems: number, items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, variants: Array<{ __typename?: 'ProductVariant', id: string, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> } | null> | null };
+export type HighestSellingProductsQuery = { __typename?: 'Query', highestSellingProduct?: { __typename?: 'ProductList', totalItems: number, items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, variants: Array<{ __typename?: 'ProductVariant', id: string, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> } | null };
 
 export type OurProductsQueryVariables = Exact<{
   options?: InputMaybe<ProductListOptions>;
@@ -4710,6 +4754,15 @@ export const GetBannerDocument = gql`
       preview
       source
     }
+  }
+}
+    `;
+export const NewsletterDocument = gql`
+    mutation Newsletter($input: SubscribeToNewsletterInput!) {
+  subscribeToNewsletter(input: $input) {
+    created
+    success
+    __typename
   }
 }
     `;
@@ -5214,6 +5267,9 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     getBanner(variables?: GetBannerQueryVariables, options?: C): Promise<GetBannerQuery> {
       return requester<GetBannerQuery, GetBannerQueryVariables>(GetBannerDocument, variables, options) as Promise<GetBannerQuery>;
+    },
+    Newsletter(variables: NewsletterMutationVariables, options?: C): Promise<NewsletterMutation> {
+      return requester<NewsletterMutation, NewsletterMutationVariables>(NewsletterDocument, variables, options) as Promise<NewsletterMutation>;
     },
     eligibleShippingMethods(variables?: EligibleShippingMethodsQueryVariables, options?: C): Promise<EligibleShippingMethodsQuery> {
       return requester<EligibleShippingMethodsQuery, EligibleShippingMethodsQueryVariables>(EligibleShippingMethodsDocument, variables, options) as Promise<EligibleShippingMethodsQuery>;

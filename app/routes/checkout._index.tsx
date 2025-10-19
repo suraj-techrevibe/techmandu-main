@@ -1,137 +1,152 @@
-import { FormEvent, useState } from 'react';
-import { LockClosedIcon } from '@heroicons/react/24/solid';
 import {
-  Form,
   useLoaderData,
   useNavigate,
   useOutletContext,
+  useSearchParams,
 } from '@remix-run/react';
-import { OutletContext } from '~/types';
-import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
+import { LoaderFunctionArgs, redirect } from '@remix-run/server-runtime';
+import { Button } from '~/components/Button';
+import { CheckoutStepWrapper } from '~/components/checkout/CheckoutStepsWrapper'; 
+import { CustomerForOrderForm } from '~/components/checkout/CustomerForOrderForm'; 
+import { ShippingAddressForm } from '~/components/checkout/ShippingAddressForm';
+import { ShippingMethodSelector } from '~/components/checkout/ShippingMethodSelector';
+import { OrderDetailFragment } from '~/generated/graphql';
 import {
   getAvailableCountries,
   getEligibleShippingMethods,
 } from '~/providers/checkout/checkout';
-import { shippingFormDataIsValid } from '~/utils/validation';
-import { getSessionStorage } from '~/sessions';
-import { classNames } from '~/utils/class-names';
 import { getActiveCustomerAddresses } from '~/providers/customer/customer';
-import { AddressForm } from '~/components/account/AddressForm';
-import { ShippingMethodSelector } from '~/components/checkout/ShippingMethodSelector';
-import { ShippingAddressSelector } from '~/components/checkout/ShippingAddressSelector';
 import { getActiveOrder } from '~/providers/orders/order';
-import { useTranslation } from 'react-i18next';
+import { CHECKOUT_STEPS, OutletContext, StepTypes } from '~/types';
+import { REQUIRED_SHIPPING_ADDRESS_FIELDS } from '~/utils/validation';
 
-export async function loader({ request }: DataFunctionArgs) {
-  const session = await getSessionStorage().then((sessionStorage) =>
-    sessionStorage.getSession(request?.headers.get('Cookie')),
-  );
-
-  const activeOrder = await getActiveOrder({ request });
-
-  //check if there is an active order if not redirect to homepage
-  if (
-    !session ||
-    !activeOrder ||
-    !activeOrder.active ||
-    activeOrder.lines.length === 0
-  ) {
-    return redirect('/');
-  }
-  const { availableCountries } = await getAvailableCountries({ request });
-  const { eligibleShippingMethods } = await getEligibleShippingMethods({
+export async function loader({ request }: LoaderFunctionArgs) {
+  const availableCountriesPromise = getAvailableCountries({ request });
+  const eligibleShippingMethodsPromise = getEligibleShippingMethods({
     request,
   });
-  const { activeCustomer } = await getActiveCustomerAddresses({ request });
-  const error = session.get('activeOrderError');
-  return json({
+  const activeCustomerPromise = getActiveCustomerAddresses({ request });
+
+  const activeOrderPromise = getActiveOrder({ request });
+
+  const [
+    activeOrder,
+    { availableCountries },
+    { eligibleShippingMethods },
+    { activeCustomer },
+  ] = await Promise.all([
+    activeOrderPromise,
+    availableCountriesPromise,
+    eligibleShippingMethodsPromise,
+    activeCustomerPromise,
+  ]);
+
+  if (!activeOrder) {
+    return redirect('/');
+  }
+
+  return {
     availableCountries,
     eligibleShippingMethods,
     activeCustomer,
-    error,
-  });
+    activeOrder,
+  };
 }
 
 export default function CheckoutShipping() {
-  const { availableCountries, eligibleShippingMethods, activeCustomer, error } =
-    useLoaderData<typeof loader>();
-  const { activeOrderFetcher, activeOrder } = useOutletContext<OutletContext>();
-  const [customerFormChanged, setCustomerFormChanged] = useState(false);
-  const [addressFormChanged, setAddressFormChanged] = useState(false);
-  const [selectedAddressIndex, setSelectedAddressIndex] = useState(0);
-  let navigate = useNavigate();
-  const { t } = useTranslation();
+  const {
+    availableCountries,
+    eligibleShippingMethods,
+    activeOrder,
+    activeCustomer,
+  } = useLoaderData<typeof loader>();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const { customer, shippingAddress } = activeOrder ?? {};
-  const isSignedIn = !!activeCustomer?.id;
-  const addresses = activeCustomer?.addresses ?? [];
-  const defaultFullName =
-    shippingAddress?.fullName ??
-    (customer ? `${customer.firstName} ${customer.lastName}` : ``);
-  const canProceedToPayment =
-    customer &&
-    ((shippingAddress?.streetLine1 && shippingAddress?.postalCode) ||
-      selectedAddressIndex != null) &&
-    activeOrder?.shippingLines?.length &&
-    activeOrder?.lines?.length;
+  const navigate = useNavigate();
 
-  const submitCustomerForm = (event: FormEvent<HTMLFormElement>) => {
-    const formData = new FormData(event.currentTarget);
-    const { emailAddress, firstName, lastName } = Object.fromEntries<any>(
-      formData.entries(),
-    );
-    const isValid = event.currentTarget.checkValidity();
-    if (
-      customerFormChanged &&
-      isValid &&
-      emailAddress &&
-      firstName &&
-      lastName
-    ) {
-      activeOrderFetcher.submit(formData, {
-        method: 'post',
-        action: '/api/active-order',
-      });
-      setCustomerFormChanged(false);
-    }
-  };
-  const submitAddressForm = (event: FormEvent<HTMLFormElement>) => {
-    const formData = new FormData(event.currentTarget);
-    const isValid = event.currentTarget.checkValidity();
-    if (addressFormChanged && isValid) {
-      setShippingAddress(formData);
-    }
-  };
-  const submitSelectedAddress = (index: number) => {
-    const selectedAddress = activeCustomer?.addresses?.[index];
-    if (selectedAddress) {
-      setSelectedAddressIndex(index);
-      const formData = new FormData();
-      Object.keys(selectedAddress).forEach((key) =>
-        formData.append(key, (selectedAddress as any)[key]),
-      );
-      formData.append('countryCode', selectedAddress.country.code);
-      formData.append('action', 'setCheckoutShipping');
-      setShippingAddress(formData);
-    }
-  };
+  const shippingAddress = activeOrder?.shippingAddress;
+  const isSignedIn = Boolean(activeCustomer?.id);
 
-  function setShippingAddress(formData: FormData) {
-    if (shippingFormDataIsValid(formData)) {
-      activeOrderFetcher.submit(formData, {
-        method: 'post',
-        action: '/api/active-order',
-      });
-      setAddressFormChanged(false);
+  function getCurrentStep() {
+    const step = searchParams.get('step') as StepTypes;
+    if (step) {
+      return step;
     }
+    if (isSignedIn) {
+      return CHECKOUT_STEPS.ADDRESS;
+    }
+    return CHECKOUT_STEPS.CUSTOMER;
   }
+  const currentStep: StepTypes = getCurrentStep();
 
-  const submitSelectedShippingMethod = (value?: string) => {
-    if (value) {
+  const { activeOrderFetcher } = useOutletContext<OutletContext>();
+
+  const isCustomerFormComplete = Boolean(activeOrder?.customer);
+  const isShippingAddressFormComplete = (() => {
+    if (!shippingAddress) {
+      return false;
+    }
+
+    for (const field of REQUIRED_SHIPPING_ADDRESS_FIELDS) {
+      if (!shippingAddress[field]) {
+        return false;
+      }
+    }
+
+    return true;
+  })();
+
+  const selectedShippingMethod = Boolean(
+    activeOrder?.shippingLines[0]?.shippingMethod,
+  );
+
+  const canProceedToPayment = Boolean(
+    isCustomerFormComplete &&
+      isShippingAddressFormComplete &&
+      selectedShippingMethod,
+  );
+
+  const customerInfoSummary = (() => {
+    if (activeOrder?.customer) {
+      return `${activeOrder?.customer?.firstName} ${activeOrder?.customer?.lastName}`;
+    }
+    return null;
+  })();
+
+  const shippingAddressSummary = (() => {
+    const summaryArray: string[] = [];
+    if (shippingAddress?.streetLine1) {
+      summaryArray.push(shippingAddress?.streetLine1);
+    }
+    if (shippingAddress?.city) {
+      summaryArray.push(shippingAddress?.city);
+    }
+    if (shippingAddress?.province) {
+      summaryArray.push(shippingAddress?.province);
+    }
+    if (shippingAddress?.countryCode) {
+      summaryArray.push(shippingAddress?.countryCode);
+    }
+
+    return summaryArray.join(', ');
+  })();
+
+  const shippingMethodSummary = (() => {
+    if (activeOrder?.shippingLines[0]?.shippingMethod) {
+      return activeOrder?.shippingLines[0]?.shippingMethod?.name;
+    }
+  })();
+
+  const goBackToSpecificStep = (step: StepTypes) => {
+    window.location.href = `/checkout?step=${step}`;
+  };
+
+  const submitSelectedShippingMethod = (shippingMethodId?: string) => {
+    if (shippingMethodId) {
       activeOrderFetcher.submit(
         {
           action: 'setShippingMethod',
-          shippingMethodId: value,
+          shippingMethodId: shippingMethodId,
         },
         {
           method: 'post',
@@ -141,153 +156,94 @@ export default function CheckoutShipping() {
     }
   };
 
-  function navigateToPayment() {
-    navigate('./payment');
-  }
-
   return (
-    <div>
-      <div>
-        <h2 className="text-lg font-medium text-gray-900">
-          {t('checkout.detailsTitle')}
-        </h2>
-
-        {isSignedIn ? (
-          <div>
-            <p className="mt-2 text-gray-600">
-              {customer?.firstName} {customer?.lastName}
-            </p>
-            <p>{customer?.emailAddress}</p>
-          </div>
-        ) : (
-          <Form
-            method="post"
-            action="/api/active-order"
-            onBlur={submitCustomerForm}
-            onChange={() => setCustomerFormChanged(true)}
-            hidden={isSignedIn}
-          >
-            <input type="hidden" name="action" value="setOrderCustomer" />
-            <div className="mt-4">
-              <label
-                htmlFor="emailAddress"
-                className="block text-sm font-medium text-gray-700"
-              >
-                {t('account.emailAddress')}
-              </label>
-              <div className="mt-1">
-                <input
-                  type="email"
-                  id="emailAddress"
-                  name="emailAddress"
-                  autoComplete="email"
-                  defaultValue={customer?.emailAddress}
-                  className="block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
-                />
-              </div>
-              {error?.errorCode === 'EMAIL_ADDRESS_CONFLICT_ERROR' && (
-                <p className="mt-2 text-sm text-red-600" id="email-error">
-                  {error.message}
-                </p>
-              )}
-            </div>
-            <div className="mt-4 grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-4">
-              <div>
-                <label
-                  htmlFor="firstName"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  {t('account.firstName')}
-                </label>
-                <div className="mt-1">
-                  <input
-                    type="text"
-                    id="firstName"
-                    name="firstName"
-                    autoComplete="given-name"
-                    defaultValue={customer?.firstName}
-                    className="block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="lastName"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  {t('account.lastName')}
-                </label>
-                <div className="mt-1">
-                  <input
-                    type="text"
-                    id="lastName"
-                    name="lastName"
-                    autoComplete="family-name"
-                    defaultValue={customer?.lastName}
-                    className="block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
-                  />
-                </div>
-              </div>
-            </div>
-          </Form>
-        )}
-      </div>
-
-      <Form
-        method="post"
-        action="/api/active-order"
-        onBlur={submitAddressForm}
-        onChange={() => setAddressFormChanged(true)}
-      >
-        <input type="hidden" name="action" value="setCheckoutShipping" />
-        <div className="mt-10 border-t border-gray-200 pt-10">
-          <h2 className="text-lg font-medium text-gray-900">
-            {t('checkout.shippingTitle')}
-          </h2>
-        </div>
-        {isSignedIn && activeCustomer.addresses?.length ? (
-          <div>
-            <ShippingAddressSelector
-              addresses={activeCustomer.addresses}
-              selectedAddressIndex={selectedAddressIndex}
-              onChange={submitSelectedAddress}
-            />
-          </div>
-        ) : (
-          <AddressForm
-            availableCountries={activeOrder ? availableCountries : undefined}
-            address={shippingAddress}
-            defaultFullName={defaultFullName}
-          ></AddressForm>
-        )}
-      </Form>
-
-      <div className="mt-10 border-t border-gray-200 pt-10">
-        <ShippingMethodSelector
-          eligibleShippingMethods={eligibleShippingMethods}
-          currencyCode={activeOrder?.currencyCode}
-          shippingMethodId={
-            activeOrder?.shippingLines[0]?.shippingMethod.id ?? ''
+    <div className="space-y-3">
+      <CheckoutStepWrapper
+        index={1}
+        title="Customer Information"
+        subtitle={customerInfoSummary || ''}
+        onClick={() => {
+          if (currentStep !== CHECKOUT_STEPS.CUSTOMER && !isSignedIn) {
+            goBackToSpecificStep(CHECKOUT_STEPS.CUSTOMER);
           }
-          onChange={submitSelectedShippingMethod}
-        />
-      </div>
-
-      <button
-        type="button"
-        disabled={!canProceedToPayment}
-        onClick={navigateToPayment}
-        className={classNames(
-          canProceedToPayment
-            ? 'bg-primary2 hover:bg-orange-500'
-            : 'bg-gray-400',
-          'flex w-full items-center justify-center space-x-2 mt-24 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500',
-        )}
+        }}
+        complete={isCustomerFormComplete}
+        disabled={isSignedIn}
       >
-        <LockClosedIcon className="w-5 h-5"></LockClosedIcon>
-        <span>{t('checkout.goToPayment')}</span>
-      </button>
+        {currentStep === CHECKOUT_STEPS.CUSTOMER && !isSignedIn && (
+          <CustomerForOrderForm
+            activeOrder={activeOrder as OrderDetailFragment}
+            activeCustomer={activeCustomer}
+          />
+        )}
+        {isSignedIn && (
+          <span className="absolute right-2 bottom-2 px-2 py-1 bg-primary-100 text-primary-500 rounded-lg text-sm border border-primary-300">
+            Signed In
+          </span>
+        )}
+      </CheckoutStepWrapper>
+
+      <CheckoutStepWrapper
+        index={2}
+        title="Shipping Address"
+        subtitle={shippingAddressSummary || ''}
+        onClick={() => {
+          if (currentStep !== CHECKOUT_STEPS.ADDRESS) {
+            goBackToSpecificStep(CHECKOUT_STEPS.ADDRESS);
+          }
+        }}
+        complete={isShippingAddressFormComplete}
+        disabled={
+          !isCustomerFormComplete || currentStep === CHECKOUT_STEPS.ADDRESS
+        }
+      >
+        {currentStep === CHECKOUT_STEPS.ADDRESS && (
+          <ShippingAddressForm
+            activeOrder={activeOrder as OrderDetailFragment}
+            availableCountries={availableCountries}
+            addresses={activeCustomer?.addresses}
+          />
+        )}
+      </CheckoutStepWrapper>
+
+      <CheckoutStepWrapper
+        index={2}
+        title="Delivery Method"
+        subtitle={shippingMethodSummary || ''}
+        onClick={() => {
+          if (currentStep !== CHECKOUT_STEPS.SHIPPING) {
+            setSearchParams({ step: CHECKOUT_STEPS.SHIPPING });
+          }
+        }}
+        complete={selectedShippingMethod}
+        disabled={
+          !isShippingAddressFormComplete ||
+          currentStep === CHECKOUT_STEPS.SHIPPING
+        }
+      >
+        {currentStep === CHECKOUT_STEPS.SHIPPING && (
+          <ShippingMethodSelector
+            eligibleShippingMethods={eligibleShippingMethods}
+            currencyCode={activeOrder?.currencyCode}
+            shippingMethodId={
+              activeOrder?.shippingLines[0]?.shippingMethod.id ?? ''
+            }
+            onChange={submitSelectedShippingMethod}
+          />
+        )}
+      </CheckoutStepWrapper>
+
+      {currentStep === CHECKOUT_STEPS.SHIPPING && (
+        <Button
+          onClick={() => {
+            navigate('/checkout/payment');
+          }}
+          className="mt-3 w-full"
+          disabled={!canProceedToPayment}
+        >
+          Proceed To Payment
+        </Button>
+      )}
     </div>
   );
 }

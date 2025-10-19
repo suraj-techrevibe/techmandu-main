@@ -2213,6 +2213,7 @@ type Mutation {
   shipping method will apply to.
   """
   setOrderShippingMethod(shippingMethodId: [ID!]!): SetOrderShippingMethodResult!
+  subscribeToNewsletter(input: SubscribeToNewsletterInput!): SubscribeToNewsletterResult!
 
   """
   Transitions an Order to a new state. Valid next states can be found by querying `nextOrderStates`
@@ -2228,6 +2229,7 @@ type Mutation {
   Unsets the shipping address for the active Order. Available since version 3.1.0
   """
   unsetOrderShippingAddress: ActiveOrderResult!
+  unsubscribeFromNewsletter(input: UnsubscribeFromNewsletterInput!): UnsubscribeFromNewsletterResult!
   updateBanner(ctaLink: String!, ctaText: String!, description: String!, id: ID!, imageId: ID!, title: String!): Banner!
 
   """Update an existing Customer"""
@@ -3085,6 +3087,9 @@ enum Permission {
   """Allows administrator to export orders"""
   ExportOrders
 
+  """Allows staff to manage newsletter subscribers."""
+  ManageNewsletter
+
   """Owner means the user owns this entity, e.g. a Customer's own Order"""
   Owner
 
@@ -3605,7 +3610,7 @@ type Query {
   generateBraintreeClientToken: String
   heroSectionBanner(id: ID!): Banner
   heroSectionBanners: [Banner!]!
-  highestSellingProduct(take: Int!): [ProductList]
+  highestSellingProduct(options: ProductListOptions = null, take: Int!): ProductList
 
   """Returns information about the current authenticated User"""
   me: CurrentUser
@@ -3984,6 +3989,17 @@ interface StructField {
 
 union StructFieldConfig = BooleanStructFieldConfig | DateTimeStructFieldConfig | FloatStructFieldConfig | IntStructFieldConfig | StringStructFieldConfig | TextStructFieldConfig
 
+input SubscribeToNewsletterInput {
+  email: String!
+  name: String
+  source: String
+}
+
+type SubscribeToNewsletterResult {
+  created: Boolean!
+  success: Boolean!
+}
+
 """
 Indicates that an operation succeeded, where we do not want to return any more specific information.
 """
@@ -4070,6 +4086,15 @@ type TextStructFieldConfig implements StructField {
 }
 
 union TransitionOrderToStateResult = Order | OrderStateTransitionError
+
+input UnsubscribeFromNewsletterInput {
+  email: String!
+}
+
+type UnsubscribeFromNewsletterResult {
+  removed: Boolean!
+  success: Boolean!
+}
 
 input UpdateAddressCustomFieldsInput {
   vat: String
