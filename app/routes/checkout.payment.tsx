@@ -16,6 +16,7 @@ import { BraintreeDropIn } from '~/components/checkout/braintree/BraintreePaymen
 import { getActiveOrder } from '~/providers/orders/order';
 import { getSessionStorage } from '~/sessions';
 import { useTranslation } from 'react-i18next';
+import { KhaltiPayments } from '~/components/checkout/KhaltiPayments';
 
 export async function loader({ params, request }: DataFunctionArgs) {
   const session = await getSessionStorage().then((sessionStorage) =>
@@ -105,10 +106,27 @@ export async function action({ params, request }: DataFunctionArgs) {
       { request },
     );
     if (result.addPaymentToOrder.__typename === 'Order') {
+
+      if (
+        result.addPaymentToOrder.payments?.[0]?.metadata?.public?.paymentUrl
+      ) {
+        return redirect(
+          result.addPaymentToOrder?.payments[0]?.metadata?.public?.paymentUrl,
+        );
+      }
       return redirect(
         `/checkout/confirmation/${result.addPaymentToOrder.code}`,
       );
+
     } else {
+      if (
+        result.addPaymentToOrder.errorCode === ErrorCode.PaymentDeclinedError
+      ) {
+        return json({
+          status: false,
+          message: result.addPaymentToOrder.message,
+        });
+      }
       throw new Response('Not Found', {
         status: 400,
         statusText: result.addPaymentToOrder?.message,
@@ -172,6 +190,13 @@ export default function CheckoutPayment() {
               ></StripePayments>
             )}
           </div>
+        ) : paymentMethod.code.includes('khalti') ||
+          paymentMethod.name?.toLowerCase()?.includes('khalti') ? (
+          <KhaltiPayments
+            key={'khalti'}
+            paymentMethod={paymentMethod}
+            paymentError={paymentError}
+          />
         ) : (
           <div className="py-12" key={paymentMethod.id}>
             <DummyPayments
