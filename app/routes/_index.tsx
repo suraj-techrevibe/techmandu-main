@@ -12,6 +12,7 @@ import { getCollections } from '~/providers/collections/collections';
 import { getCustomProducts, getHighestSellingProducts, getOurProducts } from '~/providers/products/products';
 import { ActionFunctionArgs, json } from '@remix-run/server-runtime';
 import { subscribeToNewsLetter } from '~/providers/channel/channel';
+import BecomeSeller from '~/components/HomePage/BecomeSeller/BecomeSeller';
 
 export async function action({ request }: ActionFunctionArgs) {
   const formData = await request.formData();
@@ -89,6 +90,10 @@ export default function Index() {
 
       <section>
         <CustomizationComponent products={customProducts} />
+      </section>
+
+      <section>
+        <BecomeSeller />
       </section>
 
       <section>
