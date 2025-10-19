@@ -31,7 +31,7 @@ export async function loader({ params, request }: DataFunctionArgs) {
 
   // const relatedProductsPromise = getHighestSellingProducts({ take: 6 }, { request });
 
-  const [{product}] = await Promise.all([
+  const [{ product }] = await Promise.all([
     productPromise,
     // relatedProductsPromise
   ])
@@ -75,7 +75,6 @@ export default function ProductSlug() {
       }
     }
   }
-  console.log(relatedProducts);
   return (
     <div>
       <div className="max-w-6xl mx-auto px-4">
@@ -92,7 +91,6 @@ export default function ProductSlug() {
         <section>
           <ProductDetail
             name={product.name}
-            // discountPercent={30} // TODO: get this from product  
             description={product.description}
             images={assets}
             variants={product.variants}
@@ -102,7 +100,11 @@ export default function ProductSlug() {
         </section>
 
         <section>
-          <DetailsTabsComponent />
+          <DetailsTabsComponent
+            additionalDescription={product.customFields?.additionalInfo as string}
+            additionalInformation={product.customFields?.additionalInformation as string}
+            youtubeVideoLink={product.customFields?.youtubeVideoLink as string}
+          />
         </section>
 
         <section>

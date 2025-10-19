@@ -177,7 +177,10 @@ export async function action({ request, params }: DataFunctionArgs) {
     'Set-Cookie': await sessionStorage.commitSession(session),
   };
   return json(
-    { activeOrder: activeOrder || (await getActiveOrder({ request })) , shouldRedirect },
+    {
+      activeOrder: activeOrder || (await getActiveOrder({ request })),
+      errorMessage: error?.message,
+    },
     {
       headers,
     },

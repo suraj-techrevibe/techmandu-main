@@ -1,14 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react'
-import { StarIcon } from '@heroicons/react/24/solid'
-import { ArrowPathIcon, StarIcon as StarOutlineIcon } from '@heroicons/react/24/outline'
-import { MinusIcon, PlusIcon, CheckIcon } from '@heroicons/react/24/outline'
-import { Facebook, Instagram, Linkedin } from 'lucide-react';
+import { ArrowPathIcon, CheckIcon } from '@heroicons/react/24/outline';
 import { FetcherWithComponents, useNavigate, useOutletContext } from '@remix-run/react';
+import { Facebook, Instagram, Linkedin } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { CartLoaderData } from '~/routes/api.active-order';
-import { QuantityAdjuster } from '../cart/QuantityAdjuster';
 import { Button } from '../Button';
-import { Price } from './Price';
-import { CurrencyCode } from '~/generated/graphql';
+import { QuantityAdjuster } from '../cart/QuantityAdjuster';
+import PriceWithDiscount from './ProductWithDiscount';
 
 interface Variant {
     id: string;
@@ -166,15 +163,17 @@ const ProductDetail = ({
                     {/* Price */}
                     <div className="flex items-center gap-3">
                         <span className="text-3xl font-bold text-gray-900">
-                            {/* {currencyCode} {discountedPrice.toFixed(2)} */}
-                            <Price
-                                currencyCode={
-                                    currencyCode === CurrencyCode.Aud
-                                        ? CurrencyCode.Aud
-                                        : currencyCode === CurrencyCode.Usd
-                                            ? CurrencyCode.Usd
-                                            : CurrencyCode.Npr}
-                                priceWithTax={discountedPrice}
+                            <PriceWithDiscount
+                                priceWithTax={selectedVariant?.priceWithTax}
+                                currencyCode={selectedVariant?.currencyCode}
+                                discountPrice={
+                                    selectedVariant?.prices[0]?.customFields
+                                        ?.discountPrice ?? undefined
+                                }
+                                discountPercentage={
+                                    selectedVariant?.prices[0]?.customFields
+                                        ?.discountPercentage ?? undefined
+                                }
                             />
                         </span>
                         {discountPercent && discountPercent > 0 && (

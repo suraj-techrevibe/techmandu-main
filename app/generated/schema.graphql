@@ -94,6 +94,17 @@ type AuthenticationMethod implements Node {
 
 union AuthenticationResult = CurrentUser | InvalidCredentialsError | NotVerifiedError
 
+type Banner {
+  createdAt: DateTime!
+  ctaLink: String!
+  ctaText: String!
+  description: String!
+  id: ID!
+  image: Asset!
+  title: String!
+  updatedAt: DateTime!
+}
+
 type BooleanCustomFieldConfig implements CustomField {
   description: [LocalizedString!]
   internal: Boolean
@@ -133,7 +144,7 @@ type Channel implements Node {
   code: String!
   createdAt: DateTime!
   currencyCode: CurrencyCode! @deprecated(reason: "Use defaultCurrencyCode instead")
-  customFields: JSON
+  customFields: ChannelCustomFields
   defaultCurrencyCode: CurrencyCode!
   defaultLanguageCode: LanguageCode!
   defaultShippingZone: Zone
@@ -149,6 +160,12 @@ type Channel implements Node {
   """Not yet used - will be implemented in a future release."""
   trackInventory: Boolean
   updatedAt: DateTime!
+}
+
+type ChannelCustomFields {
+  loyaltyCodeName: String
+  loyaltyCurrencyCode: String
+  loyaltyCurrencyRate: Float
 }
 
 type Collection implements Node {
@@ -1047,6 +1064,10 @@ type DateTimeStructFieldConfig implements StructField {
   step: Int
   type: String!
   ui: JSON
+}
+
+type DeleteBannerResponse {
+  result: Boolean!
 }
 
 type DeletionResponse {
@@ -2108,6 +2129,8 @@ type Mutation {
   createSeller(input: createSellerUserInput!): createSellerResponse
   createSellerRegistration(input: CreateSellerRegistrationInput!): SellerRegistration!
   createStripePaymentIntent: String
+  createTestBanner(ctaLink: String!, ctaText: String!, description: String!, imageId: ID!, title: String!): Banner!
+  deleteBanner(id: ID!): DeleteBannerResponse!
 
   """Delete an existing Address"""
   deleteCustomerAddress(id: ID!): Success!
@@ -2190,6 +2213,7 @@ type Mutation {
   shipping method will apply to.
   """
   setOrderShippingMethod(shippingMethodId: [ID!]!): SetOrderShippingMethodResult!
+  subscribeToNewsletter(input: SubscribeToNewsletterInput!): SubscribeToNewsletterResult!
 
   """
   Transitions an Order to a new state. Valid next states can be found by querying `nextOrderStates`
@@ -2205,6 +2229,8 @@ type Mutation {
   Unsets the shipping address for the active Order. Available since version 3.1.0
   """
   unsetOrderShippingAddress: ActiveOrderResult!
+  unsubscribeFromNewsletter(input: UnsubscribeFromNewsletterInput!): UnsubscribeFromNewsletterResult!
+  updateBanner(ctaLink: String!, ctaText: String!, description: String!, id: ID!, imageId: ID!, title: String!): Banner!
 
   """Update an existing Customer"""
   updateCustomer(input: UpdateCustomerInput!): Customer!
@@ -3061,6 +3087,9 @@ enum Permission {
   """Allows administrator to export orders"""
   ExportOrders
 
+  """Allows staff to manage newsletter subscribers."""
+  ManageNewsletter
+
   """Owner means the user owns this entity, e.g. a Customer's own Order"""
   Owner
 
@@ -3254,13 +3283,16 @@ type Product implements Node {
 
 type ProductCustomFields {
   additionalInfo: String
+  additionalInformation: String
   popularityScore: Int
+  youtubeVideoLink: String
 }
 
 input ProductFilterParameter {
   _and: [ProductFilterParameter!]
   _or: [ProductFilterParameter!]
   additionalInfo: StringOperators
+  additionalInformation: StringOperators
   createdAt: DateOperators
   description: StringOperators
   enabled: BooleanOperators
@@ -3270,6 +3302,7 @@ input ProductFilterParameter {
   popularityScore: NumberOperators
   slug: StringOperators
   updatedAt: DateOperators
+  youtubeVideoLink: StringOperators
 }
 
 type ProductList implements PaginatedList {
@@ -3339,6 +3372,7 @@ type ProductOptionTranslation {
 
 input ProductSortParameter {
   additionalInfo: SortOrder
+  additionalInformation: SortOrder
   createdAt: SortOrder
   description: SortOrder
   id: SortOrder
@@ -3346,6 +3380,7 @@ input ProductSortParameter {
   popularityScore: SortOrder
   slug: SortOrder
   updatedAt: SortOrder
+  youtubeVideoLink: SortOrder
 }
 
 type ProductTranslation {
@@ -3371,6 +3406,7 @@ type ProductVariant implements Node {
   options: [ProductOption!]!
   price: Money!
   priceWithTax: Money!
+  prices: [ProductVariantPrice!]!
   product: Product!
   productId: ID!
   sku: String!
@@ -3419,6 +3455,20 @@ input ProductVariantListOptions {
 
   """Takes n results, for use in pagination"""
   take: Int
+}
+
+type ProductVariantPrice {
+  currencyCode: String!
+  currencyCodeName: String!
+  customFields: ProductVariantPriceCustomFields
+  discountPrice: Money!
+  isDefault: Boolean!
+  price: Money!
+}
+
+type ProductVariantPriceCustomFields {
+  discountPercentage: Int
+  discountPrice: Int
 }
 
 input ProductVariantSortParameter {
@@ -3558,6 +3608,9 @@ type Query {
   """A list of Facets available to the shop"""
   facets(options: FacetListOptions): FacetList!
   generateBraintreeClientToken: String
+  heroSectionBanner(id: ID!): Banner
+  heroSectionBanners: [Banner!]!
+  highestSellingProduct(options: ProductListOptions = null, take: Int!): ProductList
 
   """Returns information about the current authenticated User"""
   me: CurrentUser
@@ -3596,6 +3649,7 @@ type Query {
 
   """Get a list of Products"""
   products(options: ProductListOptions): ProductList!
+  relatedProducts(productSlug: String!): [Product!]!
 
   """Search Products based on the criteria set by the `SearchInput`"""
   search(input: SearchInput!): SearchResponse!
@@ -3935,6 +3989,17 @@ interface StructField {
 
 union StructFieldConfig = BooleanStructFieldConfig | DateTimeStructFieldConfig | FloatStructFieldConfig | IntStructFieldConfig | StringStructFieldConfig | TextStructFieldConfig
 
+input SubscribeToNewsletterInput {
+  email: String!
+  name: String
+  source: String
+}
+
+type SubscribeToNewsletterResult {
+  created: Boolean!
+  success: Boolean!
+}
+
 """
 Indicates that an operation succeeded, where we do not want to return any more specific information.
 """
@@ -4021,6 +4086,15 @@ type TextStructFieldConfig implements StructField {
 }
 
 union TransitionOrderToStateResult = Order | OrderStateTransitionError
+
+input UnsubscribeFromNewsletterInput {
+  email: String!
+}
+
+type UnsubscribeFromNewsletterResult {
+  removed: Boolean!
+  success: Boolean!
+}
 
 input UpdateAddressCustomFieldsInput {
   vat: String
