@@ -163,9 +163,30 @@ type Channel implements Node {
 }
 
 type ChannelCustomFields {
+  heroSection: [ChannelHeroSectionStruct!]
   loyaltyCodeName: String
   loyaltyCurrencyCode: String
   loyaltyCurrencyRate: Float
+  socialLinks: ChannelSocialLinksStruct
+}
+
+type ChannelHeroSectionStruct {
+  buttonLabel: String
+  buttonUrl: String
+  heading: String
+  imageUrl: String
+  subtext: String
+  tagline: String
+}
+
+type ChannelSocialLinksStruct {
+  facebook: String
+  instagram: String
+  linkedin: String
+  tiktok: String
+  twitter: String
+  whatsapp: String
+  youtube: String
 }
 
 type Collection implements Node {

@@ -191,9 +191,32 @@ export type Channel = Node & {
 
 export type ChannelCustomFields = {
   __typename?: 'ChannelCustomFields';
+  heroSection?: Maybe<Array<ChannelHeroSectionStruct>>;
   loyaltyCodeName?: Maybe<Scalars['String']>;
   loyaltyCurrencyCode?: Maybe<Scalars['String']>;
   loyaltyCurrencyRate?: Maybe<Scalars['Float']>;
+  socialLinks?: Maybe<ChannelSocialLinksStruct>;
+};
+
+export type ChannelHeroSectionStruct = {
+  __typename?: 'ChannelHeroSectionStruct';
+  buttonLabel?: Maybe<Scalars['String']>;
+  buttonUrl?: Maybe<Scalars['String']>;
+  heading?: Maybe<Scalars['String']>;
+  imageUrl?: Maybe<Scalars['String']>;
+  subtext?: Maybe<Scalars['String']>;
+  tagline?: Maybe<Scalars['String']>;
+};
+
+export type ChannelSocialLinksStruct = {
+  __typename?: 'ChannelSocialLinksStruct';
+  facebook?: Maybe<Scalars['String']>;
+  instagram?: Maybe<Scalars['String']>;
+  linkedin?: Maybe<Scalars['String']>;
+  tiktok?: Maybe<Scalars['String']>;
+  twitter?: Maybe<Scalars['String']>;
+  whatsapp?: Maybe<Scalars['String']>;
+  youtube?: Maybe<Scalars['String']>;
 };
 
 export type Collection = Node & {
@@ -4218,6 +4241,11 @@ export type NewsletterMutationVariables = Exact<{
 
 export type NewsletterMutation = { __typename?: 'Mutation', subscribeToNewsletter: { __typename: 'SubscribeToNewsletterResult', created: boolean, success: boolean } };
 
+export type GetSocialLinksQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetSocialLinksQuery = { __typename?: 'Query', activeChannel: { __typename?: 'Channel', id: string, customFields?: { __typename?: 'ChannelCustomFields', socialLinks?: { __typename?: 'ChannelSocialLinksStruct', facebook?: string | null, instagram?: string | null, linkedin?: string | null, tiktok?: string | null, twitter?: string | null, whatsapp?: string | null, youtube?: string | null } | null } | null } };
+
 export type EligibleShippingMethodsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -4766,6 +4794,24 @@ export const NewsletterDocument = gql`
   }
 }
     `;
+export const GetSocialLinksDocument = gql`
+    query GetSocialLinks {
+  activeChannel {
+    id
+    customFields {
+      socialLinks {
+        facebook
+        instagram
+        linkedin
+        tiktok
+        twitter
+        whatsapp
+        youtube
+      }
+    }
+  }
+}
+    `;
 export const EligibleShippingMethodsDocument = gql`
     query eligibleShippingMethods {
   eligibleShippingMethods {
@@ -5270,6 +5316,9 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     Newsletter(variables: NewsletterMutationVariables, options?: C): Promise<NewsletterMutation> {
       return requester<NewsletterMutation, NewsletterMutationVariables>(NewsletterDocument, variables, options) as Promise<NewsletterMutation>;
+    },
+    GetSocialLinks(variables?: GetSocialLinksQueryVariables, options?: C): Promise<GetSocialLinksQuery> {
+      return requester<GetSocialLinksQuery, GetSocialLinksQueryVariables>(GetSocialLinksDocument, variables, options) as Promise<GetSocialLinksQuery>;
     },
     eligibleShippingMethods(variables?: EligibleShippingMethodsQueryVariables, options?: C): Promise<EligibleShippingMethodsQuery> {
       return requester<EligibleShippingMethodsQuery, EligibleShippingMethodsQueryVariables>(EligibleShippingMethodsDocument, variables, options) as Promise<EligibleShippingMethodsQuery>;

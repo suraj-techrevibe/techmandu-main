@@ -7,23 +7,50 @@ import {
     GithubIcon,
     MailIcon,
     PhoneIcon,
-    MapPinIcon
+    MapPinIcon,
+    YoutubeIcon,
+    LinkedinIcon,
+    MessageCircleIcon
 } from 'lucide-react'
 import { RootLoaderData } from '~/root'
 
 interface FooterProps {
     collections: RootLoaderData['collections'];
-    staticPages: RootLoaderData['staticPages']
+    staticPages: RootLoaderData['staticPages'];
+    socialLinks: RootLoaderData['socialLinks'];
 }
 
-const NewFooter = ({ collections, staticPages }: FooterProps) => {
-   
-    // Footer data objects
-    const socialLinks = [
-        { name: 'Twitter', href: '#', icon: TwitterIcon },
-        { name: 'Facebook', href: '#', icon: FacebookIcon },
-        { name: 'Instagram', href: '#', icon: InstagramIcon },
-    ]
+const NewFooter = ({ collections, staticPages, socialLinks }: FooterProps) => {
+
+    const socialLinksObject = React.useMemo(() => {
+        if (!socialLinks) return [];
+
+        const links = [];
+
+        if (socialLinks.facebook) {
+            links.push({ name: 'Facebook', href: socialLinks.facebook, icon: FacebookIcon });
+        }
+        if (socialLinks.twitter) {
+            links.push({ name: 'Twitter', href: socialLinks.twitter, icon: TwitterIcon });
+        }
+        if (socialLinks.instagram) {
+            links.push({ name: 'Instagram', href: socialLinks.instagram, icon: InstagramIcon });
+        }
+        if (socialLinks.linkedin) {
+            links.push({ name: 'LinkedIn', href: socialLinks.linkedin, icon: LinkedinIcon });
+        }
+        if (socialLinks.youtube) {
+            links.push({ name: 'YouTube', href: socialLinks.youtube, icon: YoutubeIcon });
+        }
+        if (socialLinks.whatsapp) {
+            links.push({ name: 'WhatsApp', href: socialLinks.whatsapp, icon: MessageCircleIcon });
+        }
+        if (socialLinks.tiktok) {
+            links.push({ name: 'TikTok', href: socialLinks.tiktok, icon: TwitterIcon }); // Using Twitter icon as placeholder for TikTok
+        }
+
+        return links;
+    }, [socialLinks]);
 
     const companyLinks = staticPages.items.map(item => ({
         name: item.title,
@@ -54,7 +81,7 @@ const NewFooter = ({ collections, staticPages }: FooterProps) => {
 
                         {/* Social Media Icons */}
                         <div className="flex space-x-4">
-                            {socialLinks.map((social) => {
+                            {socialLinksObject.map((social) => {
                                 const IconComponent = social.icon
                                 return (
                                     <a
@@ -92,7 +119,7 @@ const NewFooter = ({ collections, staticPages }: FooterProps) => {
                     {/* Useful Links Section */}
                     <div>
                         <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                           Collections 
+                            Collections
                         </h3>
                         <ul className="space-y-3">
                             {collections.map((collection) => (
