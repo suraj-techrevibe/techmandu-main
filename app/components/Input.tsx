@@ -23,7 +23,7 @@ export const ValidatedInput = React.forwardRef<HTMLInputElement, InputProps>(
           {...props}
           {...getInputProps()}
           className={clsx(
-            'appearance-none caret-zinc-900 text-[#9794AA] font-normal text-sm block w-full px-3 py-3 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm disabled:text-gray-400 disabled:bg-gray-200 disabled:cursor-not-allowed',
+            'appearance-none caret-zinc-900 text-black font-normal text-sm block w-full px-3 py-3 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm disabled:text-gray-400 disabled:bg-gray-200 disabled:cursor-not-allowed',
             {
               'border-rose-500 focus:border-rose-500': error,
             },

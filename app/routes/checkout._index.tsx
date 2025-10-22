@@ -6,8 +6,8 @@ import {
 } from '@remix-run/react';
 import { LoaderFunctionArgs, redirect } from '@remix-run/server-runtime';
 import { Button } from '~/components/Button';
-import { CheckoutStepWrapper } from '~/components/checkout/CheckoutStepsWrapper'; 
-import { CustomerForOrderForm } from '~/components/checkout/CustomerForOrderForm'; 
+import { CheckoutStepWrapper } from '~/components/checkout/CheckoutStepsWrapper';
+import { CustomerForOrderForm } from '~/components/checkout/CustomerForOrderForm';
 import { ShippingAddressForm } from '~/components/checkout/ShippingAddressForm';
 import { ShippingMethodSelector } from '~/components/checkout/ShippingMethodSelector';
 import { OrderDetailFragment } from '~/generated/graphql';
@@ -16,7 +16,7 @@ import {
   getEligibleShippingMethods,
 } from '~/providers/checkout/checkout';
 import { getActiveCustomerAddresses } from '~/providers/customer/customer';
-import { getActiveOrder } from '~/providers/orders/order';
+import { getActiveOrder, getDeliveryAreas } from '~/providers/orders/order';
 import { CHECKOUT_STEPS, OutletContext, StepTypes } from '~/types';
 import { REQUIRED_SHIPPING_ADDRESS_FIELDS } from '~/utils/validation';
 
@@ -29,16 +29,20 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   const activeOrderPromise = getActiveOrder({ request });
 
+  const deliveryAreasPromise = getDeliveryAreas();
+
   const [
     activeOrder,
     { availableCountries },
     { eligibleShippingMethods },
     { activeCustomer },
+    deliveryAreas,
   ] = await Promise.all([
     activeOrderPromise,
     availableCountriesPromise,
     eligibleShippingMethodsPromise,
     activeCustomerPromise,
+    deliveryAreasPromise,
   ]);
 
   if (!activeOrder) {
@@ -50,6 +54,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     eligibleShippingMethods,
     activeCustomer,
     activeOrder,
+    deliveryAreas,
   };
 }
 
@@ -59,6 +64,7 @@ export default function CheckoutShipping() {
     eligibleShippingMethods,
     activeOrder,
     activeCustomer,
+    deliveryAreas,
   } = useLoaderData<typeof loader>();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -202,6 +208,7 @@ export default function CheckoutShipping() {
             activeOrder={activeOrder as OrderDetailFragment}
             availableCountries={availableCountries}
             addresses={activeCustomer?.addresses}
+            deliveryAreas={deliveryAreas}
           />
         )}
       </CheckoutStepWrapper>

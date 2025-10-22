@@ -1,11 +1,17 @@
 import gql from 'graphql-tag';
 import { QueryOptions, sdk } from '../../graphqlWrapper';
 import { CreateAddressInput, CreateCustomerInput } from '~/generated/graphql';
+import { Province } from '~/types';
+import { DELIVERY_ADDRESSES_ENDPOINT } from '~/constants';
 
 export function getActiveOrder(options: QueryOptions) {
   return sdk
     .activeOrder(undefined, options)
     .then(({ activeOrder }) => activeOrder);
+}
+
+export async function getDeliveryAreas(): Promise<Province[]> {
+  return fetch(DELIVERY_ADDRESSES_ENDPOINT).then((res) => res.json());
 }
 
 export function getOrderByCode(code: string, options: QueryOptions) {
