@@ -1,12 +1,18 @@
-import { Link } from '@remix-run/react'
-import { ArrowRightCircleIcon } from 'lucide-react'
-import React from 'react'
-import ProductCard from '~/components/ProductCard'
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '~/components/ui/carousel'
-import { Test_HighestSellingProductsInfoQuery } from '~/generated/graphql'
+import { Link } from '@remix-run/react';
+import { ArrowRightCircleIcon } from 'lucide-react';
+import React from 'react';
+import ProductCard from '~/components/ProductCard';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '~/components/ui/carousel';
+import { OurProductsQuery } from '~/generated/graphql';
 
 interface Props {
-  products: Test_HighestSellingProductsInfoQuery['products']
+  products: OurProductsQuery['products']['items'];
 }
 
 const OurProducts = ({ products }: Props) => {
@@ -30,32 +36,33 @@ const OurProducts = ({ products }: Props) => {
       <div className="relative">
         <Carousel
           opts={{
-            align: "start",
+            align: 'start',
             loop: true,
             slidesToScroll: 4,
           }}
           className="w-full"
         >
           <CarouselContent className="-ml-1 sm:-ml-2 md:-ml-3">
-            {products.items.length > 0 && products.items.map((product) => (
-              <CarouselItem 
-                key={product.id}
-                className="pl-1 sm:pl-2 md:pl-3 basis-1/2 md:basis-1/4"
-              >
-                <div className="h-full">
-                  <ProductCard
-                    name={product.name}
-                    slug={product.slug}
-                    img={product.featuredAsset?.preview}
-                    currency={product.variants[0]?.currencyCode}
-                    priceWithTax={product.variants[0]?.price}
-                    productId={product.id}
-                    productVariantId={product.variants[0]?.id || ''}
-                    stock={product.variants[0]?.stockLevel || '0'}
-                  />
-                </div>
-              </CarouselItem>
-            ))}
+            {products?.length > 0 &&
+              products.map((product) => (
+                <CarouselItem
+                  key={product.id}
+                  className="pl-1 sm:pl-2 md:pl-3 basis-1/2 md:basis-1/4"
+                >
+                  <div className="h-full">
+                    <ProductCard
+                      name={product.name}
+                      slug={product.slug}
+                      img={product.featuredAsset?.preview}
+                      currency={product.variants[0]?.currencyCode}
+                      priceWithTax={product.variants[0]?.price}
+                      productId={product.id}
+                      productVariantId={product.variants[0]?.id || ''}
+                      stock={product.variants[0]?.stockLevel || '0'}
+                    />
+                  </div>
+                </CarouselItem>
+              ))}
           </CarouselContent>
           <CarouselPrevious className="hidden md:flex -left-4 lg:-left-6" />
           <CarouselNext className="hidden md:flex -right-4 lg:-right-6" />
@@ -63,14 +70,16 @@ const OurProducts = ({ products }: Props) => {
       </div>
 
       {/* Empty State */}
-      {products.items.length === 0 && (
+      {products?.length === 0 && (
         <div className="text-center py-12">
           <div className="text-gray-400 text-lg mb-2">No products found</div>
-          <p className="text-gray-500 text-sm">Check back later for new products!</p>
+          <p className="text-gray-500 text-sm">
+            Check back later for new products!
+          </p>
         </div>
       )}
     </div>
-  )
-}
+  );
+};
 
-export default OurProducts
+export default OurProducts;
