@@ -5,14 +5,18 @@ import {
 } from '@heroicons/react/24/outline';
 import { useFetcher, useSearchParams } from '@remix-run/react';
 import { withZod } from '@remix-validated-form/with-zod';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ValidatedForm } from 'remix-validated-form';
 import {
   ActiveCustomerAddressesQuery,
   AvailableCountriesQuery,
   OrderDetailFragment,
 } from '~/generated/graphql';
-import { ActiveOrderFetcherReturnType, CHECKOUT_STEPS } from '~/types';
+import {
+  ActiveOrderFetcherReturnType,
+  CHECKOUT_STEPS,
+  Province,
+} from '~/types';
 import {
   REQUIRED_SHIPPING_ADDRESS_FIELDS,
   ShippingAdressFormSchema,
@@ -28,11 +32,13 @@ interface Props {
   >['addresses'];
   availableCountries: AvailableCountriesQuery['availableCountries'];
   activeOrder?: OrderDetailFragment;
+  deliveryAreas: Province[];
 }
 export function ShippingAddressForm({
   addresses,
   availableCountries,
   activeOrder,
+  deliveryAreas,
 }: Props) {
   const address = activeOrder?.shippingAddress;
 
@@ -53,6 +59,40 @@ export function ShippingAddressForm({
 
   const [willAddSeparateShippingAddress, setWillAddSeparateShippingAddress] =
     useState(false);
+
+  const [province, setProvince] = useState<string | undefined>(
+    address?.province ?? '',
+  );
+  const [city, setCity] = useState<string | undefined>(address?.city ?? '');
+  const [area, setArea] = useState<string | undefined>(
+    address?.streetLine1 ?? '',
+  );
+
+  const cities = useMemo(() => {
+    if (!province) return [];
+    const selectedProvince = deliveryAreas.find(
+      (area) => area.name === province,
+    );
+    return selectedProvince?.cities;
+  }, [province]);
+
+  const areas = useMemo(() => {
+    if (!city || !cities) return [];
+    const selectedCityObject = cities.find((c) => c.name === city);
+    return selectedCityObject?.areas ?? [];
+  }, [city]);
+
+  useEffect(() => {
+    if (address?.province) {
+      setProvince(address?.province ?? '');
+    }
+    if (address?.city) {
+      setCity(address?.city ?? '');
+    }
+    if (address?.streetLine1) {
+      setArea(address?.streetLine1 ?? '');
+    }
+  }, [address]);
 
   const [_, setSearchParams] = useSearchParams();
 
@@ -164,13 +204,83 @@ export function ShippingAddressForm({
         ))}
       </Select>
 
-      <Input
+      {/* <Input
+        name="province"
+        label="Province"
+        autoComplete="address-level1"
+        defaultValue={address?.province ?? ''}
+        required={REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('province')}
+      /> */}
+
+      <Select
+        name="province"
+        label="Province"
+        value={province}
+        onChange={(e) => {
+          setProvince(e.target.value);
+          setCity(undefined);
+          setArea(undefined);
+        }}
+        placeholder="Select Province"
+        required={REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('province')}
+      >
+        {deliveryAreas?.map((province) => (
+          <option key={province.id} value={province.name}>
+            {province.name}
+          </option>
+        ))}
+      </Select>
+
+      {/* <Input
         name="city"
         label="City"
         autoComplete="address-level2"
         defaultValue={address?.city ?? ''}
         required={REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('city')}
-      />
+      /> */}
+
+      <Select
+        name="city"
+        label="City"
+        value={city}
+        onChange={(e) => {
+          setCity(e.target.value);
+          setArea(undefined);
+        }}
+        placeholder="Select City"
+        required={REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('city')}
+      >
+        {cities?.map((city) => (
+          <option key={city.id} value={city.name}>
+            {city.name}
+          </option>
+        ))}
+      </Select>
+
+      {/* <Input
+        name="streetLine1"
+        label="Address"
+        autoComplete="address-line1"
+        defaultValue={address?.streetLine1 ?? ''}
+        required={REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('streetLine1')}
+      /> */}
+
+      <Select
+        name="streetLine1"
+        label="Address/Area"
+        placeholder="Select Your Area"
+        required={REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('streetLine1')}
+        value={area}
+        onChange={(e) => {
+          setArea(e.target.value);
+        }}
+      >
+        {areas?.map((area) => (
+          <option value={area.id} key={area.id}>
+            {area.name}
+          </option>
+        ))}
+      </Select>
 
       <Input
         name="phoneNumber"
@@ -178,30 +288,6 @@ export function ShippingAddressForm({
         autoComplete="tel"
         defaultValue={address?.phoneNumber ?? ''}
         required={REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('phoneNumber')}
-      />
-
-      <Input
-        name="streetLine1"
-        label="Address"
-        autoComplete="address-line1"
-        defaultValue={address?.streetLine1 ?? ''}
-        required={REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('streetLine1')}
-      />
-
-      <Input
-        name="province"
-        label="Province"
-        autoComplete="address-level1"
-        defaultValue={address?.province ?? ''}
-        required={REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('province')}
-      />
-
-      <Input
-        name="postalCode"
-        label="Postal Code"
-        autoComplete="postal-code"
-        defaultValue={address?.postalCode ?? ''}
-        required={REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('postalCode')}
       />
 
       {fetcher?.data?.errorMessage ? (

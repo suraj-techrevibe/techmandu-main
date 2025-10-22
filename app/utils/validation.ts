@@ -11,8 +11,7 @@ export function shippingFormDataIsValid(
   return !!(
     shippingFormData.streetLine1 &&
     shippingFormData.city &&
-    shippingFormData.countryCode &&
-    shippingFormData.postalCode
+    shippingFormData.countryCode
   );
 }
 
