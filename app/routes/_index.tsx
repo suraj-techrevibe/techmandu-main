@@ -64,7 +64,7 @@ export default function Index() {
 
   return (
     <div>
-      <section className='mx-10 my-10 rounded-md'>
+      <section className='mx-4 lg:mx-10 my-5 lg:my-10 rounded-md'>
         <Hero banners={banners} />
       </section>
 
