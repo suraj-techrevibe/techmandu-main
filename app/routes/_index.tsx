@@ -1,5 +1,10 @@
 import { useLoaderData } from '@remix-run/react';
-import { LoaderFunctionArgs } from '@remix-run/server-runtime';
+import {
+  ActionFunctionArgs,
+  json,
+  LoaderFunctionArgs,
+} from '@remix-run/server-runtime';
+import BecomeSeller from '~/components/HomePage/BecomeSeller/BecomeSeller';
 import CustomizationComponent from '~/components/HomePage/Customization/CustomizationComponent';
 import Hero from '~/components/HomePage/Hero/Hero';
 import HighestSellingProducts from '~/components/HomePage/HighestSellingProducts/HighestSellingProducts';
@@ -7,19 +12,22 @@ import OurBussinessComponent from '~/components/HomePage/OurBusiness/OurBussines
 import OurProducts from '~/components/HomePage/OurProduct/OurProducts';
 import Solutions from '~/components/HomePage/OurSolutions/Solutions';
 import NewsLetter from '~/components/NewsLetter/NewsLetter';
-import { getBanner } from '~/providers/channel/channel';
-import { getCollections } from '~/providers/collections/collections';
-import { getCustomProducts, getHighestSellingProducts, getOurProducts } from '~/providers/products/products';
-import { ActionFunctionArgs, json } from '@remix-run/server-runtime';
-import { subscribeToNewsLetter } from '~/providers/channel/channel';
-import BecomeSeller from '~/components/HomePage/BecomeSeller/BecomeSeller';
+import { getBanner, subscribeToNewsLetter } from '~/providers/channel/channel';
+import {
+  getCustomProducts,
+  getHighestSellingProducts,
+  getOurProducts,
+} from '~/providers/products/products';
 
 export async function action({ request }: ActionFunctionArgs) {
   const formData = await request.formData();
   const email = formData.get('email') as string;
 
   if (!email) {
-    return json({ success: false, error: 'Email is required' }, { status: 400 });
+    return json(
+      { success: false, error: 'Email is required' },
+      { status: 400 },
+    );
   }
 
   try {
@@ -28,7 +36,10 @@ export async function action({ request }: ActionFunctionArgs) {
     if (result.success) {
       return json({ success: true, message: 'Successfully subscribed!' });
     } else {
-      return json({ success: false, error: 'Subscription failed' }, { status: 400 });
+      return json(
+        { success: false, error: 'Subscription failed' },
+        { status: 400 },
+      );
     }
   } catch (error) {
     return json({ success: false, error: 'Server error' }, { status: 500 });
@@ -37,34 +48,35 @@ export async function action({ request }: ActionFunctionArgs) {
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const bannersPromise = getBanner({ request });
-  const collectionsPromise = getCollections(request, { take: 20 });
   const ourProductsPromise = getOurProducts({ take: 6 }, { request });
-  const highestSellingProductsPromise = getHighestSellingProducts(16, { request });
+  const highestSellingProductsPromise = getHighestSellingProducts(16, {
+    request,
+  });
   const customProductsPromise = getCustomProducts({ take: 2 }, { request });
 
-  const [banners, collections, highestSellingProducts, ourProducts, customProducts] = await Promise.all([
-    bannersPromise,
-    collectionsPromise,
-    highestSellingProductsPromise,
-    ourProductsPromise,
-    customProductsPromise
-  ])
+  const [banners, highestSellingProducts, ourProducts, customProducts] =
+    await Promise.all([
+      bannersPromise,
+      highestSellingProductsPromise,
+      ourProductsPromise,
+      customProductsPromise,
+    ]);
 
   return {
     banners,
-    collections,
     highestSellingProducts: highestSellingProducts.highestSellingProduct,
     ourProducts: ourProducts.products,
-    customProducts: customProducts.products
+    customProducts: customProducts.products,
   };
 }
 
 export default function Index() {
-  const { banners, collections, highestSellingProducts, ourProducts, customProducts } = useLoaderData<typeof loader>();
+  const { banners, highestSellingProducts, ourProducts, customProducts } =
+    useLoaderData<typeof loader>();
 
   return (
     <div>
-      <section className='mx-10 my-10 rounded-md'>
+      <section className="mx-10 my-10 rounded-md">
         <Hero banners={banners} />
       </section>
 
@@ -73,7 +85,9 @@ export default function Index() {
       </section>
 
       <section>
-        {ourProducts.items.length > 0 && <OurProducts products={ourProducts} />}
+        {ourProducts.totalItems > 0 && (
+          <OurProducts products={ourProducts.items} />
+        )}
       </section>
 
       <section>
@@ -81,11 +95,13 @@ export default function Index() {
       </section>
 
       <section>
-        {
-          (highestSellingProducts?.length > 0 && highestSellingProducts[0]?.items.length > 0)
-          &&
-          <HighestSellingProducts products={highestSellingProducts}
-          />}
+        {highestSellingProducts &&
+          highestSellingProducts?.totalItems > 0 &&
+          highestSellingProducts?.items.length > 0 && (
+            <HighestSellingProducts
+              products={highestSellingProducts?.items ?? []}
+            />
+          )}
       </section>
 
       <section>
