@@ -20,6 +20,7 @@ import { updateCustomerAddress } from '~/providers/account/account';
 import { getAvailableCountries } from '~/providers/checkout/checkout';
 import { getActiveCustomerAddresses } from '~/providers/customer/customer';
 import { useTranslation } from 'react-i18next';
+import { getDeliveryAreas } from '~/providers/orders/order';
 
 export async function loader({ request, params }: DataFunctionArgs) {
   const { activeCustomer } = await getActiveCustomerAddresses({ request });
@@ -32,8 +33,9 @@ export async function loader({ request, params }: DataFunctionArgs) {
   }
 
   const { availableCountries } = await getAvailableCountries({ request });
+  const deliveryAreas = await getDeliveryAreas();
 
-  return json({ address, availableCountries });
+  return json({ address, availableCountries, deliveryAreas });
 }
 
 export async function action({ request, params }: DataFunctionArgs) {
@@ -57,6 +59,7 @@ export async function action({ request, params }: DataFunctionArgs) {
       province: data.province,
       streetLine1: data.streetLine1,
       streetLine2: data.streetLine2,
+      customFields: { vat: data.vat },
     },
     { request },
   );
@@ -67,7 +70,8 @@ export async function action({ request, params }: DataFunctionArgs) {
 }
 
 export default function EditAddress() {
-  const { address, availableCountries } = useLoaderData<typeof loader>();
+  const { address, availableCountries, deliveryAreas } =
+    useLoaderData<typeof loader>();
   const actionData = useActionData();
   const navigation = useNavigation();
   const navigate = useNavigate();
@@ -101,6 +105,7 @@ export default function EditAddress() {
             availableCountries={availableCountries}
             formRef={formRef}
             submit={submitForm}
+            deliveryAreas={deliveryAreas}
           ></CustomerAddressForm>
         </Modal.Body>
         <Modal.Footer>

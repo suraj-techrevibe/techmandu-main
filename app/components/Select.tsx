@@ -34,7 +34,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           {...props}
           defaultValue={defaultValue}
           className="block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
-          {...getInputProps({})}
+          {...getInputProps({ onChange: props.onChange })}
         >
           {!noPlaceholder && (
             <option value="">{placeholder ?? t('common.select')}</option>

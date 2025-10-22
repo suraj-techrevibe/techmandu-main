@@ -18,14 +18,16 @@ import CustomerAddressForm, {
 import { createCustomerAddress } from '~/providers/account/account';
 import { getAvailableCountries } from '~/providers/checkout/checkout';
 import { useTranslation } from 'react-i18next';
+import { getDeliveryAreas } from '~/providers/orders/order';
 
 export async function loader({ request, params }: DataFunctionArgs) {
   const { availableCountries } = await getAvailableCountries({ request });
+  const deliveryAreas = await getDeliveryAreas();
 
-  return json({ availableCountries });
+  return json({ availableCountries, deliveryAreas });
 }
 
-export async function action({ request, params }: DataFunctionArgs) {
+export async function action({ request }: DataFunctionArgs) {
   const body = await request.formData();
 
   const result = await validator.validate(body);
@@ -45,6 +47,7 @@ export async function action({ request, params }: DataFunctionArgs) {
       province: data.province,
       streetLine1: data.streetLine1,
       streetLine2: data.streetLine2,
+      customFields: { vat: data.vat },
     },
     { request },
   );
@@ -55,7 +58,7 @@ export async function action({ request, params }: DataFunctionArgs) {
 }
 
 export default function NewAddress() {
-  const { availableCountries } = useLoaderData<typeof loader>();
+  const { availableCountries, deliveryAreas } = useLoaderData<typeof loader>();
   const navigation = useNavigation();
   const actionData = useActionData<typeof action>();
   const navigate = useNavigate();
@@ -88,6 +91,7 @@ export default function NewAddress() {
             availableCountries={availableCountries}
             formRef={formRef}
             submit={submitForm}
+            deliveryAreas={deliveryAreas}
           ></CustomerAddressForm>
         </Modal.Body>
         <Modal.Footer>
