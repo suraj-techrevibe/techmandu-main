@@ -17,23 +17,20 @@ export function getProductBySlug(slug: string, options: QueryOptions) {
   return sdk.product({ slug }, options);
 }
 
-export function getHighestSellingProducts(
-  take: number,
-  options: QueryOptions
-) {
+export function getHighestSellingProducts(take: number, options: QueryOptions) {
   return sdk.HighestSellingProducts({ take }, options);
 }
 
 export function getOurProducts(
   productOptions: ProductListOptions,
-  options: QueryOptions
+  options: QueryOptions,
 ) {
   return sdk.ourProducts({ options: productOptions }, options);
 }
 
 export function getCustomProducts(
   productOptions: ProductListOptions,
-  options: QueryOptions
+  options: QueryOptions,
 ) {
   return sdk.CustomProduct({ options: productOptions }, options);
 }
@@ -82,7 +79,7 @@ export const detailedProductFragment = gql`
         id
         preview
       }
-       prices {
+      prices {
         customFields {
           discountPrice
           discountPercentage
@@ -104,26 +101,26 @@ gql`
       collections {
         id
         slug
-         productVariants {
-                items{
-                    product{
-                        id
-                        slug
-                        name
-                        description
-                        variants {
-                            id
-                            priceWithTax
-                            currencyCode
-                            stockLevel
-                        }
-                        featuredAsset{
-                            id
-                            preview
-                        }
-                    }
-                }
+        productVariants {
+          items {
+            product {
+              id
+              slug
+              name
+              description
+              variants {
+                id
+                priceWithTax
+                currencyCode
+                stockLevel
+              }
+              featuredAsset {
+                id
+                preview
+              }
             }
+          }
+        }
       }
     }
   }
@@ -195,66 +192,67 @@ gql`
 `;
 
 gql`
-query HighestSellingProducts($take: Int!) {
-      highestSellingProduct(take: $take) {
-    totalItems
-   items {
-      id
-      name
-      slug
-      variants{
+  query HighestSellingProducts($take: Int!) {
+    highestSellingProduct(take: $take) {
+      totalItems
+      items {
         id
-        productId
-        price
-        currencyCode
-        stockLevel
+        name
+        slug
+        variants {
+          id
+          productId
+          price
+          currencyCode
+          stockLevel
+        }
+        featuredAsset {
+          preview
+        }
       }
-      featuredAsset{
-        preview
-      }
+      totalItems
     }
-    totalItems
   }
-}`
+`;
 
 gql`
-query ourProducts($options: ProductListOptions) {
-     products(options: $options) {
-       items {
-      id
-      name
-      slug
-      variants{
+  query ourProducts($options: ProductListOptions) {
+    products(options: $options) {
+      items {
         id
-        productId
-        price
-        currencyCode
-        stockLevel
+        name
+        slug
+        variants {
+          id
+          productId
+          price
+          currencyCode
+          stockLevel
+        }
+        featuredAsset {
+          preview
+        }
       }
-      featuredAsset{
-        preview
-      }
+      totalItems
     }
-    totalItems
   }
-}
-`
+`;
 gql`
-query CustomProduct($options : ProductListOptions) {
-  products(options: $options) { 
-    items{
-      id
-      name
-      slug
-      description
-      assets {
-        source
-        preview
-      }
-      customFields{
-        additionalInfo
+  query CustomProduct($options: ProductListOptions) {
+    products(options: $options) {
+      items {
+        id
+        name
+        slug
+        description
+        assets {
+          source
+          preview
+        }
+        customFields {
+          additionalInfo
+        }
       }
     }
   }
-}
-`
+`;
