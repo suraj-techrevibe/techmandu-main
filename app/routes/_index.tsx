@@ -104,9 +104,11 @@ export default function Index() {
           )}
       </section>
 
-      <section>
-        <CustomizationComponent products={customProducts} />
-      </section>
+      {customProducts?.items?.length > 0 && (
+        <section>
+          <CustomizationComponent products={customProducts} />
+        </section>
+      )}
 
       <section>
         <BecomeSeller />

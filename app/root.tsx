@@ -5,33 +5,34 @@ import {
   Links,
   LiveReload,
   Meta,
+  MetaFunction,
   Outlet,
   Scripts,
   ScrollRestoration,
   ShouldRevalidateFunction,
   useLoaderData,
   useRouteError,
-  MetaFunction,
 } from '@remix-run/react';
-import stylesheet from './tailwind.css';
-import { Header } from './components/header/Header';
 import {
   DataFunctionArgs,
   json,
   LinksFunction,
 } from '@remix-run/server-runtime';
-import { getCollections } from '~/providers/collections/collections';
 import { activeChannel, getSocialLinks } from '~/providers/channel/channel';
-import { APP_META_DESCRIPTION, APP_META_TITLE } from '~/constants';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useChangeLanguage } from 'remix-i18next';
 import { CartTray } from '~/components/cart/CartTray';
+import { APP_META_DESCRIPTION, APP_META_TITLE } from '~/constants';
+import { getI18NextServer } from '~/i18next.server';
+import { getCollections } from '~/providers/collections/collections';
 import { getActiveCustomer } from '~/providers/customer/customer';
 import { useActiveOrder } from '~/utils/use-active-order';
-import { useChangeLanguage } from 'remix-i18next';
-import { useTranslation } from 'react-i18next';
-import { getI18NextServer } from '~/i18next.server';
 import NewFooter from './components/footer/NewFooter';
+import { Header } from './components/header/Header';
 import { getStaticPages } from './providers/pages/pages';
+import stylesheet from './tailwind.css';
+import { OrderDetailFragment } from './generated/graphql';
 
 export const meta: MetaFunction = () => {
   return [{ title: APP_META_TITLE }, { description: APP_META_DESCRIPTION }];
@@ -41,10 +42,6 @@ export const links: LinksFunction = () => [
   { rel: 'stylesheet', href: stylesheet },
   ...(cssBundleHref ? [{ rel: 'stylesheet', href: cssBundleHref }] : []),
 ];
-
-const devMode =
-  typeof process !== 'undefined' && process.env.NODE_ENV === 'development';
-
 
 // The root data does not change once loaded.
 export const shouldRevalidate: ShouldRevalidateFunction = ({
@@ -76,7 +73,7 @@ export type RootLoaderData = {
   locale: string;
 };
 
-export async function loader({ request, params, context }: DataFunctionArgs) {
+export async function loader({ request }: DataFunctionArgs) {
   const collections = await getCollections(request, { take: 20 });
   const staticPages = await getStaticPages();
   const socialLinks = await getSocialLinks({ request });
@@ -148,13 +145,17 @@ export default function App() {
         <CartTray
           open={open}
           onClose={setOpen}
-          activeOrder={activeOrder}
+          activeOrder={activeOrder as OrderDetailFragment}
           adjustOrderLine={adjustOrderLine}
           removeItem={removeItem}
         />
         <ScrollRestoration />
         <Scripts />
-        <NewFooter collections={collections} staticPages={staticPages} socialLinks={socialLinks} />
+        <NewFooter
+          collections={collections}
+          staticPages={staticPages}
+          socialLinks={socialLinks}
+        />
 
         <LiveReload />
       </body>
