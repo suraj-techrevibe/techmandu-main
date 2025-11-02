@@ -37,6 +37,7 @@ const HighestSellingProducts = ({ products }: Props) => {
               img={product.featuredAsset?.preview}
               currency={product.variants[0]?.currencyCode}
               priceWithTax={product.variants[0]?.price}
+              customPrices={product.variants[0]?.customFields}
               productId={product.id}
               productVariantId={product.variants[0]?.id || ''}
               stock={product.variants[0]?.stockLevel || '0'}
