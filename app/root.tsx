@@ -33,6 +33,7 @@ import { Header } from './components/header/Header';
 import { getStaticPages } from './providers/pages/pages';
 import stylesheet from './tailwind.css';
 import { OrderDetailFragment } from './generated/graphql';
+import { CurrencyProvider } from './contexts/currencyContext';
 
 export const meta: MetaFunction = () => {
   return [{ title: APP_META_TITLE }, { description: APP_META_DESCRIPTION }];
@@ -125,32 +126,34 @@ export default function App() {
         <Links />
       </head>
       <body>
-        <Header
-          onCartIconClick={() => setOpen(!open)}
-          cartQuantity={activeOrder?.totalQuantity ?? 0}
-        />
-        <main className="">
-          <Outlet
-            context={{
-              activeOrderFetcher,
-              activeOrder,
-              adjustOrderLine,
-              removeItem,
-            }}
+        <CurrencyProvider>
+          <Header
+            onCartIconClick={() => setOpen(!open)}
+            cartQuantity={activeOrder?.totalQuantity ?? 0}
           />
-        </main>
-        <CartTray
-          open={open}
-          onClose={setOpen}
-          activeOrder={activeOrder as OrderDetailFragment}
-          adjustOrderLine={adjustOrderLine}
-          removeItem={removeItem}
-        />
-        <ScrollRestoration />
-        <Scripts />
-        <NewFooter collections={collections} staticPages={staticPages} />
+          <main className="">
+            <Outlet
+              context={{
+                activeOrderFetcher,
+                activeOrder,
+                adjustOrderLine,
+                removeItem,
+              }}
+            />
+          </main>
+          <CartTray
+            open={open}
+            onClose={setOpen}
+            activeOrder={activeOrder as OrderDetailFragment}
+            adjustOrderLine={adjustOrderLine}
+            removeItem={removeItem}
+          />
+          <ScrollRestoration />
+          <Scripts />
+          <NewFooter collections={collections} staticPages={staticPages} />
 
-        <LiveReload />
+          <LiveReload />
+        </CurrencyProvider>
       </body>
     </html>
   );
