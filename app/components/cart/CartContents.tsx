@@ -44,6 +44,7 @@ export function CartContents({
                     <Price
                       priceWithTax={line.linePriceWithTax}
                       currencyCode={currencyCode}
+                      customPrices={line.productVariant.customFields}
                     ></Price>
                   </p>
                 </div>

@@ -75,24 +75,8 @@ const ProductCard = ({
                     {/* Price */}
                     <div className="text-sm sm:text-base md:text-lg font-bold text-gray-900 mb-3">
                         <Price
-                            currencyCode={
-                                currency === CurrencyCode.Aud
-                                    ? CurrencyCode.Aud
-                                    : currency === CurrencyCode.Usd
-                                        ? CurrencyCode.Usd
-                                        : CurrencyCode.Npr}
-                            priceWithTax={priceWithTax}
                             customPrices={customPrices}
                         />
-                        {/* <Price
-                            currencyCode={
-                                currency === CurrencyCode.Aud
-                                    ? CurrencyCode.Aud
-                                    : currency === CurrencyCode.Usd
-                                        ? CurrencyCode.Usd
-                                        : CurrencyCode.Npr}
-                            priceWithTax={priceWithTax}
-                        /> */}
                     </div>
 
                     {/* Add to Cart Button - Always at bottom */}

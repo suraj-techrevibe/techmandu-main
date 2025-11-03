@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CartLoaderData } from '~/routes/api.active-order';
 import { Button } from '../Button';
 import { QuantityAdjuster } from '../cart/QuantityAdjuster';
-import PriceWithDiscount from './ProductWithDiscount';
+import PriceWithDiscount from './PriceWithDiscount';
 
 interface Variant {
     id: string;
@@ -166,6 +166,7 @@ const ProductDetail = ({
                             <PriceWithDiscount
                                 priceWithTax={selectedVariant?.priceWithTax}
                                 currencyCode={selectedVariant?.currencyCode}
+                                // customPrices={selectedVariant?.}
                                 discountPrice={
                                     selectedVariant?.prices[0]?.customFields
                                         ?.discountPrice ?? undefined
