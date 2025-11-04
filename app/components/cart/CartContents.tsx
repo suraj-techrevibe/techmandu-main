@@ -42,8 +42,6 @@ export function CartContents({
                   </h3>
                   <p className="ml-4">
                     <Price
-                      priceWithTax={line.linePriceWithTax}
-                      currencyCode={currencyCode}
                       customPrices={line.productVariant.customFields}
                     ></Price>
                   </p>
