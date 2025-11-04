@@ -99,7 +99,6 @@ export function CartTray({
                           {currencyCode && (
                             <DynamicPrice
                               priceWithTax={activeOrder?.subTotalWithTax ?? 0}
-                              currencyCode={currencyCode}
                             />
                           )}
                         </p>

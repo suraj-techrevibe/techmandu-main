@@ -13,7 +13,6 @@ export function CartTotals({ order }: { order?: OrderDetailFragment | null }) {
         <dd className="text-sm font-medium text-gray-900">
           <DynamicPrice
             priceWithTax={order?.subTotalWithTax}
-            currencyCode={order?.currencyCode}
           ></DynamicPrice>
         </dd>
       </div>
@@ -22,7 +21,6 @@ export function CartTotals({ order }: { order?: OrderDetailFragment | null }) {
         <dd className="text-sm font-medium text-gray-900">
           <DynamicPrice
             priceWithTax={order?.shippingWithTax ?? 0}
-            currencyCode={order?.currencyCode}
           ></DynamicPrice>
         </dd>
       </div>
@@ -31,7 +29,6 @@ export function CartTotals({ order }: { order?: OrderDetailFragment | null }) {
         <dd className="text-base font-medium text-gray-900">
           <DynamicPrice
             priceWithTax={order?.totalWithTax}
-            currencyCode={order?.currencyCode}
           ></DynamicPrice>
         </dd>
       </div>

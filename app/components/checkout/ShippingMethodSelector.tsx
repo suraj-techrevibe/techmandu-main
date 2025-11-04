@@ -57,7 +57,6 @@ export function ShippingMethodSelector({
                     >
                       <DynamicPrice
                         priceWithTax={shippingMethod.priceWithTax}
-                        currencyCode={currencyCode}
                       ></DynamicPrice>
                     </RadioGroup.Description>
                   </span>
