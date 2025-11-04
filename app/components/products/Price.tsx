@@ -1,6 +1,7 @@
 import { CurrencyCode } from '~/generated/graphql';
 import { ProductCardProps } from './ProductCard';
 import { useCurrency } from '~/contexts/currencyContext';
+import { useRootLoader } from '~/utils/use-root-loader';
 
 export function Price({
   priceWithTax,

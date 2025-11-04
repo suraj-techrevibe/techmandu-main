@@ -913,6 +913,12 @@ enum CurrencyCode {
   ZWL
 }
 
+type CurrencyExchangeRateResponse {
+  aud: String
+  npr: String
+  usd: String
+}
+
 type CurrentUser {
   channels: [CurrentUserChannel!]!
   id: ID!
@@ -3629,6 +3635,7 @@ type Query {
 
   """A list of Collections available to the shop"""
   collections(options: CollectionListOptions): CollectionList!
+  currencyExchangeRate: CurrencyExchangeRateResponse
 
   """
   Returns a list of payment methods and their eligibility based on the current active Order

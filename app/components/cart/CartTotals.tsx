@@ -1,6 +1,7 @@
 import { Price } from '~/components/products/Price';
 import { OrderDetailFragment } from '~/generated/graphql';
 import { useTranslation } from 'react-i18next';
+import { DynamicPrice } from '../products/DynamicPrice';
 
 export function CartTotals({ order }: { order?: OrderDetailFragment | null }) {
   const { t } = useTranslation();
@@ -10,28 +11,28 @@ export function CartTotals({ order }: { order?: OrderDetailFragment | null }) {
       <div className="flex items-center justify-between">
         <dt className="text-sm">{t('common.subtotal')}</dt>
         <dd className="text-sm font-medium text-gray-900">
-          <Price
+          <DynamicPrice
             priceWithTax={order?.subTotalWithTax}
             currencyCode={order?.currencyCode}
-          ></Price>
+          ></DynamicPrice>
         </dd>
       </div>
       <div className="flex items-center justify-between">
         <dt className="text-sm">{t('common.shipping')}</dt>
         <dd className="text-sm font-medium text-gray-900">
-          <Price
+          <DynamicPrice
             priceWithTax={order?.shippingWithTax ?? 0}
             currencyCode={order?.currencyCode}
-          ></Price>
+          ></DynamicPrice>
         </dd>
       </div>
       <div className="flex items-center justify-between border-t border-gray-200 pt-6">
         <dt className="text-base font-medium">{t('common.total')}</dt>
         <dd className="text-base font-medium text-gray-900">
-          <Price
+          <DynamicPrice
             priceWithTax={order?.totalWithTax}
             currencyCode={order?.currencyCode}
-          ></Price>
+          ></DynamicPrice>
         </dd>
       </div>
     </dl>

@@ -801,6 +801,13 @@ export enum CurrencyCode {
   Zwl = 'ZWL'
 }
 
+export type CurrencyExchangeRateResponse = {
+  __typename?: 'CurrencyExchangeRateResponse';
+  aud?: Maybe<Scalars['String']>;
+  npr?: Maybe<Scalars['String']>;
+  usd?: Maybe<Scalars['String']>;
+};
+
 export type CurrentUser = {
   __typename?: 'CurrentUser';
   channels: Array<CurrentUserChannel>;
@@ -3370,6 +3377,7 @@ export type Query = {
   collection?: Maybe<Collection>;
   /** A list of Collections available to the shop */
   collections: CollectionList;
+  currencyExchangeRate?: Maybe<CurrencyExchangeRateResponse>;
   /** Returns a list of payment methods and their eligibility based on the current active Order */
   eligiblePaymentMethods: Array<PaymentMethodQuote>;
   /** Returns a list of eligible shipping methods based on the current active Order */
@@ -4460,6 +4468,11 @@ export type CustomProductQueryVariables = Exact<{
 
 export type CustomProductQuery = { __typename?: 'Query', products: { __typename?: 'ProductList', items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, description: string, assets: Array<{ __typename?: 'Asset', source: string, preview: string }>, customFields?: { __typename?: 'ProductCustomFields', additionalInfo?: string | null } | null }> } };
 
+export type GetExchangeRatesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetExchangeRatesQuery = { __typename?: 'Query', currencyExchangeRate?: { __typename?: 'CurrencyExchangeRateResponse', usd?: string | null, npr?: string | null, aud?: string | null } | null };
+
 export const OrderDetailFragmentDoc = gql`
     fragment OrderDetail on Order {
   __typename
@@ -5286,6 +5299,15 @@ export const CustomProductDocument = gql`
   }
 }
     `;
+export const GetExchangeRatesDocument = gql`
+    query GetExchangeRates {
+  currencyExchangeRate {
+    usd
+    npr
+    aud
+  }
+}
+    `;
 export type Requester<C = {}, E = unknown> = <R, V>(doc: DocumentNode, vars?: V, options?: C) => Promise<R> | AsyncIterable<R>
 export function getSdk<C, E>(requester: Requester<C, E>) {
   return {
@@ -5429,6 +5451,9 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     CustomProduct(variables?: CustomProductQueryVariables, options?: C): Promise<CustomProductQuery> {
       return requester<CustomProductQuery, CustomProductQueryVariables>(CustomProductDocument, variables, options) as Promise<CustomProductQuery>;
+    },
+    GetExchangeRates(variables?: GetExchangeRatesQueryVariables, options?: C): Promise<GetExchangeRatesQuery> {
+      return requester<GetExchangeRatesQuery, GetExchangeRatesQueryVariables>(GetExchangeRatesDocument, variables, options) as Promise<GetExchangeRatesQuery>;
     }
   };
 }

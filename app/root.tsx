@@ -34,6 +34,7 @@ import { getStaticPages } from './providers/pages/pages';
 import stylesheet from './tailwind.css';
 import { OrderDetailFragment } from './generated/graphql';
 import { CurrencyProvider } from './contexts/currencyContext';
+import { getExchangeRate } from './providers/rates/rate';
 
 export const meta: MetaFunction = () => {
   return [{ title: APP_META_TITLE }, { description: APP_META_DESCRIPTION }];
@@ -69,6 +70,7 @@ export type RootLoaderData = {
   activeCustomer: Awaited<ReturnType<typeof getActiveCustomer>>;
   activeChannel: Awaited<ReturnType<typeof activeChannel>>;
   collections: Awaited<ReturnType<typeof getCollections>>;
+  rates: Awaited<ReturnType<typeof getExchangeRate>>;
   staticPages: Awaited<ReturnType<typeof getStaticPages>>;
   locale: string;
 };
@@ -76,6 +78,7 @@ export type RootLoaderData = {
 export async function loader({ request }: DataFunctionArgs) {
   const collections = await getCollections(request, { take: 20 });
   const staticPages = await getStaticPages();
+  const rates = await getExchangeRate({ request });
   const topLevelCollections = collections.filter(
     (collection) => collection.parent?.name === '__root_collection__',
   );
@@ -88,6 +91,7 @@ export async function loader({ request }: DataFunctionArgs) {
     activeCustomer,
     activeChannel: await activeChannel({ request }),
     collections: topLevelCollections,
+    rates: rates,
     staticPages: staticPages,
     locale,
   };
