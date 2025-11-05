@@ -3,6 +3,7 @@ import { Loader2Icon } from 'lucide-react';
 import { OutletContext } from '~/types';
 import { Price } from './products/Price';
 import { CurrencyCode } from '~/generated/graphql';
+import { DynamicPrice } from './products/DynamicPrice';
 
 export interface ProductCardProps {
     name: string;
@@ -74,9 +75,7 @@ const ProductCard = ({
 
                     {/* Price */}
                     <div className="text-sm sm:text-base md:text-lg font-bold text-gray-900 mb-3">
-                        <Price
-                            customPrices={customPrices}
-                        />
+                        <DynamicPrice priceWithTax={priceWithTax} />
                     </div>
 
                     {/* Add to Cart Button - Always at bottom */}

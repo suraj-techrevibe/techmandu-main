@@ -2,6 +2,7 @@ import { Form, Link } from '@remix-run/react';
 import { Price } from '~/components/products/Price';
 import { ActiveOrderQuery, CurrencyCode } from '~/generated/graphql';
 import { useTranslation } from 'react-i18next';
+import { DynamicPrice } from '../products/DynamicPrice';
 
 export function CartContents({
   orderLines,
@@ -41,9 +42,7 @@ export function CartContents({
                     </Link>
                   </h3>
                   <p className="ml-4">
-                    <Price
-                      customPrices={line.productVariant.customFields}
-                    ></Price>
+                    <DynamicPrice priceWithTax={line.productVariant.price} />
                   </p>
                 </div>
               </div>

@@ -6,6 +6,7 @@ import { CartLoaderData } from '~/routes/api.active-order';
 import { Button } from '../Button';
 import { QuantityAdjuster } from '../cart/QuantityAdjuster';
 import PriceWithDiscount from './PriceWithDiscount';
+import { DynamicPrice } from './DynamicPrice';
 
 interface Variant {
     id: string;
@@ -163,7 +164,8 @@ const ProductDetail = ({
                     {/* Price */}
                     <div className="flex items-center gap-3">
                         <span className="text-3xl font-bold text-gray-900">
-                            <PriceWithDiscount
+                            {/* TODO : Need to Use price with Discount once discount is calculated in backend */}
+                            {/* <PriceWithDiscount
                                 priceWithTax={selectedVariant?.priceWithTax}
                                 currencyCode={selectedVariant?.currencyCode}
                                 // customPrices={selectedVariant?.}
@@ -175,7 +177,8 @@ const ProductDetail = ({
                                     selectedVariant?.prices[0]?.customFields
                                         ?.discountPercentage ?? undefined
                                 }
-                            />
+                            /> */}
+                            <DynamicPrice priceWithTax={selectedVariant.priceWithTax} />
                         </span>
                         {discountPercent && discountPercent > 0 && (
                             <>

@@ -63,7 +63,6 @@ export default function OrderHistoryItem({
             <span className="block font-medium">{t('order.totalSum')}</span>
             <span className="text-gray-500">
               <DynamicPrice
-                currencyCode={order?.currencyCode}
                 priceWithTax={order?.totalWithTax}
               ></DynamicPrice>
             </span>
@@ -142,7 +141,6 @@ export default function OrderHistoryItem({
                         <span className="text-gray-300 select-none">×</span>
                         <span title="Price per unit">
                           <DynamicPrice
-                            currencyCode={line.productVariant.currencyCode}
                             priceWithTax={line.discountedUnitPriceWithTax}
                           ></DynamicPrice>
                         </span>
@@ -151,7 +149,6 @@ export default function OrderHistoryItem({
                     )}
                     <span title="Subtotal">
                       <DynamicPrice
-                        currencyCode={line.productVariant.currencyCode}
                         priceWithTax={line.discountedLinePriceWithTax}
                       ></DynamicPrice>
                     </span>
@@ -228,7 +225,7 @@ export default function OrderHistoryItem({
               <span>{t('order.items.subtotal')}</span>
               <span className="text-end">
                 <DynamicPrice
-                  currencyCode={order?.currencyCode}
+                  
                   priceWithTax={order?.subTotalWithTax}
                 ></DynamicPrice>
               </span>
@@ -236,7 +233,7 @@ export default function OrderHistoryItem({
               <span>{t('order.shippingAndHandling')}</span>
               <span className="text-end">
                 <DynamicPrice
-                  currencyCode={order?.currencyCode}
+                  
                   priceWithTax={order?.shippingLines.reduce(
                     (acc, s) => acc + s.priceWithTax,
                     0,
@@ -247,7 +244,7 @@ export default function OrderHistoryItem({
               <span>{t('order.totalWithoutTax')}</span>
               <span className="text-end">
                 <DynamicPrice
-                  currencyCode={order?.currencyCode}
+                  
                   priceWithTax={order?.taxSummary.reduce(
                     (acc, t) => acc + t.taxBase,
                     0,
@@ -258,7 +255,7 @@ export default function OrderHistoryItem({
               <span>{t('order.estimatedTax')}</span>
               <span className="text-end">
                 <DynamicPrice
-                  currencyCode={order?.currencyCode}
+                  
                   priceWithTax={order?.taxSummary.reduce(
                     (acc, t) => acc + t.taxTotal,
                     0,
@@ -270,7 +267,7 @@ export default function OrderHistoryItem({
               {order?.totalWithTax && order.discounts ? (
                 <span className="text-end">
                   <DynamicPrice
-                    currencyCode={order?.currencyCode}
+                    
                     priceWithTax={
                       order.totalWithTax -
                       order?.discounts.reduce(
@@ -287,7 +284,7 @@ export default function OrderHistoryItem({
               <span>{t('order.appliedCoupons')}</span>
               <span className="text-end">
                 <DynamicPrice
-                  currencyCode={order?.currencyCode}
+                  
                   priceWithTax={order?.discounts.reduce(
                     (acc, curr) => acc + curr.amountWithTax,
                     0,
@@ -298,7 +295,7 @@ export default function OrderHistoryItem({
               <span className="font-medium">{t('order.grandTotal')}</span>
               <span className="font-medium text-end">
                 <DynamicPrice
-                  currencyCode={order?.currencyCode}
+                  
                   priceWithTax={order?.totalWithTax}
                 ></DynamicPrice>
               </span>

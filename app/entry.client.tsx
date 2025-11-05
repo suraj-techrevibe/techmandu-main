@@ -7,6 +7,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { getInitialNamespaces } from 'remix-i18next';
 import HttpBackend from 'i18next-http-backend';
+import { CurrencyProvider } from './contexts/currencyContext';
 
 async function hydrate() {
   await i18next
@@ -33,9 +34,11 @@ async function hydrate() {
     hydrateRoot(
       document,
       <I18nextProvider i18n={i18next}>
-        <StrictMode>
-          <RemixBrowser />
-        </StrictMode>
+        <CurrencyProvider>
+          <StrictMode>
+            <RemixBrowser />
+          </StrictMode>
+        </CurrencyProvider>
       </I18nextProvider>,
     );
   });

@@ -130,7 +130,7 @@ export default function App() {
         <Links />
       </head>
       <body>
-        <CurrencyProvider>
+        {/* <CurrencyProvider> */}
           <Header
             onCartIconClick={() => setOpen(!open)}
             cartQuantity={activeOrder?.totalQuantity ?? 0}
@@ -157,7 +157,7 @@ export default function App() {
           <NewFooter collections={collections} staticPages={staticPages} />
 
           <LiveReload />
-        </CurrencyProvider>
+        {/* </CurrencyProvider> */}
       </body>
     </html>
   );
