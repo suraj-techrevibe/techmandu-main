@@ -18,13 +18,13 @@ import {
   json,
   LinksFunction,
 } from '@remix-run/server-runtime';
+import { activeChannel, getSocialLinks } from '~/providers/channel/channel';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useChangeLanguage } from 'remix-i18next';
 import { CartTray } from '~/components/cart/CartTray';
 import { APP_META_DESCRIPTION, APP_META_TITLE } from '~/constants';
 import { getI18NextServer } from '~/i18next.server';
-import { activeChannel } from '~/providers/channel/channel';
 import { getCollections } from '~/providers/collections/collections';
 import { getActiveCustomer } from '~/providers/customer/customer';
 import { useActiveOrder } from '~/utils/use-active-order';
@@ -72,6 +72,7 @@ export type RootLoaderData = {
   collections: Awaited<ReturnType<typeof getCollections>>;
   rates: Awaited<ReturnType<typeof getExchangeRate>>;
   staticPages: Awaited<ReturnType<typeof getStaticPages>>;
+  socialLinks: Awaited<ReturnType<typeof getSocialLinks>>;
   locale: string;
 };
 
@@ -79,6 +80,7 @@ export async function loader({ request }: DataFunctionArgs) {
   const collections = await getCollections(request, { take: 20 });
   const staticPages = await getStaticPages();
   const rates = await getExchangeRate({ request });
+  const socialLinks = await getSocialLinks({ request });
   const topLevelCollections = collections.filter(
     (collection) => collection.parent?.name === '__root_collection__',
   );
@@ -93,6 +95,7 @@ export async function loader({ request }: DataFunctionArgs) {
     collections: topLevelCollections,
     rates: rates,
     staticPages: staticPages,
+    socialLinks: socialLinks,
     locale,
   };
 
@@ -102,7 +105,7 @@ export async function loader({ request }: DataFunctionArgs) {
 export default function App() {
   const [open, setOpen] = useState(false);
   const loaderData = useLoaderData<RootLoaderData>();
-  const { collections, staticPages } = loaderData;
+  const { collections, staticPages, socialLinks } = loaderData;
   const { locale } = useLoaderData<typeof loader>();
   const { i18n } = useTranslation();
   const {
@@ -154,7 +157,7 @@ export default function App() {
           />
           <ScrollRestoration />
           <Scripts />
-          <NewFooter collections={collections} staticPages={staticPages} />
+          <NewFooter collections={collections} staticPages={staticPages} socialLinks={socialLinks}/>
 
           <LiveReload />
         {/* </CurrencyProvider> */}

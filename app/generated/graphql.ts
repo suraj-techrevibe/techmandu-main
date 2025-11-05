@@ -4270,6 +4270,11 @@ export type NewsletterMutationVariables = Exact<{
 
 export type NewsletterMutation = { __typename?: 'Mutation', subscribeToNewsletter: { __typename: 'SubscribeToNewsletterResult', created: boolean, success: boolean } };
 
+export type GetSocialLinksQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetSocialLinksQuery = { __typename?: 'Query', activeChannel: { __typename?: 'Channel', id: string, customFields?: { __typename?: 'ChannelCustomFields', socialLinks?: { __typename?: 'ChannelSocialLinksStruct', facebook?: string | null, instagram?: string | null, linkedin?: string | null, tiktok?: string | null, twitter?: string | null, whatsapp?: string | null, youtube?: string | null } | null } | null } };
+
 export type EligibleShippingMethodsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -4833,6 +4838,24 @@ export const NewsletterDocument = gql`
   }
 }
     `;
+export const GetSocialLinksDocument = gql`
+    query GetSocialLinks {
+  activeChannel {
+    id
+    customFields {
+      socialLinks {
+        facebook
+        instagram
+        linkedin
+        tiktok
+        twitter
+        whatsapp
+        youtube
+      }
+    }
+  }
+}
+    `;
 export const EligibleShippingMethodsDocument = gql`
     query eligibleShippingMethods {
   eligibleShippingMethods {
@@ -5361,6 +5384,9 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     Newsletter(variables: NewsletterMutationVariables, options?: C): Promise<NewsletterMutation> {
       return requester<NewsletterMutation, NewsletterMutationVariables>(NewsletterDocument, variables, options) as Promise<NewsletterMutation>;
+    },
+    GetSocialLinks(variables?: GetSocialLinksQueryVariables, options?: C): Promise<GetSocialLinksQuery> {
+      return requester<GetSocialLinksQuery, GetSocialLinksQueryVariables>(GetSocialLinksDocument, variables, options) as Promise<GetSocialLinksQuery>;
     },
     eligibleShippingMethods(variables?: EligibleShippingMethodsQueryVariables, options?: C): Promise<EligibleShippingMethodsQuery> {
       return requester<EligibleShippingMethodsQuery, EligibleShippingMethodsQueryVariables>(EligibleShippingMethodsDocument, variables, options) as Promise<EligibleShippingMethodsQuery>;

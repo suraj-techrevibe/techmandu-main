@@ -12,7 +12,7 @@ const SecondNav = () => {
     const visibleCollections = data.collections.slice(0, 8);
 
     return (
-        <header className="bg-white border-b border-gray-200">
+        <header className="hidden lg:block bg-white border-b border-gray-200">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between h-14">
                     {/* Desktop Navigation */}
@@ -31,39 +31,7 @@ const SecondNav = () => {
                             ))}
                         </div>
                     </nav>
-
-                    {/* Mobile Menu  */}
-                    <div className="md:hidden flex items-center justify-end w-full">
-                        <button
-                            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                            className="p-2 rounded-md text-gray-600 hover:text-gray-900"
-                        >
-                            {isMobileMenuOpen ? (
-                                <XMarkIcon className="h-6 w-6" />
-                            ) : (
-                                <Bars3Icon className="h-6 w-6" />
-                            )}
-                        </button>
-                    </div>
                 </div>
-
-                {/* Mobile Navigation Menu */}
-                {isMobileMenuOpen && (
-                    <div className="md:hidden border-t border-gray-200 py-4">
-                        <nav className="flex flex-col space-y-1">
-                            {data.collections.map((collection) => (
-                                <Link
-                                    key={collection.id}
-                                    to={`/collections/${collection.slug}`}
-                                    onClick={() => setIsMobileMenuOpen(false)}
-                                    className="px-3 py-2 text-sm font-medium text-gray-700 hover:text-primary hover:bg-gray-50 rounded-md transition-colors"
-                                >
-                                    {collection.name}
-                                </Link>
-                            ))}
-                        </nav>
-                    </div>
-                )}
             </div>
         </header>
     )

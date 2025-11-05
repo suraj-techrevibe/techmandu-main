@@ -20,6 +20,12 @@ export function subscribeToNewsLetter(
     .then(({ subscribeToNewsletter }) => subscribeToNewsletter);
 }
 
+export function getSocialLinks(options: QueryOptions) {
+  return sdk
+    .GetSocialLinks(undefined, options)
+    .then(({ activeChannel }) => activeChannel.customFields?.socialLinks);
+}
+
 gql`
   query activeChannel {
     activeChannel {
@@ -54,3 +60,22 @@ gql`
     }
   }
 `;
+
+gql`
+query GetSocialLinks {
+  activeChannel {
+    id
+     customFields {
+      socialLinks {
+        facebook
+        instagram
+        linkedin
+        tiktok
+        twitter
+        whatsapp
+        youtube
+      }
+    }
+  }
+}
+`
