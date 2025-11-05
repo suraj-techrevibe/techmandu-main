@@ -7,6 +7,7 @@ import {
   EligibleShippingMethodsQuery,
 } from '~/generated/graphql';
 import { useTranslation } from 'react-i18next';
+import { DynamicPrice } from '../products/DynamicPrice';
 
 export function ShippingMethodSelector({
   eligibleShippingMethods,
@@ -54,10 +55,9 @@ export function ShippingMethodSelector({
                       as="span"
                       className="mt-6 text-sm font-medium text-gray-900"
                     >
-                      <Price
+                      <DynamicPrice
                         priceWithTax={shippingMethod.priceWithTax}
-                        currencyCode={currencyCode}
-                      ></Price>
+                      ></DynamicPrice>
                     </RadioGroup.Description>
                   </span>
                 </span>

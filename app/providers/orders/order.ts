@@ -206,6 +206,11 @@ gql`
         id
         name
         price
+        customFields {
+                  audPrice
+                  nprPrice
+                  usdPrice
+                }
         product {
           id
           slug

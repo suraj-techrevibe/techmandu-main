@@ -7,6 +7,7 @@ import { CurrencyCode } from '~/generated/graphql';
 import { CartLoaderData } from '~/routes/api.active-order';
 import { Button } from '../Button';
 import { CartContents } from './CartContents';
+import { DynamicPrice } from '../products/DynamicPrice';
 
 export function CartTray({
   open,
@@ -96,9 +97,8 @@ export function CartTray({
                         <p>Subtotal</p>
                         <p>
                           {currencyCode && (
-                            <Price
+                            <DynamicPrice
                               priceWithTax={activeOrder?.subTotalWithTax ?? 0}
-                              currencyCode={currencyCode}
                             />
                           )}
                         </p>
