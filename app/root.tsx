@@ -33,6 +33,8 @@ import { Header } from './components/header/Header';
 import { getStaticPages } from './providers/pages/pages';
 import stylesheet from './tailwind.css';
 import { OrderDetailFragment } from './generated/graphql';
+import { CurrencyProvider } from './contexts/currencyContext';
+import { getExchangeRate } from './providers/rates/rate';
 
 export const meta: MetaFunction = () => {
   return [{ title: APP_META_TITLE }, { description: APP_META_DESCRIPTION }];
@@ -68,6 +70,7 @@ export type RootLoaderData = {
   activeCustomer: Awaited<ReturnType<typeof getActiveCustomer>>;
   activeChannel: Awaited<ReturnType<typeof activeChannel>>;
   collections: Awaited<ReturnType<typeof getCollections>>;
+  rates: Awaited<ReturnType<typeof getExchangeRate>>;
   staticPages: Awaited<ReturnType<typeof getStaticPages>>;
   socialLinks: Awaited<ReturnType<typeof getSocialLinks>>;
   locale: string;
@@ -76,6 +79,7 @@ export type RootLoaderData = {
 export async function loader({ request }: DataFunctionArgs) {
   const collections = await getCollections(request, { take: 20 });
   const staticPages = await getStaticPages();
+  const rates = await getExchangeRate({ request });
   const socialLinks = await getSocialLinks({ request });
   const topLevelCollections = collections.filter(
     (collection) => collection.parent?.name === '__root_collection__',
@@ -89,6 +93,7 @@ export async function loader({ request }: DataFunctionArgs) {
     activeCustomer,
     activeChannel: await activeChannel({ request }),
     collections: topLevelCollections,
+    rates: rates,
     staticPages: staticPages,
     socialLinks: socialLinks,
     locale,
@@ -128,36 +133,34 @@ export default function App() {
         <Links />
       </head>
       <body>
-        <Header
-          onCartIconClick={() => setOpen(!open)}
-          cartQuantity={activeOrder?.totalQuantity ?? 0}
-        />
-        <main className="">
-          <Outlet
-            context={{
-              activeOrderFetcher,
-              activeOrder,
-              adjustOrderLine,
-              removeItem,
-            }}
+        {/* <CurrencyProvider> */}
+          <Header
+            onCartIconClick={() => setOpen(!open)}
+            cartQuantity={activeOrder?.totalQuantity ?? 0}
           />
-        </main>
-        <CartTray
-          open={open}
-          onClose={setOpen}
-          activeOrder={activeOrder as OrderDetailFragment}
-          adjustOrderLine={adjustOrderLine}
-          removeItem={removeItem}
-        />
-        <ScrollRestoration />
-        <Scripts />
-        <NewFooter
-          collections={collections}
-          staticPages={staticPages}
-          socialLinks={socialLinks}
-        />
+          <main className="">
+            <Outlet
+              context={{
+                activeOrderFetcher,
+                activeOrder,
+                adjustOrderLine,
+                removeItem,
+              }}
+            />
+          </main>
+          <CartTray
+            open={open}
+            onClose={setOpen}
+            activeOrder={activeOrder as OrderDetailFragment}
+            adjustOrderLine={adjustOrderLine}
+            removeItem={removeItem}
+          />
+          <ScrollRestoration />
+          <Scripts />
+          <NewFooter collections={collections} staticPages={staticPages} socialLinks={socialLinks}/>
 
-        <LiveReload />
+          <LiveReload />
+        {/* </CurrencyProvider> */}
       </body>
     </html>
   );

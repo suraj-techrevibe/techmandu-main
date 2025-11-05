@@ -2,8 +2,12 @@ import { Link } from '@remix-run/react';
 import { SearchBar } from './SearchBar'
 import { Bars3Icon, MagnifyingGlassIcon, ShoppingCartIcon, UserIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { useTranslation } from 'react-i18next';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import navLogo from '~/assets/images/navLogo.png';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu';
+import { useCurrency } from '~/contexts/currencyContext';
+import { ChevronDown } from 'lucide-react';
+import { CurrencyCode } from '~/generated/graphql';
 import { useRootLoader } from '~/utils/use-root-loader';
 
 const TopNav = ({
@@ -17,6 +21,7 @@ const TopNav = ({
 }) => {
   const data = useRootLoader();
   const { t } = useTranslation();
+  const { currency, updateCurrency } = useCurrency();
   const [showMobileSearch, setShowMobileSearch] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
@@ -62,7 +67,27 @@ const TopNav = ({
             )}
           </button>
 
-          {/* Cart Button */}
+
+        {/* Cart and User */}
+        <div className="flex items-center space-x-5 order-3 md:space-x-6">
+
+          {/* currency Dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger value={currency}><div className='flex'>{currency} <ChevronDown /></div></DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem onClick={() => updateCurrency(CurrencyCode.Usd)}>
+                USD
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => updateCurrency(CurrencyCode.Aud)}>
+                AUD
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => updateCurrency(CurrencyCode.Npr)}>
+                Npr
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Cart */}
           <button
             className="relative p-2 rounded-lg text-gray-600 hover:text-primary hover:bg-gray-100 transition-colors"
             onClick={onCartIconClick}

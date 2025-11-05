@@ -1,13 +1,35 @@
 import { CurrencyCode } from '~/generated/graphql';
 import { ProductCardProps } from './ProductCard';
+import { useCurrency } from '~/contexts/currencyContext';
+import { useRootLoader } from '~/utils/use-root-loader';
 
 export function Price({
   priceWithTax,
   currencyCode,
+  customPrices
 }: {
   priceWithTax?: number | ProductCardProps['priceWithTax'];
   currencyCode?: ProductCardProps['currencyCode'];
+  customPrices?: {
+    audPrice?: number | null;
+    nprPrice?: number | null;
+    usdPrice?: number | null;
+  } | null;
 }) {
+
+  const { currency: customCurrency } = useCurrency();
+  if (customPrices) {
+    if (customCurrency === CurrencyCode.Aud && customPrices.audPrice != null) {
+      return <>{formatPrice(customPrices.audPrice, CurrencyCode.Aud)}</>;
+    }
+    if (customCurrency === 'NPR' && customPrices.nprPrice != null) {
+      return <>{formatPrice(customPrices.nprPrice, CurrencyCode.Npr)}</>;
+    }
+    if (customCurrency === 'USD' && customPrices.usdPrice != null) {
+      return <>{formatPrice(customPrices.usdPrice, CurrencyCode.Usd)}</>;
+    }
+  }
+
   if (priceWithTax == null || !currencyCode) {
     return <></>;
   }

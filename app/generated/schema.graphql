@@ -167,6 +167,7 @@ type ChannelCustomFields {
   loyaltyCodeName: String
   loyaltyCurrencyCode: String
   loyaltyCurrencyRate: Float
+  pickupLocation: String
   socialLinks: ChannelSocialLinksStruct
 }
 
@@ -411,6 +412,7 @@ input CreateAddressInput {
 
 input CreateCustomerCustomFieldsInput {
   bankAccount: CustomerBankAccountStructInput
+  loyaltyPoints: Int
 }
 
 input CreateCustomerInput {
@@ -911,6 +913,12 @@ enum CurrencyCode {
   ZWL
 }
 
+type CurrencyExchangeRateResponse {
+  aud: String
+  npr: String
+  usd: String
+}
+
 type CurrentUser {
   channels: [CurrentUserChannel!]!
   id: ID!
@@ -968,6 +976,7 @@ input CustomerBankAccountStructInput {
 
 type CustomerCustomFields {
   bankAccount: CustomerBankAccountStruct
+  loyaltyPoints: Int
 }
 
 input CustomerFilterParameter {
@@ -978,6 +987,7 @@ input CustomerFilterParameter {
   firstName: StringOperators
   id: IDOperators
   lastName: StringOperators
+  loyaltyPoints: NumberOperators
   phoneNumber: StringOperators
   title: StringOperators
   updatedAt: DateOperators
@@ -1022,6 +1032,7 @@ input CustomerSortParameter {
   firstName: SortOrder
   id: SortOrder
   lastName: SortOrder
+  loyaltyPoints: SortOrder
   phoneNumber: SortOrder
   title: SortOrder
   updatedAt: SortOrder
@@ -2149,7 +2160,7 @@ type Mutation {
   createCustomerAddress(input: CreateAddressInput!): Address!
   createSeller(input: createSellerUserInput!): createSellerResponse
   createSellerRegistration(input: CreateSellerRegistrationInput!): SellerRegistration!
-  createStripePaymentIntent: String
+  createStripePaymentIntent: String!
   createTestBanner(ctaLink: String!, ctaText: String!, description: String!, imageId: ID!, title: String!): Banner!
   deleteBanner(id: ID!): DeleteBannerResponse!
 
@@ -3418,7 +3429,7 @@ type ProductVariant implements Node {
   assets: [Asset!]!
   createdAt: DateTime!
   currencyCode: CurrencyCode!
-  customFields: JSON
+  customFields: ProductVariantCustomFields
   facetValues: [FacetValue!]!
   featuredAsset: Asset
   id: ID!
@@ -3438,20 +3449,29 @@ type ProductVariant implements Node {
   updatedAt: DateTime!
 }
 
+type ProductVariantCustomFields {
+  audPrice: Float
+  nprPrice: Float
+  usdPrice: Float
+}
+
 input ProductVariantFilterParameter {
   _and: [ProductVariantFilterParameter!]
   _or: [ProductVariantFilterParameter!]
+  audPrice: NumberOperators
   createdAt: DateOperators
   currencyCode: StringOperators
   id: IDOperators
   languageCode: StringOperators
   name: StringOperators
+  nprPrice: NumberOperators
   price: NumberOperators
   priceWithTax: NumberOperators
   productId: IDOperators
   sku: StringOperators
   stockLevel: StringOperators
   updatedAt: DateOperators
+  usdPrice: NumberOperators
 }
 
 type ProductVariantList implements PaginatedList {
@@ -3493,15 +3513,18 @@ type ProductVariantPriceCustomFields {
 }
 
 input ProductVariantSortParameter {
+  audPrice: SortOrder
   createdAt: SortOrder
   id: SortOrder
   name: SortOrder
+  nprPrice: SortOrder
   price: SortOrder
   priceWithTax: SortOrder
   productId: SortOrder
   sku: SortOrder
   stockLevel: SortOrder
   updatedAt: SortOrder
+  usdPrice: SortOrder
 }
 
 type ProductVariantTranslation {
@@ -3612,6 +3635,7 @@ type Query {
 
   """A list of Collections available to the shop"""
   collections(options: CollectionListOptions): CollectionList!
+  currencyExchangeRate: CurrencyExchangeRateResponse
 
   """
   Returns a list of payment methods and their eligibility based on the current active Order
@@ -3632,6 +3656,7 @@ type Query {
   heroSectionBanner(id: ID!): Banner
   heroSectionBanners: [Banner!]!
   highestSellingProduct(options: ProductListOptions = null, take: Int!): ProductList
+  loyaltyCouponCodes: [String]
 
   """Returns information about the current authenticated User"""
   me: CurrentUser
@@ -3730,6 +3755,7 @@ union RegisterCustomerAccountResult = MissingPasswordError | NativeAuthStrategyE
 
 input RegisterCustomerCustomFieldsInput {
   bankAccount: CustomerBankAccountStructInput
+  loyaltyPoints: Int
 }
 
 input RegisterCustomerInput {
@@ -4146,6 +4172,7 @@ input UpdateAddressInput {
 
 input UpdateCustomerCustomFieldsInput {
   bankAccount: CustomerBankAccountStructInput
+  loyaltyPoints: Int
 }
 
 union UpdateCustomerEmailAddressResult = IdentifierChangeTokenExpiredError | IdentifierChangeTokenInvalidError | NativeAuthStrategyError | Success
