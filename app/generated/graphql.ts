@@ -4414,6 +4414,25 @@ export type OrderByCodeQueryVariables = Exact<{
 
 export type OrderByCodeQuery = { __typename?: 'Query', orderByCode?: { __typename: 'Order', id: string, code: string, active: boolean, createdAt: any, state: string, currencyCode: CurrencyCode, totalQuantity: number, subTotal: number, subTotalWithTax: number, shippingWithTax: number, totalWithTax: number, taxSummary: Array<{ __typename?: 'OrderTaxSummary', description: string, taxRate: number, taxTotal: number }>, customer?: { __typename?: 'Customer', id: string, firstName: string, lastName: string, emailAddress: string } | null, shippingAddress?: { __typename?: 'OrderAddress', fullName?: string | null, streetLine1?: string | null, streetLine2?: string | null, company?: string | null, city?: string | null, province?: string | null, postalCode?: string | null, countryCode?: string | null, phoneNumber?: string | null } | null, shippingLines: Array<{ __typename?: 'ShippingLine', priceWithTax: number, shippingMethod: { __typename?: 'ShippingMethod', id: string, name: string } }>, lines: Array<{ __typename?: 'OrderLine', id: string, unitPriceWithTax: number, linePriceWithTax: number, quantity: number, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, productVariant: { __typename?: 'ProductVariant', id: string, name: string, price: number, customFields?: { __typename?: 'ProductVariantCustomFields', audPrice?: number | null, nprPrice?: number | null, usdPrice?: number | null } | null, product: { __typename?: 'Product', id: string, slug: string } } }>, payments?: Array<{ __typename?: 'Payment', id: string, state: string, method: string, amount: number, metadata?: any | null }> | null } | null };
 
+export type ApplyCouponMutationVariables = Exact<{
+  couponCode: Scalars['String'];
+}>;
+
+
+export type ApplyCouponMutation = { __typename?: 'Mutation', applyCouponCode: { __typename?: 'CouponCodeExpiredError', errorCode: ErrorCode, message: string } | { __typename?: 'CouponCodeInvalidError', errorCode: ErrorCode, message: string } | { __typename?: 'CouponCodeLimitError', errorCode: ErrorCode, message: string } | { __typename?: 'Order', id: string } };
+
+export type RemoveCouponCodeMutationVariables = Exact<{
+  couponCode: Scalars['String'];
+}>;
+
+
+export type RemoveCouponCodeMutation = { __typename?: 'Mutation', removeCouponCode?: { __typename: 'Order', id: string, code: string, active: boolean, createdAt: any, state: string, currencyCode: CurrencyCode, totalQuantity: number, subTotal: number, subTotalWithTax: number, shippingWithTax: number, totalWithTax: number, taxSummary: Array<{ __typename?: 'OrderTaxSummary', description: string, taxRate: number, taxTotal: number }>, customer?: { __typename?: 'Customer', id: string, firstName: string, lastName: string, emailAddress: string } | null, shippingAddress?: { __typename?: 'OrderAddress', fullName?: string | null, streetLine1?: string | null, streetLine2?: string | null, company?: string | null, city?: string | null, province?: string | null, postalCode?: string | null, countryCode?: string | null, phoneNumber?: string | null } | null, shippingLines: Array<{ __typename?: 'ShippingLine', priceWithTax: number, shippingMethod: { __typename?: 'ShippingMethod', id: string, name: string } }>, lines: Array<{ __typename?: 'OrderLine', id: string, unitPriceWithTax: number, linePriceWithTax: number, quantity: number, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, productVariant: { __typename?: 'ProductVariant', id: string, name: string, price: number, customFields?: { __typename?: 'ProductVariantCustomFields', audPrice?: number | null, nprPrice?: number | null, usdPrice?: number | null } | null, product: { __typename?: 'Product', id: string, slug: string } } }>, payments?: Array<{ __typename?: 'Payment', id: string, state: string, method: string, amount: number, metadata?: any | null }> | null } | null };
+
+export type GetLoaylityCouponCodesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetLoaylityCouponCodesQuery = { __typename?: 'Query', loyaltyCouponCodes?: Array<string | null> | null };
+
 export type GetStaticPagesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -5152,6 +5171,31 @@ export const OrderByCodeDocument = gql`
   }
 }
     ${OrderDetailFragmentDoc}`;
+export const ApplyCouponDocument = gql`
+    mutation ApplyCoupon($couponCode: String!) {
+  applyCouponCode(couponCode: $couponCode) {
+    ... on Order {
+      id
+    }
+    ... on ErrorResult {
+      errorCode
+      message
+    }
+  }
+}
+    `;
+export const RemoveCouponCodeDocument = gql`
+    mutation removeCouponCode($couponCode: String!) {
+  removeCouponCode(couponCode: $couponCode) {
+    ...OrderDetail
+  }
+}
+    ${OrderDetailFragmentDoc}`;
+export const GetLoaylityCouponCodesDocument = gql`
+    query GetLoaylityCouponCodes {
+  loyaltyCouponCodes
+}
+    `;
 export const GetStaticPagesDocument = gql`
     query getStaticPages {
   pages {
@@ -5453,6 +5497,15 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     orderByCode(variables: OrderByCodeQueryVariables, options?: C): Promise<OrderByCodeQuery> {
       return requester<OrderByCodeQuery, OrderByCodeQueryVariables>(OrderByCodeDocument, variables, options) as Promise<OrderByCodeQuery>;
+    },
+    ApplyCoupon(variables: ApplyCouponMutationVariables, options?: C): Promise<ApplyCouponMutation> {
+      return requester<ApplyCouponMutation, ApplyCouponMutationVariables>(ApplyCouponDocument, variables, options) as Promise<ApplyCouponMutation>;
+    },
+    removeCouponCode(variables: RemoveCouponCodeMutationVariables, options?: C): Promise<RemoveCouponCodeMutation> {
+      return requester<RemoveCouponCodeMutation, RemoveCouponCodeMutationVariables>(RemoveCouponCodeDocument, variables, options) as Promise<RemoveCouponCodeMutation>;
+    },
+    GetLoaylityCouponCodes(variables?: GetLoaylityCouponCodesQueryVariables, options?: C): Promise<GetLoaylityCouponCodesQuery> {
+      return requester<GetLoaylityCouponCodesQuery, GetLoaylityCouponCodesQueryVariables>(GetLoaylityCouponCodesDocument, variables, options) as Promise<GetLoaylityCouponCodesQuery>;
     },
     getStaticPages(variables?: GetStaticPagesQueryVariables, options?: C): Promise<GetStaticPagesQuery> {
       return requester<GetStaticPagesQuery, GetStaticPagesQueryVariables>(GetStaticPagesDocument, variables, options) as Promise<GetStaticPagesQuery>;

@@ -67,6 +67,18 @@ export function setOrderShippingMethod(
   return sdk.setOrderShippingMethod({ shippingMethodId }, options);
 }
 
+export function applyCouponCode(couponCode: string, options: QueryOptions) {
+  return sdk.ApplyCoupon({ couponCode }, options);
+}
+
+export function removeCouponCode(couponCode: string, options: QueryOptions) {
+  return sdk.removeCouponCode({ couponCode }, options);
+}
+
+export function getLoaylityCouponCodes(options: QueryOptions) {
+  return sdk.GetLoaylityCouponCodes(undefined, options);
+}
+
 gql`
   mutation setCustomerForOrder($input: CreateCustomerInput!) {
     setCustomerForOrder(input: $input) {
@@ -242,3 +254,31 @@ gql`
     }
   }
 `;
+
+gql`
+mutation ApplyCoupon($couponCode: String!){
+  applyCouponCode(couponCode: $couponCode){
+   ...on Order{
+    id
+   }
+   ...on ErrorResult{
+    errorCode
+    message
+   }
+  }
+}
+`
+
+gql`
+  mutation removeCouponCode($couponCode: String!) {
+    removeCouponCode(couponCode: $couponCode) {
+      ...OrderDetail
+    }
+  }
+`;
+
+gql`
+  query GetLoaylityCouponCodes {
+    loyaltyCouponCodes
+  }
+`
