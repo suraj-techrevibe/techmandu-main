@@ -1,18 +1,38 @@
 import { ChevronRightIcon } from '@heroicons/react/24/solid';
-import { Outlet, useLocation, useOutletContext } from '@remix-run/react';
+import { Outlet, useLoaderData, useLocation, useOutletContext } from '@remix-run/react';
 import { CartContents } from '~/components/cart/CartContents';
 import { OutletContext } from '~/types';
 import { classNames } from '~/utils/class-names';
 import { CartTotals } from '~/components/cart/CartTotals';
 import { useTranslation } from 'react-i18next';
+import { json, LoaderFunctionArgs } from '@remix-run/server-runtime';
+import { getLoaylityCouponCodes } from '~/providers/orders/order';
+import { CouponCodeSection } from '~/components/CouponCodeSection';
 
 const steps = ['shipping', 'payment', 'confirmation'];
 
+export async function loader({ request }: LoaderFunctionArgs) {
+  try {
+    const loyaltyCouponCodesResult = await getLoaylityCouponCodes({ request });
+
+    return json({
+      loyaltyCouponCodes: loyaltyCouponCodesResult.loyaltyCouponCodes || [],
+    });
+  } catch (error) {
+    console.error('Error loading coupon codes:', error);
+    return json({
+      loyaltyCouponCodes: [],
+    });
+  }
+}
+
 export default function Checkout() {
+  const { loyaltyCouponCodes } = useLoaderData<typeof loader>();
   const outletContext = useOutletContext<OutletContext>();
   const { activeOrder, adjustOrderLine, removeItem } = outletContext;
   const location = useLocation();
   const { t } = useTranslation();
+  console.log(activeOrder);
 
   let state = 'shipping';
   if (location.pathname === '/checkout/payment') {
@@ -56,12 +76,14 @@ export default function Checkout() {
             ))}
           </ol>
         </nav>
+
         <div className="lg:grid lg:grid-cols-2 lg:gap-x-12 xl:gap-x-16">
+          {/* Left side: Forms */}
           <div className={isConfirmationPage ? 'lg:col-span-2' : ''}>
             <Outlet context={outletContext} />
           </div>
 
-          {/* Order summary */}
+          {/* Right side: Order summary + Coupons */}
           {!isConfirmationPage && (
             <div className="mt-10 lg:mt-0">
               <h2 className="text-lg font-medium text-gray-900 mb-4">
@@ -74,8 +96,13 @@ export default function Checkout() {
                 editable={state === 'shipping'}
                 removeItem={removeItem}
                 adjustOrderLine={adjustOrderLine}
-              ></CartContents>
-              <CartTotals order={activeOrder}></CartTotals>
+              />
+
+              <CartTotals order={activeOrder} />
+
+              <CouponCodeSection
+                loyaltyCouponCodes={loyaltyCouponCodes}
+              />
             </div>
           )}
         </div>
