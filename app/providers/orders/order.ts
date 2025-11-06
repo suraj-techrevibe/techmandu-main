@@ -174,6 +174,11 @@ gql`
     totalQuantity
     subTotal
     subTotalWithTax
+    couponCodes
+    discounts{
+      description
+      amountWithTax
+    }
     taxSummary {
       description
       taxRate

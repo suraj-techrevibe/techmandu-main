@@ -14,7 +14,7 @@ export const CouponCodeSection: React.FC<CouponCodeSectionProps> = ({
     const outletContext = useOutletContext<OutletContext>();
     const { activeOrderFetcher } = outletContext;
     const { t } = useTranslation();
-    const [appliedCoupons, setAppliedCoupons] = useState<string[]>([]);
+    const appliedCoupons = outletContext.activeOrder?.couponCodes || [];
 
     const handleCouponAction = (couponCode: string, action: 'applyCouponCode' | 'removeCouponCode') => {
         console.log(couponCode, action);
@@ -23,14 +23,6 @@ export const CouponCodeSection: React.FC<CouponCodeSectionProps> = ({
             { action, couponCode },
             { method: 'POST', action: '/api/coupon-code' }
         );
-
-        setAppliedCoupons((prev) => {
-            if (action === 'applyCouponCode') {
-                return [...prev, couponCode];
-            } else {
-                return prev.filter(code => code !== couponCode);
-            }
-        });
     };
 
     const isCouponApplied = (couponCode: string) => appliedCoupons.includes(couponCode);
@@ -48,53 +40,92 @@ export const CouponCodeSection: React.FC<CouponCodeSectionProps> = ({
             {/* Loyalty Coupon Codes */}
             {loyaltyCouponCodes.length > 0 && (
                 <div>
-                    <h4 className="text-sm font-medium text-gray-700 mb-3">
-                        {t('checkout.availableCoupons', 'Available Loyalty Coupons')}
-                    </h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {loyaltyCouponCodes.map((couponCode) => {
-                            const isApplied = isCouponApplied(couponCode);
-                            console.log(isApplied);
-
-                            return (
+                    {appliedCoupons.length > 0 ?
+                        <div>
+                            <h4 className="text-sm font-medium text-gray-700 mb-3">
+                                Applied Loyalty Coupons
+                            </h4>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 <button
-                                    key={couponCode}
                                     onClick={() =>
                                         handleCouponAction(
-                                            couponCode,
-                                            isApplied ? 'removeCouponCode' : 'applyCouponCode'
+                                            appliedCoupons[0],
+                                            'removeCouponCode'
                                         )
                                     }
                                     disabled={isLoading}
                                     className={`
                     relative flex items-center justify-between p-3 rounded-lg border transition-all
-                    ${isApplied
-                                            ? 'bg-green-50 border-green-200 text-green-800'
-                                            : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100'
-                                        }
+                                            bg-green-50 border-green-200 text-green-800
                     disabled:opacity-50 disabled:cursor-not-allowed
                   `}
                                 >
                                     <div className="flex items-center">
-                                        <span className="font-mono text-sm font-medium">{couponCode}</span>
-                                        {isApplied && (
-                                            <CheckCircleIcon className="w-4 h-4 text-green-600 ml-2" />
-                                        )}
+                                        <span className="font-mono text-sm font-medium">{appliedCoupons[0]}</span>
+
+                                        <CheckCircleIcon className="w-4 h-4 text-green-600 ml-2" />
                                     </div>
-
-                                    {isApplied && (
-                                        <XMarkIcon className="w-4 h-4 text-green-600" />
-                                    )}
-
+                                    <XMarkIcon className="w-4 h-4 text-green-600" />
                                     {isLoading && (
                                         <div className="absolute inset-0 bg-white/50 rounded-lg flex items-center justify-center">
                                             <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                                         </div>
                                     )}
                                 </button>
-                            );
-                        })}
-                    </div>
+                            </div>
+                        </div>
+                        :
+                        <div>
+                            <h4 className="text-sm font-medium text-gray-700 mb-3">
+                               Available Loyalty Coupons
+                            </h4>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                {loyaltyCouponCodes.map((couponCode) => {
+                                    const isApplied = isCouponApplied(couponCode);
+                                    console.log(isApplied);
+
+                                    return (
+                                        <button
+                                            key={couponCode}
+                                            onClick={() =>
+                                                handleCouponAction(
+                                                    couponCode,
+                                                    isApplied ? 'removeCouponCode' : 'applyCouponCode'
+                                                )
+                                            }
+                                            disabled={isLoading}
+                                            className={`
+                    relative flex items-center justify-between p-3 rounded-lg border transition-all
+                    ${isApplied
+                                                    ? 'bg-green-50 border-green-200 text-green-800'
+                                                    : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100'
+                                                }
+                    disabled:opacity-50 disabled:cursor-not-allowed
+                  `}
+                                        >
+                                            <div className="flex items-center">
+                                                <span className="font-mono text-sm font-medium">{couponCode}</span>
+                                                {isApplied && (
+                                                    <CheckCircleIcon className="w-4 h-4 text-green-600 ml-2" />
+                                                )}
+                                            </div>
+
+                                            {isApplied && (
+                                                <XMarkIcon className="w-4 h-4 text-green-600" />
+                                            )}
+
+                                            {isLoading && (
+                                                <div className="absolute inset-0 bg-white/50 rounded-lg flex items-center justify-center">
+                                                    <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                                                </div>
+                                            )}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    }
+
                 </div>
             )}
 
