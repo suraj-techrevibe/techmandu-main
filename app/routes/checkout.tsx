@@ -32,6 +32,7 @@ export default function Checkout() {
   const { activeOrder, adjustOrderLine, removeItem } = outletContext;
   const location = useLocation();
   const { t } = useTranslation();
+  console.log(activeOrder);
 
   let state = 'shipping';
   if (location.pathname === '/checkout/payment') {
@@ -40,11 +41,6 @@ export default function Checkout() {
     state = 'confirmation';
   }
   let isConfirmationPage = state === 'confirmation';
-
-  // const appliedCoupons = activeOrder?.discounts
-  //   ?.filter(discount => discount.type === 'COUPON')
-  //   ?.map(discount => discount.description)
-  //   || [];
 
   return (
     <div className="bg-gray-50">
@@ -104,7 +100,6 @@ export default function Checkout() {
 
               <CartTotals order={activeOrder} />
 
-              {/* Coupon codes section - now below order summary */}
               <CouponCodeSection
                 loyaltyCouponCodes={loyaltyCouponCodes}
               />

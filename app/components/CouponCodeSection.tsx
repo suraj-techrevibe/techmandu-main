@@ -1,6 +1,6 @@
+import { CheckCircleIcon, TagIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { useOutletContext } from '@remix-run/react';
 import React, { useState } from 'react';
-import { useFetcher, useOutletContext } from '@remix-run/react';
-import { TagIcon, XMarkIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 import { useTranslation } from 'react-i18next';
 import { OutletContext } from '~/types';
 
@@ -14,16 +14,23 @@ export const CouponCodeSection: React.FC<CouponCodeSectionProps> = ({
     const outletContext = useOutletContext<OutletContext>();
     const { activeOrderFetcher } = outletContext;
     const { t } = useTranslation();
-    const appliedCoupons: String[] = [];
-
-    loyaltyCouponCodes = ["slskdf", "test", "skd"];  // Remove this line after testing
-    appliedCoupons.push("test");
+    const [appliedCoupons, setAppliedCoupons] = useState<string[]>([]);
 
     const handleCouponAction = (couponCode: string, action: 'applyCouponCode' | 'removeCouponCode') => {
+        console.log(couponCode, action);
+
         activeOrderFetcher.submit(
             { action, couponCode },
             { method: 'POST', action: '/api/coupon-code' }
         );
+
+        setAppliedCoupons((prev) => {
+            if (action === 'applyCouponCode') {
+                return [...prev, couponCode];
+            } else {
+                return prev.filter(code => code !== couponCode);
+            }
+        });
     };
 
     const isCouponApplied = (couponCode: string) => appliedCoupons.includes(couponCode);

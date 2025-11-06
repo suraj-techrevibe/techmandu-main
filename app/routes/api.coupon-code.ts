@@ -9,7 +9,6 @@ export async function action({ request }: ActionFunctionArgs) {
     const body = await request.formData();
     const apiAction = String(body.get('action'));
     const couponCode = String(body.get('couponCode'));
-    console.log(apiAction, couponCode);
 
     switch (apiAction) {
         case 'applyCouponCode':
