@@ -17,7 +17,6 @@ import {
 } from '~/generated/graphql';
 import { getSessionStorage } from '~/sessions';
 import { shippingFormDataIsValid } from '~/utils/validation';
-import { BedDouble } from 'lucide-react';
 
 export type CartLoaderData = Awaited<ReturnType<typeof loader>>;
 

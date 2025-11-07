@@ -17,7 +17,6 @@ export const CouponCodeSection: React.FC<CouponCodeSectionProps> = ({
     const appliedCoupons = outletContext.activeOrder?.couponCodes || [];
 
     const handleCouponAction = (couponCode: string, action: 'applyCouponCode' | 'removeCouponCode') => {
-        console.log(couponCode, action);
 
         activeOrderFetcher.submit(
             { action, couponCode },
@@ -82,7 +81,6 @@ export const CouponCodeSection: React.FC<CouponCodeSectionProps> = ({
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 {loyaltyCouponCodes.map((couponCode) => {
                                     const isApplied = isCouponApplied(couponCode);
-                                    console.log(isApplied);
 
                                     return (
                                         <button

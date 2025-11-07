@@ -32,7 +32,6 @@ export default function Checkout() {
   const { activeOrder, adjustOrderLine, removeItem } = outletContext;
   const location = useLocation();
   const { t } = useTranslation();
-  console.log(activeOrder);
 
   let state = 'shipping';
   if (location.pathname === '/checkout/payment') {

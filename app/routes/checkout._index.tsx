@@ -108,8 +108,8 @@ export default function CheckoutShipping() {
 
   const canProceedToPayment = Boolean(
     isCustomerFormComplete &&
-      isShippingAddressFormComplete &&
-      selectedShippingMethod,
+    isShippingAddressFormComplete &&
+    selectedShippingMethod,
   );
 
   const customerInfoSummary = (() => {
@@ -191,30 +191,6 @@ export default function CheckoutShipping() {
 
       <CheckoutStepWrapper
         index={2}
-        title="Shipping Address"
-        subtitle={shippingAddressSummary || ''}
-        onClick={() => {
-          if (currentStep !== CHECKOUT_STEPS.ADDRESS) {
-            goBackToSpecificStep(CHECKOUT_STEPS.ADDRESS);
-          }
-        }}
-        complete={isShippingAddressFormComplete}
-        disabled={
-          !isCustomerFormComplete || currentStep === CHECKOUT_STEPS.ADDRESS
-        }
-      >
-        {currentStep === CHECKOUT_STEPS.ADDRESS && (
-          <ShippingAddressForm
-            activeOrder={activeOrder as OrderDetailFragment}
-            availableCountries={availableCountries}
-            addresses={activeCustomer?.addresses}
-            deliveryAreas={deliveryAreas}
-          />
-        )}
-      </CheckoutStepWrapper>
-
-      <CheckoutStepWrapper
-        index={2}
         title="Delivery Method"
         subtitle={shippingMethodSummary || ''}
         onClick={() => {
@@ -239,6 +215,32 @@ export default function CheckoutShipping() {
           />
         )}
       </CheckoutStepWrapper>
+
+      <CheckoutStepWrapper
+        index={3}
+        title="Shipping Address"
+        subtitle={shippingAddressSummary || ''}
+        onClick={() => {
+          if (currentStep !== CHECKOUT_STEPS.ADDRESS) {
+            goBackToSpecificStep(CHECKOUT_STEPS.ADDRESS);
+          }
+        }}
+        complete={isShippingAddressFormComplete}
+        disabled={
+          !isCustomerFormComplete || currentStep === CHECKOUT_STEPS.ADDRESS
+        }
+      >
+        {currentStep === CHECKOUT_STEPS.ADDRESS && (
+          <ShippingAddressForm
+            activeOrder={activeOrder as OrderDetailFragment}
+            availableCountries={availableCountries}
+            addresses={activeCustomer?.addresses}
+            deliveryAreas={deliveryAreas}
+          />
+        )}
+      </CheckoutStepWrapper>
+
+
 
       {currentStep === CHECKOUT_STEPS.SHIPPING && (
         <Button
