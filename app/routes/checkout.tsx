@@ -6,23 +6,44 @@ import { classNames } from '~/utils/class-names';
 import { CartTotals } from '~/components/cart/CartTotals';
 import { useTranslation } from 'react-i18next';
 import { json, LoaderFunctionArgs } from '@remix-run/server-runtime';
-import { getLoaylityCouponCodes } from '~/providers/orders/order';
+import { getActiveOrder, getLoaylityCouponCodes } from '~/providers/orders/order';
 import { CouponCodeSection } from '~/components/CouponCodeSection';
+import { getActiveCustomer } from '~/providers/customer/customer';
 
 const steps = ['shipping', 'payment', 'confirmation'];
 
 export async function loader({ request }: LoaderFunctionArgs) {
   try {
-    const loyaltyCouponCodesResult = await getLoaylityCouponCodes({ request });
+    const activeCustomerPromise = getActiveCustomer({ request });
+    const activeOrderPromise = getActiveOrder({ request });
 
-    return json({
-      loyaltyCouponCodes: loyaltyCouponCodesResult.loyaltyCouponCodes || [],
-    });
+    // Get customer first to check authentication
+    const [activeCustomer, activeOrder] = await Promise.all([
+      activeCustomerPromise,
+      activeOrderPromise,
+    ]);
+    console.log(activeCustomer);
+    let loyaltyCouponCodes: any[] = [];
+
+    // Only fetch loyalty codes if user is authenticated and has permission
+    if (activeCustomer?.id) {
+      try {
+        const loyaltyCodesResult = await getLoaylityCouponCodes({ request });
+        loyaltyCouponCodes = loyaltyCodesResult.loyaltyCouponCodes || [];
+      } catch (error) {
+        console.warn('Could not load loyalty coupon codes:', error.message);
+        // Continue without loyalty codes instead of failing
+      }
+    }
+
+    return {
+      activeCustomer,
+      activeOrder,
+      loyaltyCouponCodes,
+    };
   } catch (error) {
-    console.error('Error loading coupon codes:', error);
-    return json({
-      loyaltyCouponCodes: [],
-    });
+    console.error('Loader error:', error);
+    throw error;
   }
 }
 
@@ -32,7 +53,7 @@ export default function Checkout() {
   const { activeOrder, adjustOrderLine, removeItem } = outletContext;
   const location = useLocation();
   const { t } = useTranslation();
-  console.log(activeOrder);
+  console.log(loyaltyCouponCodes);
 
   let state = 'shipping';
   if (location.pathname === '/checkout/payment') {
