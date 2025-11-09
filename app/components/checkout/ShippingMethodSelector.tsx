@@ -16,13 +16,19 @@ export function ShippingMethodSelector({
 }: {
   eligibleShippingMethods: EligibleShippingMethodsQuery['eligibleShippingMethods'];
   shippingMethodId: string | undefined;
-  onChange: (value?: string) => void;
+  onChange: (selectedMethod?: EligibleShippingMethodsQuery['eligibleShippingMethods'][0]) => void; // Updated type
   currencyCode?: CurrencyCode;
 }) {
   const { t } = useTranslation();
 
+  // Find the current selected method object
+  const selectedMethod = eligibleShippingMethods.find(method => method.id === shippingMethodId);
+
   return (
-    <RadioGroup value={shippingMethodId} onChange={onChange}>
+    <RadioGroup
+      value={selectedMethod}
+      onChange={onChange}
+    >
       <RadioGroup.Label className="text-lg font-medium text-gray-900">
         {t('checkout.deliveryMethod')}
       </RadioGroup.Label>
@@ -31,7 +37,7 @@ export function ShippingMethodSelector({
         {eligibleShippingMethods.map((shippingMethod) => (
           <RadioGroup.Option
             key={shippingMethod.id}
-            value={shippingMethod.id}
+            value={shippingMethod}
             className={({ checked, active }) =>
               classNames(
                 checked ? 'border-transparent' : 'border-gray-300',

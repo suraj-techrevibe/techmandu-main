@@ -163,6 +163,34 @@ export async function action({ request, params }: DataFunctionArgs) {
     }
     case 'addPaymentToOrder': {
     }
+    case 'setShippingMethodAndCheckout': {
+      const shippingMethodId = body.get('shippingMethodId');
+      if (typeof shippingMethodId === 'string') {
+        const shippingMethodResult = await setOrderShippingMethod(shippingMethodId, {
+          request,
+        });
+        if (shippingMethodResult.setOrderShippingMethod.__typename === 'Order') {
+          activeOrder = shippingMethodResult.setOrderShippingMethod;
+        } else {
+          error = shippingMethodResult.setOrderShippingMethod;
+        }
+      }
+      const shippingAddressResult = await setOrderShippingAddress(
+        {
+          city: '',
+          company: '',
+          countryCode: '',
+          customFields: '',
+          fullName: '',
+          phoneNumber: '',
+          postalCode: '',
+          province: '',
+          streetLine1: '',
+          streetLine2: '',
+        },
+        { request },
+      );
+    }
     default:
     // Don't do anything
   }

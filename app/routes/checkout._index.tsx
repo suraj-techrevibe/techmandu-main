@@ -10,7 +10,7 @@ import { CheckoutStepWrapper } from '~/components/checkout/CheckoutStepsWrapper'
 import { CustomerForOrderForm } from '~/components/checkout/CustomerForOrderForm';
 import { ShippingAddressForm } from '~/components/checkout/ShippingAddressForm';
 import { ShippingMethodSelector } from '~/components/checkout/ShippingMethodSelector';
-import { OrderDetailFragment } from '~/generated/graphql';
+import { EligibleShippingMethodsQuery, OrderDetailFragment } from '~/generated/graphql';
 import {
   getAvailableCountries,
   getEligibleShippingMethods,
@@ -68,6 +68,10 @@ export default function CheckoutShipping() {
   } = useLoaderData<typeof loader>();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  // console.log(activeOrder.customer);
+  // console.log(activeOrder.shippingLines[0].shippingMethod);
+  // console.log(activeOrder.shippingAddress);
+
   const navigate = useNavigate();
 
   const shippingAddress = activeOrder?.shippingAddress;
@@ -88,17 +92,24 @@ export default function CheckoutShipping() {
   const { activeOrderFetcher } = useOutletContext<OutletContext>();
 
   const isCustomerFormComplete = Boolean(activeOrder?.customer);
+
+  const isDelivaryMethodSelected = Boolean(
+    activeOrder?.shippingLines.length > 0,
+  );
+
   const isShippingAddressFormComplete = (() => {
     if (!shippingAddress) {
       return false;
     }
+    console.log(shippingAddress);
 
     for (const field of REQUIRED_SHIPPING_ADDRESS_FIELDS) {
       if (!shippingAddress[field]) {
+        console.log(field);
+        console.log(shippingAddress[field]);
         return false;
       }
     }
-
     return true;
   })();
 
@@ -147,12 +158,22 @@ export default function CheckoutShipping() {
     window.location.href = `/checkout?step=${step}`;
   };
 
-  const submitSelectedShippingMethod = (shippingMethodId?: string) => {
-    if (shippingMethodId) {
+  const submitSelectedShippingMethod = (shippingMethod?: EligibleShippingMethodsQuery['eligibleShippingMethods'][0]) => {
+    if (shippingMethod?.name.includes('pickup')) {
+      activeOrderFetcher.submit(
+        {
+          action: 'setShippingMethodAndCheckout',
+          shippingMethodId: shippingMethod.id,
+        }, {
+        method: 'post',
+        action: '/api/active-order',
+      })
+    }
+    else {
       activeOrderFetcher.submit(
         {
           action: 'setShippingMethod',
-          shippingMethodId: shippingMethodId,
+          shippingMethodId: shippingMethod?.id || '',
         },
         {
           method: 'post',
@@ -160,7 +181,8 @@ export default function CheckoutShipping() {
         },
       );
     }
-  };
+
+  }
 
   return (
     <div className="space-y-3">
@@ -242,7 +264,7 @@ export default function CheckoutShipping() {
 
 
 
-      {currentStep === CHECKOUT_STEPS.SHIPPING && (
+      {(currentStep === CHECKOUT_STEPS.ADDRESS || currentStep === CHECKOUT_STEPS.SHIPPING) && (
         <Button
           onClick={() => {
             navigate('/checkout/payment');
