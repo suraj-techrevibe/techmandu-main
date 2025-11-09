@@ -22,16 +22,15 @@ export async function loader({ request }: LoaderFunctionArgs) {
       activeCustomerPromise,
       activeOrderPromise,
     ]);
-    console.log(activeCustomer);
     let loyaltyCouponCodes: any[] = [];
 
     // Only fetch loyalty codes if user is authenticated and has permission
-    if (activeCustomer?.id) {
+    if (activeCustomer?.activeCustomer?.id) {
       try {
         const loyaltyCodesResult = await getLoaylityCouponCodes({ request });
         loyaltyCouponCodes = loyaltyCodesResult.loyaltyCouponCodes || [];
       } catch (error) {
-        console.warn('Could not load loyalty coupon codes:', error.message);
+        console.error('Could not load loyalty coupon codes:', error.message);
         // Continue without loyalty codes instead of failing
       }
     }
