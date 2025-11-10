@@ -1,48 +1,35 @@
 import { ChevronRightIcon } from '@heroicons/react/24/solid';
-import { Outlet, useLoaderData, useLocation, useOutletContext } from '@remix-run/react';
+import {
+  Outlet,
+  useLoaderData,
+  useLocation,
+  useOutletContext,
+} from '@remix-run/react';
 import { CartContents } from '~/components/cart/CartContents';
 import { OutletContext } from '~/types';
 import { classNames } from '~/utils/class-names';
 import { CartTotals } from '~/components/cart/CartTotals';
 import { useTranslation } from 'react-i18next';
 import { json, LoaderFunctionArgs } from '@remix-run/server-runtime';
-import { getActiveOrder, getLoaylityCouponCodes } from '~/providers/orders/order';
+import {
+  getActiveOrder,
+  getLoaylityCouponCodes,
+} from '~/providers/orders/order';
 import { CouponCodeSection } from '~/components/CouponCodeSection';
-import { getActiveCustomer } from '~/providers/customer/customer';
+import { OrderDetailFragment } from '~/generated/graphql';
 
 const steps = ['shipping', 'payment', 'confirmation'];
 
 export async function loader({ request }: LoaderFunctionArgs) {
   try {
-    const activeCustomerPromise = getActiveCustomer({ request });
-    const activeOrderPromise = getActiveOrder({ request });
+    const { loyaltyCouponCodes } = await getLoaylityCouponCodes({ request });
 
-    // Get customer first to check authentication
-    const [activeCustomer, activeOrder] = await Promise.all([
-      activeCustomerPromise,
-      activeOrderPromise,
-    ]);
-    let loyaltyCouponCodes: any[] = [];
-
-    // Only fetch loyalty codes if user is authenticated and has permission
-    if (activeCustomer?.activeCustomer?.id) {
-      try {
-        const loyaltyCodesResult = await getLoaylityCouponCodes({ request });
-        loyaltyCouponCodes = loyaltyCodesResult.loyaltyCouponCodes || [];
-      } catch (error) {
-        console.error('Could not load loyalty coupon codes:', error.message);
-        // Continue without loyalty codes instead of failing
-      }
-    }
-
-    return {
-      activeCustomer,
-      activeOrder,
-      loyaltyCouponCodes,
-    };
+    return json({
+      loyaltyCouponCodes: loyaltyCouponCodes || [],
+    });
   } catch (error) {
     console.error('Loader error:', error);
-    throw error;
+    return { loyaltyCouponCodes: [] };
   }
 }
 
@@ -52,7 +39,6 @@ export default function Checkout() {
   const { activeOrder, adjustOrderLine, removeItem } = outletContext;
   const location = useLocation();
   const { t } = useTranslation();
-  console.log(loyaltyCouponCodes);
 
   let state = 'shipping';
   if (location.pathname === '/checkout/payment') {
@@ -118,11 +104,9 @@ export default function Checkout() {
                 adjustOrderLine={adjustOrderLine}
               />
 
-              <CartTotals order={activeOrder} />
+              <CartTotals order={activeOrder as OrderDetailFragment} />
 
-              <CouponCodeSection
-                loyaltyCouponCodes={loyaltyCouponCodes}
-              />
+              <CouponCodeSection loyaltyCouponCodes={loyaltyCouponCodes} />
             </div>
           )}
         </div>
