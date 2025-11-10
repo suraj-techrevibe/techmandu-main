@@ -5,24 +5,21 @@ import {
   useLocation,
   useOutletContext,
 } from '@remix-run/react';
-import { CartContents } from '~/components/cart/CartContents';
-import { OutletContext } from '~/types';
-import { classNames } from '~/utils/class-names';
-import { CartTotals } from '~/components/cart/CartTotals';
-import { useTranslation } from 'react-i18next';
 import { json, LoaderFunctionArgs } from '@remix-run/server-runtime';
-import {
-  getActiveOrder,
-  getLoaylityCouponCodes,
-} from '~/providers/orders/order';
+import { useTranslation } from 'react-i18next';
+import { CartContents } from '~/components/cart/CartContents';
+import { CartTotals } from '~/components/cart/CartTotals';
 import { CouponCodeSection } from '~/components/CouponCodeSection';
 import { OrderDetailFragment } from '~/generated/graphql';
+import { getLoaylityCouponCodes } from '~/providers/orders/order';
+import { OutletContext } from '~/types';
+import { classNames } from '~/utils/class-names';
 
 const steps = ['shipping', 'payment', 'confirmation'];
 
 export async function loader({ request }: LoaderFunctionArgs) {
   try {
-    const { loyaltyCouponCodes } = await getLoaylityCouponCodes({ request });
+    const loyaltyCouponCodes = await getLoaylityCouponCodes({ request });
 
     return json({
       loyaltyCouponCodes: loyaltyCouponCodes || [],

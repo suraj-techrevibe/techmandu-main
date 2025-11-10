@@ -76,7 +76,13 @@ export function removeCouponCode(couponCode: string, options: QueryOptions) {
 }
 
 export function getLoaylityCouponCodes(options: QueryOptions) {
-  return sdk.GetLoaylityCouponCodes(undefined, options);
+  try {
+    return sdk
+      .GetLoaylityCouponCodes(undefined, options)
+      .then((res) => res.loyaltyCouponCodes);
+  } catch {
+    return [];
+  }
 }
 
 gql`
