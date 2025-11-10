@@ -3315,7 +3315,6 @@ type Product implements Node {
 
 type ProductCustomFields {
   additionalInfo: String
-  additionalInformation: String
   popularityScore: Int
   youtubeVideoLink: String
 }
@@ -3324,7 +3323,6 @@ input ProductFilterParameter {
   _and: [ProductFilterParameter!]
   _or: [ProductFilterParameter!]
   additionalInfo: StringOperators
-  additionalInformation: StringOperators
   createdAt: DateOperators
   description: StringOperators
   enabled: BooleanOperators
@@ -3404,7 +3402,6 @@ type ProductOptionTranslation {
 
 input ProductSortParameter {
   additionalInfo: SortOrder
-  additionalInformation: SortOrder
   createdAt: SortOrder
   description: SortOrder
   id: SortOrder
