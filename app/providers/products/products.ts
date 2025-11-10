@@ -92,13 +92,12 @@ export const detailedProductFragment = gql`
       }
     }
     customFields {
-      additionalInfo
-      additionalInformation
+      additionalInfo 
       youtubeVideoLink
     }
   }
 `;
-
+// additionalInformation removed from customFields above
 gql`
   query product($slug: String, $id: ID) {
     product(slug: $slug, id: $id) {
