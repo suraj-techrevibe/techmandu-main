@@ -18,23 +18,22 @@ import {
   json,
   LinksFunction,
 } from '@remix-run/server-runtime';
-import { activeChannel, getSocialLinks } from '~/providers/channel/channel';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useChangeLanguage } from 'remix-i18next';
 import { CartTray } from '~/components/cart/CartTray';
 import { APP_META_DESCRIPTION, APP_META_TITLE } from '~/constants';
 import { getI18NextServer } from '~/i18next.server';
+import { activeChannel, getSocialLinks } from '~/providers/channel/channel';
 import { getCollections } from '~/providers/collections/collections';
 import { getActiveCustomer } from '~/providers/customer/customer';
 import { useActiveOrder } from '~/utils/use-active-order';
 import NewFooter from './components/footer/NewFooter';
 import { Header } from './components/header/Header';
-import { getStaticPages } from './providers/pages/pages';
-import stylesheet from './tailwind.css';
 import { OrderDetailFragment } from './generated/graphql';
-import { CurrencyProvider } from './contexts/currencyContext';
+import { getStaticPages } from './providers/pages/pages';
 import { getExchangeRate } from './providers/rates/rate';
+import stylesheet from './tailwind.css';
 
 export const meta: MetaFunction = () => {
   return [{ title: APP_META_TITLE }, { description: APP_META_DESCRIPTION }];
@@ -61,6 +60,12 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
   }
   if (formAction === '/checkout/payment') {
     // submitted payment for order
+    return true;
+  }
+  if (
+    currentUrl.pathname.includes('/products/') &&
+    nextUrl.pathname === '/checkout'
+  ) {
     return true;
   }
   return false;
@@ -134,32 +139,36 @@ export default function App() {
       </head>
       <body>
         {/* <CurrencyProvider> */}
-          <Header
-            onCartIconClick={() => setOpen(!open)}
-            cartQuantity={activeOrder?.totalQuantity ?? 0}
+        <Header
+          onCartIconClick={() => setOpen(!open)}
+          cartQuantity={activeOrder?.totalQuantity ?? 0}
+        />
+        <main className="">
+          <Outlet
+            context={{
+              activeOrderFetcher,
+              activeOrder,
+              adjustOrderLine,
+              removeItem,
+            }}
           />
-          <main className="">
-            <Outlet
-              context={{
-                activeOrderFetcher,
-                activeOrder,
-                adjustOrderLine,
-                removeItem,
-              }}
-            />
-          </main>
-          <CartTray
-            open={open}
-            onClose={setOpen}
-            activeOrder={activeOrder as OrderDetailFragment}
-            adjustOrderLine={adjustOrderLine}
-            removeItem={removeItem}
-          />
-          <ScrollRestoration />
-          <Scripts />
-          <NewFooter collections={collections} staticPages={staticPages} socialLinks={socialLinks}/>
+        </main>
+        <CartTray
+          open={open}
+          onClose={setOpen}
+          activeOrder={activeOrder as OrderDetailFragment}
+          adjustOrderLine={adjustOrderLine}
+          removeItem={removeItem}
+        />
+        <ScrollRestoration />
+        <Scripts />
+        <NewFooter
+          collections={collections}
+          staticPages={staticPages}
+          socialLinks={socialLinks}
+        />
 
-          <LiveReload />
+        <LiveReload />
         {/* </CurrencyProvider> */}
       </body>
     </html>
