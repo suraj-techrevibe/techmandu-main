@@ -56,7 +56,13 @@ export function FilterableProductGrid({
                 slug={item.slug}
                 img={item.productAsset?.preview}
                 currency={item.currencyCode}
-                priceWithTax={item.priceWithTax.min} // TODO : handle this typescript error properly
+                priceWithTax={(() => {
+                  if (item.priceWithTax.__typename === 'PriceRange') {
+                    return item.priceWithTax?.min;
+                  } else if (item.priceWithTax.__typename === 'SinglePrice') {
+                    return item.priceWithTax.value;
+                  }
+                })()} // TODO : handle this typescript error properly
                 productId={item.productId}
                 productVariantId={item.productId}
               />
