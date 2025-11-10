@@ -11,6 +11,7 @@ import { CartContents } from '~/components/cart/CartContents';
 import { CartTotals } from '~/components/cart/CartTotals';
 import { CouponCodeSection } from '~/components/CouponCodeSection';
 import { OrderDetailFragment } from '~/generated/graphql';
+import { getActiveCustomer } from '~/providers/customer/customer';
 import { getLoaylityCouponCodes } from '~/providers/orders/order';
 import { OutletContext } from '~/types';
 import { classNames } from '~/utils/class-names';
@@ -18,6 +19,10 @@ import { classNames } from '~/utils/class-names';
 const steps = ['shipping', 'payment', 'confirmation'];
 
 export async function loader({ request }: LoaderFunctionArgs) {
+  const { activeCustomer } = await getActiveCustomer({ request });
+  if (!activeCustomer) {
+    return { loyaltyCouponCodes: [] };
+  }
   try {
     const loyaltyCouponCodes = await getLoaylityCouponCodes({ request });
 
