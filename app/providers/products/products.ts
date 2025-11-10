@@ -92,7 +92,7 @@ export const detailedProductFragment = gql`
       }
     }
     customFields {
-      additionalInfo 
+      additionalInfo
       youtubeVideoLink
     }
   }
