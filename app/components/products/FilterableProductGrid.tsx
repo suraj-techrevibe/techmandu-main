@@ -64,7 +64,7 @@ export function FilterableProductGrid({
                   }
                 })()} // TODO : handle this typescript error properly
                 productId={item.productId}
-                productVariantId={item.productId}
+                productVariantId={item.productVariantId}
               />
             ))}
           </div>

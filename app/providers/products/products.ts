@@ -138,6 +138,7 @@ gql`
 export const listedProductFragment = gql`
   fragment ListedProduct on SearchResult {
     productId
+    productVariantId
     productName
     slug
     productAsset {
