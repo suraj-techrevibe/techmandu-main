@@ -93,15 +93,25 @@ const ProductCard = ({
                 ? 'bg-gray-200 text-gray-500'
                 : 'bg-primary hover:bg-primary-dark text-white hover:shadow-md'
             }`}
-            disabled={isBeingAddedToCart || stock === 'OUT_OF_STOCK'}
+            disabled={
+              isBeingAddedToCart ||
+              stock === 'OUT_OF_STOCK' ||
+              !productVariantId
+            }
             onClick={() => handleAddToCart(productVariantId)}
           >
             {stock === 'OUT_OF_STOCK' ? (
               'Out of Stock'
             ) : (
               <>
-                <span className="text-base sm:text-lg">+</span>
-                Add to Cart
+                {!productVariantId ? (
+                  'Product not available'
+                ) : (
+                  <>
+                    <span className="text-base sm:text-lg">+</span>
+                    Add to Cart
+                  </>
+                )}
                 {isBeingAddedToCart && (
                   <Loader2Icon size={14} className="animate-spin" />
                 )}
