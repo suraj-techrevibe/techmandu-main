@@ -1,5 +1,10 @@
 import { ChevronRightIcon } from '@heroicons/react/24/solid';
-import { Outlet, useLoaderData, useLocation, useOutletContext } from '@remix-run/react';
+import {
+  Outlet,
+  useLoaderData,
+  useLocation,
+  useOutletContext,
+} from '@remix-run/react';
 import { CartContents } from '~/components/cart/CartContents';
 import { OutletContext } from '~/types';
 import { classNames } from '~/utils/class-names';
@@ -8,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { json, LoaderFunctionArgs } from '@remix-run/server-runtime';
 import { getLoaylityCouponCodes } from '~/providers/orders/order';
 import { CouponCodeSection } from '~/components/CouponCodeSection';
+import { OrderDetailFragment } from '~/generated/graphql';
 
 const steps = ['shipping', 'payment', 'confirmation'];
 
@@ -16,7 +22,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     const loyaltyCouponCodesResult = await getLoaylityCouponCodes({ request });
 
     return json({
-      loyaltyCouponCodes: loyaltyCouponCodesResult.loyaltyCouponCodes || [],
+      loyaltyCouponCodes: loyaltyCouponCodesResult?.loyaltyCouponCodes || [],
     });
   } catch (error) {
     console.error('Error loading coupon codes:', error);
@@ -98,11 +104,9 @@ export default function Checkout() {
                 adjustOrderLine={adjustOrderLine}
               />
 
-              <CartTotals order={activeOrder} />
+              <CartTotals order={activeOrder as OrderDetailFragment} />
 
-              <CouponCodeSection
-                loyaltyCouponCodes={loyaltyCouponCodes}
-              />
+              <CouponCodeSection loyaltyCouponCodes={loyaltyCouponCodes} />
             </div>
           )}
         </div>

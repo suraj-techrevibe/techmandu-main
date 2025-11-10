@@ -175,7 +175,7 @@ gql`
     subTotal
     subTotalWithTax
     couponCodes
-    discounts{
+    discounts {
       description
       amountWithTax
     }
@@ -224,10 +224,10 @@ gql`
         name
         price
         customFields {
-                  audPrice
-                  nprPrice
-                  usdPrice
-                }
+          audPrice
+          nprPrice
+          usdPrice
+        }
         product {
           id
           slug
@@ -261,18 +261,18 @@ gql`
 `;
 
 gql`
-mutation ApplyCoupon($couponCode: String!){
-  applyCouponCode(couponCode: $couponCode){
-   ...on Order{
-    id
-   }
-   ...on ErrorResult{
-    errorCode
-    message
-   }
+  mutation ApplyCoupon($couponCode: String!) {
+    applyCouponCode(couponCode: $couponCode) {
+      ... on Order {
+        id
+      }
+      ... on ErrorResult {
+        errorCode
+        message
+      }
+    }
   }
-}
-`
+`;
 
 gql`
   mutation removeCouponCode($couponCode: String!) {
@@ -286,4 +286,4 @@ gql`
   query GetLoaylityCouponCodes {
     loyaltyCouponCodes
   }
-`
+`;
