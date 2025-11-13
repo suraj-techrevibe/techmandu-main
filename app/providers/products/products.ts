@@ -93,12 +93,11 @@ export const detailedProductFragment = gql`
     }
     customFields {
       additionalInfo
-      additionalInformation
       youtubeVideoLink
     }
   }
 `;
-
+// additionalInformation removed from customFields above
 gql`
   query product($slug: String, $id: ID) {
     product(slug: $slug, id: $id) {
@@ -139,6 +138,7 @@ gql`
 export const listedProductFragment = gql`
   fragment ListedProduct on SearchResult {
     productId
+    productVariantId
     productName
     slug
     productAsset {

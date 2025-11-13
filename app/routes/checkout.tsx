@@ -1,28 +1,37 @@
 import { ChevronRightIcon } from '@heroicons/react/24/solid';
-import { Outlet, useLoaderData, useLocation, useOutletContext } from '@remix-run/react';
+import {
+  Outlet,
+  useLoaderData,
+  useLocation,
+  useOutletContext,
+} from '@remix-run/react';
+import { json, LoaderFunctionArgs } from '@remix-run/server-runtime';
+import { useTranslation } from 'react-i18next';
 import { CartContents } from '~/components/cart/CartContents';
+import { CartTotals } from '~/components/cart/CartTotals';
+import { CouponCodeSection } from '~/components/CouponCodeSection';
+import { OrderDetailFragment } from '~/generated/graphql';
+import { getActiveCustomer } from '~/providers/customer/customer';
+import { getLoaylityCouponCodes } from '~/providers/orders/order';
 import { OutletContext } from '~/types';
 import { classNames } from '~/utils/class-names';
-import { CartTotals } from '~/components/cart/CartTotals';
-import { useTranslation } from 'react-i18next';
-import { json, LoaderFunctionArgs } from '@remix-run/server-runtime';
-import { getLoaylityCouponCodes } from '~/providers/orders/order';
-import { CouponCodeSection } from '~/components/CouponCodeSection';
 
 const steps = ['shipping', 'payment', 'confirmation'];
 
 export async function loader({ request }: LoaderFunctionArgs) {
+  const { activeCustomer } = await getActiveCustomer({ request });
+  if (!activeCustomer) {
+    return { loyaltyCouponCodes: [] };
+  }
   try {
-    const loyaltyCouponCodesResult = await getLoaylityCouponCodes({ request });
+    const loyaltyCouponCodes = await getLoaylityCouponCodes({ request });
 
     return json({
-      loyaltyCouponCodes: loyaltyCouponCodesResult.loyaltyCouponCodes || [],
+      loyaltyCouponCodes: loyaltyCouponCodes || [],
     });
   } catch (error) {
-    console.error('Error loading coupon codes:', error);
-    return json({
-      loyaltyCouponCodes: [],
-    });
+    console.error('Loader error:', error);
+    return { loyaltyCouponCodes: [] };
   }
 }
 
@@ -32,7 +41,6 @@ export default function Checkout() {
   const { activeOrder, adjustOrderLine, removeItem } = outletContext;
   const location = useLocation();
   const { t } = useTranslation();
-  console.log(activeOrder);
 
   let state = 'shipping';
   if (location.pathname === '/checkout/payment') {
@@ -98,11 +106,9 @@ export default function Checkout() {
                 adjustOrderLine={adjustOrderLine}
               />
 
-              <CartTotals order={activeOrder} />
+              <CartTotals order={activeOrder as OrderDetailFragment} />
 
-              <CouponCodeSection
-                loyaltyCouponCodes={loyaltyCouponCodes}
-              />
+              <CouponCodeSection loyaltyCouponCodes={loyaltyCouponCodes} />
             </div>
           )}
         </div>
