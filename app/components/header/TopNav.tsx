@@ -82,7 +82,7 @@ const TopNav = ({
                   AUD
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => updateCurrency(CurrencyCode.Npr)}>
-                  Npr
+                  NPR
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
