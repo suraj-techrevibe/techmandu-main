@@ -76,7 +76,13 @@ export function removeCouponCode(couponCode: string, options: QueryOptions) {
 }
 
 export function getLoaylityCouponCodes(options: QueryOptions) {
-  return sdk.GetLoaylityCouponCodes(undefined, options);
+  try {
+    return sdk
+      .GetLoaylityCouponCodes(undefined, options)
+      .then((res) => res.loyaltyCouponCodes);
+  } catch {
+    return [];
+  }
 }
 
 gql`
@@ -175,7 +181,7 @@ gql`
     subTotal
     subTotalWithTax
     couponCodes
-    discounts{
+    discounts {
       description
       amountWithTax
     }
@@ -224,10 +230,10 @@ gql`
         name
         price
         customFields {
-                  audPrice
-                  nprPrice
-                  usdPrice
-                }
+          audPrice
+          nprPrice
+          usdPrice
+        }
         product {
           id
           slug
@@ -261,18 +267,18 @@ gql`
 `;
 
 gql`
-mutation ApplyCoupon($couponCode: String!){
-  applyCouponCode(couponCode: $couponCode){
-   ...on Order{
-    id
-   }
-   ...on ErrorResult{
-    errorCode
-    message
-   }
+  mutation ApplyCoupon($couponCode: String!) {
+    applyCouponCode(couponCode: $couponCode) {
+      ... on Order {
+        id
+      }
+      ... on ErrorResult {
+        errorCode
+        message
+      }
+    }
   }
-}
-`
+`;
 
 gql`
   mutation removeCouponCode($couponCode: String!) {
@@ -286,4 +292,4 @@ gql`
   query GetLoaylityCouponCodes {
     loyaltyCouponCodes
   }
-`
+`;

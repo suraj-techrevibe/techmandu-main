@@ -2,7 +2,7 @@ import { PhotoIcon } from '@heroicons/react/24/solid';
 import {
   MetaFunction,
   ShouldRevalidateFunction,
-  useLoaderData
+  useLoaderData,
 } from '@remix-run/react';
 import { DataFunctionArgs, json } from '@remix-run/server-runtime';
 import { useTranslation } from 'react-i18next';
@@ -12,10 +12,13 @@ import ProductDetail from '~/components/products/ProductDetail';
 import RelatedProducts from '~/components/products/RelatedProducts';
 import { APP_META_TITLE } from '~/constants';
 import { ErrorCode, ErrorResult } from '~/generated/graphql';
-import { getHighestSellingProducts, getProductBySlug } from '~/providers/products/products';
+import {
+  getHighestSellingProducts,
+  getProductBySlug,
+} from '~/providers/products/products';
 import { getSessionStorage } from '~/sessions';
 
-export const meta: MetaFunction = ({ data }) => {
+export const meta: MetaFunction<typeof loader> = ({ data }) => {
   return [
     {
       title: data?.product?.name
@@ -34,7 +37,7 @@ export async function loader({ params, request }: DataFunctionArgs) {
   const [{ product }] = await Promise.all([
     productPromise,
     // relatedProductsPromise
-  ])
+  ]);
 
   if (!product) {
     throw new Response('Not Found', {
@@ -65,7 +68,7 @@ export const shouldRevalidate: ShouldRevalidateFunction = () => true;
 
 export default function ProductSlug() {
   const { product, error } = useLoaderData<typeof loader>();
-  const assets = product.assets.map(a => a.preview);
+  const assets = product.assets.map((a) => a.preview);
 
   const relatedProducts = [];
   if (product.collections.length) {
@@ -94,23 +97,26 @@ export default function ProductSlug() {
             description={product.description}
             images={assets}
             variants={product.variants}
-            collections={product.collections.map(c => c.name)}
-            facetValues={product.facetValues.map(fv => fv.name)}
+            collections={product.collections.map((c) => c.name)}
+            facetValues={product.facetValues.map((fv) => fv.name)}
           />
         </section>
 
         <section>
           <DetailsTabsComponent
-            additionalDescription={product.customFields?.additionalInfo as string}
-            additionalInformation={product.customFields?.additionalInformation as string}
+            additionalDescription={product.description}
+            additionalInformation={
+              product.customFields?.additionalInfo as string
+            }
             youtubeVideoLink={product.customFields?.youtubeVideoLink as string}
           />
         </section>
 
         <section>
-          {relatedProducts.length > 0 && <RelatedProducts products={relatedProducts} />}
+          {relatedProducts.length > 0 && (
+            <RelatedProducts products={relatedProducts} />
+          )}
         </section>
-
       </div>
     </div>
   );

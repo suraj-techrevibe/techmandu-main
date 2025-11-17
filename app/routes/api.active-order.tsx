@@ -155,7 +155,7 @@ export async function action({ request, params }: DataFunctionArgs) {
       if (result.addItemToOrder.__typename === 'Order') {
         shouldRedirect = true;
         activeOrder = result.addItemToOrder;
-        // return redirect('/checkout');
+        return redirect('/checkout');
       } else {
         error = result.addItemToOrder;
       }
