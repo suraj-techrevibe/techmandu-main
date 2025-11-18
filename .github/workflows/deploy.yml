@@ -8,6 +8,8 @@ on:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    env:
+      VENDURE_API_URL: ${{ vars.DEV_VENDURE_API_URL }}
 
     steps:
     - name: Checkout Code
@@ -22,6 +24,8 @@ jobs:
       run: yarn install --frozen-lockfile
 
     - name: Build Project
+      env:
+        VENDURE_API_URL: ${{ vars.DEV_VENDURE_API_URL }}
       run: yarn run build
 
     - name: Archive Build Artifacts
