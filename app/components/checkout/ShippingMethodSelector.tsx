@@ -10,25 +10,25 @@ import { DynamicPrice } from '../products/DynamicPrice';
 
 export function ShippingMethodSelector({
   eligibleShippingMethods,
-  currencyCode,
   shippingMethodId,
   onChange,
 }: {
   eligibleShippingMethods: EligibleShippingMethodsQuery['eligibleShippingMethods'];
   shippingMethodId: string | undefined;
-  onChange: (selectedMethod?: EligibleShippingMethodsQuery['eligibleShippingMethods'][0]) => void; // Updated type
+  onChange: (
+    selectedMethod: EligibleShippingMethodsQuery['eligibleShippingMethods'][0],
+  ) => void; // Updated type
   currencyCode?: CurrencyCode;
 }) {
   const { t } = useTranslation();
 
   // Find the current selected method object
-  const selectedMethod = eligibleShippingMethods.find(method => method.id === shippingMethodId);
+  const selectedMethod = eligibleShippingMethods.find(
+    (method) => method.id === shippingMethodId,
+  );
 
   return (
-    <RadioGroup
-      value={selectedMethod}
-      onChange={onChange}
-    >
+    <RadioGroup value={selectedMethod} onChange={onChange}>
       <RadioGroup.Label className="text-lg font-medium text-gray-900">
         {t('checkout.deliveryMethod')}
       </RadioGroup.Label>

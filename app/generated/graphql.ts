@@ -26,6 +26,12 @@ export type ActiveOrderResult = NoActiveOrderError | Order;
 
 export type AddPaymentToOrderResult = IneligiblePaymentMethodError | NoActiveOrderError | Order | OrderPaymentStateError | OrderStateTransitionError | PaymentDeclinedError | PaymentFailedError;
 
+export type AddQrPaymentProofResponse = {
+  __typename?: 'AddQrPaymentProofResponse';
+  message: Scalars['String'];
+  success: Scalars['Boolean'];
+};
+
 export type Address = Node & {
   __typename?: 'Address';
   city?: Maybe<Scalars['String']>;
@@ -77,7 +83,7 @@ export type ApplyCouponCodeResult = CouponCodeExpiredError | CouponCodeInvalidEr
 export type Asset = Node & {
   __typename?: 'Asset';
   createdAt: Scalars['DateTime'];
-  customFields?: Maybe<Scalars['JSON']>;
+  customFields?: Maybe<AssetCustomFields>;
   fileSize: Scalars['Int'];
   focalPoint?: Maybe<Coordinate>;
   height: Scalars['Int'];
@@ -90,6 +96,11 @@ export type Asset = Node & {
   type: AssetType;
   updatedAt: Scalars['DateTime'];
   width: Scalars['Int'];
+};
+
+export type AssetCustomFields = {
+  __typename?: 'AssetCustomFields';
+  isQrPaymentProofImage?: Maybe<Scalars['Boolean']>;
 };
 
 export type AssetList = PaginatedList & {
@@ -466,16 +477,6 @@ export type CreateCustomerInput = {
   lastName: Scalars['String'];
   phoneNumber?: InputMaybe<Scalars['String']>;
   title?: InputMaybe<Scalars['String']>;
-};
-
-export type CreateSellerRegistrationInput = {
-  address: Scalars['String'];
-  businessName: Scalars['String'];
-  businessRegistrationNo: Scalars['String'];
-  email: Scalars['String'];
-  ownerName: Scalars['String'];
-  panNo: Scalars['String'];
-  phone: Scalars['String'];
 };
 
 /**
@@ -1880,6 +1881,7 @@ export type Mutation = {
   addItemToOrder: UpdateOrderItemsResult;
   /** Add a Payment to the Order */
   addPaymentToOrder: AddPaymentToOrderResult;
+  addQrPaymentProof: AddQrPaymentProofResponse;
   /** Adjusts an OrderLine. If custom fields are defined on the OrderLine entity, a third argument 'customFields' of type `OrderLineCustomFieldsInput` will be available. */
   adjustOrderLine: UpdateOrderItemsResult;
   /** Applies the given coupon code to the active Order */
@@ -1889,7 +1891,6 @@ export type Mutation = {
   /** Create a new Customer Address */
   createCustomerAddress: Address;
   createSeller?: Maybe<CreateSellerResponse>;
-  createSellerRegistration: SellerRegistration;
   createStripePaymentIntent: Scalars['String'];
   createTestBanner: Banner;
   deleteBanner: DeleteBannerResponse;
@@ -1996,6 +1997,12 @@ export type MutationAddPaymentToOrderArgs = {
 };
 
 
+export type MutationAddQrPaymentProofArgs = {
+  assetId: Scalars['ID'];
+  orderCode: Scalars['String'];
+};
+
+
 export type MutationAdjustOrderLineArgs = {
   orderLineId: Scalars['ID'];
   quantity: Scalars['Int'];
@@ -2020,11 +2027,6 @@ export type MutationCreateCustomerAddressArgs = {
 
 export type MutationCreateSellerArgs = {
   input: CreateSellerUserInput;
-};
-
-
-export type MutationCreateSellerRegistrationArgs = {
-  input: CreateSellerRegistrationInput;
 };
 
 
@@ -2315,6 +2317,7 @@ export type OrderAddress = {
 export type OrderCustomFields = {
   __typename?: 'OrderCustomFields';
   paymentId?: Maybe<Scalars['String']>;
+  qrPaymentProof?: Maybe<Asset>;
   scanDetails?: Maybe<Array<OrderScanDetailsStruct>>;
 };
 
@@ -2470,6 +2473,7 @@ export type OrderSortParameter = {
   id?: InputMaybe<SortOrder>;
   orderPlacedAt?: InputMaybe<SortOrder>;
   paymentId?: InputMaybe<SortOrder>;
+  qrPaymentProof?: InputMaybe<SortOrder>;
   shipping?: InputMaybe<SortOrder>;
   shippingWithTax?: InputMaybe<SortOrder>;
   state?: InputMaybe<SortOrder>;
@@ -2920,6 +2924,8 @@ export enum Permission {
   Public = 'Public',
   /** Grants permission to read Administrator */
   ReadAdministrator = 'ReadAdministrator',
+  /** Allows read access to the Administrators UI */
+  ReadAdministratorUi = 'ReadAdministratorUi',
   /** Grants permission to read Asset */
   ReadAsset = 'ReadAsset',
   /** Grants permission to read Blogs */
@@ -2928,10 +2934,14 @@ export enum Permission {
   ReadCatalog = 'ReadCatalog',
   /** Grants permission to read Channel */
   ReadChannel = 'ReadChannel',
+  /** Allows read access to the Channels UI */
+  ReadChannelUi = 'ReadChannelUi',
   /** Grants permission to read Collection */
   ReadCollection = 'ReadCollection',
   /** Grants permission to read Country */
   ReadCountry = 'ReadCountry',
+  /** Allows read access to the Countries UI */
+  ReadCountryUi = 'ReadCountryUi',
   /** Grants permission to read Customer */
   ReadCustomer = 'ReadCustomer',
   /** Grants permission to read CustomerGroup */
@@ -2944,28 +2954,44 @@ export enum Permission {
   ReadPage = 'ReadPage',
   /** Grants permission to read PaymentMethod */
   ReadPaymentMethod = 'ReadPaymentMethod',
+  /** Allows read access to the Payment Methods UI */
+  ReadPaymentMethodUi = 'ReadPaymentMethodUi',
   /** Grants permission to read Product */
   ReadProduct = 'ReadProduct',
   /** Grants permission to read Promotion */
   ReadPromotion = 'ReadPromotion',
+  /** Allows read access to the Roles UI */
+  ReadRoleUi = 'ReadRoleUi',
   /** Grants permission to read Seller */
   ReadSeller = 'ReadSeller',
+  /** Allows read access to the Sellers UI */
+  ReadSellerUi = 'ReadSellerUi',
   /** Grants permission to read PaymentMethods, ShippingMethods, TaxCategories, TaxRates, Zones, Countries, System & GlobalSettings */
   ReadSettings = 'ReadSettings',
   /** Grants permission to read ShippingMethod */
   ReadShippingMethod = 'ReadShippingMethod',
+  /** Allows read access to the Shipping Methods UI */
+  ReadShippingMethodUi = 'ReadShippingMethodUi',
   /** Grants permission to read StockLocation */
   ReadStockLocation = 'ReadStockLocation',
+  /** Allows read access to the Stock Locations UI */
+  ReadStockLocationUi = 'ReadStockLocationUi',
   /** Grants permission to read System */
   ReadSystem = 'ReadSystem',
   /** Grants permission to read Tag */
   ReadTag = 'ReadTag',
   /** Grants permission to read TaxCategory */
   ReadTaxCategory = 'ReadTaxCategory',
+  /** Allows read access to the Tax Categories UI */
+  ReadTaxCategoryUi = 'ReadTaxCategoryUi',
   /** Grants permission to read TaxRate */
   ReadTaxRate = 'ReadTaxRate',
+  /** Allows read access to the Tax Rates UI */
+  ReadTaxRateUi = 'ReadTaxRateUi',
   /** Grants permission to read Zone */
   ReadZone = 'ReadZone',
+  /** Allows read access to the Zones UI */
+  ReadZoneUi = 'ReadZoneUi',
   /** SuperAdmin has unrestricted access to all operations */
   SuperAdmin = 'SuperAdmin',
   /** Grants permission to update Administrator */
@@ -3198,6 +3224,7 @@ export type ProductVariantCustomFields = {
   audPrice?: Maybe<Scalars['Float']>;
   nprPrice?: Maybe<Scalars['Float']>;
   usdPrice?: Maybe<Scalars['Float']>;
+  variantSerialCode?: Maybe<Scalars['String']>;
 };
 
 export type ProductVariantFilterParameter = {
@@ -3217,6 +3244,7 @@ export type ProductVariantFilterParameter = {
   stockLevel?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
   usdPrice?: InputMaybe<NumberOperators>;
+  variantSerialCode?: InputMaybe<StringOperators>;
 };
 
 export type ProductVariantList = PaginatedList & {
@@ -3267,6 +3295,7 @@ export type ProductVariantSortParameter = {
   stockLevel?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
   usdPrice?: InputMaybe<SortOrder>;
+  variantSerialCode?: InputMaybe<SortOrder>;
 };
 
 export type ProductVariantTranslation = {
@@ -4028,6 +4057,7 @@ export type UpdateCustomerPasswordResult = InvalidCredentialsError | NativeAuthS
 
 export type UpdateOrderCustomFieldsInput = {
   paymentId?: InputMaybe<Scalars['String']>;
+  qrPaymentProofId?: InputMaybe<Scalars['ID']>;
   scanDetails?: InputMaybe<Array<OrderScanDetailsStructInput>>;
 };
 
@@ -4246,13 +4276,6 @@ export type ResetPasswordMutationVariables = Exact<{
 
 export type ResetPasswordMutation = { __typename?: 'Mutation', resetPassword: { __typename: 'CurrentUser', identifier: string } | { __typename: 'NativeAuthStrategyError', errorCode: ErrorCode, message: string } | { __typename: 'NotVerifiedError', errorCode: ErrorCode, message: string } | { __typename: 'PasswordResetTokenExpiredError', errorCode: ErrorCode, message: string } | { __typename: 'PasswordResetTokenInvalidError', errorCode: ErrorCode, message: string } | { __typename: 'PasswordValidationError', errorCode: ErrorCode, message: string } };
 
-export type RegisterSellerAccountMutationVariables = Exact<{
-  input: CreateSellerRegistrationInput;
-}>;
-
-
-export type RegisterSellerAccountMutation = { __typename?: 'Mutation', createSellerRegistration: { __typename: 'SellerRegistration', id: string, panNo: string, businessName: string, businessRegistrationNo: string, address: string, ownerName: string, phone: string, email: string, isVerified: boolean, createdAt: any, updatedAt: any } };
-
 export type ActiveChannelQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -4318,6 +4341,14 @@ export type GenerateBraintreeClientTokenQueryVariables = Exact<{ [key: string]: 
 
 
 export type GenerateBraintreeClientTokenQuery = { __typename?: 'Query', generateBraintreeClientToken?: string | null };
+
+export type AddQrPaymentProofMutationVariables = Exact<{
+  assetId: Scalars['ID'];
+  orderCode: Scalars['String'];
+}>;
+
+
+export type AddQrPaymentProofMutation = { __typename?: 'Mutation', addQrPaymentProof: { __typename?: 'AddQrPaymentProofResponse', success: boolean, message: string } };
 
 export type CollectionsQueryVariables = Exact<{
   options?: InputMaybe<CollectionListOptions>;
@@ -4811,24 +4842,6 @@ export const ResetPasswordDocument = gql`
   }
 }
     `;
-export const RegisterSellerAccountDocument = gql`
-    mutation registerSellerAccount($input: CreateSellerRegistrationInput!) {
-  createSellerRegistration(input: $input) {
-    __typename
-    id
-    panNo
-    businessName
-    businessRegistrationNo
-    address
-    ownerName
-    phone
-    email
-    isVerified
-    createdAt
-    updatedAt
-  }
-}
-    `;
 export const ActiveChannelDocument = gql`
     query activeChannel {
   activeChannel {
@@ -4948,6 +4961,14 @@ export const CreateStripePaymentIntentDocument = gql`
 export const GenerateBraintreeClientTokenDocument = gql`
     query generateBraintreeClientToken {
   generateBraintreeClientToken
+}
+    `;
+export const AddQrPaymentProofDocument = gql`
+    mutation addQrPaymentProof($assetId: ID!, $orderCode: String!) {
+  addQrPaymentProof(assetId: $assetId, orderCode: $orderCode) {
+    success
+    message
+  }
 }
     `;
 export const CollectionsDocument = gql`
@@ -5422,9 +5443,6 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     resetPassword(variables: ResetPasswordMutationVariables, options?: C): Promise<ResetPasswordMutation> {
       return requester<ResetPasswordMutation, ResetPasswordMutationVariables>(ResetPasswordDocument, variables, options) as Promise<ResetPasswordMutation>;
     },
-    registerSellerAccount(variables: RegisterSellerAccountMutationVariables, options?: C): Promise<RegisterSellerAccountMutation> {
-      return requester<RegisterSellerAccountMutation, RegisterSellerAccountMutationVariables>(RegisterSellerAccountDocument, variables, options) as Promise<RegisterSellerAccountMutation>;
-    },
     activeChannel(variables?: ActiveChannelQueryVariables, options?: C): Promise<ActiveChannelQuery> {
       return requester<ActiveChannelQuery, ActiveChannelQueryVariables>(ActiveChannelDocument, variables, options) as Promise<ActiveChannelQuery>;
     },
@@ -5460,6 +5478,9 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     generateBraintreeClientToken(variables?: GenerateBraintreeClientTokenQueryVariables, options?: C): Promise<GenerateBraintreeClientTokenQuery> {
       return requester<GenerateBraintreeClientTokenQuery, GenerateBraintreeClientTokenQueryVariables>(GenerateBraintreeClientTokenDocument, variables, options) as Promise<GenerateBraintreeClientTokenQuery>;
+    },
+    addQrPaymentProof(variables: AddQrPaymentProofMutationVariables, options?: C): Promise<AddQrPaymentProofMutation> {
+      return requester<AddQrPaymentProofMutation, AddQrPaymentProofMutationVariables>(AddQrPaymentProofDocument, variables, options) as Promise<AddQrPaymentProofMutation>;
     },
     collections(variables?: CollectionsQueryVariables, options?: C): Promise<CollectionsQuery> {
       return requester<CollectionsQuery, CollectionsQueryVariables>(CollectionsDocument, variables, options) as Promise<CollectionsQuery>;

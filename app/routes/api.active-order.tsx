@@ -17,6 +17,7 @@ import {
 } from '~/generated/graphql';
 import { getSessionStorage } from '~/sessions';
 import { shippingFormDataIsValid } from '~/utils/validation';
+import { getAvailableCountries } from '~/providers/checkout/checkout';
 
 export type CartLoaderData = Awaited<ReturnType<typeof loader>>;
 
@@ -166,30 +167,53 @@ export async function action({ request, params }: DataFunctionArgs) {
     case 'setShippingMethodAndCheckout': {
       const shippingMethodId = body.get('shippingMethodId');
       if (typeof shippingMethodId === 'string') {
-        const shippingMethodResult = await setOrderShippingMethod(shippingMethodId, {
-          request,
-        });
-        if (shippingMethodResult.setOrderShippingMethod.__typename === 'Order') {
+        const shippingMethodResult = await setOrderShippingMethod(
+          shippingMethodId,
+          {
+            request,
+          },
+        );
+        if (
+          shippingMethodResult.setOrderShippingMethod.__typename === 'Order'
+        ) {
           activeOrder = shippingMethodResult.setOrderShippingMethod;
         } else {
           error = shippingMethodResult.setOrderShippingMethod;
+          break;
         }
+      }
+      const { availableCountries } = await getAvailableCountries({ request });
+      if (availableCountries?.length === 0) {
+        error = {
+          errorCode: ErrorCode.UnknownError,
+          message: 'No countries available',
+        };
+        break;
       }
       const shippingAddressResult = await setOrderShippingAddress(
         {
-          city: '',
-          company: '',
-          countryCode: '',
-          customFields: '',
-          fullName: '',
-          phoneNumber: '',
-          postalCode: '',
-          province: '',
-          streetLine1: '',
-          streetLine2: '',
+          city: 'default',
+          company: 'default',
+          countryCode: availableCountries[0].code,
+          fullName: 'default',
+          phoneNumber: 'default',
+          postalCode: 'default',
+          province: 'default',
+          streetLine1: 'default',
+          streetLine2: 'default',
         },
         { request },
       );
+
+      if (
+        shippingAddressResult.setOrderShippingAddress.__typename === 'Order'
+      ) {
+        activeOrder = shippingAddressResult.setOrderShippingAddress;
+        return redirect('/checkout/payment');
+      } else {
+        error = shippingAddressResult.setOrderShippingAddress;
+      }
+      break;
     }
     default:
     // Don't do anything

@@ -27,7 +27,7 @@ export function CustomerForOrderForm({ activeOrder }: Props) {
   useEffect(() => {
     if (fetcher.data && !fetcher.data?.errorMessage) {
       setSearchParams(
-        { step: CHECKOUT_STEPS.ADDRESS },
+        { step: CHECKOUT_STEPS.SHIPPING },
         { preventScrollReset: true },
       );
     }

@@ -1,6 +1,8 @@
+import { ArrowPathIcon } from '@heroicons/react/24/outline';
 import {
   useLoaderData,
   useNavigate,
+  useNavigation,
   useOutletContext,
   useSearchParams,
 } from '@remix-run/react';
@@ -10,7 +12,10 @@ import { CheckoutStepWrapper } from '~/components/checkout/CheckoutStepsWrapper'
 import { CustomerForOrderForm } from '~/components/checkout/CustomerForOrderForm';
 import { ShippingAddressForm } from '~/components/checkout/ShippingAddressForm';
 import { ShippingMethodSelector } from '~/components/checkout/ShippingMethodSelector';
-import { EligibleShippingMethodsQuery, OrderDetailFragment } from '~/generated/graphql';
+import {
+  EligibleShippingMethodsQuery,
+  OrderDetailFragment,
+} from '~/generated/graphql';
 import {
   getAvailableCountries,
   getEligibleShippingMethods,
@@ -91,11 +96,10 @@ export default function CheckoutShipping() {
 
   const { activeOrderFetcher } = useOutletContext<OutletContext>();
 
-  const isCustomerFormComplete = Boolean(activeOrder?.customer);
+  const navigation = useNavigation();
+  const isNavigating = navigation.state !== 'idle';
 
-  const isDelivaryMethodSelected = Boolean(
-    activeOrder?.shippingLines.length > 0,
-  );
+  const isCustomerFormComplete = Boolean(activeOrder?.customer);
 
   const isShippingAddressFormComplete = (() => {
     if (!shippingAddress) {
@@ -113,15 +117,9 @@ export default function CheckoutShipping() {
     return true;
   })();
 
-  const selectedShippingMethod = Boolean(
-    activeOrder?.shippingLines[0]?.shippingMethod,
-  );
+  const selectedShippingMethod = activeOrder?.shippingLines[0]?.shippingMethod;
 
-  const canProceedToPayment = Boolean(
-    isCustomerFormComplete &&
-    isShippingAddressFormComplete &&
-    selectedShippingMethod,
-  );
+  const isPickupSelected = selectedShippingMethod?.name?.includes('pickup');
 
   const customerInfoSummary = (() => {
     if (activeOrder?.customer) {
@@ -158,31 +156,21 @@ export default function CheckoutShipping() {
     window.location.href = `/checkout?step=${step}`;
   };
 
-  const submitSelectedShippingMethod = (shippingMethod?: EligibleShippingMethodsQuery['eligibleShippingMethods'][0]) => {
-    if (shippingMethod?.name.includes('pickup')) {
-      activeOrderFetcher.submit(
-        {
-          action: 'setShippingMethodAndCheckout',
-          shippingMethodId: shippingMethod.id,
-        }, {
+  const submitSelectedShippingMethod = (
+    shippingMethod: EligibleShippingMethodsQuery['eligibleShippingMethods'][0],
+    action?: string,
+  ) => {
+    activeOrderFetcher.submit(
+      {
+        action: action || 'setShippingMethod',
+        shippingMethodId: shippingMethod?.id,
+      },
+      {
         method: 'post',
         action: '/api/active-order',
-      })
-    }
-    else {
-      activeOrderFetcher.submit(
-        {
-          action: 'setShippingMethod',
-          shippingMethodId: shippingMethod?.id || '',
-        },
-        {
-          method: 'post',
-          action: '/api/active-order',
-        },
-      );
-    }
-
-  }
+      },
+    );
+  };
 
   return (
     <div className="space-y-3">
@@ -220,21 +208,48 @@ export default function CheckoutShipping() {
             setSearchParams({ step: CHECKOUT_STEPS.SHIPPING });
           }
         }}
-        complete={selectedShippingMethod}
+        complete={Boolean(selectedShippingMethod)}
         disabled={
           !isShippingAddressFormComplete ||
           currentStep === CHECKOUT_STEPS.SHIPPING
         }
       >
         {currentStep === CHECKOUT_STEPS.SHIPPING && (
-          <ShippingMethodSelector
-            eligibleShippingMethods={eligibleShippingMethods}
-            currencyCode={activeOrder?.currencyCode}
-            shippingMethodId={
-              activeOrder?.shippingLines[0]?.shippingMethod.id ?? ''
-            }
-            onChange={submitSelectedShippingMethod}
-          />
+          <>
+            <ShippingMethodSelector
+              eligibleShippingMethods={eligibleShippingMethods}
+              currencyCode={activeOrder?.currencyCode}
+              shippingMethodId={
+                activeOrder?.shippingLines[0]?.shippingMethod.id ?? ''
+              }
+              onChange={submitSelectedShippingMethod}
+            />
+            <Button
+              className="mt-3 w-full"
+              disabled={!selectedShippingMethod}
+              onClick={() => {
+                if (!Boolean(selectedShippingMethod)) {
+                  return;
+                }
+                if (isPickupSelected && selectedShippingMethod) {
+                  submitSelectedShippingMethod(
+                    selectedShippingMethod as EligibleShippingMethodsQuery['eligibleShippingMethods'][0],
+                    'setShippingMethodAndCheckout',
+                  );
+                } else {
+                  setSearchParams(
+                    { step: CHECKOUT_STEPS.ADDRESS },
+                    { preventScrollReset: true },
+                  );
+                }
+              }}
+            >
+              Proceed
+              {isNavigating && (
+                <ArrowPathIcon className="w-5 h-5 animate-spin" />
+              )}
+            </Button>
+          </>
         )}
       </CheckoutStepWrapper>
 
@@ -251,6 +266,7 @@ export default function CheckoutShipping() {
         disabled={
           !isCustomerFormComplete || currentStep === CHECKOUT_STEPS.ADDRESS
         }
+        hidden={isPickupSelected}
       >
         {currentStep === CHECKOUT_STEPS.ADDRESS && (
           <ShippingAddressForm
@@ -261,20 +277,6 @@ export default function CheckoutShipping() {
           />
         )}
       </CheckoutStepWrapper>
-
-
-
-      {(currentStep === CHECKOUT_STEPS.ADDRESS || currentStep === CHECKOUT_STEPS.SHIPPING) && (
-        <Button
-          onClick={() => {
-            navigate('/checkout/payment');
-          }}
-          className="mt-3 w-full"
-          disabled={!canProceedToPayment}
-        >
-          Proceed To Payment
-        </Button>
-      )}
     </div>
   );
 }
