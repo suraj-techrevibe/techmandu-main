@@ -1,9 +1,14 @@
-import { useNavigate } from '@remix-run/react';
+import { useLoaderData, useNavigate } from '@remix-run/react';
 import { Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { KHALTI_CALLBACK_URL } from '~/constants';
 
+export async function loader() {
+  return { khaltiUrl: KHALTI_CALLBACK_URL };
+}
+
 export default function KhaltiVerification() {
+  const { khaltiUrl } = useLoaderData<typeof loader>();
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
@@ -14,7 +19,7 @@ export default function KhaltiVerification() {
       navigate('/checkout/failure');
     }
     const orderCode = urlSearchParams.get('purchase_order_id');
-    const url = KHALTI_CALLBACK_URL + `?${urlSearchParams.toString()}`;
+    const url = khaltiUrl + `?${urlSearchParams.toString()}`;
     async function handleCallback() {
       try {
         setIsLoading(true);

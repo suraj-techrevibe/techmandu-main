@@ -7,6 +7,11 @@ union ActiveOrderResult = NoActiveOrderError | Order
 
 union AddPaymentToOrderResult = IneligiblePaymentMethodError | NoActiveOrderError | Order | OrderPaymentStateError | OrderStateTransitionError | PaymentDeclinedError | PaymentFailedError
 
+type AddQrPaymentProofResponse {
+  message: String!
+  success: Boolean!
+}
+
 type Address implements Node {
   city: String
   company: String
@@ -55,7 +60,7 @@ union ApplyCouponCodeResult = CouponCodeExpiredError | CouponCodeInvalidError | 
 
 type Asset implements Node {
   createdAt: DateTime!
-  customFields: JSON
+  customFields: AssetCustomFields
   fileSize: Int!
   focalPoint: Coordinate
   height: Int!
@@ -68,6 +73,10 @@ type Asset implements Node {
   type: AssetType!
   updatedAt: DateTime!
   width: Int!
+}
+
+type AssetCustomFields {
+  isQrPaymentProofImage: Boolean
 }
 
 type AssetList implements PaginatedList {
@@ -422,16 +431,6 @@ input CreateCustomerInput {
   lastName: String!
   phoneNumber: String
   title: String
-}
-
-input CreateSellerRegistrationInput {
-  address: String!
-  businessName: String!
-  businessRegistrationNo: String!
-  email: String!
-  ownerName: String!
-  panNo: String!
-  phone: String!
 }
 
 """
@@ -2144,6 +2143,7 @@ type Mutation {
 
   """Add a Payment to the Order"""
   addPaymentToOrder(input: PaymentInput!): AddPaymentToOrderResult!
+  addQrPaymentProof(assetId: ID!, orderCode: String!): AddQrPaymentProofResponse!
 
   """
   Adjusts an OrderLine. If custom fields are defined on the OrderLine entity, a third argument 'customFields' of type `OrderLineCustomFieldsInput` will be available.
@@ -2159,7 +2159,6 @@ type Mutation {
   """Create a new Customer Address"""
   createCustomerAddress(input: CreateAddressInput!): Address!
   createSeller(input: createSellerUserInput!): createSellerResponse
-  createSellerRegistration(input: CreateSellerRegistrationInput!): SellerRegistration!
   createStripePaymentIntent: String!
   createTestBanner(ctaLink: String!, ctaText: String!, description: String!, imageId: ID!, title: String!): Banner!
   deleteBanner(id: ID!): DeleteBannerResponse!
@@ -2442,6 +2441,7 @@ type OrderAddress {
 
 type OrderCustomFields {
   paymentId: String
+  qrPaymentProof: Asset
   scanDetails: [OrderScanDetailsStruct!]
 }
 
@@ -2623,6 +2623,7 @@ input OrderSortParameter {
   id: SortOrder
   orderPlacedAt: SortOrder
   paymentId: SortOrder
+  qrPaymentProof: SortOrder
   shipping: SortOrder
   shippingWithTax: SortOrder
   state: SortOrder
@@ -3131,6 +3132,9 @@ enum Permission {
   """Grants permission to read Administrator"""
   ReadAdministrator
 
+  """Allows read access to the Administrators UI"""
+  ReadAdministratorUi
+
   """Grants permission to read Asset"""
   ReadAsset
 
@@ -3143,11 +3147,17 @@ enum Permission {
   """Grants permission to read Channel"""
   ReadChannel
 
+  """Allows read access to the Channels UI"""
+  ReadChannelUi
+
   """Grants permission to read Collection"""
   ReadCollection
 
   """Grants permission to read Country"""
   ReadCountry
+
+  """Allows read access to the Countries UI"""
+  ReadCountryUi
 
   """Grants permission to read Customer"""
   ReadCustomer
@@ -3167,14 +3177,23 @@ enum Permission {
   """Grants permission to read PaymentMethod"""
   ReadPaymentMethod
 
+  """Allows read access to the Payment Methods UI"""
+  ReadPaymentMethodUi
+
   """Grants permission to read Product"""
   ReadProduct
 
   """Grants permission to read Promotion"""
   ReadPromotion
 
+  """Allows read access to the Roles UI"""
+  ReadRoleUi
+
   """Grants permission to read Seller"""
   ReadSeller
+
+  """Allows read access to the Sellers UI"""
+  ReadSellerUi
 
   """
   Grants permission to read PaymentMethods, ShippingMethods, TaxCategories, TaxRates, Zones, Countries, System & GlobalSettings
@@ -3184,8 +3203,14 @@ enum Permission {
   """Grants permission to read ShippingMethod"""
   ReadShippingMethod
 
+  """Allows read access to the Shipping Methods UI"""
+  ReadShippingMethodUi
+
   """Grants permission to read StockLocation"""
   ReadStockLocation
+
+  """Allows read access to the Stock Locations UI"""
+  ReadStockLocationUi
 
   """Grants permission to read System"""
   ReadSystem
@@ -3196,11 +3221,20 @@ enum Permission {
   """Grants permission to read TaxCategory"""
   ReadTaxCategory
 
+  """Allows read access to the Tax Categories UI"""
+  ReadTaxCategoryUi
+
   """Grants permission to read TaxRate"""
   ReadTaxRate
 
+  """Allows read access to the Tax Rates UI"""
+  ReadTaxRateUi
+
   """Grants permission to read Zone"""
   ReadZone
+
+  """Allows read access to the Zones UI"""
+  ReadZoneUi
 
   """SuperAdmin has unrestricted access to all operations"""
   SuperAdmin
@@ -3453,6 +3487,7 @@ type ProductVariantCustomFields {
   audPrice: Float
   nprPrice: Float
   usdPrice: Float
+  variantSerialCode: String
 }
 
 input ProductVariantFilterParameter {
@@ -3472,6 +3507,7 @@ input ProductVariantFilterParameter {
   stockLevel: StringOperators
   updatedAt: DateOperators
   usdPrice: NumberOperators
+  variantSerialCode: StringOperators
 }
 
 type ProductVariantList implements PaginatedList {
@@ -3525,6 +3561,7 @@ input ProductVariantSortParameter {
   stockLevel: SortOrder
   updatedAt: SortOrder
   usdPrice: SortOrder
+  variantSerialCode: SortOrder
 }
 
 type ProductVariantTranslation {
@@ -4189,6 +4226,7 @@ union UpdateCustomerPasswordResult = InvalidCredentialsError | NativeAuthStrateg
 
 input UpdateOrderCustomFieldsInput {
   paymentId: String
+  qrPaymentProofId: ID
   scanDetails: [OrderScanDetailsStructInput!]
 }
 

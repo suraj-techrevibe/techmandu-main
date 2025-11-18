@@ -1,6 +1,7 @@
 import { ChevronRightIcon } from '@heroicons/react/24/solid';
 import {
   Outlet,
+  ShouldRevalidateFunction,
   useLoaderData,
   useLocation,
   useOutletContext,
@@ -17,6 +18,19 @@ import { OutletContext } from '~/types';
 import { classNames } from '~/utils/class-names';
 
 const steps = ['shipping', 'payment', 'confirmation'];
+
+export const shouldRevalidate: ShouldRevalidateFunction = ({
+  nextUrl,
+  currentUrl,
+}) => {
+  if (
+    currentUrl.pathname === '/checkout' &&
+    nextUrl.pathname === '/checkout/payment'
+  ) {
+    return true;
+  }
+  return false;
+};
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { activeCustomer } = await getActiveCustomer({ request });

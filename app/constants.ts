@@ -2,6 +2,7 @@ export const APP_META_TITLE = 'TechMandu';
 export const APP_META_DESCRIPTION =
   'The best place to buy tech products online in Nepal';
 export const DEMO_API_URL = 'https://admin.techmandu.com.np/shop-api';
+// export const DEMO_API_URL = 'https://3ed7ec07feda.ngrok-free.app/shop-api';
 export let API_URL =
   typeof process !== 'undefined'
     ? process.env.VENDURE_API_URL ?? DEMO_API_URL
@@ -9,6 +10,7 @@ export let API_URL =
 
 const urlWithoutShopApi = API_URL.replace('/shop-api', '');
 export const KHALTI_CALLBACK_URL = `${urlWithoutShopApi}/payment/callback`;
+export const QR_PAYMENT_UPLOAD_URL = `${urlWithoutShopApi}/qr-payment/upload`;
 
 export const DELIVERY_ADDRESSES_ENDPOINT =
   'http://docs.hyperce.io/hyperclicks/daraz_delivery_areas.json';

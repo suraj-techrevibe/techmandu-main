@@ -10,6 +10,7 @@ interface Props {
   children: React.ReactNode;
   className?: string;
   disabled?: boolean;
+  hidden?: boolean;
 }
 
 export function CheckoutStepWrapper({
@@ -21,7 +22,11 @@ export function CheckoutStepWrapper({
   children,
   className,
   disabled,
+  hidden,
 }: Props) {
+  if (hidden) {
+    return null;
+  }
   return (
     <div
       role="button"

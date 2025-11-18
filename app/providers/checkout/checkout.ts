@@ -34,6 +34,10 @@ export function transitionOrderToState(state: string, options: QueryOptions) {
   return sdk.transitionOrderToState({ state }, options);
 }
 
+export function addQrPaymentProof(assetId: string, orderCode: string) {
+  return sdk.addQrPaymentProof({ assetId, orderCode });
+}
+
 gql`
   query eligibleShippingMethods {
     eligibleShippingMethods {
@@ -109,5 +113,14 @@ gql`
 gql`
   query generateBraintreeClientToken {
     generateBraintreeClientToken
+  }
+`;
+
+gql`
+  mutation addQrPaymentProof($assetId: ID!, $orderCode: String!) {
+    addQrPaymentProof(assetId: $assetId, orderCode: $orderCode) {
+      success
+      message
+    }
   }
 `;
