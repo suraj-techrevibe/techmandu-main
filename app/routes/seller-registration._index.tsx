@@ -25,7 +25,10 @@ const validator = withZod(
 export async function action({ request }: DataFunctionArgs) {
   const formData = await request.formData();
 
-  const panFile = formData.get('file');
+  // get both uploaded files (inputs named 'panFile' and 'shopFile')
+  const panFile = formData.get('panFile');
+  const shopFile = formData.get('shopFile');
+
   if (!(panFile instanceof File) || panFile.size === 0) {
     // return a validation-like error so the UI can show it
     return validationError({
@@ -33,13 +36,34 @@ export async function action({ request }: DataFunctionArgs) {
       formError: undefined,
     } as any);
   }
+  if (!(shopFile instanceof File) || shopFile.size === 0) {
+    // return a validation-like error so the UI can show it
+    return validationError({
+      fieldErrors: { panCardFile: 'shop Registration file is required' },
+      formError: undefined,
+    } as any);
+  }
+
   try {
     // Use the same FormData received from the request (contains files)
+    const outgoing = new FormData();
+
+    for (const [key, value] of formData.entries()) {
+      if (key === 'panFile' || key === 'shopFile') continue; // skip file inputs
+      // append other scalar fields (string values). File values are handled below.
+      if (typeof value === 'string') {
+        outgoing.append(key, value);
+      }
+    }
+
+    outgoing.append('file', panFile as File);
+    outgoing.append('file', shopFile as File);
+
     const externalRes = await fetch(
       SELLER_REGISTRATION_ENDPOINT,
       {
         method: 'POST',
-        body: formData,
+        body: outgoing,
       },
     );
 
@@ -50,7 +74,7 @@ export async function action({ request }: DataFunctionArgs) {
       payload = null;
     }
     console.log(payload);
-    
+
     if (!externalRes.ok) {
       // return error to UI
       return json(
@@ -207,12 +231,28 @@ const SellerRegistrationForm = () => {
               </label>
               <input
                 id="panCardFile"
-                name="file"
+                name="panFile"
                 type="file"
                 accept="image/*,application/pdf"
                 className="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-primary2 file:text-white"
               />
-              {/* server-side field error display could be added here if needed */}
+            </div>
+
+            {/* Shop Registration File upload */}
+            <div className="pt-4">
+              <label
+                htmlFor="shopCardFile"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
+                Upload Shop Registration Certificate (image or PDF)
+              </label>
+              <input
+                id="shopCardFile"
+                name="shopFile"
+                type="file"
+                accept="image/*,application/pdf"
+                className="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-primary2 file:text-white"
+              />
             </div>
 
             {/* Terms and Conditions */}
