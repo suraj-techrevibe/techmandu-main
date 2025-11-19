@@ -6,6 +6,7 @@ import { UserPlusIcon } from 'lucide-react';
 import { ValidatedForm, validationError } from 'remix-validated-form';
 import { z } from 'zod';
 import { ValidatedInput } from '~/components/Input';
+import { SELLER_REGISTRATION_ENDPOINT } from '~/constants';
 
 const validator = withZod(
   z.object({
@@ -22,9 +23,47 @@ const validator = withZod(
 );
 
 export async function action({ request }: DataFunctionArgs) {
-  const body = await request.formData();
+  const formData = await request.formData();
 
-  return { error: 'Not Implemented' };
+  const panFile = formData.get('file');
+  if (!(panFile instanceof File) || panFile.size === 0) {
+    // return a validation-like error so the UI can show it
+    return validationError({
+      fieldErrors: { panCardFile: 'PAN Card file is required' },
+      formError: undefined,
+    } as any);
+  }
+  try {
+    // Use the same FormData received from the request (contains files)
+    const externalRes = await fetch(
+      SELLER_REGISTRATION_ENDPOINT,
+      {
+        method: 'POST',
+        body: formData,
+      },
+    );
+
+    let payload;
+    try {
+      payload = await externalRes.json();
+    } catch {
+      payload = null;
+    }
+    console.log(payload);
+    
+    if (!externalRes.ok) {
+      // return error to UI
+      return json(
+        { error: payload?.message || 'Registration failed on remote server' },
+        { status: externalRes.status },
+      );
+    }
+
+    // success: redirect or return a success response
+    return redirect('/seller-registration/success');
+  } catch (err: any) {
+    return json({ error: err?.message || 'Network error' }, { status: 500 });
+  }
 }
 
 const SellerRegistrationForm = () => {
@@ -78,6 +117,7 @@ const SellerRegistrationForm = () => {
             id="sellerRegistrationForm"
             validator={validator}
             method="post"
+            encType='multipart/form-data'
             className="space-y-6"
           >
             {/* Business Information Section */}
@@ -155,6 +195,24 @@ const SellerRegistrationForm = () => {
                   />
                 </div>
               </div>
+            </div>
+
+            {/* PAN Card upload */}
+            <div className="pt-4">
+              <label
+                htmlFor="panCardFile"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
+                Upload PAN Card (image or PDF)
+              </label>
+              <input
+                id="panCardFile"
+                name="file"
+                type="file"
+                accept="image/*,application/pdf"
+                className="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-primary2 file:text-white"
+              />
+              {/* server-side field error display could be added here if needed */}
             </div>
 
             {/* Terms and Conditions */}
