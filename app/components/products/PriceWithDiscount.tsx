@@ -1,5 +1,6 @@
 import { CurrencyCode } from '~/generated/graphql';
 import { Price } from './Price';
+import { DynamicPrice } from './DynamicPrice';
 
 interface Props {
   currencyCode?: String;
@@ -18,9 +19,10 @@ export default function PriceWithDiscount({
     return null;
   }
 
-  const typedCurrencyCode = currencyCode === CurrencyCode.Aud
-    ? CurrencyCode.Aud
-    : currencyCode === CurrencyCode.Usd
+  const typedCurrencyCode =
+    currencyCode === CurrencyCode.Aud
+      ? CurrencyCode.Aud
+      : currencyCode === CurrencyCode.Usd
       ? CurrencyCode.Usd
       : CurrencyCode.Npr;
 
@@ -39,9 +41,9 @@ export default function PriceWithDiscount({
   if (isDiscountApplied) {
     return (
       <div className="flex items-end gap-2 font-semibold text-3xl">
-        <Price currencyCode={typedCurrencyCode} priceWithTax={resultPrice} />
+        <DynamicPrice priceWithTax={resultPrice} />
         <span className="text-base font-normal text-gray-600 line-through">
-          <Price currencyCode={typedCurrencyCode} priceWithTax={priceWithTax} />
+          <DynamicPrice priceWithTax={priceWithTax} />
         </span>
       </div>
     );
