@@ -105,8 +105,9 @@ export async function action({ params, request }: DataFunctionArgs) {
       { method: paymentMethodCode, metadata: { nonce: paymentNonce } },
       { request },
     );
-    if (result.addPaymentToOrder.__typename === 'Order') {
 
+    console.dir({ result }, { depth: Infinity });
+    if (result.addPaymentToOrder.__typename === 'Order') {
       if (
         result.addPaymentToOrder.payments?.[0]?.metadata?.public?.paymentUrl
       ) {
@@ -114,10 +115,26 @@ export async function action({ params, request }: DataFunctionArgs) {
           result.addPaymentToOrder?.payments[0]?.metadata?.public?.paymentUrl,
         );
       }
+
+      if (
+        result.addPaymentToOrder.payments?.[0]?.metadata?.public
+          ?.staticQrImageUrl &&
+        result.addPaymentToOrder.payments?.[0]?.metadata?.public?.orderCode
+      ) {
+        const imageUrl = encodeURIComponent(
+          result.addPaymentToOrder.payments[0].metadata.public.staticQrImageUrl,
+        );
+        const orderCode =
+          result.addPaymentToOrder.payments[0].metadata.public.orderCode;
+        const total = result.addPaymentToOrder?.totalWithTax ?? 0;
+        return redirect(
+          `/qr-payment?imageUrl=${imageUrl}&orderCode=${orderCode}&total=${total}`,
+        );
+      }
+
       return redirect(
         `/checkout/confirmation/${result.addPaymentToOrder.code}`,
       );
-
     } else {
       if (
         result.addPaymentToOrder.errorCode === ErrorCode.PaymentDeclinedError
@@ -145,7 +162,7 @@ export default function CheckoutPayment() {
     brainTreeError,
     error,
   } = useLoaderData<typeof loader>();
-  const { activeOrderFetcher, activeOrder } = useOutletContext<OutletContext>();
+  const { activeOrder } = useOutletContext<OutletContext>();
   const { t } = useTranslation();
 
   const paymentError = getPaymentError(error);

@@ -9,6 +9,8 @@ export let API_URL =
 
 const urlWithoutShopApi = API_URL.replace('/shop-api', '');
 export const KHALTI_CALLBACK_URL = `${urlWithoutShopApi}/payment/callback`;
+export const QR_PAYMENT_UPLOAD_URL = `${urlWithoutShopApi}/qr-payment/upload`;
+export const SELLER_REGISTRATION_ENDPOINT = `${urlWithoutShopApi}/seller-registration/register`;
 
 export const DELIVERY_ADDRESSES_ENDPOINT =
   'http://docs.hyperce.io/hyperclicks/daraz_delivery_areas.json';

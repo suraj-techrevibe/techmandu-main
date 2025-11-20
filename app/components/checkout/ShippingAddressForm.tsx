@@ -3,7 +3,7 @@ import {
   ArrowPathIcon,
   PencilIcon,
 } from '@heroicons/react/24/outline';
-import { useFetcher, useSearchParams } from '@remix-run/react';
+import { useFetcher, useNavigate, useSearchParams } from '@remix-run/react';
 import { withZod } from '@remix-validated-form/with-zod';
 import { useEffect, useMemo, useState } from 'react';
 import { ValidatedForm } from 'remix-validated-form';
@@ -12,11 +12,7 @@ import {
   AvailableCountriesQuery,
   OrderDetailFragment,
 } from '~/generated/graphql';
-import {
-  ActiveOrderFetcherReturnType,
-  CHECKOUT_STEPS,
-  Province,
-} from '~/types';
+import { ActiveOrderFetcherReturnType, Province } from '~/types';
 import {
   REQUIRED_SHIPPING_ADDRESS_FIELDS,
   ShippingAdressFormSchema,
@@ -41,6 +37,8 @@ export function ShippingAddressForm({
   deliveryAreas,
 }: Props) {
   const address = activeOrder?.shippingAddress;
+
+  const navigate = useNavigate();
 
   const [selectedAddressIndex, setSelectedAddressIndex] = useState(() => {
     if (address && addresses) {
@@ -101,10 +99,7 @@ export function ShippingAddressForm({
 
   useEffect(() => {
     if (fetcher.data && !fetcher.data?.errorMessage) {
-      setSearchParams(
-        { step: CHECKOUT_STEPS.SHIPPING },
-        { preventScrollReset: true },
-      );
+      navigate('/checkout/payment');
     }
   }, [fetcher.data]);
 
@@ -204,14 +199,6 @@ export function ShippingAddressForm({
         ))}
       </Select>
 
-      {/* <Input
-        name="province"
-        label="Province"
-        autoComplete="address-level1"
-        defaultValue={address?.province ?? ''}
-        required={REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('province')}
-      /> */}
-
       <Select
         name="province"
         label="Province"
@@ -231,14 +218,6 @@ export function ShippingAddressForm({
         ))}
       </Select>
 
-      {/* <Input
-        name="city"
-        label="City"
-        autoComplete="address-level2"
-        defaultValue={address?.city ?? ''}
-        required={REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('city')}
-      /> */}
-
       <Select
         name="city"
         label="City"
@@ -256,14 +235,6 @@ export function ShippingAddressForm({
           </option>
         ))}
       </Select>
-
-      {/* <Input
-        name="streetLine1"
-        label="Address"
-        autoComplete="address-line1"
-        defaultValue={address?.streetLine1 ?? ''}
-        required={REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('streetLine1')}
-      /> */}
 
       <Select
         name="streetLine1"
@@ -295,7 +266,7 @@ export function ShippingAddressForm({
       ) : null}
 
       <Button className="my-3 col-span-2" disabled={isSubmitting}>
-        Proceed To Shipping
+        Proceed To Payment
         {isSubmitting && <ArrowPathIcon className="w-5 h-5 animate-spin" />}
       </Button>
     </ValidatedForm>

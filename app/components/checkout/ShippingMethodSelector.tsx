@@ -1,29 +1,34 @@
 import { RadioGroup } from '@headlessui/react';
-import { classNames } from '~/utils/class-names';
-import { Price } from '~/components/products/Price';
 import { CheckCircleIcon } from '@heroicons/react/24/solid';
+import { useTranslation } from 'react-i18next';
 import {
   CurrencyCode,
   EligibleShippingMethodsQuery,
 } from '~/generated/graphql';
-import { useTranslation } from 'react-i18next';
+import { classNames } from '~/utils/class-names';
 import { DynamicPrice } from '../products/DynamicPrice';
 
 export function ShippingMethodSelector({
   eligibleShippingMethods,
-  currencyCode,
   shippingMethodId,
   onChange,
 }: {
   eligibleShippingMethods: EligibleShippingMethodsQuery['eligibleShippingMethods'];
   shippingMethodId: string | undefined;
-  onChange: (value?: string) => void;
+  onChange: (
+    selectedMethod: EligibleShippingMethodsQuery['eligibleShippingMethods'][0],
+  ) => void; // Updated type
   currencyCode?: CurrencyCode;
 }) {
   const { t } = useTranslation();
 
+  // Find the current selected method object
+  const selectedMethod = eligibleShippingMethods.find(
+    (method) => method.id === shippingMethodId,
+  );
+
   return (
-    <RadioGroup value={shippingMethodId} onChange={onChange}>
+    <RadioGroup value={selectedMethod} onChange={onChange}>
       <RadioGroup.Label className="text-lg font-medium text-gray-900">
         {t('checkout.deliveryMethod')}
       </RadioGroup.Label>
@@ -32,7 +37,7 @@ export function ShippingMethodSelector({
         {eligibleShippingMethods.map((shippingMethod) => (
           <RadioGroup.Option
             key={shippingMethod.id}
-            value={shippingMethod.id}
+            value={shippingMethod}
             className={({ checked, active }) =>
               classNames(
                 checked ? 'border-transparent' : 'border-gray-300',
