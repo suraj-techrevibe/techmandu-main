@@ -17,21 +17,19 @@ interface DetailsTabsComponentProps {
 }
 
 interface Props {
-  additionalDescription?: string;
   additionalInformation?: string;
   youtubeVideoLink?: string;
 }
 
 const DetailsTabsComponent = ({
-  additionalDescription,
   additionalInformation,
   youtubeVideoLink,
 }: Props) => {
   const [activeTab, setActiveTab] = useState<'description' | 'additional'>(
-    'description',
+    'additional',
   );
 
-  const tabs = [{ id: 'description', label: 'Description' }];
+  const tabs = [{ id: 'additional', label: 'Additional Description' }];
 
   function extractYouTubeId(url: string): string | null {
     // Remove any leading/trailing whitespace
@@ -81,25 +79,31 @@ const DetailsTabsComponent = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
         {/* Left Side - Content */}
         <div className="space-y-6">
-          {activeTab === 'description' && additionalDescription && (
-            <div dangerouslySetInnerHTML={{ __html: additionalDescription }} />
+          {activeTab === 'additional' && (
+            <div
+              dangerouslySetInnerHTML={{
+                __html: additionalInformation || 'No Additional Information.',
+              }}
+            />
           )}
         </div>
 
         {/* Right Side - Video and Offers */}
-        <div className="space-y-6">
-          {/* Video */}
-          <div className="bg-gray-100 rounded-lg overflow-hidden">
-            <iframe
-              src={`https://www.youtube.com/embed/${youtubeVideoId}`}
-              title="Product Demo Video"
-              className="w-full aspect-video"
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            ></iframe>
+        {youtubeVideoLink ? (
+          <div className="space-y-6">
+            {/* Video */}
+            <div className="bg-gray-100 rounded-lg overflow-hidden">
+              <iframe
+                src={`https://www.youtube.com/embed/${youtubeVideoId}`}
+                title="Product Demo Video"
+                className="w-full aspect-video"
+                frameBorder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              ></iframe>
+            </div>
           </div>
-        </div>
+        ) : null}
       </div>
     </div>
   );
