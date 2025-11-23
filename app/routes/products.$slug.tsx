@@ -104,7 +104,6 @@ export default function ProductSlug() {
 
         <section>
           <DetailsTabsComponent
-            additionalDescription={product.description}
             additionalInformation={
               product.customFields?.additionalInfo as string
             }

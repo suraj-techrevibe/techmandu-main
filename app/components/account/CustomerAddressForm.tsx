@@ -77,8 +77,6 @@ export default function CustomerAddressForm({
     return <p>Delivery areas are not available</p>;
   }
 
-  console.log(cities, areas);
-
   return (
     <ValidatedForm
       id="editAddressForm"
@@ -142,7 +140,6 @@ export default function CustomerAddressForm({
                 'border-gray-300',
               )}
               onChange={(e) => {
-                console.log('first');
                 setProvince(e.target.value);
                 setCity(undefined);
                 setArea(undefined);
