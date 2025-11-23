@@ -25,8 +25,6 @@ export const CouponCodeSection: React.FC<CouponCodeSectionProps> = ({
     couponCode: string,
     action: 'applyCouponCode' | 'removeCouponCode',
   ) => {
-    console.log(couponCode, action);
-
     activeOrderFetcher.submit(
       { action, couponCode },
       { method: 'POST', action: '/api/coupon-code' },

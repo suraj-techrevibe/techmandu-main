@@ -73,10 +73,6 @@ export default function CheckoutShipping() {
   } = useLoaderData<typeof loader>();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // console.log(activeOrder.customer);
-  // console.log(activeOrder.shippingLines[0].shippingMethod);
-  // console.log(activeOrder.shippingAddress);
-
   const navigate = useNavigate();
 
   const shippingAddress = activeOrder?.shippingAddress;
@@ -105,12 +101,9 @@ export default function CheckoutShipping() {
     if (!shippingAddress) {
       return false;
     }
-    console.log(shippingAddress);
 
     for (const field of REQUIRED_SHIPPING_ADDRESS_FIELDS) {
       if (!shippingAddress[field]) {
-        console.log(field);
-        console.log(shippingAddress[field]);
         return false;
       }
     }

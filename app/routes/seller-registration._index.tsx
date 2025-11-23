@@ -69,7 +69,6 @@ export async function action({ request }: DataFunctionArgs) {
     } catch {
       payload = null;
     }
-    console.log(payload);
 
     if (!externalRes.ok) {
       // return error to UI
