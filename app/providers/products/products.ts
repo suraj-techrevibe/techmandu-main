@@ -117,11 +117,6 @@ gql`
                 priceWithTax
                 currencyCode
                 stockLevel
-                customFields {
-                  audPrice
-                  nprPrice
-                  usdPrice
-                }
               }
               featuredAsset {
                 id
@@ -147,6 +142,7 @@ export const listedProductFragment = gql`
     }
     currencyCode
     priceWithTax {
+      __typename
       ... on PriceRange {
         min
         max

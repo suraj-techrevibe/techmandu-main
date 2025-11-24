@@ -2,6 +2,7 @@ import { CurrencyCode } from '~/generated/graphql';
 import { useCurrency } from '~/contexts/currencyContext';
 import { useRootLoader } from '~/utils/use-root-loader';
 import { ProductCardProps } from '../ProductCard';
+import { convertCurrency } from '~/utils/converted-currency';
 
 export function DynamicPrice({
   priceWithTax,
@@ -9,30 +10,9 @@ export function DynamicPrice({
   priceWithTax?: number | ProductCardProps['priceWithTax'];
 }) {
   const rootData = useRootLoader();
-  const rate = rootData.rates?.currencyExchangeRate;
+  const rates = rootData.rates;
 
-  const { currency: customCurrency } = useCurrency();
-
-  // Use the custom currency from context
-  const activeCurrency = customCurrency;
-
-  // Convert price based on currency
-  const convertPrice = (price: number): number => {
-    if (!rate) return price;
-
-    switch (activeCurrency) {
-      case CurrencyCode.Aud:
-        // Convert USD to AUD: price / rate
-        return Math.round(price / Number(rate.aud));
-      case CurrencyCode.Npr:
-        // Convert USD to NPR: price / rate
-        return Math.round(price / Number(rate.npr));
-      case CurrencyCode.Usd:
-      default:
-        // USD is base currency, no conversion needed
-        return price;
-    }
-  };
+  const { currency: activeCurrency } = useCurrency();
 
   if (priceWithTax == null || !activeCurrency) {
     return <></>;
@@ -40,7 +20,7 @@ export function DynamicPrice({
 
   // Handle different price types
   if (typeof priceWithTax === 'number') {
-    const convertedPrice = convertPrice(priceWithTax);
+    const convertedPrice = convertCurrency(priceWithTax, activeCurrency, rates);
     return <>{formatPrice(convertedPrice, activeCurrency)}</>;
   }
 
@@ -49,7 +29,11 @@ export function DynamicPrice({
     typeof priceWithTax === 'object' &&
     'value' in priceWithTax
   ) {
-    const convertedPrice = convertPrice(priceWithTax.value);
+    const convertedPrice = convertCurrency(
+      priceWithTax.value,
+      activeCurrency,
+      rates,
+    );
     return <>{formatPrice(convertedPrice, activeCurrency)}</>;
   }
 
@@ -59,8 +43,16 @@ export function DynamicPrice({
     'min' in priceWithTax &&
     'max' in priceWithTax
   ) {
-    const convertedMin = convertPrice(priceWithTax.min);
-    const convertedMax = convertPrice(priceWithTax.max);
+    const convertedMin = convertCurrency(
+      priceWithTax.min,
+      activeCurrency,
+      rates,
+    );
+    const convertedMax = convertCurrency(
+      priceWithTax.max,
+      activeCurrency,
+      rates,
+    );
 
     if (convertedMin === convertedMax) {
       return <>{formatPrice(convertedMin, activeCurrency)}</>;
