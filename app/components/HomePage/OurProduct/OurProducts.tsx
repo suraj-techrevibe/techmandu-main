@@ -1,6 +1,5 @@
 import { Link } from '@remix-run/react';
 import { ArrowRightCircleIcon } from 'lucide-react';
-import React from 'react';
 import ProductCard from '~/components/ProductCard';
 import {
   Carousel,
@@ -54,9 +53,7 @@ const OurProducts = ({ products }: Props) => {
                       name={product.name}
                       slug={product.slug}
                       img={product.featuredAsset?.preview}
-                      currency={product.variants[0]?.currencyCode}
                       priceWithTax={product.variants[0]?.price}
-                      customPrices={product.variants[0]?.customFields}
                       productId={product.id}
                       productVariantId={product.variants[0]?.id || ''}
                       stock={product.variants[0]?.stockLevel || '0'}
