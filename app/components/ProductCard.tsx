@@ -2,21 +2,15 @@ import { Link, useOutletContext } from '@remix-run/react';
 import { Loader2Icon } from 'lucide-react';
 import { OutletContext } from '~/types';
 import { Price } from './products/Price';
-import { CurrencyCode } from '~/generated/graphql';
+import { CurrencyCode, PriceRange, SinglePrice } from '~/generated/graphql';
 import { DynamicPrice } from './products/DynamicPrice';
 
 export interface ProductCardProps {
   name: string;
   slug: string;
   img?: string | null;
-  currency?: string | null;
-  priceWithTax?: any;
+  priceWithTax?: number | PriceRange | SinglePrice;
   productId: string;
-  customPrices?: {
-    audPrice?: number | null;
-    nprPrice?: number | null;
-    usdPrice?: number | null;
-  } | null;
   productVariantId: string;
   stock?: string;
 }
@@ -25,10 +19,7 @@ const ProductCard = ({
   name,
   slug,
   img,
-  currency,
   priceWithTax,
-  productId,
-  customPrices,
   productVariantId,
   stock,
 }: ProductCardProps) => {

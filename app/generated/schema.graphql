@@ -177,6 +177,8 @@ type ChannelCustomFields {
   loyaltyCurrencyCode: String
   loyaltyCurrencyRate: Float
   pickupLocation: String
+  sellerBusinessName: String
+  sellerName: String
   socialLinks: ChannelSocialLinksStruct
 }
 
@@ -431,6 +433,16 @@ input CreateCustomerInput {
   lastName: String!
   phoneNumber: String
   title: String
+}
+
+input CreateSellerRegistrationInput {
+  address: String!
+  businessName: String!
+  businessRegistrationNo: String!
+  email: String!
+  ownerName: String!
+  panNo: String!
+  phone: String!
 }
 
 """
@@ -2158,7 +2170,7 @@ type Mutation {
 
   """Create a new Customer Address"""
   createCustomerAddress(input: CreateAddressInput!): Address!
-  createSeller(input: createSellerUserInput!): createSellerResponse
+  createSellerRegistration(input: CreateSellerRegistrationInput!): SellerRegistration!
   createStripePaymentIntent: String!
   createTestBanner(ctaLink: String!, ctaText: String!, description: String!, imageId: ID!, title: String!): Banner!
   deleteBanner(id: ID!): DeleteBannerResponse!
@@ -3351,6 +3363,8 @@ type ProductCustomFields {
   additionalDescription: String
   additionalInfo: String
   popularityScore: Int
+  sellerBusinessName: String
+  sellerName: String
   youtubeVideoLink: String
 }
 
@@ -3366,6 +3380,8 @@ input ProductFilterParameter {
   languageCode: StringOperators
   name: StringOperators
   popularityScore: NumberOperators
+  sellerBusinessName: StringOperators
+  sellerName: StringOperators
   slug: StringOperators
   updatedAt: DateOperators
   youtubeVideoLink: StringOperators
@@ -3444,6 +3460,8 @@ input ProductSortParameter {
   id: SortOrder
   name: SortOrder
   popularityScore: SortOrder
+  sellerBusinessName: SortOrder
+  sellerName: SortOrder
   slug: SortOrder
   updatedAt: SortOrder
   youtubeVideoLink: SortOrder
