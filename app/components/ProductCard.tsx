@@ -1,8 +1,7 @@
 import { Link, useOutletContext } from '@remix-run/react';
 import { Loader2Icon } from 'lucide-react';
+import { PriceRange, Product, SinglePrice } from '~/generated/graphql';
 import { OutletContext } from '~/types';
-import { Price } from './products/Price';
-import { CurrencyCode, PriceRange, SinglePrice } from '~/generated/graphql';
 import { DynamicPrice } from './products/DynamicPrice';
 
 export interface ProductCardProps {
@@ -12,6 +11,7 @@ export interface ProductCardProps {
   priceWithTax?: number | PriceRange | SinglePrice;
   productId: string;
   productVariantId: string;
+  productVariant?: Product['variants'][0];
   stock?: string;
 }
 
@@ -21,6 +21,7 @@ const ProductCard = ({
   img,
   priceWithTax,
   productVariantId,
+  productVariant,
   stock,
 }: ProductCardProps) => {
   // const fetcher = useFetcher();
@@ -28,7 +29,8 @@ const ProductCard = ({
   const isBeingAddedToCart =
     activeOrderFetcher.formData?.get('variantId') === productVariantId &&
     activeOrderFetcher.state !== 'idle';
-
+    console.log(productVariant);
+    
   const handleAddToCart = (variantId: string) => {
     activeOrderFetcher.submit(
       {
@@ -73,17 +75,25 @@ const ProductCard = ({
 
         {/* Price */}
         <div className="text-sm sm:text-base md:text-lg font-bold text-gray-900 mb-3">
-          <DynamicPrice priceWithTax={priceWithTax} />
+          {/* <DynamicPrice priceWithTax={priceWithTax} /> */}
+          {
+            productVariant?.prices?.[0].discountPrice ?
+              <div className="flex items-end gap-2 font-semibold text-2xl">
+                <DynamicPrice priceWithTax={productVariant?.prices?.[0]?.discountPrice} />
+                <span className="text-base font-normal text-gray-600 line-through">
+                  <DynamicPrice priceWithTax={priceWithTax} />
+                </span>
+              </div> : <DynamicPrice priceWithTax={priceWithTax} />
+          }
         </div>
 
         {/* Add to Cart Button - Always at bottom */}
         <div className="mt-auto">
           <button
-            className={`w-full text-xs sm:text-sm font-medium py-2 px-3 rounded-md transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${
-              stock === 'OUT_OF_STOCK'
-                ? 'bg-gray-200 text-gray-500'
-                : 'bg-primary hover:bg-primary-dark text-white hover:shadow-md'
-            }`}
+            className={`w-full text-xs sm:text-sm font-medium py-2 px-3 rounded-md transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${stock === 'OUT_OF_STOCK'
+              ? 'bg-gray-200 text-gray-500'
+              : 'bg-primary hover:bg-primary-dark text-white hover:shadow-md'
+              }`}
             disabled={
               isBeingAddedToCart ||
               stock === 'OUT_OF_STOCK' ||

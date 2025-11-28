@@ -52,6 +52,7 @@ const RelatedProducts = ({ products }: Props) => {
                       productId={product.id}
                       productVariantId={product.variants[0]?.id || ''}
                       stock={product.variants[0]?.stockLevel || '0'}
+                      productVariant={product.variants[0]}
                     />
                   </div>
                 </CarouselItem>
