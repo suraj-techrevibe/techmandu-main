@@ -1,4 +1,4 @@
-import { Form, Link } from '@remix-run/react';
+import { Link } from '@remix-run/react';
 import { Price } from '~/components/products/Price';
 import { ActiveOrderQuery, CurrencyCode } from '~/generated/graphql';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +16,7 @@ export function CartContents({
   editable: boolean;
   adjustOrderLine?: (lineId: string, quantity: number) => void;
   removeItem?: (lineId: string) => void;
-}) {
+}) {  
   const { t } = useTranslation();
   const isEditable = editable !== false;
 
@@ -47,32 +47,45 @@ export function CartContents({
                 </div>
               </div>
               <div className="flex-1 flex items-center text-sm">
-                {editable ? (
-                  <Form>
-                    <label htmlFor={`quantity-${line.id}`} className="mr-2">
+                {isEditable ? (
+                  <div className="flex items-center space-x-3">
+                    <label htmlFor={`quantity-${line.id}`} className="sr-only">
                       {t('common.quantity')}
                     </label>
-                    <select
-                      disabled={!isEditable}
-                      id={`quantity-${line.id}`}
-                      name={`quantity-${line.id}`}
-                      value={line.quantity}
-                      onChange={(e) =>
+
+                    <button
+                      type="button"
+                      aria-label={`Decrease quantity for ${line.productVariant.name}`}
+                      onClick={() =>
                         adjustOrderLine &&
-                        adjustOrderLine(line.id, +e.target.value)
+                        adjustOrderLine(line.id, Math.max(1, line.quantity - 1))
                       }
-                      className="max-w-full rounded-md border border-gray-300 py-1.5 text-base leading-5 font-medium text-gray-700 text-left shadow-sm focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                      disabled={!isEditable || line.quantity <= 1}
+                      className="w-8 h-8 inline-flex items-center justify-center rounded-md border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      <option value={1}>1</option>
-                      <option value={2}>2</option>
-                      <option value={3}>3</option>
-                      <option value={4}>4</option>
-                      <option value={5}>5</option>
-                      <option value={6}>6</option>
-                      <option value={7}>7</option>
-                      <option value={8}>8</option>
-                    </select>
-                  </Form>
+                      -
+                    </button>
+
+                    <div
+                      id={`quantity-${line.id}`}
+                      className="min-w-[2rem] text-center font-medium"
+                    >
+                      {line.quantity}
+                    </div>
+
+                    <button
+                      type="button"
+                      aria-label={`Increase quantity for ${line.productVariant.name}`}
+                      onClick={() =>
+                        adjustOrderLine &&
+                        adjustOrderLine(line.id, Math.min(8, line.quantity + 1))
+                      }
+                      disabled={!isEditable || line.quantity >= 8}
+                      className="w-8 h-8 inline-flex items-center justify-center rounded-md border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      +
+                    </button>
+                  </div>
                 ) : (
                   <div className="text-gray-800">
                     <span className="mr-1">{t('common.quantity')}</span>
@@ -83,7 +96,7 @@ export function CartContents({
                 <div className="flex">
                   {isEditable && (
                     <button
-                      type="submit"
+                      type="button"
                       name="removeItem"
                       value={line.id}
                       className="font-medium text-primary-600 hover:text-primary-500"

@@ -29,7 +29,6 @@ const ProductCard = ({
   const isBeingAddedToCart =
     activeOrderFetcher.formData?.get('variantId') === productVariantId &&
     activeOrderFetcher.state !== 'idle';
-    console.log(productVariant);
     
   const handleAddToCart = (variantId: string) => {
     activeOrderFetcher.submit(
