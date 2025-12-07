@@ -23,8 +23,8 @@ export default function PriceWithDiscount({
     currencyCode === CurrencyCode.Aud
       ? CurrencyCode.Aud
       : currencyCode === CurrencyCode.Usd
-      ? CurrencyCode.Usd
-      : CurrencyCode.Npr;
+        ? CurrencyCode.Usd
+        : CurrencyCode.Npr;
 
   const resultPrice = (() => {
     if (discountPrice) {

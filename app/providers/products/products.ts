@@ -117,6 +117,15 @@ gql`
                 priceWithTax
                 currencyCode
                 stockLevel
+                 prices {
+            price
+            discountPrice
+            currencyCode
+            customFields {
+              discountPrice
+              discountPercentage
+            }
+          }
               }
               featuredAsset {
                 id
@@ -216,6 +225,15 @@ gql`
             nprPrice
             usdPrice
           }
+           prices {
+            price
+            discountPrice
+            currencyCode
+            customFields {
+              discountPrice
+              discountPercentage
+            }
+          }
         }
         featuredAsset {
           preview
@@ -243,6 +261,15 @@ gql`
             audPrice
             nprPrice
             usdPrice
+          }
+          prices {
+            price
+            discountPrice
+            currencyCode
+            customFields {
+              discountPrice
+              discountPercentage
+            }
           }
         }
         featuredAsset {
