@@ -3479,6 +3479,7 @@ export type Query = {
   relatedProducts: Array<Product>;
   /** Search Products based on the criteria set by the `SearchInput` */
   search: SearchResponse;
+  trackOrder?: Maybe<Order>;
 };
 
 
@@ -3574,6 +3575,12 @@ export type QueryRelatedProductsArgs = {
 
 export type QuerySearchArgs = {
   input: SearchInput;
+};
+
+
+export type QueryTrackOrderArgs = {
+  email: Scalars['String'];
+  orderCode: Scalars['String'];
 };
 
 export type RefreshCustomerVerificationResult = NativeAuthStrategyError | Success;
@@ -4541,12 +4548,12 @@ export type HighestSellingProductsQueryVariables = Exact<{
 
 export type HighestSellingProductsQuery = { __typename?: 'Query', highestSellingProduct?: { __typename?: 'ProductList', totalItems: number, items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, variants: Array<{ __typename?: 'ProductVariant', id: string, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string, customFields?: { __typename?: 'ProductVariantCustomFields', audPrice?: number | null, nprPrice?: number | null, usdPrice?: number | null } | null, prices: Array<{ __typename?: 'ProductVariantPrice', price: number, discountPrice: number, currencyCode: string, customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> } | null };
 
-export type OurProductsQueryVariables = Exact<{
+export type ProductsQueryVariables = Exact<{
   options?: InputMaybe<ProductListOptions>;
 }>;
 
 
-export type OurProductsQuery = { __typename?: 'Query', products: { __typename?: 'ProductList', totalItems: number, items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, variants: Array<{ __typename?: 'ProductVariant', id: string, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string, customFields?: { __typename?: 'ProductVariantCustomFields', audPrice?: number | null, nprPrice?: number | null, usdPrice?: number | null } | null, prices: Array<{ __typename?: 'ProductVariantPrice', price: number, discountPrice: number, currencyCode: string, customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> } };
+export type ProductsQuery = { __typename?: 'Query', products: { __typename?: 'ProductList', totalItems: number, items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, variants: Array<{ __typename?: 'ProductVariant', id: string, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string, customFields?: { __typename?: 'ProductVariantCustomFields', audPrice?: number | null, nprPrice?: number | null, usdPrice?: number | null } | null, prices: Array<{ __typename?: 'ProductVariantPrice', price: number, discountPrice: number, currencyCode: string, customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> } };
 
 export type CustomProductQueryVariables = Exact<{
   options?: InputMaybe<ProductListOptions>;
@@ -5392,8 +5399,8 @@ export const HighestSellingProductsDocument = gql`
   }
 }
     `;
-export const OurProductsDocument = gql`
-    query ourProducts($options: ProductListOptions) {
+export const ProductsDocument = gql`
+    query Products($options: ProductListOptions) {
   products(options: $options) {
     items {
       id
@@ -5606,8 +5613,8 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     HighestSellingProducts(variables: HighestSellingProductsQueryVariables, options?: C): Promise<HighestSellingProductsQuery> {
       return requester<HighestSellingProductsQuery, HighestSellingProductsQueryVariables>(HighestSellingProductsDocument, variables, options) as Promise<HighestSellingProductsQuery>;
     },
-    ourProducts(variables?: OurProductsQueryVariables, options?: C): Promise<OurProductsQuery> {
-      return requester<OurProductsQuery, OurProductsQueryVariables>(OurProductsDocument, variables, options) as Promise<OurProductsQuery>;
+    Products(variables?: ProductsQueryVariables, options?: C): Promise<ProductsQuery> {
+      return requester<ProductsQuery, ProductsQueryVariables>(ProductsDocument, variables, options) as Promise<ProductsQuery>;
     },
     CustomProduct(variables?: CustomProductQueryVariables, options?: C): Promise<CustomProductQuery> {
       return requester<CustomProductQuery, CustomProductQueryVariables>(CustomProductDocument, variables, options) as Promise<CustomProductQuery>;

@@ -3764,6 +3764,7 @@ type Query {
 
   """Search Products based on the criteria set by the `SearchInput`"""
   search(input: SearchInput!): SearchResponse!
+  trackOrder(email: String!, orderCode: String!): Order
 }
 
 union RefreshCustomerVerificationResult = NativeAuthStrategyError | Success

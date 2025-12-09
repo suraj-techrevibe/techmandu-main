@@ -17,11 +17,12 @@ import PopularProducts from '~/components/HomePage/PopularProducts';
 import SubContainer from '~/components/HomePage/SubContainer';
 import NewsLetter from '~/components/NewsLetter/NewsLetter';
 import TrackOrder from '~/components/TrackOrder/TrackOrder';
+import { SortOrder } from '~/generated/graphql';
 import { getBanner, subscribeToNewsLetter } from '~/providers/channel/channel';
 import {
   getCustomProducts,
   getHighestSellingProducts,
-  getOurProducts,
+  getProducts,
 } from '~/providers/products/products';
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -53,30 +54,46 @@ export async function action({ request }: ActionFunctionArgs) {
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const bannersPromise = getBanner({ request });
-  const ourProductsPromise = getOurProducts({ take: 6 }, { request });
-  const highestSellingProductsPromise = getHighestSellingProducts(16, {
+  const productOnSalePromise = getProducts({ take: 8 }, { request });
+  const popularProductsPromise = getProducts({
+    sort: {
+      popularityScore: SortOrder.Desc,
+    },
+    take: 8
+  }, { request });
+  const newArrivalPromise = getProducts({
+    sort: {
+      updatedAt: SortOrder.Desc,
+    },
+    take: 8
+  }, { request });
+  const highestSellingProductsPromise = getHighestSellingProducts(8, {
     request,
   });
   const customProductsPromise = getCustomProducts({ take: 2 }, { request });
 
-  const [banners, highestSellingProducts, ourProducts, customProducts] =
+  const [banners, highestSellingProducts, popularProducts, newArrivalProducts, productsOnSale, customProducts] =
     await Promise.all([
       bannersPromise,
       highestSellingProductsPromise,
-      ourProductsPromise,
+      popularProductsPromise,
+      newArrivalPromise,
+      productOnSalePromise,
       customProductsPromise,
     ]);
 
   return {
     banners,
     highestSellingProducts: highestSellingProducts.highestSellingProduct,
-    ourProducts: ourProducts.products,
+    popularProducts: popularProducts.products,
+    newArrivalProducts: newArrivalProducts.products,
+    productsOnSale: productsOnSale.products,
     customProducts: customProducts.products,
   };
 }
 
 export default function Index() {
-  const { banners, highestSellingProducts, ourProducts, customProducts } =
+  const { banners, highestSellingProducts, popularProducts, newArrivalProducts, productsOnSale, customProducts } =
     useLoaderData<typeof loader>();
 
   return (
@@ -90,13 +107,13 @@ export default function Index() {
       </section> */}
 
       <section>
-        <FeaturedProducts products={ourProducts.items} />
+        <FeaturedProducts products={highestSellingProducts?.items ?? []} />
       </section>
 
       {/* Banner Remaining */}
 
       <section>
-        <PopularProducts products={ourProducts.items} />
+        <PopularProducts products={popularProducts.items} />
       </section>
 
       <section>
@@ -104,16 +121,13 @@ export default function Index() {
       </section>
 
       <section>
-        <NewArrivals products={ourProducts.items} />
+        <NewArrivals products={newArrivalProducts.items} />
       </section>
 
-        <section>
-          <SubContainer />
-        </section>
+      <section>
+        <SubContainer />
+      </section>
 
-      {/* <section>
-        <Solutions />
-      </section> */}
 
       {/* <section>
         {ourProducts.totalItems > 0 && (

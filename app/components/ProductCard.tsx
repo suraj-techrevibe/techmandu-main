@@ -48,7 +48,7 @@ const ProductCard = ({
     console.log("Wishlist clicked for variantId: ", varientId);
   }
 
-  const discountPercent = 12;
+  const discountPercent = productVariant?.prices[0].customFields?.discountPercentage;
 
   return (
     <article className="bg-white rounded-lg border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden flex flex-col h-full">
