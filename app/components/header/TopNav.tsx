@@ -96,7 +96,7 @@ const TopNav = ({
           <div className="hidden md:flex flex-1 mx-6 lg:mx-8 items-center">
             <div className="w-full max-w-2xl">
               <div className="relative">
-                <div className="rounded-full border border-gray-200 bg-white shadow-sm overflow-hidden">
+                <div className="rounded-lg border border-gray-200 bg-white shadow-sm overflow-hidden">
                   <div className="px-4 py-2">
                     <SearchBar />
                   </div>
@@ -132,22 +132,11 @@ const TopNav = ({
                 </div>
                 <span className="hidden md:block text-xs mt-1 text-gray-700">Cart</span>
                 {cartQuantity > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-primary2 text-white text-xs font-medium min-w-[18px] h-[18px] rounded-full flex items-center justify-center leading-none">
+                  <span className="absolute -top-1 -right-1 bg-primary text-white text-xs font-medium min-w-[18px] h-[18px] rounded-full flex items-center justify-center leading-none">
                     {cartQuantity > 99 ? '99+' : cartQuantity}
                   </span>
                 )}
               </button>
-
-              {/* Store Location */}
-              <Link
-                to="/"
-                className="hidden sm:flex flex-col items-center text-center p-2 rounded-md hover:bg-gray-50 transition-colors"
-              >
-                <div className="bg-gray-100 w-10 h-10 rounded-full flex items-center justify-center">
-                  <LocationEdit className="w-4 h-4 text-gray-700" />
-                </div>
-                <span className="hidden md:block text-xs mt-1 text-gray-700">Store Location</span>
-              </Link>
 
               {/* Track Package */}
               <Link
@@ -158,17 +147,6 @@ const TopNav = ({
                   <TruckElectric className="w-4 h-4 text-gray-700" />
                 </div>
                 <span className="hidden md:block text-xs mt-1 text-gray-700">Track Package</span>
-              </Link>
-
-              {/* Compare */}
-              <Link
-                to="/"
-                className="hidden sm:flex flex-col items-center text-center p-2 rounded-md hover:bg-gray-50 transition-colors"
-              >
-                <div className="bg-gray-100 w-10 h-10 rounded-full flex items-center justify-center">
-                  <GitCompare className="w-4 h-4 text-gray-700" />
-                </div>
-                <span className="hidden md:block text-xs mt-1 text-gray-700">Compare</span>
               </Link>
 
               {/* Become Seller */}

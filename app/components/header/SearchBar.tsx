@@ -19,7 +19,7 @@ export function SearchBar() {
         name="q"
         defaultValue={initialQuery}
         placeholder={t('common.search')}
-        className="shadow-sm focus:ring-primary-500 focus:border-primary-500 block w-full sm:text-sm border-gray-300 rounded-md [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
+        className="border-none outline-none shadow-none focus:ring-primary-500 focus:border-primary-500 block w-full sm:text-sm border-gray-300 rounded-md [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
       />
     </Form>
   );
