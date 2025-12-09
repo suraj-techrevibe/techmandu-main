@@ -4,8 +4,10 @@ import {
   json,
   LoaderFunctionArgs,
 } from '@remix-run/server-runtime';
+import Collections from '~/components/collections/collections';
 import BecomeSeller from '~/components/HomePage/BecomeSeller/BecomeSeller';
 import CustomizationComponent from '~/components/HomePage/Customization/CustomizationComponent';
+import FeaturedProducts from '~/components/HomePage/FeaturedProducts';
 import Hero from '~/components/HomePage/Hero/Hero';
 import HighestSellingProducts from '~/components/HomePage/HighestSellingProducts/HighestSellingProducts';
 import OurBussinessComponent from '~/components/HomePage/OurBusiness/OurBussinessComponent';
@@ -79,6 +81,14 @@ export default function Index() {
       <section className="mx-4 lg:mx-10 my-5 lg:my-10 rounded-md">
         <Hero banners={banners} />
       </section>
+
+      {/* <section>
+        <Collections />
+      </section> */}
+
+      {/* <section>
+        <FeaturedProducts />
+      </section> */}
 
       <section>
         <Solutions />

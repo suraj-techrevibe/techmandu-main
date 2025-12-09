@@ -14,23 +14,28 @@ const Collections = () => {
 
     return (
         <div className='w-full'>
-            <div className="max-w-6xl mx-auto px-4">
-                <Carousel className="w-full">
-                    <CarouselContent className="flex items-center gap-6 py-6 px-2 overflow-x-auto">
+            <div className="mx-auto px-4">
+
+                <Carousel
+                    opts={{
+                        align: 'start',
+                        loop: true,
+                        slidesToScroll: 4,
+                    }}
+                    className="w-full max-w-sm">
+                    <CarouselContent className='flex gap-3'>
                         {
                             (data.collections && data.collections.length > 0) &&
                             data.collections.map(collection => (
-                                <div key={collection.id} className="flex-shrink-0">
+                                <CarouselItem key={collection.id} className="md:basis-1/4 lg:basis-1/6">
                                     <NewCollectionCard
                                         title={collection.name}
                                         imageURL={collection.featuredAsset?.preview as string}
                                     />
-                                </div>
+                                </CarouselItem>
                             ))
                         }
                     </CarouselContent>
-                    <CarouselPrevious />
-                    <CarouselNext />
                 </Carousel>
             </div>
         </div>
