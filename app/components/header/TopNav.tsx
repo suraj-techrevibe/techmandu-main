@@ -157,7 +157,7 @@ const TopNav = ({
                 <div className="bg-gray-100 w-10 h-10 rounded-full flex items-center justify-center">
                   <User2 className="w-4 h-4 text-gray-700" />
                 </div>
-                <span className="hidden md:block text-xs mt-1 text-gray-700">Become Seller</span>
+                <span className="hidden md:block text-xs mt-1 text-gray-700">Vendor Registration</span>
               </Link>
 
               {/* User / Account */}

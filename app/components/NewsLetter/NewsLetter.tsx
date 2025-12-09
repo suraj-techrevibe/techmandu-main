@@ -21,57 +21,65 @@ const NewsLetter = () => {
   }, [actionData?.success]);
 
   return (
-    <div className="bg-primary m-10 rounded-md py-6 sm:py-8 lg:py-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-8">
-          {/* Left Side - Content */}
-          <div className="w-full lg:w-1/2 text-center lg:text-left">
-            <h2 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-white mb-3 sm:mb-4">
-              Subscribe To Our Newsletter
+    <div className="mx-6 sm:mx-10 lg:mx-16 my-8">
+      <div className="rounded-3xl bg-[#EEF2FB] p-6 sm:p-8 lg:p-10">
+        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-6">
+          {/* Left Side */}
+          <div className="w-full lg:w-2/3">
+            <h2 className="text-2xl sm:text-3xl font-semibold text-black mb-4">
+              Join Our newsletter
             </h2>
-            <p className="text-blue-100 text-sm sm:text-base lg:text-lg mb-6 sm:mb-8 max-w-md mx-auto lg:mx-0">
-              Stay updated with our latest products, offers, and tech insights delivered straight to your inbox.
-            </p>
 
-            {/* Success/Error Messages */}
             {actionData?.success && (
-              <div className="mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded-lg">
+              <div className="mb-4 p-3 bg-green-100 border border-green-200 text-green-800 rounded-lg">
                 {actionData.message}
               </div>
             )}
             {actionData?.error && (
-              <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg">
+              <div className="mb-4 p-3 bg-red-100 border border-red-200 text-red-800 rounded-lg">
                 {actionData.error}
               </div>
             )}
 
-            {/* Email Subscription Form */}
-            <Form ref={formRef} method="post" className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto lg:mx-0">
+            <Form
+              ref={formRef}
+              method="post"
+              className="flex flex-col sm:flex-row items-center gap-3"
+            >
               <input
                 type="email"
                 name="email"
-                placeholder="Enter your email address"
+                placeholder="Your email address..."
                 required
                 disabled={isSubmitting}
-                className="flex-1 px-4 py-3 rounded-lg border-0 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-white focus:ring-opacity-50 disabled:opacity-50"
+                className="w-full sm:w-[420px] px-4 py-3 rounded-md bg-white border border-gray-200 shadow-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#cfd9ff] disabled:opacity-50"
               />
+
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-primary2 hover:bg-orange-500 text-white px-6 py-3 rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="mt-2 sm:mt-0 inline-flex items-center justify-center px-6 py-2 rounded-md bg-primary text-white font-medium shadow-md hover:shadow-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? 'Subscribing...' : 'Subscribe'}
               </button>
             </Form>
+
+            <p className="text-sm text-black mt-3 max-w-xl">
+              Weekly newsletter only. No spam, unsubscribe at any time.
+            </p>
           </div>
 
-          {/* Right Side - Newsletter Image */}
-          <div className="w-full lg:w-1/2 flex justify-center lg:justify-end">
-            <img
-              src={NewsLetterIcon}
-              alt="Newsletter Subscription"
-              className="w-full max-w-sm sm:max-w-md lg:max-w-lg xl:max-w-xl h-auto object-contain"
-            />
+          {/* Right Side - Image */}
+          <div className="w-full lg:w-1/3 flex justify-end">
+            <div className="relative">
+              <div className="w-64 h-40 sm:w-72 sm:h-48 lg:w-80 lg:h-56 rounded-xl p-4 flex items-center justify-center">
+                <img
+                  src={NewsLetterIcon}
+                  alt="Newsletter Subscription"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </div>
