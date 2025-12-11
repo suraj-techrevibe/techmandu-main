@@ -1,7 +1,5 @@
 import { Form, Link, useLocation } from '@remix-run/react';
 import {
-    Bell,
-    GitCompare,
     Heart,
     LogOut,
     MapPin,
@@ -10,7 +8,7 @@ import {
     Settings,
     ShoppingBag,
     ShoppingCart,
-    X,
+    X
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -36,8 +34,6 @@ export function AccountSidebar({ userName, userEmail }: AccountSidebarProps) {
         { icon: Package, text: 'Track Order', to: '/account/track-order' },
         { icon: ShoppingCart, text: 'Shopping Cart', to: '/cart' },
         { icon: Heart, text: 'Wishlist', to: '/account/wishlist' },
-        { icon: Bell, text: 'Notification Preferences', to: '/account/notifications' },
-        { icon: GitCompare, text: 'Compare', to: '/account/compare' },
         { icon: MapPin, text: 'Address', to: '/account/addresses' },
         { icon: LogOut, text: 'Logout', isLogout: true },
     ];
