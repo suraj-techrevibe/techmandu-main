@@ -85,6 +85,10 @@ export function getLoaylityCouponCodes(options: QueryOptions) {
   }
 }
 
+export function getTrackMyOrder(orderCode: string, email: string, options: QueryOptions) {
+  return sdk.TrackMyOrder({ orderCode, email }, options);
+}
+
 gql`
   mutation setCustomerForOrder($input: CreateCustomerInput!) {
     setCustomerForOrder(input: $input) {
@@ -293,3 +297,27 @@ gql`
     loyaltyCouponCodes
   }
 `;
+
+gql`
+query TrackMyOrder($orderCode: String!, $email: String!) {
+  trackOrder(orderCode: $orderCode, email: $email) {
+    id
+    code
+    state
+    totalWithTax
+    currencyCode
+    lines {
+      productVariant {
+        name
+      }
+      quantity
+    }
+    shippingLines {
+      shippingMethod {
+        name
+      }
+    }
+    
+  }
+}
+`

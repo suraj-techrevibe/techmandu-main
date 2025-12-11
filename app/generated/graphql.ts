@@ -4503,6 +4503,14 @@ export type GetLoaylityCouponCodesQueryVariables = Exact<{ [key: string]: never;
 
 export type GetLoaylityCouponCodesQuery = { __typename?: 'Query', loyaltyCouponCodes?: Array<string | null> | null };
 
+export type TrackMyOrderQueryVariables = Exact<{
+  orderCode: Scalars['String'];
+  email: Scalars['String'];
+}>;
+
+
+export type TrackMyOrderQuery = { __typename?: 'Query', trackOrder?: { __typename?: 'Order', id: string, code: string, state: string, totalWithTax: number, currencyCode: CurrencyCode, lines: Array<{ __typename?: 'OrderLine', quantity: number, productVariant: { __typename?: 'ProductVariant', name: string } }>, shippingLines: Array<{ __typename?: 'ShippingLine', shippingMethod: { __typename?: 'ShippingMethod', name: string } }> } | null };
+
 export type GetStaticPagesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -5262,6 +5270,28 @@ export const GetLoaylityCouponCodesDocument = gql`
   loyaltyCouponCodes
 }
     `;
+export const TrackMyOrderDocument = gql`
+    query TrackMyOrder($orderCode: String!, $email: String!) {
+  trackOrder(orderCode: $orderCode, email: $email) {
+    id
+    code
+    state
+    totalWithTax
+    currencyCode
+    lines {
+      productVariant {
+        name
+      }
+      quantity
+    }
+    shippingLines {
+      shippingMethod {
+        name
+      }
+    }
+  }
+}
+    `;
 export const GetStaticPagesDocument = gql`
     query getStaticPages {
   pages {
@@ -5594,6 +5624,9 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     GetLoaylityCouponCodes(variables?: GetLoaylityCouponCodesQueryVariables, options?: C): Promise<GetLoaylityCouponCodesQuery> {
       return requester<GetLoaylityCouponCodesQuery, GetLoaylityCouponCodesQueryVariables>(GetLoaylityCouponCodesDocument, variables, options) as Promise<GetLoaylityCouponCodesQuery>;
+    },
+    TrackMyOrder(variables: TrackMyOrderQueryVariables, options?: C): Promise<TrackMyOrderQuery> {
+      return requester<TrackMyOrderQuery, TrackMyOrderQueryVariables>(TrackMyOrderDocument, variables, options) as Promise<TrackMyOrderQuery>;
     },
     getStaticPages(variables?: GetStaticPagesQueryVariables, options?: C): Promise<GetStaticPagesQuery> {
       return requester<GetStaticPagesQuery, GetStaticPagesQueryVariables>(GetStaticPagesDocument, variables, options) as Promise<GetStaticPagesQuery>;
