@@ -36,7 +36,7 @@ const TopNav = ({
   const [showMobileSearch, setShowMobileSearch] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
- 
+ console.log(data.activeCustomer.activeCustomer?.emailAddress)
   return (
     <div className="sticky top-0 z-40">
       {/* Top Orange info bar */}
