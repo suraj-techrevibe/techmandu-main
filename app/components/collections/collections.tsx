@@ -18,9 +18,7 @@ const Collections = () => {
 
                 <Carousel
                     opts={{
-                        align: 'start',
-                        loop: true,
-                        slidesToScroll: 4,
+                        align: "start",
                     }}
                     className="w-full max-w-sm">
                     <CarouselContent className='flex gap-3'>
@@ -28,10 +26,12 @@ const Collections = () => {
                             (data.collections && data.collections.length > 0) &&
                             data.collections.map(collection => (
                                 <CarouselItem key={collection.id} className="md:basis-1/4 lg:basis-1/6">
-                                    <NewCollectionCard
-                                        title={collection.name}
-                                        imageURL={collection.featuredAsset?.preview as string}
-                                    />
+                                    <div className="h-full p-1">
+                                        <NewCollectionCard
+                                            title={collection.name}
+                                            imageURL={collection.featuredAsset?.preview as string}
+                                        />
+                                    </div>
                                 </CarouselItem>
                             ))
                         }

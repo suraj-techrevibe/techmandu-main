@@ -1,10 +1,10 @@
 import { Link } from '@remix-run/react';
 import { ChevronRight } from 'lucide-react';
-import { OurProductsQuery } from '~/generated/graphql';
+import { ProductsQuery } from '~/generated/graphql';
 import ProductCard from '../ProductCard';
 
 interface Props {
-    products: OurProductsQuery['products']['items'];
+    products: ProductsQuery['products']['items'];
 }
 
 const NewArrivals = ({ products }: Props) => {
