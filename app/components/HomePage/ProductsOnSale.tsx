@@ -22,12 +22,12 @@ const ProductsOnSale = ({ products }: Props) => {
                 <h3>Shop Now!</h3>
                 <button className='bg-primary2 text-white'>View All</button>
             </div>
-            <div className='w-full flex items-center justify-center'>
+            <div className='w-full flex items-center justify-center relative'>
                 <Carousel
                     opts={{
                         align: "start",
                     }}
-                    className="w-full max-w-sm"
+                    className="w-full max-w-sm mb-8"
                 >
                     <CarouselContent>
                         {products?.length > 0 ? (
@@ -54,8 +54,12 @@ const ProductsOnSale = ({ products }: Props) => {
                             </div>
                         )}
                     </CarouselContent>
-                    <CarouselPrevious />
-                    <CarouselNext />
+                    <div className='absolute bottom-0 right-16'>
+                        <CarouselPrevious />
+                    </div>
+                    <div className='absolute bottom-0 right-12'>
+                        <CarouselNext />
+                    </div>
                 </Carousel>
             </div>
         </div>
