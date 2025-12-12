@@ -4,7 +4,7 @@ import {
   useNavigate,
   useOutletContext,
 } from '@remix-run/react';
-import { Facebook, Instagram, Linkedin } from 'lucide-react';
+import { Facebook, Instagram, Linkedin, StarIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { CartLoaderData } from '~/routes/api.active-order';
 import { Button } from '../Button';
@@ -137,12 +137,20 @@ const ProductDetail = ({
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+    <div className="">
+      <div className="flex flex-col md:flex-row gap-4 lg:gap-8">
         {/* Left - Images */}
-        <div className="flex flex-col-reverse sm:flex-row gap-4">
-          {/* Thumbnails */}
-          <div className="flex sm:flex-col gap-2 overflow-auto">
+        <div className="flex flex-col gap-4 w-full max-w-[496px]">
+          {/* Main Image */}
+          <div className="flex-1 rounded-lg overflow-hidden">
+            <img
+              src={images[selectedImage] || images[0]}
+              alt={name}
+              className="w-full h-96 sm:h-[500px] object-cover aspect-square"
+            />
+          </div>
+
+          <div className="flex flex-row gap-2 overflow-auto">
             {images.map((image, index) => (
               <button
                 key={index}
@@ -159,18 +167,10 @@ const ProductDetail = ({
               </button>
             ))}
           </div>
-          {/* Main Image */}
-          <div className="flex-1 rounded-lg overflow-hidden">
-            <img
-              src={images[selectedImage] || images[0]}
-              alt={name}
-              className="w-full h-96 sm:h-[500px] object-cover"
-            />
-          </div>
         </div>
 
         {/* Right - Info */}
-        <div className="space-y-6">
+        <div className="space-y-6 w-full">
           {/* Discount Badge */}
           {discountPercent > 0 && (
             <div className="inline-block bg-red-100 text-red-600 px-3 py-1 rounded-full text-sm font-medium">
@@ -178,6 +178,19 @@ const ProductDetail = ({
             </div>
           )}
 
+          {/* Product Name */}
+          <h1 className="text-[24px] leading-[24px] py-3 border-b border-[#81818140]  font-medium text-gray-900">
+            {name}
+          </h1>
+
+          <div className="my-6 flex items-center gap-4">
+            <p className="flex items-center gap-[6px] bg-primary py-[3px] px-3 rounded-[4px]">
+              <StarIcon className="w-[18px] h-[18px] text-white fill-white" />
+              <span className="text-white text-[12px] leading-4">4.9</span>
+            </p>
+            <div className="self-stretch w-px bg-[#D9D9D9]" />
+            <p className="text-[12px] leading-4 text-[#717171]">sold 125</p>
+          </div>
           {/* Price */}
           <div className="flex items-center gap-3">
             <PriceWithDiscount
@@ -187,11 +200,6 @@ const ProductDetail = ({
               discountPercentage={discountPercent}
             />
           </div>
-
-          {/* Product Name */}
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
-            {name}
-          </h1>
 
           {/* Description */}
           <div

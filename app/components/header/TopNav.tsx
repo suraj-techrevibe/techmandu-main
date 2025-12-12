@@ -37,9 +37,9 @@ const TopNav = ({
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
-    <div className="bg-white shadow-sm sticky top-0 z-40">
+    <div className="bg-white shadow-sm sticky top-0 z-40 border-b border-gray-200">
       {/* Main Navigation Bar */}
-      <div className="flex items-center justify-between px-4 py-3 bg-white border-b border-gray-200 md:px-6 lg:px-8">
+      <div className="flex items-center justify-between bg-white  container py-2">
         {/* Left: Logo */}
         <Link to="/" className="flex-shrink-0">
           <img
@@ -96,7 +96,9 @@ const TopNav = ({
                 >
                   AUD
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => updateCurrency(CurrencyCode.Npr)}>
+                <DropdownMenuItem
+                  onClick={() => updateCurrency(CurrencyCode.Npr)}
+                >
                   NPR
                 </DropdownMenuItem>
               </DropdownMenuContent>

@@ -8,7 +8,6 @@ export function Breadcrumbs({
   items: { name: string; slug: string; id: string }[];
 }) {
   const { t } = useTranslation();
-
   return (
     <nav className="flex" aria-label="Breadcrumb">
       <ol role="list" className="flex items-center space-x-1 md:space-x-4">
