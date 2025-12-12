@@ -6,17 +6,23 @@ import {
 } from '@remix-run/server-runtime';
 import BecomeSeller from '~/components/HomePage/BecomeSeller/BecomeSeller';
 import CustomizationComponent from '~/components/HomePage/Customization/CustomizationComponent';
+import FeaturedProducts from '~/components/HomePage/FeaturedProducts';
 import Hero from '~/components/HomePage/Hero/Hero';
 import HighestSellingProducts from '~/components/HomePage/HighestSellingProducts/HighestSellingProducts';
+import NewArrivals from '~/components/HomePage/NewArrivals';
 import OurBussinessComponent from '~/components/HomePage/OurBusiness/OurBussinessComponent';
 import OurProducts from '~/components/HomePage/OurProduct/OurProducts';
 import Solutions from '~/components/HomePage/OurSolutions/Solutions';
+import PopularProducts from '~/components/HomePage/PopularProducts';
+import SubContainer from '~/components/HomePage/SubContainer';
 import NewsLetter from '~/components/NewsLetter/NewsLetter';
+import TrackOrder from '~/components/TrackOrder/TrackOrder';
+import { SortOrder } from '~/generated/graphql';
 import { getBanner, subscribeToNewsLetter } from '~/providers/channel/channel';
 import {
   getCustomProducts,
   getHighestSellingProducts,
-  getOurProducts,
+  getProducts,
 } from '~/providers/products/products';
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -48,30 +54,46 @@ export async function action({ request }: ActionFunctionArgs) {
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const bannersPromise = getBanner({ request });
-  const ourProductsPromise = getOurProducts({ take: 6 }, { request });
-  const highestSellingProductsPromise = getHighestSellingProducts(16, {
+  const productOnSalePromise = getProducts({ take: 8 }, { request });
+  const popularProductsPromise = getProducts({
+    sort: {
+      popularityScore: SortOrder.Desc,
+    },
+    take: 8
+  }, { request });
+  const newArrivalPromise = getProducts({
+    sort: {
+      updatedAt: SortOrder.Desc,
+    },
+    take: 8
+  }, { request });
+  const highestSellingProductsPromise = getHighestSellingProducts(8, {
     request,
   });
   const customProductsPromise = getCustomProducts({ take: 2 }, { request });
 
-  const [banners, highestSellingProducts, ourProducts, customProducts] =
+  const [banners, highestSellingProducts, popularProducts, newArrivalProducts, productsOnSale, customProducts] =
     await Promise.all([
       bannersPromise,
       highestSellingProductsPromise,
-      ourProductsPromise,
+      popularProductsPromise,
+      newArrivalPromise,
+      productOnSalePromise,
       customProductsPromise,
     ]);
 
   return {
     banners,
     highestSellingProducts: highestSellingProducts.highestSellingProduct,
-    ourProducts: ourProducts.products,
+    popularProducts: popularProducts.products,
+    newArrivalProducts: newArrivalProducts.products,
+    productsOnSale: productsOnSale.products,
     customProducts: customProducts.products,
   };
 }
 
 export default function Index() {
-  const { banners, highestSellingProducts, ourProducts, customProducts } =
+  const { banners, highestSellingProducts, popularProducts, newArrivalProducts, productsOnSale, customProducts } =
     useLoaderData<typeof loader>();
 
   return (
@@ -80,21 +102,44 @@ export default function Index() {
         <Hero banners={banners} />
       </section>
 
+      {/* <section>
+        <Collections />
+      </section> */}
+
       <section>
-        <Solutions />
+        <FeaturedProducts products={highestSellingProducts?.items ?? []} />
+      </section>
+
+      {/* Banner Remaining */}
+
+      <section>
+        <PopularProducts products={popularProducts.items} />
       </section>
 
       <section>
+        <TrackOrder />
+      </section>
+
+      <section>
+        <NewArrivals products={newArrivalProducts.items} />
+      </section>
+
+      <section>
+        <SubContainer />
+      </section>
+
+
+      {/* <section>
         {ourProducts.totalItems > 0 && (
           <OurProducts products={ourProducts.items} />
         )}
-      </section>
+      </section> */}
 
-      <section>
+      {/* <section>
         <OurBussinessComponent />
-      </section>
+      </section> */}
 
-      <section>
+      {/* <section>
         {highestSellingProducts &&
           highestSellingProducts?.totalItems > 0 &&
           highestSellingProducts?.items.length > 0 && (
@@ -102,17 +147,17 @@ export default function Index() {
               products={highestSellingProducts?.items ?? []}
             />
           )}
-      </section>
+      </section> */}
 
-      {customProducts?.items?.length > 0 && (
+      {/* {customProducts?.items?.length > 0 && (
         <section>
           <CustomizationComponent products={customProducts} />
         </section>
-      )}
+      )} */}
 
-      <section>
+      {/* <section>
         <BecomeSeller />
-      </section>
+      </section> */}
 
       <section>
         <NewsLetter />

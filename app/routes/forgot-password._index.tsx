@@ -36,72 +36,100 @@ export default function forgotPasswordPage() {
     setSpinner(true);
   };
 
-  return (
-    <>
-      <div className="flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-        <div className="sm:mx-auto sm:w-full sm:max-w-md">
-          <h2 className="mt-6 text-center text-2xl text-gray-900">
-            Forgot Password
+   return (
+    <div className="flex justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-md">
+        <div className="bg-white rounded-2xl shadow-xl p-8">
+          <h2 className="text-center text-3xl font-semibold text-gray-900">
+            Forget Password
           </h2>
-        </div>
-        <div className="mt-4 sm:mx-auto sm:w-full sm:max-w-md">
-          <div className="bg-white pt-3 pb-8 px-4 shadow sm:rounded-lg sm:px-10">
-            <Form
-              className="space-y-6"
-              method="post"
-              onSubmit={() => showSpinner()}
-            >
-              <div>
-                <label
-                  htmlFor="email"
-                  className="block font-medium text-primary"
-                >
-                  Email Address
-                </label>
-                <div className="mt-1">
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
-                  />
-                </div>
-              </div>
 
-              {actionData && (
-                <div className="rounded-md bg-red-50 p-4">
-                  <div className="flex">
-                    <div className="flex-shrink-0">
-                      <XCircleIcon
-                        className="h-5 w-5 text-red-400"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <div className="ml-3">
-                      <p className="text-sm text-red-700 mt-2">
-                        {actionData.message}
-                      </p>
-                    </div>
+          <p className="mt-4 text-center text-gray-500">
+            Enter the email address or mobile phone number associated with your Techmandu account.
+          </p>
+
+          <Form
+            className="mt-6"
+            method="post"
+            onSubmit={() => showSpinner()}
+          >
+            <div>
+              <label htmlFor="email" className="sr-only">
+                Email Address
+              </label>
+              <div className="relative">
+                <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M3 8.5v7A2.5 2.5 0 005.5 18h13A2.5 2.5 0 0021 15.5v-7A2.5 2.5 0 0018.5 6h-13A2.5 2.5 0 003 8.5z" />
+                    <path strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M21 8l-9 6-9-6" />
+                  </svg>
+                </span>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  className="block w-full pl-12 pr-3 py-3 rounded-lg border border-gray-200 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                  placeholder="Email"
+                />
+              </div>
+            </div>
+
+            {actionData && (
+              <div className="rounded-md bg-red-50 p-4 mt-4">
+                <div className="flex">
+                  <div className="flex-shrink-0">
+                    <XCircleIcon className="h-5 w-5 text-red-400" aria-hidden="true" />
+                  </div>
+                  <div className="ml-3">
+                    <p className="text-sm text-red-700">
+                      {actionData.message}
+                    </p>
                   </div>
                 </div>
-              )}
-              <div>
-                <Button
-                  type="submit"
-                  className="w-full flex items-center justify-center"
-                >
-                  Send Reset Link
-                  {spinner && (
-                    <div className=" ml-4 h-4 w-4 border-2 border-white border-t-blue-400 rounded-full animate-spin"></div>
-                  )}
-                </Button>
               </div>
-            </Form>
+            )}
+
+            <div className="mt-6">
+              <Button
+                type="submit"
+                className="w-full bg-primary text-white rounded-lg py-3 font-medium flex items-center justify-center"
+              >
+                Send Code
+                {spinner && (
+                  <span className="ml-3 h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                )}
+              </Button>
+            </div>
+          </Form>
+
+          <div className="mt-6 text-sm text-gray-700 space-y-2">
+            <div>
+              Already have an account?{' '}
+              <a href="/sign-in" className="text-primary hover:underline">
+                Log in
+              </a>
+            </div>
+            <div>
+              Don&apos;t have account?{' '}
+              <a href="/sign-up" className="text-primary hover:underline">
+                Sign Up
+              </a>
+            </div>
           </div>
+
+          <hr className="my-6 border-t border-gray-100" />
+
+          <p className="text-sm text-gray-500">
+            You may contact{' '}
+            <a href="/contact" className="text-primary font-medium hover:underline">
+              Customer Service
+            </a>{' '}
+            for help restoring access to your account.
+          </p>
         </div>
       </div>
-    </>
+    </div>
   );
 }
