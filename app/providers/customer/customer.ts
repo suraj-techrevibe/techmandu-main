@@ -24,6 +24,7 @@ gql`
       id
       firstName
       lastName
+      emailAddress
     }
   }
 `;
