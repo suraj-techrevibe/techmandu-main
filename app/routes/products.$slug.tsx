@@ -7,6 +7,7 @@ import {
 import { DataFunctionArgs, json } from '@remix-run/server-runtime';
 import { useTranslation } from 'react-i18next';
 import { Breadcrumbs } from '~/components/Breadcrumbs';
+import NewsLetter from '~/components/NewsLetter/NewsLetter';
 import DetailsTabsComponent from '~/components/products/DetailsTabsComponent';
 import ProductDetail from '~/components/products/ProductDetail';
 import RelatedProducts from '~/components/products/RelatedProducts';
@@ -106,6 +107,7 @@ export default function ProductSlug() {
           <RelatedProducts products={relatedProducts} />
         )}
       </section>
+      <NewsLetter />
     </div>
   );
 }
