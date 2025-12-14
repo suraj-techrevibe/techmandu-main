@@ -48,7 +48,7 @@ const TopNav = ({
     <div className="sticky top-0 z-40">
       {/* Top Orange info bar */}
       <div className="bg-primary2 text-white">
-        <div className="max-w-6xl mx-auto px-4 md:px-6 lg:px-8 h-10 flex items-center justify-between">
+        <div className="container h-10 flex items-center justify-between">
           <div className="flex items-center gap-6 text-sm">
             <div className="flex items-center gap-2">
               <Phone className="w-4 h-4" />
@@ -93,7 +93,7 @@ const TopNav = ({
 
       {/* Main Navigation Bar */}
       <div className="bg-white shadow-sm border-b">
-        <div className="max-w-6xl mx-auto px-4 md:px-6 lg:px-8 py-3 flex items-center justify-between">
+        <div className="container py-3 flex items-center justify-between">
           {/* Left: Logo */}
           <Link to="/" className="flex items-center flex-shrink-0">
             <img

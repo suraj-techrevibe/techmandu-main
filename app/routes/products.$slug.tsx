@@ -78,7 +78,6 @@ export default function ProductSlug() {
       }
     }
   }
-  console.log(product);
   return (
     <div className="container mt-2">
       <Breadcrumbs
