@@ -7,7 +7,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { Link } from '@remix-run/react';
 import { ChevronDown, GitCompare, LocationEdit, Mail, Phone, TruckElectric, User2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import navLogo from '~/assets/images/navLogo.png';
 import { useCurrency } from '~/contexts/currencyContext';
@@ -20,6 +20,8 @@ import {
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
 import { SearchBar } from './SearchBar';
+import SearchIcon from '~/assets/svgs/TopNav/recent-search-icon.svg';
+import DeleteIcon from '~/assets/svgs/TopNav/recent-search-delete.svg';
 
 const TopNav = ({
   onCartIconClick,
@@ -36,7 +38,32 @@ const TopNav = ({
   const [showMobileSearch, setShowMobileSearch] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
- console.log(data.activeCustomer.activeCustomer?.emailAddress)
+  const STORAGE_KEY = 'tm_recent_searches';
+  const [recent, setRecent] = useState<string[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      setRecent(raw ? JSON.parse(raw) : []);
+    } catch {
+      setRecent([]);
+    }
+  }, []);
+
+  const deleteRecentSearch = (index: number) => {
+    if (typeof window === 'undefined') return;
+    try {
+      const existing: string[] = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      const updated = existing.filter((_, i) => i !== index);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      setRecent(updated);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
   return (
     <div className="sticky top-0 z-40">
       {/* Top Orange info bar */}
@@ -93,12 +120,12 @@ const TopNav = ({
           </Link>
 
           {/* Center: Desktop Search Bar */}
-          <div className="hidden md:flex flex-1 mx-6 lg:mx-8 items-center">
+          <div className="hidden relative md:flex flex-1 mx-6 lg:mx-8 items-center">
             <div className="w-full max-w-2xl">
               <div className="relative">
                 <div className="rounded-lg border border-gray-200 bg-white shadow-sm overflow-hidden">
                   <div className="px-4 py-2">
-                    <SearchBar />
+                    <SearchBar setIsSearching={setIsSearching} />
                   </div>
                 </div>
                 <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none">
@@ -106,6 +133,39 @@ const TopNav = ({
                 </div>
               </div>
             </div>
+
+            {/* Search Suggestions */}
+            {isSearching && recent.length > 0 && (
+              <div className='absolute bg-white top-16 left-0 z-50 w-80 max-h-60 overflow-auto rounded-md shadow-lg'>
+                {recent.map((s, index) => (
+                  <Link
+                    key={s + index}
+                    to={`/search?q=${encodeURIComponent(s)}`}
+                    className='flex items-center justify-between px-3 py-2 hover:bg-gray-50 text-sm'
+                    onMouseDown={(e) => {
+                      // allow click navigation; do not hide dropdown before click resolves
+                    }}
+                  >
+                    <div className='flex items-center justify-center'>
+                      <img src={SearchIcon} alt="" />
+                      <span className='truncate mr-2'>{s}</span>
+                    </div>
+
+                    <button
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        deleteRecentSearch(index);
+                      }}
+                      className='text-xs text-gray-500 px-2 py-1 hover:text-gray-700'
+                    >
+                      <img src={DeleteIcon} />
+                    </button>
+                  </Link>
+                ))}
+              </div>
+            )}
+
           </div>
 
           {/* Right: Actions */}
