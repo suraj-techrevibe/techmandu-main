@@ -1,72 +1,34 @@
-import React, { useState } from 'react';
-import { CheckCircleIcon } from '@heroicons/react/24/solid';
-
-interface DetailsTabsComponentProps {
-  description?: string;
-  specifications?: string[];
-  additionalInfo?: {
-    speed?: string;
-    durability?: string;
-    energyEfficient?: string;
-    silentOperation?: string;
-    compactSize?: string;
-  };
-  videoUrl?: string;
-  discountPercentage?: number;
-  freeServicesWeeks?: number;
-}
+import { useState } from 'react';
 
 interface Props {
-  additionalInformation?: string;
-  youtubeVideoLink?: string;
+  description: string;
 }
 
-const DetailsTabsComponent = ({
-  additionalInformation,
-  youtubeVideoLink,
-}: Props) => {
-  const [activeTab, setActiveTab] = useState<'description' | 'additional'>(
-    'additional',
-  );
+type TabKey = 'description' | 'specifications' | 'return' | 'reviews';
 
-  const tabs = [{ id: 'additional', label: 'Additional Description' }];
+const TABS: { id: TabKey; label: string }[] = [
+  { id: 'description', label: 'Description' },
+  { id: 'specifications', label: 'Specifications' },
+  { id: 'return', label: 'Return' },
+  { id: 'reviews', label: 'Reviews' },
+];
 
-  function extractYouTubeId(url: string): string | null {
-    // Remove any leading/trailing whitespace
-    const cleanUrl = url.trim();
-
-    // Match patterns for both YouTube URL formats
-    const patterns = [
-      /(?:youtube\.com\/watch\?v=)([a-zA-Z0-9_-]+)/, // https://www.youtube.com/watch?v=VIDEO_ID
-      /(?:youtu\.be\/)([a-zA-Z0-9_-]+)/, // https://youtu.be/VIDEO_ID
-    ];
-
-    for (const pattern of patterns) {
-      const match = cleanUrl.match(pattern);
-      if (match) {
-        return match[1];
-      }
-    }
-
-    return null;
-  }
-  const youtubeVideoId = extractYouTubeId(youtubeVideoLink || '');
+const DetailsTabsComponent = ({ description }: Props) => {
+  const [activeTab, setActiveTab] = useState<TabKey>('description');
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="mt-14">
       {/* Tab Navigation */}
       <div className="border-b border-gray-200 mb-8">
-        <nav className="flex space-x-8">
-          {tabs.map((tab) => (
+        <nav className="flex items-center justify-center gap-[50px]">
+          {TABS.map((tab) => (
             <button
               key={tab.id}
-              onClick={() =>
-                setActiveTab(tab.id as 'description' | 'additional')
-              }
-              className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
+              onClick={() => setActiveTab(tab.id)}
+              className={`py-4 px-1 border-b-2 font-medium text-[8px] md:text-sm transition-colors text-center ${
                 activeTab === tab.id
-                  ? 'border-blue-500 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent hover:text-gray-700 hover:border-gray-300'
               }`}
             >
               {tab.label}
@@ -76,34 +38,73 @@ const DetailsTabsComponent = ({
       </div>
 
       {/* Tab Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
-        {/* Left Side - Content */}
-        <div className="space-y-6">
-          {activeTab === 'additional' && (
-            <div
-              dangerouslySetInnerHTML={{
-                __html: additionalInformation || 'No Additional Information.',
-              }}
-            />
-          )}
-        </div>
+      <div className="space-y-6">
+        {activeTab === 'description' && (
+          <p
+            dangerouslySetInnerHTML={{
+              __html: description || 'No Information.',
+            }}
+          />
+        )}
 
-        {/* Right Side - Video and Offers */}
-        {youtubeVideoLink ? (
-          <div className="space-y-6">
-            {/* Video */}
-            <div className="bg-gray-100 rounded-lg overflow-hidden">
-              <iframe
-                src={`https://www.youtube.com/embed/${youtubeVideoId}`}
-                title="Product Demo Video"
-                className="w-full aspect-video"
-                frameBorder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              ></iframe>
+        {activeTab === 'specifications' && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-[74px] items-center justify-between">
+            <div className="space-y-10">
+              <div className="flex items-center gap-[17px]">
+                <p className=" text-[14px] leading-4 font-medium">Brand</p>
+                <p className="text-[#818181] text-[14px] leading-4 font-medium">
+                  Company Name
+                </p>
+              </div>
+              <div className="flex items-center gap-[17px]">
+                <p className=" text-[14px] leading-4 font-medium">Display</p>
+                <p className="text-[#818181] text-[14px] leading-4 font-medium">
+                  Sample Data
+                </p>
+              </div>
+              <div className="flex items-center gap-[17px]">
+                <p className=" text-[14px] leading-4 font-medium">Processor</p>
+                <p className="text-[#818181] text-[14px] leading-4 font-medium">
+                  Sample Data
+                </p>
+              </div>
+              <div className="flex items-center gap-[17px]">
+                <p className=" text-[14px] leading-4 font-medium">Graphics</p>
+                <p className="text-[#818181] text-[14px] leading-4 font-medium">
+                  Sample Data
+                </p>
+              </div>
+            </div>
+            <div className="space-y-10">
+              <div className="flex items-center gap-[17px]">
+                <p className=" text-[14px] leading-4 font-medium">Brand</p>
+                <p className="text-[#818181] text-[14px] leading-4 font-medium">
+                  Company Name
+                </p>
+              </div>
+              <div className="flex items-center gap-[17px]">
+                <p className=" text-[14px] leading-4 font-medium">Display</p>
+                <p className="text-[#818181] text-[14px] leading-4 font-medium">
+                  Sample Data
+                </p>
+              </div>
+              <div className="flex items-center gap-[17px]">
+                <p className=" text-[14px] leading-4 font-medium">Processor</p>
+                <p className="text-[#818181] text-[14px] leading-4 font-medium">
+                  Sample Data
+                </p>
+              </div>
+              <div className="flex items-center gap-[17px]">
+                <p className=" text-[14px] leading-4 font-medium">Graphics</p>
+                <p className="text-[#818181] text-[14px] leading-4 font-medium">
+                  Sample Data
+                </p>
+              </div>
             </div>
           </div>
-        ) : null}
+        )}
+        {activeTab === 'return' && <div>Return</div>}
+        {activeTab === 'reviews' && <div>Reviews</div>}
       </div>
     </div>
   );

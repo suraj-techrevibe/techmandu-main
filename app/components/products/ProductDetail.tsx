@@ -310,7 +310,7 @@ const ProductDetail = ({
                 </div>
               )}
 
-              <div className="flex items-center gap-8">
+              <div className="flex lg:flex-row flex-col lg:items-center gap-8">
                 {/* Quantity Adjuster */}
 
                 <QuantityAdjuster quantity={qty} setQty={setQty} />
@@ -354,7 +354,7 @@ const ProductDetail = ({
             </activeOrderFetcher.Form>
           </div>
 
-          <div className="mt-6 flex items-center gap-6 justify-between">
+          <div className="mt-6 flex lg:flex-row flex-col lg:items-center gap-6 justify-between">
             <div className="flex items-center gap-6">
               <button className="flex items-center gap-[6px] text-[14px] leading-5 text-[#475156]">
                 <HeartIcon className="size-[18.75px]" />
