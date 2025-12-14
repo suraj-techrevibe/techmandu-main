@@ -6,11 +6,15 @@ import { ValidatedInput } from '../Input';
 interface PasswordSectionProps {
     validator: any;
     isSubmitting?: boolean;
+    apiError?: string;
+    successMessage?: string;
 }
 
 export function PasswordSection({
     validator,
     isSubmitting,
+    apiError,
+    successMessage,
 }: PasswordSectionProps) {
     const [newPassword, setNewPassword] = useState('');
 
@@ -56,6 +60,17 @@ export function PasswordSection({
 
             <ValidatedForm validator={validator} method="post">
                 <input type="hidden" name="intent" value="updatePassword" />
+
+                {apiError && (
+                    <div className="mb-4 p-3 rounded-md bg-red-50 text-red-700 text-sm border border-red-200">
+                        {apiError}
+                    </div>
+                )}
+                {successMessage && (
+                    <div className="mb-4 p-3 rounded-md bg-green-50 text-green-700 text-sm border border-green-200">
+                        {successMessage}
+                    </div>
+                )}
 
                 <div className="mb-4">
                     <label className="block text-xs md:text-sm text-gray-500 mb-2">

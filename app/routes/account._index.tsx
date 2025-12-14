@@ -9,7 +9,7 @@ import { AccountDetailsSection } from '~/components/account/AccountDetailsSectio
 import { DeleteAccountSection } from '~/components/account/DeleteAccountSection';
 import { PasswordSection } from '~/components/account/PasswordSection';
 import { ProfileHeader } from '~/components/account/ProfileHeader';
-import { updateCustomer } from '~/providers/account/account';
+import { updateCustomer, updateCustomerPassword } from '~/providers/account/account';
 import { getActiveCustomerDetails } from '~/providers/customer/customer';
 
 enum FormIntent {
@@ -59,6 +59,10 @@ type CustomerUpdatedResponse = {
   customerUpdated: true;
 };
 
+type PasswordUpdatedResponse = {
+  passwordUpdated: true;
+};
+
 function isFormError(err: unknown): err is FormError {
   return (err as FormError).message !== undefined;
 }
@@ -67,6 +71,12 @@ function isCustomerUpdatedResponse(
   response: unknown,
 ): response is CustomerUpdatedResponse {
   return (response as CustomerUpdatedResponse).customerUpdated !== undefined;
+}
+
+function isPasswordUpdatedResponse(
+  response: unknown,
+): response is PasswordUpdatedResponse {
+  return (response as PasswordUpdatedResponse).passwordUpdated !== undefined;
 }
 
 export async function action({ request }: DataFunctionArgs) {
@@ -107,8 +117,23 @@ export async function action({ request }: DataFunctionArgs) {
       return validationError(result.error);
     }
 
-    // TODO: Implement password update logic
-    // This would need a backend endpoint to handle password changes
+    const { currentPassword, newPassword } = result.data;
+
+    const updatePasswordResult = await updateCustomerPassword(
+      {
+        currentPassword,
+        newPassword,
+      },
+      { request },
+    );
+
+    if (updatePasswordResult.__typename !== 'Success') {
+      return formError({
+        message: updatePasswordResult.message,
+        intent: FormIntent.UpdatePassword,
+      });
+    }
+
     return json({
       passwordUpdated: true,
     });
@@ -135,6 +160,7 @@ export default function AccountDetails() {
 
   const { state } = useNavigation();
   const [formError, setFormError] = useState<FormError>();
+  const [passwordSuccess, setPasswordSuccess] = useState(false);
   const [showProfilePictureModal, setShowProfilePictureModal] = useState(false);
 
   useEffect(() => {
@@ -144,6 +170,14 @@ export default function AccountDetails() {
 
     if (isCustomerUpdatedResponse(actionDataHook)) {
       setFormError(undefined);
+      return;
+    }
+
+    if (isPasswordUpdatedResponse(actionDataHook)) {
+      setFormError(undefined);
+      setPasswordSuccess(true);
+      // Clear success message after 3 seconds
+      setTimeout(() => setPasswordSuccess(false), 3000);
       return;
     }
 
@@ -191,6 +225,14 @@ export default function AccountDetails() {
       <PasswordSection
         validator={passwordValidator}
         isSubmitting={state === 'submitting'}
+        apiError={
+          formError?.intent === FormIntent.UpdatePassword
+            ? formError.message
+            : undefined
+        }
+        successMessage={
+          passwordSuccess ? 'Password updated successfully' : undefined
+        }
       />
 
       {/* Delete Account Section */}
