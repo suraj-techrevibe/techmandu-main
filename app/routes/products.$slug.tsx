@@ -7,6 +7,7 @@ import {
 import { DataFunctionArgs, json } from '@remix-run/server-runtime';
 import { useTranslation } from 'react-i18next';
 import { Breadcrumbs } from '~/components/Breadcrumbs';
+import NewsLetter from '~/components/NewsLetter/NewsLetter';
 import DetailsTabsComponent from '~/components/products/DetailsTabsComponent';
 import ProductDetail from '~/components/products/ProductDetail';
 import RelatedProducts from '~/components/products/RelatedProducts';
@@ -79,44 +80,34 @@ export default function ProductSlug() {
     }
   }
   return (
-    <div>
-      <div className="max-w-6xl mx-auto px-4">
-        <h2 className="text-3xl sm:text-5xl font-light tracking-tight text-gray-900 my-8">
-          {product.name}
-        </h2>
-        <Breadcrumbs
-          items={
-            product.collections[product.collections.length - 1]?.breadcrumbs ??
-            []
-          }
-        ></Breadcrumbs>
+    <div className="container mt-2">
+      <Breadcrumbs
+        items={
+          product.collections[product.collections.length - 1]?.breadcrumbs ?? []
+        }
+      ></Breadcrumbs>
 
-        <section>
-          <ProductDetail
-            name={product.name}
-            description={product.description}
-            images={assets}
-            variants={product.variants}
-            collections={product.collections.map((c) => c.name)}
-            facetValues={product.facetValues.map((fv) => fv.name)}
-          />
-        </section>
+      <section className="mt-[58px]">
+        <ProductDetail
+          name={product.name}
+          description={product.description}
+          images={assets}
+          variants={product.variants}
+          collections={product.collections.map((c) => c.name)}
+          facetValues={product.facetValues.map((fv) => fv.name)}
+        />
+      </section>
 
-        <section>
-          <DetailsTabsComponent
-            additionalInformation={
-              product.customFields?.additionalInfo as string
-            }
-            youtubeVideoLink={product.customFields?.youtubeVideoLink as string}
-          />
-        </section>
+      <section>
+        <DetailsTabsComponent description={product.description} />
+      </section>
 
-        <section>
-          {relatedProducts.length > 0 && (
-            <RelatedProducts products={relatedProducts} />
-          )}
-        </section>
-      </div>
+      <section>
+        {relatedProducts.length > 0 && (
+          <RelatedProducts products={relatedProducts} />
+        )}
+      </section>
+      <NewsLetter />
     </div>
   );
 }

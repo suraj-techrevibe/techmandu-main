@@ -1,59 +1,38 @@
-import { useActiveOrder } from '~/utils/use-active-order';
 import { MinusIcon, PlusIcon } from '@heroicons/react/24/outline';
-import { CartLoaderData } from '~/routes/api.active-order';
-import { FetcherWithComponents, useOutletContext } from '@remix-run/react';
-import { OutletContext } from '~/types';
+import { Dispatch, SetStateAction } from 'react';
 
 interface QuantityAdjusterProps {
-  lineId: string;
   quantity: number;
+  setQty: Dispatch<SetStateAction<number>>;
 }
 
-export function QuantityAdjuster({ lineId, quantity }: QuantityAdjusterProps) {
-  // const { activeOrderFetcher } = useActiveOrder();
-
-  const { activeOrderFetcher } = useOutletContext<OutletContext>();
-
-  const handleAdjustQuantity = (lineId: string, quantity: string) => {
-    activeOrderFetcher.submit(
-      {
-        action: 'adjustItem',
-        lineId,
-        quantity,
-      },
-      {
-        method: 'post',
-        action: '/api/active-order',
-      },
-    );
+export function QuantityAdjuster({ quantity, setQty }: QuantityAdjusterProps) {
+  const handleAdjustQuantity = (quantity: string) => {
+    setQty(Number(quantity));
   };
 
   return (
-    <div className="flex items-center bg-white rounded-md border border-gray-200 overflow-hidden">
+    <div className="flex items-center gap-1 w-full max-w-[200px]">
       <button
         type="button"
-        className="flex items-center justify-center w-10 h-10 bg-gray-50 hover:bg-gray-100 text-gray-600 hover:text-gray-800 transition-colors border-r border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
-        onClick={() =>
-          handleAdjustQuantity(lineId, String(Math.max(0, quantity - 1)))
-        }
-        disabled={quantity <= 0}
+        className="flex items-center justify-center border border-[#E4E4E4] rounded-[6px] w-12 h-12 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+        onClick={() => handleAdjustQuantity(String(Math.max(0, quantity - 1)))}
+        disabled={quantity <= 1}
       >
-        <MinusIcon className="w-4 h-4" />
+        <MinusIcon className="size-[27px] text-[#717171]" />
       </button>
 
-      <div className="flex items-center justify-center min-w-[60px] h-10 px-3 bg-white text-gray-900 font-medium text-sm">
+      <div className="flex items-center justify-center bg-[#F9F9F9] py-[14px] px-[42px] rounded-[6px]">
         {quantity}
       </div>
 
       <button
         type="button"
-        className="flex items-center justify-center w-10 h-10 bg-gray-50 hover:bg-gray-100 text-gray-600 hover:text-gray-800 transition-colors border-l border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
-        onClick={() =>
-          handleAdjustQuantity(lineId, String(Math.min(10, quantity + 1)))
-        }
+        className="flex items-center justify-center border border-[#E4E4E4] rounded-[6px] w-12 h-12 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+        onClick={() => handleAdjustQuantity(String(Math.min(10, quantity + 1)))}
         disabled={quantity >= 10}
       >
-        <PlusIcon className="w-4 h-4" />
+        <PlusIcon className="size-[27px] text-[#717171]" />
       </button>
     </div>
   );
