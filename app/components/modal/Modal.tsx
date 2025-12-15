@@ -1,8 +1,8 @@
 import { Dialog, Transition } from '@headlessui/react';
 import { XMarkIcon } from '@heroicons/react/24/solid';
-import { ModalProvider, useModal } from './modal-context';
 import clsx from 'clsx';
 import React, { Fragment, PropsWithChildren } from 'react';
+import { ModalProvider, useModal } from './modal-context';
 
 type ModalProps = {
   isOpen: boolean;
@@ -48,7 +48,7 @@ const Modal: React.FC<PropsWithChildren<ModalProps>> & {
             >
               <Dialog.Panel
                 className={clsx(
-                  'flex flex-col justify-start w-full h-full overflow-auto transform bg-white p-10 text-left align-middle shadow-xl transition-all',
+                  'flex flex-col justify-start w-full h-full overflow-auto transform bg-white p-10 text-left align-middle shadow-xl transition-all rounded-2xl',
                   {
                     'max-w-md': size === 'small',
                     'max-w-xl': size === 'medium',

@@ -2,7 +2,10 @@ import { ArrowPathIcon, XCircleIcon } from '@heroicons/react/24/outline';
 import { Form, useActionData } from '@remix-run/react';
 import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
 import { useEffect, useState } from 'react';
+import PasswordHideIcon from '~/assets/icons/PasswordHideIcon';
+import PasswordShowIcon from '~/assets/icons/PasswordShowIcon';
 import { Button } from '~/components/Button';
+import Input from '~/components/Input';
 import { ErrorCode, ErrorResult } from '~/generated/graphql';
 import { resetPassword } from '~/providers/account/account';
 import {
@@ -54,6 +57,10 @@ export default function passwordResetPage() {
   const actionData = useActionData<ErrorResult>();
   const [spinner, setSpinner] = useState(false);
 
+  const [isPasswordVisible, setIsPasswordVisible] = useState<boolean>(false);
+  const [isPasswordRepeatVisible, setIsPasswordRepeatVisible] = useState<boolean>(false);
+
+
   useEffect(() => {
     setSpinner(false);
   }, [actionData]);
@@ -64,61 +71,61 @@ export default function passwordResetPage() {
     <>
       <div className="flex flex-col justify-center py-12 sm:px-6 lg:px-8">
         <div className="sm:mx-auto sm:w-full sm:max-w-md">
-          <h2 className="mt-6 text-center text-2xl text-gray-900">
-            Reset Password
-          </h2>
-        </div>
-        <div className="mt-4 sm:mx-auto sm:w-full sm:max-w-md">
-          <div className="bg-white py-4 px-4 shadow sm:rounded-lg sm:px-10">
+          <div className="bg-white py-8 px-6 shadow-lg sm:rounded-2xl sm:px-10">
+            <h2 className="text-center text-3xl font-semibold text-gray-900">
+              Reset password
+            </h2>
+            <p className="mt-3 text-center text-gray-500">
+              Recover your account by resetting your password.
+            </p>
+
             <Form
-              className="space-y-6"
+              className="mt-8 space-y-6"
               method="post"
               onSubmit={() => showSpinner()}
             >
-              <div>
-                <label
-                  htmlFor="password"
-                  className="block text-sm font-medium text-primary"
-                >
-                  New Password
-                </label>
-                <div className="mt-1">
-                  <input
+              <div className="space-y-4">
+                <div className="relative">
+                  <Input
+                    label="Password"
+                    error={formErrors?.password}
                     id="password"
                     name="password"
-                    type="password"
                     autoComplete="current-password"
-                    className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                    type={isPasswordVisible ? 'text' : 'password'}
+                    placeholder="Create your password"
                   />
-                  {formErrors?.password && (
-                    <div className="text-xs text-red-700">
-                      Password must be at least 8 characters long
-                    </div>
-                  )}
+                  <button
+                    type="button"
+                    aria-label={isPasswordVisible ? 'Hide password' : 'Show password'}
+                   className="absolute top-11 right-4"
+                    onClick={() => setIsPasswordVisible(!isPasswordVisible)}
+                  >
+                    {isPasswordVisible ? <PasswordShowIcon /> : <PasswordHideIcon />}
+                  </button>
                 </div>
-              </div>
-              <div>
-                <label
-                  htmlFor="repeatPassword"
-                  className="block text-sm font-medium text-primary"
-                >
-                  Repeat Password
-                </label>
-                <div className="mt-1">
-                  <input
+
+                <div className="relative">
+                  <Input
+                    label="Repeat password"
+                    error={formErrors?.repeatPassword}
                     id="repeatPassword"
                     name="repeatPassword"
-                    type="password"
+                    type={isPasswordRepeatVisible ? 'text' : 'password'}
                     autoComplete="current-password"
-                    className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                    placeholder="Confirm your password"
                   />
-                  {formErrors?.repeatPassword && (
-                    <div className="text-xs text-red-700">
-                      Passwords do not match
-                    </div>
-                  )}
+                  <button
+                    type="button"
+                    aria-label={isPasswordRepeatVisible ? 'Hide password' : 'Show password'}
+                    className="absolute right-4 top-11"
+                    onClick={() => setIsPasswordRepeatVisible(!isPasswordRepeatVisible)}
+                  >
+                    {isPasswordRepeatVisible ? <PasswordShowIcon /> : <PasswordHideIcon />}
+                  </button>
                 </div>
               </div>
+
               {actionData?.message && (
                 <div className="rounded-md bg-red-50 p-4">
                   <div className="flex">
@@ -136,12 +143,13 @@ export default function passwordResetPage() {
                   </div>
                 </div>
               )}
+
               <div>
                 <Button
                   type="submit"
-                  className="w-full flex gap-2 items-center justify-center"
+                  className="w-full bg-primary text-white rounded-lg py-3 text-sm font-medium flex gap-2 items-center justify-center"
                 >
-                  Reset Password
+                  Reset password
                   {spinner && (
                     <ArrowPathIcon className="animate-spin h-5 w-5 text-white" />
                   )}

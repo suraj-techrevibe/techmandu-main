@@ -2151,7 +2151,7 @@ type Mutation {
   """
   Adds an item to the Order. If custom fields are defined on the OrderLine entity, a third argument 'customFields' will be available.
   """
-  addItemToOrder(productVariantId: ID!, quantity: Int!): UpdateOrderItemsResult!
+  addItemToOrder(customFields: OrderLineCustomFieldsInput = null, productVariantId: ID!, quantity: Int!): UpdateOrderItemsResult!
 
   """Add a Payment to the Order"""
   addPaymentToOrder(input: PaymentInput!): AddPaymentToOrderResult!
@@ -2160,7 +2160,7 @@ type Mutation {
   """
   Adjusts an OrderLine. If custom fields are defined on the OrderLine entity, a third argument 'customFields' of type `OrderLineCustomFieldsInput` will be available.
   """
-  adjustOrderLine(orderLineId: ID!, quantity: Int!): UpdateOrderItemsResult!
+  adjustOrderLine(customFields: OrderLineCustomFieldsInput = null, orderLineId: ID!, quantity: Int!): UpdateOrderItemsResult!
 
   """Applies the given coupon code to the active Order"""
   applyCouponCode(couponCode: String!): ApplyCouponCodeResult!
@@ -2497,7 +2497,7 @@ type OrderLimitError implements ErrorResult {
 
 type OrderLine implements Node {
   createdAt: DateTime!
-  customFields: JSON
+  customFields: OrderLineCustomFields
 
   """The price of the line including discounts, excluding tax"""
   discountedLinePrice: Money!
@@ -2577,6 +2577,14 @@ type OrderLine implements Node {
   """
   unitPriceWithTaxChangeSinceAdded: Money!
   updatedAt: DateTime!
+}
+
+type OrderLineCustomFields {
+  serialCodes: [String!]
+}
+
+input OrderLineCustomFieldsInput {
+  serialCodes: [String]
 }
 
 type OrderList implements PaginatedList {
@@ -3503,9 +3511,10 @@ type ProductVariant implements Node {
 
 type ProductVariantCustomFields {
   audPrice: Float
+  currentBidPrice: Float
   nprPrice: Float
   usdPrice: Float
-  variantSerialCode: String
+  variantSerialCode: [String!]
 }
 
 input ProductVariantFilterParameter {
@@ -3514,6 +3523,7 @@ input ProductVariantFilterParameter {
   audPrice: NumberOperators
   createdAt: DateOperators
   currencyCode: StringOperators
+  currentBidPrice: NumberOperators
   id: IDOperators
   languageCode: StringOperators
   name: StringOperators
@@ -3525,7 +3535,7 @@ input ProductVariantFilterParameter {
   stockLevel: StringOperators
   updatedAt: DateOperators
   usdPrice: NumberOperators
-  variantSerialCode: StringOperators
+  variantSerialCode: StringListOperators
 }
 
 type ProductVariantList implements PaginatedList {
@@ -3569,6 +3579,7 @@ type ProductVariantPriceCustomFields {
 input ProductVariantSortParameter {
   audPrice: SortOrder
   createdAt: SortOrder
+  currentBidPrice: SortOrder
   id: SortOrder
   name: SortOrder
   nprPrice: SortOrder
@@ -3579,7 +3590,6 @@ input ProductVariantSortParameter {
   stockLevel: SortOrder
   updatedAt: SortOrder
   usdPrice: SortOrder
-  variantSerialCode: SortOrder
 }
 
 type ProductVariantTranslation {
@@ -3754,6 +3764,7 @@ type Query {
 
   """Search Products based on the criteria set by the `SearchInput`"""
   search(input: SearchInput!): SearchResponse!
+  trackOrder(email: String!, orderCode: String!): Order
 }
 
 union RefreshCustomerVerificationResult = NativeAuthStrategyError | Success
@@ -3894,6 +3905,7 @@ type SearchResult {
   inStock: Boolean!
   price: SearchResultPrice!
   priceWithTax: SearchResultPrice!
+  prices: [ProductVariantPrice!]!
   productAsset: SearchResultAsset
   productId: ID!
   productName: String!
