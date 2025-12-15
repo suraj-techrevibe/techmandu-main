@@ -1,4 +1,4 @@
-import { useActionData, useLoaderData, useNavigation } from '@remix-run/react';
+import { useActionData, useFetcher, useLoaderData, useNavigation } from '@remix-run/react';
 import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
 import { withZod } from '@remix-validated-form/with-zod';
 import { useEffect, useState } from 'react';
@@ -7,15 +7,21 @@ import { validationError } from 'remix-validated-form';
 import { z } from 'zod';
 import { AccountDetailsSection } from '~/components/account/AccountDetailsSection';
 import { DeleteAccountSection } from '~/components/account/DeleteAccountSection';
+import { EmailUpdateModal } from '~/components/account/EmailUpdateModal';
 import { PasswordSection } from '~/components/account/PasswordSection';
 import { ProfileHeader } from '~/components/account/ProfileHeader';
-import { updateCustomer, updateCustomerPassword } from '~/providers/account/account';
+import {
+  requestUpdateCustomerEmailAddress,
+  updateCustomer,
+  updateCustomerPassword,
+} from '~/providers/account/account';
 import { getActiveCustomerDetails } from '~/providers/customer/customer';
 
 enum FormIntent {
   UpdateDetails = 'updateDetails',
   UpdatePassword = 'updatePassword',
   DeleteAccount = 'deleteAccount',
+  RequestUpdateEmail = 'requestUpdateEmail',
 }
 
 export const detailsValidator = withZod(
@@ -23,10 +29,6 @@ export const detailsValidator = withZod(
     firstName: z.string().min(1, { message: 'First name is required' }),
     middleName: z.string().optional(),
     lastName: z.string().min(1, { message: 'Last name is required' }),
-    email: z
-      .string()
-      .min(1, { message: 'Email is required' })
-      .email('Must be a valid email'),
     phoneNumber: z.string().optional(),
   }),
 );
@@ -39,6 +41,16 @@ const passwordValidator = withZod(
       .min(8, { message: 'Password must be at least 8 characters' })
       .regex(/[a-z]/, { message: 'Password must contain at least one lowercase letter' })
       .regex(/[^A-Za-z0-9]/, { message: 'Password must contain at least one special character' }),
+  }),
+);
+
+const emailUpdateValidator = withZod(
+  z.object({
+    password: z.string().min(1, { message: 'Password is required' }),
+    newEmail: z
+      .string()
+      .min(1, { message: 'Email is required' })
+      .email('Must be a valid email'),
   }),
 );
 
@@ -61,6 +73,11 @@ type CustomerUpdatedResponse = {
 
 type PasswordUpdatedResponse = {
   passwordUpdated: true;
+};
+
+type EmailUpdateRequestedResponse = {
+  emailUpdateRequested: true;
+  newEmail: string;
 };
 
 function isFormError(err: unknown): err is FormError {
@@ -140,10 +157,36 @@ export async function action({ request }: DataFunctionArgs) {
   }
 
   if (intent === FormIntent.DeleteAccount) {
-    // TODO: Implement account deletion logic
-    // This would need a backend endpoint to handle account deletion
     return json({
       accountDeleted: true,
+    });
+  }
+
+  if (intent === FormIntent.RequestUpdateEmail) {
+    const result = await emailUpdateValidator.validate(body);
+
+    if (result.error) {
+      return validationError(result.error);
+    }
+
+    const { password, newEmail } = result.data;
+
+    const requestResult = await requestUpdateCustomerEmailAddress(
+      password,
+      newEmail,
+      { request },
+    );
+
+    if (requestResult?.__typename !== 'Success') {
+      return formError({
+        message: (requestResult as any)?.message || 'Something went wrong',
+        intent: FormIntent.RequestUpdateEmail,
+      });
+    }
+
+    return json({
+      emailUpdateRequested: true,
+      newEmail,
     });
   }
 
@@ -159,9 +202,13 @@ export default function AccountDetails() {
   const fullName = `${firstName} ${lastName}`;
 
   const { state } = useNavigation();
+  const updateEmailFetcher = useFetcher<EmailUpdateRequestedResponse | FormError>();
+
   const [formError, setFormError] = useState<FormError>();
   const [passwordSuccess, setPasswordSuccess] = useState(false);
   const [showProfilePictureModal, setShowProfilePictureModal] = useState(false);
+  const [showEmailUpdateModal, setShowEmailUpdateModal] = useState(false);
+  const [pendingEmail, setPendingEmail] = useState<string | undefined>();
 
   useEffect(() => {
     if (!actionDataHook) {
@@ -192,6 +239,31 @@ export default function AccountDetails() {
     // TODO: Implement profile picture upload
   };
 
+  const handleUpdateEmail = () => {
+    setShowEmailUpdateModal(true);
+  };
+
+  const handleEmailUpdate = (newEmail: string, password: string) => {
+    updateEmailFetcher.submit(
+      {
+        intent: FormIntent.RequestUpdateEmail,
+        newEmail,
+        password,
+      },
+      { method: 'post' }
+    );
+  };
+
+  // Close modal on success
+  useEffect(() => {
+    if (updateEmailFetcher.state === 'idle' && updateEmailFetcher.data) {
+      if ('emailUpdateRequested' in updateEmailFetcher.data) {
+        setPendingEmail(updateEmailFetcher.data.newEmail);
+        setShowEmailUpdateModal(false);
+      }
+    }
+  }, [updateEmailFetcher.state, updateEmailFetcher.data]);
+
   const handleDeleteAccount = () => {
     // TODO: Implement account deletion
     console.log('Delete account requested');
@@ -205,10 +277,32 @@ export default function AccountDetails() {
           name={fullName}
           email={emailAddress}
           phone={phoneNumber || undefined}
-          location="Gotikfar, Kathmandu, Nepal"
           onChangeProfilePicture={handleChangeProfilePicture}
+          onUpdateEmail={handleUpdateEmail}
+          pendingEmail={pendingEmail}
         />
       </div>
+
+      {/* Email Update Modal */}
+      <EmailUpdateModal
+        isOpen={showEmailUpdateModal}
+        onClose={() => setShowEmailUpdateModal(false)}
+        currentEmail={emailAddress}
+        onSubmit={handleEmailUpdate}
+        isSubmitting={updateEmailFetcher.state === 'submitting'}
+        error={
+          updateEmailFetcher.data && 'message' in updateEmailFetcher.data && updateEmailFetcher.data.intent === FormIntent.RequestUpdateEmail
+            ? updateEmailFetcher.data.message
+            : undefined
+        }
+        success={
+          updateEmailFetcher.state === 'idle' &&
+            updateEmailFetcher.data &&
+            'emailUpdateRequested' in updateEmailFetcher.data
+            ? true
+            : false
+        }
+      />
 
       {/* Account Details Section */}
       <AccountDetailsSection
