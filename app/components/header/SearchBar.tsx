@@ -1,11 +1,13 @@
 
-import React, { useEffect, useState } from 'react';
-import { Form } from '@remix-run/react';
+import React, { ChangeEvent, FormEvent, useEffect, useState } from 'react';
+import { Form, useFetcher } from '@remix-run/react';
 import { useTranslation } from 'react-i18next';
+import { action } from '~/routes/api.active-order';
 
-export function SearchBar({ setIsSearching }: { setIsSearching?: React.Dispatch<React.SetStateAction<boolean>> }) {
+export function SearchBar({ setIsSearching, setIsInputEmpty }: { setIsSearching?: React.Dispatch<React.SetStateAction<boolean>>, setIsInputEmpty?: React.Dispatch<React.SetStateAction<boolean>> }) {
   const { t } = useTranslation();
 
+  const fetcher = useFetcher<typeof action>();
   let initialQuery = '';
   if (typeof window === 'undefined') {
     // running in a server environment
@@ -32,6 +34,21 @@ export function SearchBar({ setIsSearching }: { setIsSearching?: React.Dispatch<
     // allow normal form submit to proceed
   };
 
+  const changeHandler = (e: ChangeEvent<HTMLInputElement>) => {
+    const value = e.currentTarget.value;
+    setIsInputEmpty && setIsInputEmpty(value.trim().length === 0);
+
+    // Prefer using the containing form if available to build FormData
+    if (e.currentTarget.form) {
+      const formData = new FormData(e.currentTarget.form);
+      fetcher.submit(formData, { method: 'post', action: '/api/search' });
+    } else {
+      // fallback: submit plain object
+      fetcher.submit({ q: value }, { method: 'post', action: '/api/search' });
+    }
+  }
+
+
   return (
     <Form method="get" className='relative' action="/search" onSubmit={handleSubmit} key={initialQuery}>
       <input
@@ -41,6 +58,7 @@ export function SearchBar({ setIsSearching }: { setIsSearching?: React.Dispatch<
         // small delay on blur so clicks on dropdown can register
         onBlur={() => setTimeout(() => setIsSearching && setIsSearching(false), 150)}
         defaultValue={initialQuery}
+        onChange={changeHandler}
         placeholder={t('common.search')}
         list="recent-searches"
         className="border-none outline-none shadow-none focus:ring-primary-500 focus:border-primary-500 block w-full sm:text-sm border-gray-300 rounded-md [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
