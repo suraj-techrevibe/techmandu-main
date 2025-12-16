@@ -1,12 +1,11 @@
 import { Link } from '@remix-run/react';
-import { Price } from '~/components/products/Price';
-import { ActiveOrderQuery, CurrencyCode } from '~/generated/graphql';
 import { useTranslation } from 'react-i18next';
+import { ActiveOrderQuery, CurrencyCode } from '~/generated/graphql';
 import { DynamicPrice } from '../products/DynamicPrice';
+import { QuantityControl } from './QuantityControl';
 
 export function CartContents({
   orderLines,
-  currencyCode,
   editable = true,
   adjustOrderLine,
   removeItem,
@@ -16,7 +15,7 @@ export function CartContents({
   editable: boolean;
   adjustOrderLine?: (lineId: string, quantity: number) => void;
   removeItem?: (lineId: string) => void;
-}) {  
+}) {
   const { t } = useTranslation();
   const isEditable = editable !== false;
 
@@ -53,38 +52,13 @@ export function CartContents({
                       {t('common.quantity')}
                     </label>
 
-                    <button
-                      type="button"
-                      aria-label={`Decrease quantity for ${line.productVariant.name}`}
-                      onClick={() =>
-                        adjustOrderLine &&
-                        adjustOrderLine(line.id, Math.max(1, line.quantity - 1))
+                    <QuantityControl
+                      quantity={line.quantity}
+                      onAdjust={(newQty) =>
+                        adjustOrderLine && adjustOrderLine(line.id, newQty)
                       }
-                      disabled={!isEditable || line.quantity <= 1}
-                      className="w-8 h-8 inline-flex items-center justify-center rounded-md border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      -
-                    </button>
-
-                    <div
-                      id={`quantity-${line.id}`}
-                      className="min-w-[2rem] text-center font-medium"
-                    >
-                      {line.quantity}
-                    </div>
-
-                    <button
-                      type="button"
-                      aria-label={`Increase quantity for ${line.productVariant.name}`}
-                      onClick={() =>
-                        adjustOrderLine &&
-                        adjustOrderLine(line.id, Math.min(8, line.quantity + 1))
-                      }
-                      disabled={!isEditable || line.quantity >= 8}
-                      className="w-8 h-8 inline-flex items-center justify-center rounded-md border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      +
-                    </button>
+                      min={1}
+                    />
                   </div>
                 ) : (
                   <div className="text-gray-800">
