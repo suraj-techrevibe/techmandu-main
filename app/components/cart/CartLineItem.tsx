@@ -1,26 +1,26 @@
-import { Link } from '@remix-run/react';
+import { Link, useOutletContext } from '@remix-run/react';
 import { ShieldCheck, Trash2, Truck } from 'lucide-react';
 import { DynamicPrice } from '~/components/products/DynamicPrice';
 import { OrderDetailFragment } from '~/generated/graphql';
+import { QuantityControl } from './QuantityControl';
 
-import { QuantityAdjuster } from './QuantityAdjuster';
-
-interface AccountCartItemProps {
+interface CartLineItemProps {
     line: OrderDetailFragment['lines'][0];
     isLoading?: boolean;
-    adjustOrderLine?: (lineId: string, quantity: number) => void;
     removeItem: (lineId: string) => void;
 }
 
-export function AccountCartItem({
+export function CartLineItem({
     line,
     isLoading = false,
-    // adjustOrderLine,
     removeItem,
-}: AccountCartItemProps) {
+}: CartLineItemProps) {
+    const context = useOutletContext<any>();
+    const adjustOrderLine = context?.adjustOrderLine;
+
     return (
         <div
-            className="bg-[#E8E8E8] rounded-lg p-4 "
+            className="bg-[#E8E8E8] rounded-lg p-4"
             style={{
                 opacity: isLoading ? 0.5 : 1,
                 transition: 'opacity 0.2s ease-in-out',
@@ -80,10 +80,11 @@ export function AccountCartItem({
                     >
                         <Trash2 className="w-5 h-5" />
                     </button>
-                    {/* Quantity Adjuster is used here to increment decrement the items in the cart*/}
-                    <QuantityAdjuster
-                        lineId={line.id}
+
+                    <QuantityControl
                         quantity={line.quantity}
+                        onAdjust={(newQty) => adjustOrderLine?.(line.id, newQty)}
+                        min={1}
                     />
                 </div>
             </div>

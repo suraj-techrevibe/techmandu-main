@@ -4,7 +4,7 @@ import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
 import { ChevronLeft } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccountCartItem } from '~/components/cart/AccountCartItem';
+import { CartLineItem } from '~/components/cart/CartLineItem';
 import { DynamicPrice } from '~/components/products/DynamicPrice';
 import { OrderDetailFragment } from '~/generated/graphql';
 import { getActiveCustomerDetails } from '~/providers/customer/customer';
@@ -104,7 +104,7 @@ export default function AccountCart() {
                     {/* Cart Items - Component is used here. */}
                     <div className="space-y-4">
                         {activeOrder?.lines.map((line) => (
-                            <AccountCartItem
+                            <CartLineItem
                                 key={line.id}
                                 line={line}
                                 isLoading={isLoading}
