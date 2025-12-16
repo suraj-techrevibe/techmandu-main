@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import ProfileHover from './ProfileHover';
 import { useRootLoader } from '~/utils/use-root-loader';
+import LoginSignUp from '~/assets/svgs/Navbar/login_signup.svg';
 
 const Profile = () => {
     const data = useRootLoader();
@@ -38,7 +39,7 @@ const Profile = () => {
                         className="flex flex-col items-center text-center p-2 rounded-md hover:bg-gray-50 transition-colors"
                     >
                         <div className="bg-gray-100 w-10 h-10 rounded-full flex items-center justify-center">
-                            <UserIcon className="w-4 h-4 text-gray-700" />
+                            <img src={LoginSignUp} className="w-4 h-4 text-gray-700" />
                         </div>
                         <span className="hidden md:block text-xs mt-1 text-gray-700">
                             {isSignedIn ? t('account.myAccount') : t('account.signIn')}
