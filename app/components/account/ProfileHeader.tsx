@@ -1,3 +1,4 @@
+import { Edit } from 'lucide-react';
 
 interface ProfileHeaderProps {
     name: string;
@@ -6,15 +7,18 @@ interface ProfileHeaderProps {
     location?: string;
     avatarUrl?: string;
     onChangeProfilePicture?: () => void;
+    onUpdateEmail?: () => void;
+    pendingEmail?: string;
 }
 
 export function ProfileHeader({
     name,
     email,
     phone,
-    location,
     avatarUrl,
     onChangeProfilePicture,
+    onUpdateEmail,
+    pendingEmail,
 }: ProfileHeaderProps) {
     const initials = name
         .split(' ')
@@ -41,18 +45,32 @@ export function ProfileHeader({
                 </div>
                 <div className="min-w-0">
                     <h2 className="text-base md:text-lg font-semibold text-gray-900 truncate">{name}</h2>
-                    {location && (
-                        <p className="text-xs md:text-sm text-gray-500 truncate">{location}</p>
+                    {pendingEmail && (
+                        <p className="text-xs md:text-sm text-gray-500 truncate flex items-center gap-2">
+                            <span>{pendingEmail}</span>
+                            <span className="inline-flex items-center rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20">
+                                Awaiting Confirmation
+                            </span>
+                        </p>
                     )}
                 </div>
             </div>
 
             <div className="flex-1 flex flex-col gap-1 md:gap-2 min-w-0">
-                <div className="min-w-0">
+                <div className="flex items-center gap-2 min-w-0">
                     <span className="text-xs md:text-sm text-gray-900 block truncate">
                         <span className="font-medium">Email:</span>{' '}
                         <span className="text-gray-600">{email}</span>
                     </span>
+                    {onUpdateEmail && (
+                        <button
+                            onClick={onUpdateEmail}
+                            className="flex-shrink-0 p-1 text-[#253574] hover:bg-[#253574]/10 rounded transition-colors"
+                            title="Update Email"
+                        >
+                            <Edit className="w-4 h-4" />
+                        </button>
+                    )}
                 </div>
                 {phone && (
                     <div className="min-w-0">

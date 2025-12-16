@@ -134,7 +134,7 @@ export function PasswordSection({
                     </ul>
                 </div>
 
-                <div className="flex flex-col md:flex-row gap-3">
+                {/* <div className="flex flex-col md:flex-row gap-3">
                     <button
                         type="submit"
                         disabled={isSubmitting}
@@ -148,7 +148,7 @@ export function PasswordSection({
                     >
                         Reset Password
                     </button>
-                </div>
+                </div> */}
             </ValidatedForm>
         </div>
     );
