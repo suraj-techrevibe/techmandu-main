@@ -30,6 +30,7 @@ import {
 import { SearchBar } from './SearchBar';
 import SearchIcon from '~/assets/svgs/TopNav/recent-search-icon.svg';
 import DeleteIcon from '~/assets/svgs/TopNav/recent-search-delete.svg';
+import Profile from './Profile';
 
 const TopNav = ({
   onCartIconClick,
@@ -245,18 +246,7 @@ const TopNav = ({
                 </span>
               </Link>
 
-              {/* User / Account */}
-              <Link
-                to={isSignedIn ? '/account' : '/sign-in'}
-                className="flex flex-col items-center text-center p-2 rounded-md hover:bg-gray-50 transition-colors"
-              >
-                <div className="bg-gray-100 w-10 h-10 rounded-full flex items-center justify-center">
-                  <UserIcon className="w-4 h-4 text-gray-700" />
-                </div>
-                <span className="hidden md:block text-xs mt-1 text-gray-700">
-                  {isSignedIn ? t('account.myAccount') : t('account.signIn')}
-                </span>
-              </Link>
+              <Profile/>
 
               {/* Mobile Menu Toggle */}
               <button
@@ -278,9 +268,8 @@ const TopNav = ({
       {/* Mobile Search Bar */}
       <div
         style={{ display: showMobileSearch ? 'block' : 'none' }}
-        className={`md:hidden bg-white border-b border-gray-200 transition-all duration-200 ease-in-out overflow-hidden ${
-          showMobileSearch ? 'max-h-20 py-3' : 'max-h-0 py-0'
-        }`}
+        className={`md:hidden bg-white border-b border-gray-200 transition-all duration-200 ease-in-out overflow-hidden ${showMobileSearch ? 'max-h-20 py-3' : 'max-h-0 py-0'
+          }`}
       >
         <div className="max-w-6xl mx-auto px-4">
           <div className="relative">
@@ -295,9 +284,8 @@ const TopNav = ({
       {/* Mobile Menu */}
       <div
         style={{ display: isMobileMenuOpen ? 'block' : 'none' }}
-        className={`md:hidden bg-white border-b border-gray-200 transition-all duration-200 ease-in-out overflow-hidden ${
-          isMobileMenuOpen ? 'max-h-96 py-3' : 'max-h-0 py-0'
-        }`}
+        className={`md:hidden bg-white border-b border-gray-200 transition-all duration-200 ease-in-out overflow-hidden ${isMobileMenuOpen ? 'max-h-96 py-3' : 'max-h-0 py-0'
+          }`}
       >
         <nav className="max-w-6xl mx-auto px-4">
           <div className="flex flex-col space-y-1">
