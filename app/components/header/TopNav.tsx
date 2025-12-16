@@ -1,23 +1,21 @@
 import {
   Bars3Icon,
   MagnifyingGlassIcon,
-  ShoppingCartIcon,
-  UserIcon,
-  XMarkIcon,
+  XMarkIcon
 } from '@heroicons/react/24/outline';
 import { Link } from '@remix-run/react';
 import {
   ChevronDown,
-  GitCompare,
-  LocationEdit,
   Mail,
   Phone,
   TruckElectric,
-  User2,
+  User2
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import navLogo from '~/assets/images/navLogo.png';
+import DeleteIcon from '~/assets/svgs/TopNav/recent-search-delete.svg';
+import SearchIcon from '~/assets/svgs/TopNav/recent-search-icon.svg';
 import { useCurrency } from '~/contexts/currencyContext';
 import { CurrencyCode } from '~/generated/graphql';
 import { useRootLoader } from '~/utils/use-root-loader';
@@ -27,10 +25,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
-import { SearchBar } from './SearchBar';
-import SearchIcon from '~/assets/svgs/TopNav/recent-search-icon.svg';
-import DeleteIcon from '~/assets/svgs/TopNav/recent-search-delete.svg';
 import Profile from './Profile';
+import { SearchBar } from './SearchBar';
+import ShoppingCartIcon from '~/assets/svgs/Navbar/cart.svg';
+import TrackPackage from '~/assets/svgs/Navbar/trachPackage.svg';
+import VendorRegsitration from '~/assets/svgs/Navbar/vendorRegistration.svg';
+
 
 const TopNav = ({
   onCartIconClick,
@@ -76,7 +76,7 @@ const TopNav = ({
   };
 
   return (
-    <div className="sticky top-0 z-40">
+    <div className="sticky top-0 z-40 overflow-x-hidden">
       {/* Top Orange info bar */}
       <div className="bg-primary2 text-white">
         <div className="container h-10 flex items-center justify-between">
@@ -208,7 +208,8 @@ const TopNav = ({
                 aria-label="Open cart"
               >
                 <div className="bg-gray-100 w-10 h-10 rounded-full flex items-center justify-center">
-                  <ShoppingCartIcon className="w-5 h-5 text-gray-700" />
+                  {/* <ShoppingCartIcon className="w-5 h-5 text-gray-700" /> */}
+                  <img src={ShoppingCartIcon} className="w-8 h-8 text-gray-700" />
                 </div>
                 <span className="hidden md:block text-xs mt-1 text-gray-700">
                   Cart
@@ -226,7 +227,7 @@ const TopNav = ({
                 className="hidden sm:flex flex-col items-center text-center p-2 rounded-md hover:bg-gray-50 transition-colors"
               >
                 <div className="bg-gray-100 w-10 h-10 rounded-full flex items-center justify-center">
-                  <TruckElectric className="w-4 h-4 text-gray-700" />
+                  <img src={TrackPackage} className="w-8 h-8 text-gray-700" />
                 </div>
                 <span className="hidden md:block text-xs mt-1 text-gray-700">
                   Track Package
@@ -239,14 +240,14 @@ const TopNav = ({
                 className="hidden sm:flex flex-col items-center text-center p-2 rounded-md hover:bg-gray-50 transition-colors"
               >
                 <div className="bg-gray-100 w-10 h-10 rounded-full flex items-center justify-center">
-                  <User2 className="w-4 h-4 text-gray-700" />
+                  <img src={VendorRegsitration} className="w-8 h-8 text-gray-700" />
                 </div>
                 <span className="hidden md:block text-xs mt-1 text-gray-700">
                   Vendor Registration
                 </span>
               </Link>
 
-              <Profile/>
+              <Profile />
 
               {/* Mobile Menu Toggle */}
               <button

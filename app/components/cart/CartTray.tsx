@@ -8,6 +8,7 @@ import { CartLoaderData } from '~/routes/api.active-order';
 import { Button } from '../Button';
 import { CartContents } from './CartContents';
 import { DynamicPrice } from '../products/DynamicPrice';
+import CrossIcon from '~/assets/svgs/Navbar/crossIcon.svg'
 
 export function CartTray({
   open,
@@ -61,7 +62,7 @@ export function CartTray({
                   <div className="py-6 overflow-y-auto px-4 sm:px-6">
                     <div className="flex items-start justify-between">
                       <Dialog.Title className="text-lg font-medium text-gray-900">
-                        Shopping cart
+                        Cart ({activeOrder?.lines?.length ?? 0} items)
                       </Dialog.Title>
                       <div className="ml-3 h-7 flex items-center">
                         <button
@@ -70,7 +71,8 @@ export function CartTray({
                           onClick={() => onClose(false)}
                         >
                           <span className="sr-only">Close panel</span>
-                          <XMarkIcon className="h-6 w-6" aria-hidden="true" />
+                          {/* <XMarkIcon className="h-6 w-6" aria-hidden="true" /> */}
+                          <img src={CrossIcon} alt="X" className="h-6 w-6" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
