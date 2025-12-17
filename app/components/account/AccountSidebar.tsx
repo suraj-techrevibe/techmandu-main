@@ -34,7 +34,7 @@ export function AccountSidebar({ userName, userEmail }: AccountSidebarProps) {
         { icon: Settings, text: 'Profile Settings', to: '/account' },
         { icon: ShoppingBag, text: 'Order History', to: '/account/history' },
         { icon: Package, text: 'Track Order', to: '/account/track-order' },
-        { icon: ShoppingCart, text: 'Shopping Cart', to: '/cart' },
+        { icon: ShoppingCart, text: 'Shopping Cart', to: '/account/cart' },
         { icon: Heart, text: 'Wishlist', to: '/account/wishlist' },
         { icon: MapPin, text: 'Address', to: '/account/addresses' },
         { icon: LogOut, text: 'Logout', isLogout: true },

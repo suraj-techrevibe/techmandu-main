@@ -1,4 +1,4 @@
-import { Mail, Phone } from 'lucide-react';
+import { Phone } from 'lucide-react';
 import { ValidatedForm } from 'remix-validated-form';
 import { FieldsetInput } from './FieldsetInput';
 
@@ -36,7 +36,6 @@ export function AccountDetailsSection({
                     defaultValues={{
                         firstName,
                         lastName,
-                        email,
                         phoneNumber: phoneNumber ?? '',
                     }}
                 >
@@ -65,17 +64,7 @@ export function AccountDetailsSection({
                         />
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                        <FieldsetInput
-                            name="email"
-                            label="Email Address"
-                            type="email"
-                            placeholder="Enter your email address"
-                            defaultValue={email}
-                            readOnly
-                            icon={<Mail className="h-5 w-5 text-gray-400" />}
-                        />
-
+                    <div className="mb-6">
                         <FieldsetInput
                             name="phoneNumber"
                             label="Phone Number"
