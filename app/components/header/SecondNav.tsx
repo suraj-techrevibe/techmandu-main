@@ -13,7 +13,7 @@ const SecondNav = () => {
 
   return (
     <header className="hidden lg:block bg-white border-b border-gray-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="container">
         <div className="flex items-center justify-between h-14">
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center space-x-1 flex-1">
