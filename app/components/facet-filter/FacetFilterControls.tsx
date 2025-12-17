@@ -5,6 +5,7 @@ import { MinusSmallIcon, PlusSmallIcon } from '@heroicons/react/24/solid';
 import { useSearchParams } from '@remix-run/react';
 import { FacetFilterTracker } from '~/components/facet-filter/facet-filter-tracker';
 import { useTranslation } from 'react-i18next';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 
 export default function FacetFilterControls({
   facetFilterTracker,
@@ -138,8 +139,20 @@ export default function FacetFilterControls({
         </Dialog>
       </Transition.Root>
 
-      <div className="hidden lg:block">
+      <div className="hidden lg:block p-8 bg-[#F9F9F9] rounded-md">
         <input type="hidden" name="q" value={q} />
+        {
+          facetFilterTracker.facetsWithValues.length > 0 &&
+          <div className="py-3 w-full flex items-center justify-between text-black text-border">
+            <h3 className="font-lg text-black text-xl">
+              Filters
+            </h3>
+            {/* TODO : Clear All filter is not working right now. Need to fix this if possible */}
+            {/* <button className="ml-6 flex items-center text-primary"> 
+            Clear All  
+          </button> */}
+          </div>}
+
         {facetFilterTracker.facetsWithValues.map((facet) => (
           <Disclosure
             as="div"
@@ -150,18 +163,18 @@ export default function FacetFilterControls({
             {({ open }) => (
               <>
                 <h3 className="-my-3 flow-root">
-                  <Disclosure.Button className="py-3 bg-white w-full flex items-center justify-between text-sm text-gray-400 hover:text-gray-500">
-                    <span className="font-medium text-gray-900 uppercase">
+                  <Disclosure.Button className="py-3 w-full flex items-center justify-between text-sm text-black text-border">
+                    <span className="font-medium text-black uppercase">
                       {facet.name}
                     </span>
                     <span className="ml-6 flex items-center">
                       {open ? (
-                        <MinusSmallIcon
-                          className="h-5 w-5"
+                        <ChevronUp
+                          className="h-5 w-5 text-black"
                           aria-hidden="true"
                         />
                       ) : (
-                        <PlusSmallIcon className="h-5 w-5" aria-hidden="true" />
+                        <ChevronDown className="h-5 w-5 text-black" aria-hidden="true" />
                       )}
                     </span>
                   </Disclosure.Button>
@@ -176,12 +189,12 @@ export default function FacetFilterControls({
                           defaultValue={value.id}
                           type="checkbox"
                           checked={value.selected}
-                          onChange={() => {}}
-                          className="h-4 w-4 border-gray-300 rounded text-primary-600 focus:ring-primary-500"
+                          onChange={() => { }}
+                          className="h-4 w-4 rounded outline-none text-primary-600 focus:ring-primary-500"
                         />
                         <label
                           htmlFor={`filter-${facet.id}-${optionIdx}`}
-                          className="ml-3 text-sm text-gray-600"
+                          className="ml-3 text-sm text-black"
                         >
                           {value.name}
                         </label>
