@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import { Dialog, Disclosure, Transition } from '@headlessui/react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { MinusSmallIcon, PlusSmallIcon } from '@heroicons/react/24/solid';
-import { useSearchParams } from '@remix-run/react';
+import { useLocation, useNavigate, useSearchParams } from '@remix-run/react';
 import { FacetFilterTracker } from '~/components/facet-filter/facet-filter-tracker';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp } from 'lucide-react';
@@ -19,6 +19,13 @@ export default function FacetFilterControls({
   const [searchParams] = useSearchParams();
   const q = searchParams.getAll('q');
   const { t } = useTranslation();
+
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const clearAllFilters = () => {
+    navigate(location.pathname, { replace: true });
+  };
 
   return (
     <>
@@ -148,9 +155,9 @@ export default function FacetFilterControls({
               Filters
             </h3>
             {/* TODO : Clear All filter is not working right now. Need to fix this if possible */}
-            {/* <button className="ml-6 flex items-center text-primary"> 
-            Clear All  
-          </button> */}
+            <button onClick={clearAllFilters} className="ml-6 flex items-center text-primary">
+              Clear All
+            </button>
           </div>}
 
         {facetFilterTracker.facetsWithValues.map((facet) => (

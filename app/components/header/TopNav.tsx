@@ -76,7 +76,7 @@ const TopNav = ({
   };
 
   return (
-    <div className="sticky top-0 z-40 overflow-x-hidden">
+    <div className="sticky top-0 z-40 ">
       {/* Top Orange info bar */}
       <div className="bg-primary2 text-white">
         <div className="container h-10 flex items-center justify-between">
@@ -153,7 +153,7 @@ const TopNav = ({
 
             {/* Search Suggestions */}
             {isSearching && recent.length > 0 && (
-              <div className="absolute bg-white top-16 left-0 z-50 w-80 max-h-60 overflow-auto rounded-md shadow-lg">
+              <div className="absolute bg-white top-16 left-0 z-[99] w-80 max-h-60 overflow-auto rounded-md shadow-lg">
                 {recent.map((s, index) => (
                   <Link
                     key={s + index}
