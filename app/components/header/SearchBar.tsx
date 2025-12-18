@@ -43,7 +43,7 @@ export function SearchBar({ setIsSearching }: { setIsSearching?: React.Dispatch<
         defaultValue={initialQuery}
         placeholder={t('common.search')}
         list="recent-searches"
-        className="border-none outline-none shadow-none focus:ring-primary-500 focus:border-primary-500 block w-full sm:text-sm border-gray-300 rounded-md [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
+        className="border-none outline-none focus-visible:ring-0 shadow-none block w-full sm:text-sm border-gray-300 rounded-md [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
       />
     </Form>
   );
