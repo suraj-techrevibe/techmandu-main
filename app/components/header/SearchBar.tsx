@@ -41,6 +41,7 @@ export function SearchBar({ setIsSearching }: { setIsSearching?: React.Dispatch<
         // small delay on blur so clicks on dropdown can register
         onBlur={() => setTimeout(() => setIsSearching && setIsSearching(false), 150)}
         defaultValue={initialQuery}
+        autoComplete='off'
         placeholder={t('common.search')}
         list="recent-searches"
         className="border-none outline-none focus-visible:ring-0 shadow-none block w-full sm:text-sm border-gray-300 rounded-md [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
