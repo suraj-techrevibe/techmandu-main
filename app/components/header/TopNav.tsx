@@ -3,7 +3,7 @@ import {
   MagnifyingGlassIcon,
   XMarkIcon
 } from '@heroicons/react/24/outline';
-import { Link } from '@remix-run/react';
+import { Link, useFetcher } from '@remix-run/react';
 import {
   ChevronDown,
   Mail,
@@ -14,10 +14,8 @@ import {
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import navLogo from '~/assets/images/navLogo.png';
-import DeleteIcon from '~/assets/svgs/TopNav/recent-search-delete.svg';
-import SearchIcon from '~/assets/svgs/TopNav/recent-search-icon.svg';
 import { useCurrency } from '~/contexts/currencyContext';
-import { CurrencyCode } from '~/generated/graphql';
+import { CurrencyCode, SearchQuery } from '~/generated/graphql';
 import { useRootLoader } from '~/utils/use-root-loader';
 import {
   DropdownMenu,
@@ -27,6 +25,9 @@ import {
 } from '../ui/dropdown-menu';
 import Profile from './Profile';
 import { SearchBar } from './SearchBar';
+import SearchIcon from '~/assets/svgs/TopNav/recent-search-icon.svg';
+import DeleteIcon from '~/assets/svgs/TopNav/recent-search-delete.svg';
+import { action } from '~/routes/api.search';
 import ShoppingCartIcon from '~/assets/svgs/Navbar/cart.svg';
 import TrackPackage from '~/assets/svgs/Navbar/trachPackage.svg';
 import VendorRegsitration from '~/assets/svgs/Navbar/vendorRegistration.svg';
@@ -43,6 +44,7 @@ const TopNav = ({
 }) => {
   const data = useRootLoader();
   const { t } = useTranslation();
+  const fetcher = useFetcher<typeof action>();
   const { currency, updateCurrency } = useCurrency();
   const [showMobileSearch, setShowMobileSearch] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -50,6 +52,11 @@ const TopNav = ({
   const STORAGE_KEY = 'tm_recent_searches';
   const [recent, setRecent] = useState<string[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [isInputEmpty, setIsInputEmpty] = useState(true);
+
+  const [searchResults, setSearchResults] = useState<
+    SearchQuery['search']['items']
+  >([]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -60,6 +67,17 @@ const TopNav = ({
       setRecent([]);
     }
   }, []);
+
+  useEffect(() => {
+    console.log('This component just ran');
+    if (fetcher?.data && fetcher.data.data.length > 0) {
+      console.log(fetcher.data);
+      setSearchResults(fetcher?.data?.data);
+    } else {
+      setSearchResults([]);
+    }
+  }, [fetcher?.data]);
+
 
   const deleteRecentSearch = (index: number) => {
     if (typeof window === 'undefined') return;
@@ -142,7 +160,7 @@ const TopNav = ({
               <div className="relative">
                 <div className="rounded-lg border border-gray-200 bg-white shadow-sm overflow-hidden">
                   <div className="px-4 py-2">
-                    <SearchBar setIsSearching={setIsSearching} />
+                    <SearchBar setIsSearching={setIsSearching} setIsInputEmpty={setIsInputEmpty} fetcher={fetcher} />
                   </div>
                 </div>
                 <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none">
@@ -152,7 +170,7 @@ const TopNav = ({
             </div>
 
             {/* Search Suggestions */}
-            {isSearching && recent.length > 0 && (
+            {isSearching && isInputEmpty && recent.length > 0 && (
               <div className="absolute bg-white top-16 left-0 z-[99] w-80 max-h-60 overflow-auto rounded-md shadow-lg">
                 {recent.map((s, index) => (
                   <Link
@@ -178,6 +196,26 @@ const TopNav = ({
                     >
                       <img src={DeleteIcon} />
                     </button>
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            {isSearching && !isInputEmpty && searchResults.length > 0 && (
+              <div className="absolute bg-white top-16 left-0 z-50 max-h-60 overflow-auto rounded-md shadow-lg">
+                {searchResults.map((item) => (
+                  <Link
+                    key={item.productId}
+                    to={`/products/${item.slug}`}
+                    className="flex items-center justify-between px-3 py-2 hover:bg-gray-50 text-sm"
+                    onMouseDown={(e) => {
+                      // allow click navigation; do not hide dropdown before click resolves
+                    }}
+                  >
+                    <div className="flex items-center justify-center">
+                      <img src={SearchIcon} alt="" />
+                      <span className="truncate mr-2">{item.productName}</span>
+                    </div>
                   </Link>
                 ))}
               </div>
