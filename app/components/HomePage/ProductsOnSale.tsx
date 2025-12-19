@@ -24,7 +24,7 @@ const ProductsOnSale = ({ products }: Props) => {
                     View All
                 </button>
             </div>
-            <div className='w-full overflow-hidden relative items-center justify-center'>
+            <div className='w-full overflow-hidden relative pb-8 items-center justify-center'>
                 <Carousel
                     opts={{
                         align: "start",
@@ -56,10 +56,10 @@ const ProductsOnSale = ({ products }: Props) => {
                             </div>
                         )}
                     </CarouselContent>
-                    <div className='absolute z-20 right-14 bottom-0'>
+                    <div className='absolute z-20 right-14 -bottom-4'>
                         <CarouselPrevious />
                     </div>
-                    <div className='absolute z-20 right-14 bottom-0'>
+                    <div className='absolute z-20 right-14 -bottom-4'>
                         <CarouselNext />
                     </div>
                 </Carousel>

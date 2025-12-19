@@ -1,13 +1,20 @@
 
 import React, { ChangeEvent, FormEvent, useEffect, useState } from 'react';
-import { Form, useFetcher } from '@remix-run/react';
+import { FetcherWithComponents, Form, useFetcher } from '@remix-run/react';
 import { useTranslation } from 'react-i18next';
-import { action } from '~/routes/api.active-order';
+import { action } from '~/routes/api.search';
 
-export function SearchBar({ setIsSearching, setIsInputEmpty }: { setIsSearching?: React.Dispatch<React.SetStateAction<boolean>>, setIsInputEmpty?: React.Dispatch<React.SetStateAction<boolean>> }) {
+export function SearchBar({
+  setIsSearching,
+  setIsInputEmpty,
+  fetcher // Receive fetcher as a prop
+}: {
+  setIsSearching?: React.Dispatch<React.SetStateAction<boolean>>,
+  setIsInputEmpty?: React.Dispatch<React.SetStateAction<boolean>>,
+  fetcher?: FetcherWithComponents<typeof action> // Add fetcher prop
+}) {
   const { t } = useTranslation();
 
-  const fetcher = useFetcher<typeof action>();
   let initialQuery = '';
   if (typeof window === 'undefined') {
     // running in a server environment
@@ -59,9 +66,10 @@ export function SearchBar({ setIsSearching, setIsInputEmpty }: { setIsSearching?
         onBlur={() => setTimeout(() => setIsSearching && setIsSearching(false), 150)}
         defaultValue={initialQuery}
         onChange={changeHandler}
+        autoComplete='off'
         placeholder={t('common.search')}
         list="recent-searches"
-        className="border-none outline-none shadow-none focus:ring-primary-500 focus:border-primary-500 block w-full sm:text-sm border-gray-300 rounded-md [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
+        className="border-none outline-none focus-visible:ring-0 shadow-none block w-full sm:text-sm border-gray-300 rounded-md [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
       />
     </Form>
   );

@@ -1,19 +1,15 @@
 import {
   Bars3Icon,
   MagnifyingGlassIcon,
-  ShoppingCartIcon,
-  UserIcon,
-  XMarkIcon,
+  XMarkIcon
 } from '@heroicons/react/24/outline';
 import { Link, useFetcher } from '@remix-run/react';
 import {
   ChevronDown,
-  GitCompare,
-  LocationEdit,
   Mail,
   Phone,
   TruckElectric,
-  User2,
+  User2
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -27,10 +23,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
+import Profile from './Profile';
 import { SearchBar } from './SearchBar';
 import SearchIcon from '~/assets/svgs/TopNav/recent-search-icon.svg';
 import DeleteIcon from '~/assets/svgs/TopNav/recent-search-delete.svg';
 import { action } from '~/routes/api.search';
+import ShoppingCartIcon from '~/assets/svgs/Navbar/cart.svg';
+import TrackPackage from '~/assets/svgs/Navbar/trachPackage.svg';
+import VendorRegsitration from '~/assets/svgs/Navbar/vendorRegistration.svg';
+
 
 const TopNav = ({
   onCartIconClick,
@@ -56,7 +57,6 @@ const TopNav = ({
   const [searchResults, setSearchResults] = useState<
     SearchQuery['search']['items']
   >([]);
-  console.log(searchResults);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -69,7 +69,9 @@ const TopNav = ({
   }, []);
 
   useEffect(() => {
+    console.log('This component just ran');
     if (fetcher?.data && fetcher.data.data.length > 0) {
+      console.log(fetcher.data);
       setSearchResults(fetcher?.data?.data);
     } else {
       setSearchResults([]);
@@ -92,7 +94,7 @@ const TopNav = ({
   };
 
   return (
-    <div className="sticky top-0 z-40">
+    <div className="sticky top-0 z-40 ">
       {/* Top Orange info bar */}
       <div className="bg-primary2 text-white">
         <div className="container h-10 flex items-center justify-between">
@@ -158,7 +160,7 @@ const TopNav = ({
               <div className="relative">
                 <div className="rounded-lg border border-gray-200 bg-white shadow-sm overflow-hidden">
                   <div className="px-4 py-2">
-                    <SearchBar setIsSearching={setIsSearching} setIsInputEmpty={setIsInputEmpty} />
+                    <SearchBar setIsSearching={setIsSearching} setIsInputEmpty={setIsInputEmpty} fetcher={fetcher} />
                   </div>
                 </div>
                 <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none">
@@ -169,7 +171,7 @@ const TopNav = ({
 
             {/* Search Suggestions */}
             {isSearching && isInputEmpty && recent.length > 0 && (
-              <div className="absolute bg-white top-16 left-0 z-50 w-80 max-h-60 overflow-auto rounded-md shadow-lg">
+              <div className="absolute bg-white top-16 left-0 z-[99] w-80 max-h-60 overflow-auto rounded-md shadow-lg">
                 {recent.map((s, index) => (
                   <Link
                     key={s + index}
@@ -200,7 +202,7 @@ const TopNav = ({
             )}
 
             {isSearching && !isInputEmpty && searchResults.length > 0 && (
-              <div className="absolute bg-white top-16 left-0 z-50 w-80 max-h-60 overflow-auto rounded-md shadow-lg">
+              <div className="absolute bg-white top-16 left-0 z-50 max-h-60 overflow-auto rounded-md shadow-lg">
                 {searchResults.map((item) => (
                   <Link
                     key={item.productId}
@@ -244,7 +246,8 @@ const TopNav = ({
                 aria-label="Open cart"
               >
                 <div className="bg-gray-100 w-10 h-10 rounded-full flex items-center justify-center">
-                  <ShoppingCartIcon className="w-5 h-5 text-gray-700" />
+                  {/* <ShoppingCartIcon className="w-5 h-5 text-gray-700" /> */}
+                  <img src={ShoppingCartIcon} className="w-8 h-8 text-gray-700" />
                 </div>
                 <span className="hidden md:block text-xs mt-1 text-gray-700">
                   Cart
@@ -262,7 +265,7 @@ const TopNav = ({
                 className="hidden sm:flex flex-col items-center text-center p-2 rounded-md hover:bg-gray-50 transition-colors"
               >
                 <div className="bg-gray-100 w-10 h-10 rounded-full flex items-center justify-center">
-                  <TruckElectric className="w-4 h-4 text-gray-700" />
+                  <img src={TrackPackage} className="w-8 h-8 text-gray-700" />
                 </div>
                 <span className="hidden md:block text-xs mt-1 text-gray-700">
                   Track Package
@@ -275,25 +278,14 @@ const TopNav = ({
                 className="hidden sm:flex flex-col items-center text-center p-2 rounded-md hover:bg-gray-50 transition-colors"
               >
                 <div className="bg-gray-100 w-10 h-10 rounded-full flex items-center justify-center">
-                  <User2 className="w-4 h-4 text-gray-700" />
+                  <img src={VendorRegsitration} className="w-8 h-8 text-gray-700" />
                 </div>
                 <span className="hidden md:block text-xs mt-1 text-gray-700">
                   Vendor Registration
                 </span>
               </Link>
 
-              {/* User / Account */}
-              <Link
-                to={isSignedIn ? '/account' : '/sign-in'}
-                className="flex flex-col items-center text-center p-2 rounded-md hover:bg-gray-50 transition-colors"
-              >
-                <div className="bg-gray-100 w-10 h-10 rounded-full flex items-center justify-center">
-                  <UserIcon className="w-4 h-4 text-gray-700" />
-                </div>
-                <span className="hidden md:block text-xs mt-1 text-gray-700">
-                  {isSignedIn ? t('account.myAccount') : t('account.signIn')}
-                </span>
-              </Link>
+              <Profile />
 
               {/* Mobile Menu Toggle */}
               <button
