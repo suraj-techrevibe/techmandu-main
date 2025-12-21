@@ -26,6 +26,11 @@ gql`
           id
           preview
         }
+         children {
+          name
+          id
+          slug
+        }
       }
     }
   }
