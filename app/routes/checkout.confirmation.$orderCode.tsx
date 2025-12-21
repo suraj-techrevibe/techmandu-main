@@ -98,7 +98,7 @@ export default function CheckoutConfirmation() {
   }
 
   return (
-    <div>
+    <div className="container max-w-4xl">
       <h2 className="text-3xl flex items-center space-x-2 sm:text-5xl font-light tracking-tight text-gray-900 my-8">
         <CheckCircleIcon className="text-green-600 w-8 h-8 sm:w-12 sm:h-12"></CheckCircleIcon>
         <span>{t('order.summary')}</span>

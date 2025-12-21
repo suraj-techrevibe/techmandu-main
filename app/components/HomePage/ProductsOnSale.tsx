@@ -16,7 +16,7 @@ interface Props {
 const ProductsOnSale = ({ products }: Props) => {
 
     return (
-        <div className='bg-primary flex items-center justify-center gap-4 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 rounded-lg'>
+        <div className='bg-primary flex items-center justify-center gap-4 container mx-auto px-4 sm:px-6 lg:px-8 py-8 rounded-lg'>
             <div className="text-white basis-1/4 flex flex-col justify-center gap-4">
                 <h2 className="text-2xl font-semibold">Products On Sale</h2>
                 <h3 className="text-lg opacity-90">Shop Now!</h3>
@@ -24,7 +24,7 @@ const ProductsOnSale = ({ products }: Props) => {
                     View All
                 </button>
             </div>
-            <div className='w-full overflow-hidden relative items-center justify-center'>
+            <div className='w-full overflow-hidden relative pb-8 items-center justify-center'>
                 <Carousel
                     opts={{
                         align: "start",
@@ -56,10 +56,10 @@ const ProductsOnSale = ({ products }: Props) => {
                             </div>
                         )}
                     </CarouselContent>
-                    <div className='absolute z-20 right-14 bottom-0'>
+                    <div className='absolute z-20 right-14 -bottom-4'>
                         <CarouselPrevious />
                     </div>
-                    <div className='absolute z-20 right-14 bottom-0'>
+                    <div className='absolute z-20 right-14 -bottom-4'>
                         <CarouselNext />
                     </div>
                 </Carousel>

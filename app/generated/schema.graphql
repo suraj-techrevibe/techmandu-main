@@ -422,6 +422,7 @@ input CreateAddressInput {
 }
 
 input CreateCustomerCustomFieldsInput {
+  avatarUrlId: ID
   bankAccount: CustomerBankAccountStructInput
   loyaltyPoints: Int
 }
@@ -986,6 +987,7 @@ input CustomerBankAccountStructInput {
 }
 
 type CustomerCustomFields {
+  avatarUrl: Asset
   bankAccount: CustomerBankAccountStruct
   loyaltyPoints: Int
 }
@@ -1038,6 +1040,7 @@ input CustomerListOptions {
 }
 
 input CustomerSortParameter {
+  avatarUrl: SortOrder
   createdAt: SortOrder
   emailAddress: SortOrder
   firstName: SortOrder
@@ -2156,6 +2159,7 @@ type Mutation {
   """Add a Payment to the Order"""
   addPaymentToOrder(input: PaymentInput!): AddPaymentToOrderResult!
   addQrPaymentProof(assetId: ID!, orderCode: String!): AddQrPaymentProofResponse!
+  addToWishlist(productVariantId: ID!): WishlistItem!
 
   """
   Adjusts an OrderLine. If custom fields are defined on the OrderLine entity, a third argument 'customFields' of type `OrderLineCustomFieldsInput` will be available.
@@ -2218,6 +2222,11 @@ type Mutation {
   """Removes the given coupon code from the active Order"""
   removeCouponCode(couponCode: String!): Order
 
+  """
+  Removes a wishlist by its id or product variant id. If neither 'id' nor 'slug' is specified, an error will result.
+  """
+  removeFromWishlist(id: ID, productVariantId: ID): DeletionResponse!
+
   """Remove an OrderLine from the Order"""
   removeOrderLine(orderLineId: ID!): RemoveOrderItemsResult!
 
@@ -2256,6 +2265,7 @@ type Mutation {
   shipping method will apply to.
   """
   setOrderShippingMethod(shippingMethodId: [ID!]!): SetOrderShippingMethodResult!
+  submitProductReview(input: SubmitProductReviewInput!): ProductReview!
   subscribeToNewsletter(input: SubscribeToNewsletterInput!): SubscribeToNewsletterResult!
 
   """
@@ -2297,6 +2307,7 @@ type Mutation {
   provided here.
   """
   verifyCustomerAccount(password: String, token: String!): VerifyCustomerAccountResult!
+  voteOnReview(id: ID!, vote: Boolean!): ProductReview!
 }
 
 input NativeAuthInput {
@@ -3356,6 +3367,8 @@ type Product implements Node {
   languageCode: LanguageCode!
   name: String!
   optionGroups: [ProductOptionGroup!]!
+  reviews(options: ProductReviewListOptions): ProductReviewList!
+  reviewsHistogram: [ProductReviewHistogramItem!]!
   slug: String!
   translations: [ProductTranslation!]!
   updatedAt: DateTime!
@@ -3370,7 +3383,10 @@ type Product implements Node {
 type ProductCustomFields {
   additionalDescription: String
   additionalInfo: String
+  featuredReview: ProductReview
   popularityScore: Int
+  reviewCount: Float
+  reviewRating: Float
   sellerBusinessName: String
   sellerName: String
   youtubeVideoLink: String
@@ -3388,6 +3404,8 @@ input ProductFilterParameter {
   languageCode: StringOperators
   name: StringOperators
   popularityScore: NumberOperators
+  reviewCount: NumberOperators
+  reviewRating: NumberOperators
   sellerBusinessName: StringOperators
   sellerName: StringOperators
   slug: StringOperators
@@ -3460,14 +3478,98 @@ type ProductOptionTranslation {
   updatedAt: DateTime!
 }
 
+type ProductReview implements Node {
+  authorLocation: String
+  authorName: String!
+  body: String
+  createdAt: DateTime!
+  downvotes: Int!
+  id: ID!
+  product: Product!
+  productVariant: ProductVariant
+  rating: Float!
+  response: String
+  responseCreatedAt: DateTime
+  state: String!
+  summary: String!
+  updatedAt: DateTime!
+  upvotes: Int!
+}
+
+input ProductReviewFilterParameter {
+  _and: [ProductReviewFilterParameter!]
+  _or: [ProductReviewFilterParameter!]
+  authorLocation: StringOperators
+  authorName: StringOperators
+  body: StringOperators
+  createdAt: DateOperators
+  downvotes: NumberOperators
+  id: IDOperators
+  rating: NumberOperators
+  response: StringOperators
+  responseCreatedAt: DateOperators
+  state: StringOperators
+  summary: StringOperators
+  updatedAt: DateOperators
+  upvotes: NumberOperators
+}
+
+type ProductReviewHistogramItem {
+  bin: Int!
+  frequency: Int!
+}
+
+type ProductReviewList implements PaginatedList {
+  items: [ProductReview!]!
+  totalItems: Int!
+}
+
+input ProductReviewListOptions {
+  """Allows the results to be filtered"""
+  filter: ProductReviewFilterParameter
+
+  """
+  Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND.
+  """
+  filterOperator: LogicalOperator
+
+  """Skips the first n results, for use in pagination"""
+  skip: Int
+
+  """Specifies which properties to sort the results by"""
+  sort: ProductReviewSortParameter
+
+  """Takes n results, for use in pagination"""
+  take: Int
+}
+
+input ProductReviewSortParameter {
+  authorLocation: SortOrder
+  authorName: SortOrder
+  body: SortOrder
+  createdAt: SortOrder
+  downvotes: SortOrder
+  id: SortOrder
+  rating: SortOrder
+  response: SortOrder
+  responseCreatedAt: SortOrder
+  state: SortOrder
+  summary: SortOrder
+  updatedAt: SortOrder
+  upvotes: SortOrder
+}
+
 input ProductSortParameter {
   additionalDescription: SortOrder
   additionalInfo: SortOrder
   createdAt: SortOrder
   description: SortOrder
+  featuredReview: SortOrder
   id: SortOrder
   name: SortOrder
   popularityScore: SortOrder
+  reviewCount: SortOrder
+  reviewRating: SortOrder
   sellerBusinessName: SortOrder
   sellerName: SortOrder
   slug: SortOrder
@@ -3493,6 +3595,7 @@ type ProductVariant implements Node {
   facetValues: [FacetValue!]!
   featuredAsset: Asset
   id: ID!
+  isInWishlist: Boolean!
   languageCode: LanguageCode!
   name: String!
   options: [ProductOption!]!
@@ -3513,6 +3616,8 @@ type ProductVariantCustomFields {
   audPrice: Float
   currentBidPrice: Float
   nprPrice: Float
+  return: String
+  specification: [ProductVariantSpecificationStruct!]
   usdPrice: Float
   variantSerialCode: [String!]
 }
@@ -3525,12 +3630,14 @@ input ProductVariantFilterParameter {
   currencyCode: StringOperators
   currentBidPrice: NumberOperators
   id: IDOperators
+  isInWishlist: BooleanOperators
   languageCode: StringOperators
   name: StringOperators
   nprPrice: NumberOperators
   price: NumberOperators
   priceWithTax: NumberOperators
   productId: IDOperators
+  return: StringOperators
   sku: StringOperators
   stockLevel: StringOperators
   updatedAt: DateOperators
@@ -3586,10 +3693,16 @@ input ProductVariantSortParameter {
   price: SortOrder
   priceWithTax: SortOrder
   productId: SortOrder
+  return: SortOrder
   sku: SortOrder
   stockLevel: SortOrder
   updatedAt: SortOrder
   usdPrice: SortOrder
+}
+
+type ProductVariantSpecificationStruct {
+  key: String
+  value: String
 }
 
 type ProductVariantTranslation {
@@ -3718,6 +3831,8 @@ type Query {
   """A list of Facets available to the shop"""
   facets(options: FacetListOptions): FacetList!
   generateBraintreeClientToken: String
+  getAllProductsOnSale: [ProductVariant!]
+  getAllPromotionsForProduct(productId: ID!): [Promotion!]
   heroSectionBanner(id: ID!): Banner
   heroSectionBanners: [Banner!]!
   highestSellingProduct(options: ProductListOptions = null, take: Int!): ProductList
@@ -3765,6 +3880,7 @@ type Query {
   """Search Products based on the criteria set by the `SearchInput`"""
   search(input: SearchInput!): SearchResponse!
   trackOrder(email: String!, orderCode: String!): Order
+  wishlists(options: WishlistItemListOptions): WishlistItemList!
 }
 
 union RefreshCustomerVerificationResult = NativeAuthStrategyError | Success
@@ -3820,6 +3936,7 @@ type RegionTranslation {
 union RegisterCustomerAccountResult = MissingPasswordError | NativeAuthStrategyError | PasswordValidationError | Success
 
 input RegisterCustomerCustomFieldsInput {
+  avatarUrlId: ID
   bankAccount: CustomerBankAccountStructInput
   loyaltyPoints: Int
 }
@@ -4103,6 +4220,17 @@ interface StructField {
 
 union StructFieldConfig = BooleanStructFieldConfig | DateTimeStructFieldConfig | FloatStructFieldConfig | IntStructFieldConfig | StringStructFieldConfig | TextStructFieldConfig
 
+input SubmitProductReviewInput {
+  authorLocation: String
+  authorName: String!
+  body: String!
+  customerId: ID
+  productId: ID!
+  rating: Float!
+  summary: String!
+  variantId: ID
+}
+
 input SubscribeToNewsletterInput {
   email: String!
   name: String
@@ -4238,6 +4366,7 @@ input UpdateAddressInput {
 }
 
 input UpdateCustomerCustomFieldsInput {
+  avatarUrlId: ID
   bankAccount: CustomerBankAccountStructInput
   loyaltyPoints: Int
 }
@@ -4300,6 +4429,51 @@ type VerificationTokenInvalidError implements ErrorResult {
 }
 
 union VerifyCustomerAccountResult = CurrentUser | MissingPasswordError | NativeAuthStrategyError | PasswordAlreadySetError | PasswordValidationError | VerificationTokenExpiredError | VerificationTokenInvalidError
+
+type WishlistItem implements Node {
+  createdAt: DateTime!
+  id: ID!
+  productVariant: ProductVariant!
+  updatedAt: DateTime!
+}
+
+input WishlistItemFilterParameter {
+  _and: [WishlistItemFilterParameter!]
+  _or: [WishlistItemFilterParameter!]
+  createdAt: DateOperators
+  id: IDOperators
+  updatedAt: DateOperators
+}
+
+type WishlistItemList implements PaginatedList {
+  items: [WishlistItem!]!
+  totalItems: Int!
+}
+
+input WishlistItemListOptions {
+  """Allows the results to be filtered"""
+  filter: WishlistItemFilterParameter
+
+  """
+  Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND.
+  """
+  filterOperator: LogicalOperator
+
+  """Skips the first n results, for use in pagination"""
+  skip: Int
+
+  """Specifies which properties to sort the results by"""
+  sort: WishlistItemSortParameter
+
+  """Takes n results, for use in pagination"""
+  take: Int
+}
+
+input WishlistItemSortParameter {
+  createdAt: SortOrder
+  id: SortOrder
+  updatedAt: SortOrder
+}
 
 type Zone implements Node {
   createdAt: DateTime!

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ActiveOrderQuery, CurrencyCode } from '~/generated/graphql';
 import { DynamicPrice } from '../products/DynamicPrice';
 import { QuantityControl } from './QuantityControl';
+import { Trash2 } from 'lucide-react';
 
 export function CartContents({
   orderLines,
@@ -76,7 +77,7 @@ export function CartContents({
                       className="font-medium text-primary-600 hover:text-primary-500"
                       onClick={() => removeItem && removeItem(line.id)}
                     >
-                      {t('common.remove')}
+                      <Trash2 className="w-5 h-5 text-red-500" />
                     </button>
                   )}
                 </div>
