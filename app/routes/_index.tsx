@@ -112,7 +112,7 @@ export default function Index() {
         <PopularProducts products={popularProducts.items} />
       </section>
 
-      <section>
+      <section id='track-order'>
         <TrackOrder />
       </section>
 

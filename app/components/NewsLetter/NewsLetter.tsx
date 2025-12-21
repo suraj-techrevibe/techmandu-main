@@ -21,7 +21,7 @@ const NewsLetter = () => {
   }, [actionData?.success]);
 
   return (
-    <div className="rounded-[12px] bg-[#F1F3FB] my-[58px]">
+    <div className="rounded-[12px] container bg-[#F1F3FB] my-[58px]">
       <div className="flex flex-col lg:flex-row lg:items-center gap-6 px-3">
         {/* Left Side */}
         <div className="w-full p-8">
