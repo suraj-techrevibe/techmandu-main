@@ -29,58 +29,63 @@ export function ShippingMethodSelector({
 
   return (
     <RadioGroup value={selectedMethod} onChange={onChange}>
-      <RadioGroup.Label className="text-lg font-medium text-gray-900">
+      <RadioGroup.Label className="text-lg font-medium text-gray-900 mb-4">
         {t('checkout.deliveryMethod')}
       </RadioGroup.Label>
 
-      <div className="mt-4 grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-4">
+      <div className="flex flex-col">
         {eligibleShippingMethods.map((shippingMethod) => (
           <RadioGroup.Option
             key={shippingMethod.id}
             value={shippingMethod}
-            className={({ checked, active }) =>
+            className={({ checked }) =>
               classNames(
-                checked ? 'border-transparent' : 'border-gray-300',
-                active ? 'ring-2 ring-primary-500' : '',
-                'relative bg-white border rounded-lg shadow-sm p-4 flex cursor-pointer focus:outline-none',
+                'relative p-4 flex items-center cursor-pointer transition-all',
               )
             }
           >
-            {({ checked, active }) => (
-              <>
-                <span className="flex-1 flex">
-                  <span className="flex flex-col">
-                    <RadioGroup.Label
-                      as="span"
-                      className="block text-sm font-medium text-gray-900"
-                    >
-                      {shippingMethod.name}
-                    </RadioGroup.Label>
-                    <RadioGroup.Description
-                      as="span"
-                      className="mt-6 text-sm font-medium text-gray-900"
-                    >
-                      <DynamicPrice
-                        priceWithTax={shippingMethod.priceWithTax}
-                      ></DynamicPrice>
-                    </RadioGroup.Description>
-                  </span>
-                </span>
-                {checked ? (
-                  <CheckCircleIcon
-                    className="h-5 w-5 text-primary-600"
-                    aria-hidden="true"
-                  />
-                ) : null}
-                <span
-                  className={classNames(
-                    active ? 'border' : 'border-2',
-                    checked ? 'border-primary-500' : 'border-transparent',
-                    'absolute -inset-px rounded-lg pointer-events-none',
-                  )}
-                  aria-hidden="true"
-                />
-              </>
+            {({ checked }) => (
+              <div className="flex items-center justify-start gap-5">
+                <div className="flex items-center gap-3 flex-1 min-w-[14rem]">
+                  <div
+                    className={classNames(
+                      'w-5 h-5 rounded-sm border-2 flex items-center justify-center flex-shrink-0',
+
+                      checked ? 'border-primary bg-primary' : 'border-gray-300',
+                    )}
+                  >
+                    {checked && (
+                      <svg
+                        className="w-3 h-3 text-white"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={3}
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M5 13l4 4L19 7"
+                        />
+                      </svg>
+                    )}
+                  </div>
+
+                  <RadioGroup.Label
+                    as="span"
+                    className="text-base font-normal text-gray-900"
+                  >
+                    {shippingMethod.name}
+                  </RadioGroup.Label>
+                </div>
+
+                <RadioGroup.Description
+                  as="span"
+                  className="text-sm font-normal text-[#000000] border-[#8e8e8e80] border-[0.2px] p-[5px] rounded-[5px]"
+                >
+                  <DynamicPrice priceWithTax={shippingMethod.priceWithTax} />
+                </RadioGroup.Description>
+              </div>
             )}
           </RadioGroup.Option>
         ))}

@@ -17,10 +17,12 @@ import {
   REQUIRED_SHIPPING_ADDRESS_FIELDS,
   ShippingAdressFormSchema,
 } from '~/utils/validation';
-import { Button } from '../Button';
 import { ValidatedInput as Input } from '../Input';
 import { Select } from '../Select';
 import { ShippingAddressSelector } from './ShippingAddressSelector';
+import { Button } from '../ui/button';
+import { FieldsetInput } from '../account/FieldsetInput';
+import { FieldsetSelect } from '../account/FieldSetSelect';
 
 interface Props {
   addresses: NonNullable<
@@ -166,7 +168,8 @@ export function ShippingAddressForm({
         </Button>
       ) : null}
       <input type="hidden" name="action" value="setCheckoutShipping" />
-      <Input
+      <FieldsetInput
+        className="bg-transparent"
         name="fullName"
         label="Full Name"
         autoComplete="shipping name"
@@ -178,7 +181,8 @@ export function ShippingAddressForm({
         required={REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('fullName')}
       />
 
-      <Input
+      <FieldsetInput
+        className="bg-transparent"
         name="company"
         label="Company"
         defaultValue={address?.company ?? ''}
@@ -186,7 +190,7 @@ export function ShippingAddressForm({
         required={REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('company')}
       />
 
-      <Select
+      <FieldsetSelect
         name="countryCode"
         label="Country"
         defaultValue={address?.countryCode ?? availableCountries[0].code}
@@ -197,9 +201,9 @@ export function ShippingAddressForm({
             {c.name}
           </option>
         ))}
-      </Select>
+      </FieldsetSelect>
 
-      <Select
+      <FieldsetSelect
         name="province"
         label="Province"
         value={province}
@@ -216,9 +220,9 @@ export function ShippingAddressForm({
             {province.name}
           </option>
         ))}
-      </Select>
+      </FieldsetSelect>
 
-      <Select
+      <FieldsetSelect
         name="city"
         label="City"
         value={city}
@@ -234,9 +238,9 @@ export function ShippingAddressForm({
             {city.name}
           </option>
         ))}
-      </Select>
+      </FieldsetSelect>
 
-      <Select
+      <FieldsetSelect
         name="streetLine1"
         label="Address/Area"
         placeholder="Select Your Area"
@@ -251,9 +255,10 @@ export function ShippingAddressForm({
             {area.name}
           </option>
         ))}
-      </Select>
+      </FieldsetSelect>
 
-      <Input
+      <FieldsetInput
+        className="bg-transparent"
         name="phoneNumber"
         label="Phone Number"
         autoComplete="tel"
