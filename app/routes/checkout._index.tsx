@@ -177,7 +177,7 @@ export default function CheckoutShipping() {
           }
         }}
         complete={isCustomerFormComplete}
-        disabled={isSignedIn}
+        disabled={isSignedIn || currentStep === CHECKOUT_STEPS.CUSTOMER}
       >
         {currentStep === CHECKOUT_STEPS.CUSTOMER && !isSignedIn && (
           <CustomerForOrderForm
