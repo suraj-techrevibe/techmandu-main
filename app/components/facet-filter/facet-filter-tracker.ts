@@ -29,6 +29,23 @@ export class FacetFilterTracker {
     );
   }
 
+  selectedValues() {
+    const selectedValues: {
+      facetId: string;
+      id: string;
+      name: string;
+      selected: boolean;
+    }[] = [];
+    this._facetsWithValues.forEach((facet) => {
+      facet.values.forEach((value) => {
+        if (value.selected) {
+          selectedValues.push({ ...value, facetId: facet.id });
+        }
+      });
+    });
+    return selectedValues;
+  }
+
   private groupFacetValues(
     withoutFilters: SearchFacetValuesQuery['search'],
     current: SearchQuery['search']['facetValues'] | null,
