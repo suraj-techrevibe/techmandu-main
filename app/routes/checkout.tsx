@@ -75,74 +75,51 @@ export default function Checkout() {
       <div className="bg-gray-50">
         <div className={classNames('container pb-24')}>
           <h2 className="sr-only">{t('cart.checkout')}</h2>
-          <nav aria-label={t('cart.progress')} className="hidden sm:block">
-            <ol
-              role="list"
-              className="flex space-x-4 justify-start text-[#717171]"
-            >
-              {steps.map((step, stepIdx) => (
-                <li key={step} className="flex items-center">
-                  {step === state ? (
-                    <span aria-current="page" className="text-[#717171]">
-                      {t(`checkout.steps.${step}`)}
-                    </span>
-                  ) : (
-                    <span>{t(`checkout.steps.${step}`)}</span>
+          {isConfirmationPage ? null : (
+            <div className="flex items-center justify-center py-[58px] w-full">
+              <div className="flex flex-col gap-2 items-center">
+                <CheckOutCartSelectedIcon />
+                <p className="text-[#8596D8] text-[12px]">Cart</p>
+              </div>
+              <div className="w-[112px] border border-[#8596D8] self-start mt-9" />
+              <div className="flex flex-col gap-2 items-center">
+                {state === 'payment' ? (
+                  <CheckOutTruckSelectedIcon />
+                ) : (
+                  <CheckOutTruckNotSelectedIcon />
+                )}
+                <p
+                  className={classNames(
+                    'text-[12px]',
+                    state === 'payment' ? 'text-[#253574]' : 'text-[#8596D8]',
                   )}
-
-                  {stepIdx !== steps.length - 1 ? (
-                    <ChevronRightIcon
-                      className="w-5 h-5 text-gray-300 ml-4"
-                      aria-hidden="true"
-                    />
-                  ) : null}
-                </li>
-              ))}
-            </ol>
-          </nav>
-          <div className="flex items-center justify-center py-[58px] w-full">
-            <div className="flex flex-col gap-2 items-center">
-              <CheckOutCartSelectedIcon />
-              <p className="text-[#8596D8] text-[12px]">Cart</p>
-            </div>
-            <div className="w-[112px] border border-[#8596D8] self-start mt-9" />
-            <div className="flex flex-col gap-2 items-center">
-              {state === 'payment' ? (
-                <CheckOutTruckSelectedIcon />
-              ) : (
-                <CheckOutTruckNotSelectedIcon />
-              )}
-              <p
+                >
+                  Checkout
+                </p>
+              </div>
+              <div
                 className={classNames(
-                  'text-[12px]',
-                  state === 'payment' ? 'text-[#253574]' : 'text-[#8596D8]',
+                  'w-[112px] border self-start mt-9',
+                  state === 'payment' ? 'border-[#8596D8]' : 'border-[#9E9E9E]',
                 )}
-              >
-                Checkout
-              </p>
-            </div>
-            <div
-              className={classNames(
-                'w-[112px] border self-start mt-9',
-                state === 'payment' ? 'border-[#8596D8]' : 'border-[#9E9E9E]',
-              )}
-            />
-            <div className="flex flex-col gap-2 items-center">
-              {state === 'payment' ? (
-                <CheckOutPaymentSelectedIcon />
-              ) : (
-                <CheckOutPaymentDisabled />
-              )}
-              <p
-                className={classNames(
-                  'text-[12px]',
-                  state === 'payment' ? 'text-[#253574]' : 'text-[#9E9E9E]',
+              />
+              <div className="flex flex-col gap-2 items-center">
+                {state === 'payment' ? (
+                  <CheckOutPaymentSelectedIcon />
+                ) : (
+                  <CheckOutPaymentDisabled />
                 )}
-              >
-                Payment
-              </p>
+                <p
+                  className={classNames(
+                    'text-[12px]',
+                    state === 'payment' ? 'text-[#253574]' : 'text-[#9E9E9E]',
+                  )}
+                >
+                  Payment
+                </p>
+              </div>
             </div>
-          </div>
+          )}
           <div className="lg:grid lg:grid-cols-2 lg:gap-x-12 xl:gap-x-16">
             {/* Left side: Forms */}
             <div className={isConfirmationPage ? 'lg:col-span-2' : ''}>
