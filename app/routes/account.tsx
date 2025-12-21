@@ -1,4 +1,4 @@
-import { Link, Outlet, useLoaderData } from '@remix-run/react';
+import { Link, Outlet, useLoaderData, useOutletContext } from '@remix-run/react';
 import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
 import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -44,7 +44,7 @@ export default function AccountDashboard() {
 
           {/* Main Content Area */}
           <div className="lg:col-span-9">
-            <Outlet />
+            <Outlet context={useOutletContext()} />
           </div>
         </div>
       </div>
