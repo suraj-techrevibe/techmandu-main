@@ -19,7 +19,7 @@ export default function FacetFilterControls({
   const [searchParams] = useSearchParams();
   const q = searchParams.getAll('q');
   const { t } = useTranslation();
-
+  
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -154,7 +154,6 @@ export default function FacetFilterControls({
             <h3 className="font-lg text-black text-xl">
               Filters
             </h3>
-            {/* TODO : Clear All filter is not working right now. Need to fix this if possible */}
             <button onClick={clearAllFilters} className="ml-6 flex items-center text-primary">
               Clear All
             </button>
