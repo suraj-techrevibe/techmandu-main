@@ -4717,7 +4717,7 @@ export type GetStaticPageQueryVariables = Exact<{
 
 export type GetStaticPageQuery = { __typename?: 'Query', page?: { __typename?: 'Page', id: string, title: string, content: string, slug: string } | null };
 
-export type DetailedProductFragment = { __typename?: 'Product', id: string, name: string, description: string, collections: Array<{ __typename?: 'Collection', id: string, slug: string, name: string, breadcrumbs: Array<{ __typename?: 'CollectionBreadcrumb', id: string, name: string, slug: string }> }>, facetValues: Array<{ __typename?: 'FacetValue', id: string, code: string, name: string, facet: { __typename?: 'Facet', id: string, code: string, name: string } }>, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, assets: Array<{ __typename?: 'Asset', id: string, preview: string }>, variants: Array<{ __typename?: 'ProductVariant', id: string, name: string, priceWithTax: number, currencyCode: CurrencyCode, sku: string, stockLevel: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, customFields?: { __typename?: 'ProductVariantCustomFields', audPrice?: number | null, nprPrice?: number | null, usdPrice?: number | null } | null, prices: Array<{ __typename?: 'ProductVariantPrice', customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, customFields?: { __typename?: 'ProductCustomFields', additionalInfo?: string | null, youtubeVideoLink?: string | null } | null };
+export type DetailedProductFragment = { __typename?: 'Product', id: string, name: string, description: string, collections: Array<{ __typename?: 'Collection', id: string, slug: string, name: string, breadcrumbs: Array<{ __typename?: 'CollectionBreadcrumb', id: string, name: string, slug: string }> }>, facetValues: Array<{ __typename?: 'FacetValue', id: string, code: string, name: string, facet: { __typename?: 'Facet', id: string, code: string, name: string } }>, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, assets: Array<{ __typename?: 'Asset', id: string, preview: string }>, variants: Array<{ __typename?: 'ProductVariant', id: string, name: string, isInWishlist: boolean, priceWithTax: number, currencyCode: CurrencyCode, sku: string, stockLevel: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, customFields?: { __typename?: 'ProductVariantCustomFields', audPrice?: number | null, nprPrice?: number | null, usdPrice?: number | null } | null, prices: Array<{ __typename?: 'ProductVariantPrice', customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, customFields?: { __typename?: 'ProductCustomFields', additionalInfo?: string | null, youtubeVideoLink?: string | null } | null };
 
 export type ProductQueryVariables = Exact<{
   slug?: InputMaybe<Scalars['String']>;
@@ -4725,7 +4725,7 @@ export type ProductQueryVariables = Exact<{
 }>;
 
 
-export type ProductQuery = { __typename?: 'Query', product?: { __typename?: 'Product', id: string, name: string, description: string, collections: Array<{ __typename?: 'Collection', id: string, slug: string, name: string, productVariants: { __typename?: 'ProductVariantList', items: Array<{ __typename?: 'ProductVariant', product: { __typename?: 'Product', id: string, slug: string, name: string, description: string, variants: Array<{ __typename?: 'ProductVariant', id: string, priceWithTax: number, currencyCode: CurrencyCode, stockLevel: string, prices: Array<{ __typename?: 'ProductVariantPrice', price: number, discountPrice: number, currencyCode: string, customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null } }> }, breadcrumbs: Array<{ __typename?: 'CollectionBreadcrumb', id: string, name: string, slug: string }> }>, facetValues: Array<{ __typename?: 'FacetValue', id: string, code: string, name: string, facet: { __typename?: 'Facet', id: string, code: string, name: string } }>, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, assets: Array<{ __typename?: 'Asset', id: string, preview: string }>, variants: Array<{ __typename?: 'ProductVariant', id: string, name: string, priceWithTax: number, currencyCode: CurrencyCode, sku: string, stockLevel: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, customFields?: { __typename?: 'ProductVariantCustomFields', audPrice?: number | null, nprPrice?: number | null, usdPrice?: number | null } | null, prices: Array<{ __typename?: 'ProductVariantPrice', customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, customFields?: { __typename?: 'ProductCustomFields', additionalInfo?: string | null, youtubeVideoLink?: string | null } | null } | null };
+export type ProductQuery = { __typename?: 'Query', product?: { __typename?: 'Product', id: string, name: string, description: string, collections: Array<{ __typename?: 'Collection', id: string, slug: string, name: string, productVariants: { __typename?: 'ProductVariantList', items: Array<{ __typename?: 'ProductVariant', product: { __typename?: 'Product', id: string, slug: string, name: string, description: string, variants: Array<{ __typename?: 'ProductVariant', id: string, priceWithTax: number, currencyCode: CurrencyCode, stockLevel: string, prices: Array<{ __typename?: 'ProductVariantPrice', price: number, discountPrice: number, currencyCode: string, customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null } }> }, breadcrumbs: Array<{ __typename?: 'CollectionBreadcrumb', id: string, name: string, slug: string }> }>, facetValues: Array<{ __typename?: 'FacetValue', id: string, code: string, name: string, facet: { __typename?: 'Facet', id: string, code: string, name: string } }>, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, assets: Array<{ __typename?: 'Asset', id: string, preview: string }>, variants: Array<{ __typename?: 'ProductVariant', id: string, name: string, isInWishlist: boolean, priceWithTax: number, currencyCode: CurrencyCode, sku: string, stockLevel: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, customFields?: { __typename?: 'ProductVariantCustomFields', audPrice?: number | null, nprPrice?: number | null, usdPrice?: number | null } | null, prices: Array<{ __typename?: 'ProductVariantPrice', customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, customFields?: { __typename?: 'ProductCustomFields', additionalInfo?: string | null, youtubeVideoLink?: string | null } | null } | null };
 
 export type ListedProductFragment = { __typename?: 'SearchResult', productId: string, productVariantId: string, productName: string, slug: string, currencyCode: CurrencyCode, productAsset?: { __typename?: 'SearchResultAsset', id: string, preview: string } | null, priceWithTax: { __typename: 'PriceRange', min: number, max: number } | { __typename: 'SinglePrice', value: number } };
 
@@ -4748,14 +4748,14 @@ export type HighestSellingProductsQueryVariables = Exact<{
 }>;
 
 
-export type HighestSellingProductsQuery = { __typename?: 'Query', highestSellingProduct?: { __typename?: 'ProductList', totalItems: number, items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, variants: Array<{ __typename?: 'ProductVariant', id: string, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string, customFields?: { __typename?: 'ProductVariantCustomFields', audPrice?: number | null, nprPrice?: number | null, usdPrice?: number | null } | null, prices: Array<{ __typename?: 'ProductVariantPrice', price: number, discountPrice: number, currencyCode: string, customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> } | null };
+export type HighestSellingProductsQuery = { __typename?: 'Query', highestSellingProduct?: { __typename?: 'ProductList', totalItems: number, items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, variants: Array<{ __typename?: 'ProductVariant', id: string, isInWishlist: boolean, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string, customFields?: { __typename?: 'ProductVariantCustomFields', audPrice?: number | null, nprPrice?: number | null, usdPrice?: number | null } | null, prices: Array<{ __typename?: 'ProductVariantPrice', price: number, discountPrice: number, currencyCode: string, customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> } | null };
 
 export type ProductsQueryVariables = Exact<{
   options?: InputMaybe<ProductListOptions>;
 }>;
 
 
-export type ProductsQuery = { __typename?: 'Query', products: { __typename?: 'ProductList', totalItems: number, items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, variants: Array<{ __typename?: 'ProductVariant', id: string, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string, customFields?: { __typename?: 'ProductVariantCustomFields', audPrice?: number | null, nprPrice?: number | null, usdPrice?: number | null } | null, prices: Array<{ __typename?: 'ProductVariantPrice', price: number, discountPrice: number, currencyCode: string, customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> } };
+export type ProductsQuery = { __typename?: 'Query', products: { __typename?: 'ProductList', totalItems: number, items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, variants: Array<{ __typename?: 'ProductVariant', id: string, isInWishlist: boolean, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string, customFields?: { __typename?: 'ProductVariantCustomFields', audPrice?: number | null, nprPrice?: number | null, usdPrice?: number | null } | null, prices: Array<{ __typename?: 'ProductVariantPrice', price: number, discountPrice: number, currencyCode: string, customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> } };
 
 export type CustomProductQueryVariables = Exact<{
   options?: InputMaybe<ProductListOptions>;
@@ -4768,6 +4768,25 @@ export type GetExchangeRatesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type GetExchangeRatesQuery = { __typename?: 'Query', currencyExchangeRate?: { __typename?: 'CurrencyExchangeRateResponse', usd?: string | null, npr?: string | null, aud?: string | null } | null };
+
+export type AddToWishlistMutationVariables = Exact<{
+  productVariantId: Scalars['ID'];
+}>;
+
+
+export type AddToWishlistMutation = { __typename?: 'Mutation', addToWishlist: { __typename: 'WishlistItem', id: string, productVariant: { __typename?: 'ProductVariant', id: string, name: string } } };
+
+export type RemoveFromWishlistMutationVariables = Exact<{
+  productVariantId: Scalars['ID'];
+}>;
+
+
+export type RemoveFromWishlistMutation = { __typename?: 'Mutation', removeFromWishlist: { __typename?: 'DeletionResponse', message?: string | null, result: DeletionResult } };
+
+export type GetWishlistsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetWishlistsQuery = { __typename?: 'Query', wishlists: { __typename?: 'WishlistItemList', totalItems: number, items: Array<{ __typename?: 'WishlistItem', id: string, productVariant: { __typename?: 'ProductVariant', id: string, name: string, priceWithTax: number, stockLevel: string, product: { __typename?: 'Product', collections: Array<{ __typename?: 'Collection', id: string, name: string }> }, prices: Array<{ __typename?: 'ProductVariantPrice', currencyCode: string, price: number, discountPrice: number }>, featuredAsset?: { __typename?: 'Asset', preview: string, id: string } | null } }> } };
 
 export const OrderDetailFragmentDoc = gql`
     fragment OrderDetail on Order {
@@ -4886,6 +4905,7 @@ export const DetailedProductFragmentDoc = gql`
   variants {
     id
     name
+    isInWishlist
     priceWithTax
     currencyCode
     sku
@@ -5580,6 +5600,7 @@ export const HighestSellingProductsDocument = gql`
       slug
       variants {
         id
+        isInWishlist
         productId
         price
         currencyCode
@@ -5616,6 +5637,7 @@ export const ProductsDocument = gql`
       slug
       variants {
         id
+        isInWishlist
         productId
         price
         currencyCode
@@ -5668,6 +5690,57 @@ export const GetExchangeRatesDocument = gql`
     usd
     npr
     aud
+  }
+}
+    `;
+export const AddToWishlistDocument = gql`
+    mutation AddToWishlist($productVariantId: ID!) {
+  addToWishlist(productVariantId: $productVariantId) {
+    id
+    __typename
+    productVariant {
+      id
+      name
+    }
+  }
+}
+    `;
+export const RemoveFromWishlistDocument = gql`
+    mutation RemoveFromWishlist($productVariantId: ID!) {
+  removeFromWishlist(productVariantId: $productVariantId) {
+    message
+    result
+  }
+}
+    `;
+export const GetWishlistsDocument = gql`
+    query GetWishlists {
+  wishlists {
+    totalItems
+    items {
+      id
+      productVariant {
+        id
+        name
+        product {
+          collections {
+            id
+            name
+          }
+        }
+        prices {
+          currencyCode
+          price
+          discountPrice
+        }
+        priceWithTax
+        stockLevel
+        featuredAsset {
+          preview
+          id
+        }
+      }
+    }
   }
 }
     `;
@@ -5829,6 +5902,15 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     GetExchangeRates(variables?: GetExchangeRatesQueryVariables, options?: C): Promise<GetExchangeRatesQuery> {
       return requester<GetExchangeRatesQuery, GetExchangeRatesQueryVariables>(GetExchangeRatesDocument, variables, options) as Promise<GetExchangeRatesQuery>;
+    },
+    AddToWishlist(variables: AddToWishlistMutationVariables, options?: C): Promise<AddToWishlistMutation> {
+      return requester<AddToWishlistMutation, AddToWishlistMutationVariables>(AddToWishlistDocument, variables, options) as Promise<AddToWishlistMutation>;
+    },
+    RemoveFromWishlist(variables: RemoveFromWishlistMutationVariables, options?: C): Promise<RemoveFromWishlistMutation> {
+      return requester<RemoveFromWishlistMutation, RemoveFromWishlistMutationVariables>(RemoveFromWishlistDocument, variables, options) as Promise<RemoveFromWishlistMutation>;
+    },
+    GetWishlists(variables?: GetWishlistsQueryVariables, options?: C): Promise<GetWishlistsQuery> {
+      return requester<GetWishlistsQuery, GetWishlistsQueryVariables>(GetWishlistsDocument, variables, options) as Promise<GetWishlistsQuery>;
     }
   };
 }

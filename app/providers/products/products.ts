@@ -71,6 +71,7 @@ export const detailedProductFragment = gql`
     variants {
       id
       name
+      isInWishlist
       priceWithTax
       currencyCode
       sku
@@ -216,6 +217,7 @@ gql`
         slug
         variants {
           id
+          isInWishlist
           productId
           price
           currencyCode
@@ -253,6 +255,7 @@ gql`
         slug
         variants {
           id
+          isInWishlist
           productId
           price
           currencyCode

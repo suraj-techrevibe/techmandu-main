@@ -1,48 +1,64 @@
-import { useLoaderData } from '@remix-run/react';
-import { json } from '@remix-run/server-runtime';
+import { useFetcher, useLoaderData, useOutletContext } from '@remix-run/react';
+import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
 import { ShoppingCart, Trash2 } from 'lucide-react';
+import { getActiveCustomer } from '~/providers/customer/customer';
+import { getWishlists } from '~/providers/wishlist/wishlist';
+import placeholderImage from '~/assets/images/placeholder.png';
+import { DynamicPrice } from '~/components/products/DynamicPrice';
+import { OutletContext } from '~/types';
 
-export async function loader() {
-    // Static data with stable placeholder images
-    const wishlistItems = [
-        {
-            id: '1',
-            name: 'Google Pixel 6 Pro - 5G Android Phone - Unlocked Smartphone with Advanced Pixel Camera',
-            category: 'SMARTPHONE',
-            price: 'Rs.1,00,000',
-            stockStatus: 'IN STOCK',
-            image: 'https://placehold.co/200', // Placeholder
-        },
-        {
-            id: '2',
-            name: 'Tech21 Evo Clear for Google Pixel 6 Pro - Crystal Clear Phone Case with 12ft Multi-Drop Protection',
-            category: 'ACCESSORIES',
-            price: 'Rs.1,00,000',
-            stockStatus: 'IN STOCK',
-            image: 'https://placehold.co/200',
-        },
-        {
-            id: '3',
-            name: 'Simple Mobile 5G LTE Galexy 12 Mini 512GB Gaming Phone',
-            category: 'ACCESSORIES',
-            price: 'Rs.1,00,000',
-            stockStatus: 'OUT OF STOCK',
-            image: 'https://placehold.co/200',
-        },
-        {
-            id: '4',
-            name: 'Bose Sport Earbuds - Wireless Earphones - Bluetooth In Ear Headphones for Workouts and Running',
-            category: 'ACCESSORIES',
-            price: 'Rs.1,00,000',
-            stockStatus: 'OUT OF STOCK',
-            image: 'https://placehold.co/200',
-        },
-    ];
-    return json({ wishlistItems });
+export async function loader({ request }: DataFunctionArgs) {
+    const { activeCustomer } = await getActiveCustomer({ request })
+
+    if (!activeCustomer) {
+        return redirect("/sign-in")
+    }
+
+    const wishlists = await getWishlists({ request })
+
+
+    return json({ wishlists })
 }
 
 export default function Wishlist() {
-    const { wishlistItems } = useLoaderData<typeof loader>();
+    const { wishlists } = useLoaderData<typeof loader>();
+    const wishlistItems = wishlists.items.map((item) => ({
+        id: item.productVariant.id,
+        name: item.productVariant.name,
+        category: item.productVariant.product.collections[0]?.name || 'UNCATEGORIZED',
+        price: item.productVariant.priceWithTax,
+        stockStatus: item.productVariant.stockLevel,
+        image: item.productVariant.featuredAsset?.preview || placeholderImage,
+    }));
+
+    const { activeOrderFetcher } = useOutletContext<OutletContext>();
+
+    const handleAddToCart = (variantId: string) => {
+        activeOrderFetcher.submit(
+            {
+                action: 'addItemToOrder',
+                variantId: variantId,
+            },
+            {
+                method: 'post',
+                action: '/api/active-order',
+            },
+        );
+    };
+
+    const fetcher = useFetcher();
+    const removeFromWishList = (varientId: string) => {
+        fetcher.submit(
+            {
+                productId: varientId,
+                isFavourite: 'true',
+            },
+            {
+                method: 'post',
+                action: '/api/wishlist',
+            },
+        );
+    }
 
     return (
         <div className="w-full">
@@ -88,13 +104,13 @@ export default function Wishlist() {
                         {/* Price */}
                         <div className="col-span-2 w-full md:w-auto flex md:block justify-between items-center group">
                             <span className="md:hidden text-sm text-gray-500 font-medium">Price:</span>
-                            <span className="text-gray-900 font-semibold">{item.price}</span>
+                            <span className="text-gray-900 font-semibold"><DynamicPrice priceWithTax={item.price} /></span>
                         </div>
 
                         {/* Stock Status */}
                         <div className="col-span-2 w-full md:w-auto flex md:block justify-between items-center">
                             <span className="md:hidden text-sm text-gray-500 font-medium">Status:</span>
-                            <span className={`font-bold text-xs uppercase px-2 py-1 rounded-full ${item.stockStatus === 'IN STOCK'
+                            <span className={`font-bold text-xs uppercase px-2 py-1 rounded-full ${item.stockStatus === 'IN_STOCK'
                                 ? 'text-green-700 bg-green-50'
                                 : 'text-red-700 bg-red-50'
                                 }`}>
@@ -104,11 +120,11 @@ export default function Wishlist() {
 
                         {/* Actions */}
                         <div className="col-span-3 w-full md:w-auto flex items-center justify-end md:justify-end gap-3">
-                            <button className="flex items-center gap-2 px-4 py-2 border-2 border-[#544E93] text-[#544E93] rounded-lg text-sm font-bold hover:bg-[#544E93] hover:text-white transition-all whitespace-nowrap active:scale-95">
+                            <button onClick={() => item.id && handleAddToCart(item.id)} className="flex items-center gap-2 px-4 py-2 border-2 border-[#544E93] text-[#544E93] rounded-lg text-sm font-bold hover:bg-[#544E93] hover:text-white transition-all whitespace-nowrap active:scale-95">
                                 <span>Add to cart</span>
                                 <ShoppingCart className="w-4 h-4 stroke-[2.5px]" />
                             </button>
-                            <button className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors duration-200">
+                            <button onClick={() => removeFromWishList(item.id)} className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors duration-200">
                                 <Trash2 className="w-5 h-5" />
                             </button>
                         </div>
