@@ -46,6 +46,9 @@ interface ProductDetailProps {
   variants: Variant[];
   collections: string[];
   facetValues: string[];
+  selectedVariantId: string;
+  setSelectedVariantId: (id: string) => void;
+  selectedVariant: Variant;
 }
 
 const ProductDetail = ({
@@ -55,18 +58,14 @@ const ProductDetail = ({
   variants,
   collections,
   facetValues,
+  selectedVariantId,
+  setSelectedVariantId,
+  selectedVariant,
 }: ProductDetailProps) => {
   const [selectedImage, setSelectedImage] = useState(0);
   const [qty, setQty] = useState(1);
-  const [selectedVariantId, setSelectedVariantId] = useState(
-    variants[0]?.id || '',
-  );
-  const navigate = useNavigate();
-
-  // Get selected variant
-  const selectedVariant =
-    variants.find((v) => v.id === selectedVariantId) || variants[0];
-
+  
+  
   // Get discount percent from backend
   const discountPercent =
     selectedVariant?.prices?.[0]?.customFields?.discountPercentage ?? 0;

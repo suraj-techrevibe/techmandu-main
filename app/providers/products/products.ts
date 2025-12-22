@@ -84,6 +84,11 @@ export const detailedProductFragment = gql`
         audPrice
         nprPrice
         usdPrice
+        specification {
+          key
+          value
+        }
+      return
       }
       prices {
         customFields {
