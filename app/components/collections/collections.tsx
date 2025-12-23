@@ -24,7 +24,7 @@ const Collections = () => {
                     {
                         (data.collections && data.collections.length > 0) &&
                         data.collections.map(collection => (
-                            <CarouselItem key={collection.id} className="md:basis-1/4 lg:basis-1/6">
+                            <CarouselItem key={collection.id} className="basis-1/3 md:basis-1/4 lg:basis-1/6">
                                 <div className="h-full p-1">
                                     <NewCollectionCard
                                         slug={collection.slug}

@@ -95,8 +95,8 @@ export function CartTray({
                   </div>
 
                   {activeOrder?.totalQuantity && editable && (
-                    <div className="border-t border-gray-200 py-6 sm:px-6">
-                      <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-2">
+                    <div className="border-t border-gray-200 py-6 px-3 sm:px-6">
+                      <div className="flex items-center sm:items-start justify-between gap-2">
                         {/* Left: total label + amount */}
                         <div className="text-left">
                           <div className="text-sm text-gray-500">Grand total</div>
@@ -110,7 +110,7 @@ export function CartTray({
                         </div>
 
                         {/* Right: action buttons (native/link buttons styled with tailwind) */}
-                        <div className="w-full sm:w-auto flex gap-2">
+                        <div className="w-full h-full sm:w-auto flex items-center justify-center gap-2 mx-auto">
                           <Link
                             to="/checkout"
                             onClick={() => onClose(false)}
