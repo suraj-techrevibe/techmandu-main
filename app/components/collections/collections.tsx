@@ -11,7 +11,7 @@ import {
 
 const Collections = () => {
     const data = useRootLoader();
-
+    
     return (
         <div className='max-w-7xl flex justify-center mx-auto'>
 
@@ -27,6 +27,7 @@ const Collections = () => {
                             <CarouselItem key={collection.id} className="md:basis-1/4 lg:basis-1/6">
                                 <div className="h-full p-1">
                                     <NewCollectionCard
+                                        slug={collection.slug}
                                         title={collection.name}
                                         imageURL={collection.featuredAsset?.preview as string}
                                     />
