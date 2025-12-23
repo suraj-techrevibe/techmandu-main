@@ -99,12 +99,12 @@ const ProductCard = ({
         </div>
 
         {/* Price */}
-        <div className="text-sm sm:text-base md:text-lg font-bold text-gray-900 mb-3">
+        <div className="text-xs sm:text-base md:text-lg font-bold text-gray-900 mb-3">
           {
             productVariant?.prices?.[0].discountPrice ?
-              <div className="flex items-end gap-2 font-semibold text-base">
+              <div className="flex items-end gap-2 font-semibold text-xs sm:text-base md:text-lg">
                 <DynamicPrice priceWithTax={productVariant?.prices?.[0]?.discountPrice} />
-                <span className="text-base font-normal text-gray-600 line-through">
+                <span className="text-xs sm:text-base md:text-lg font-normal text-gray-600 line-through">
                   <DynamicPrice priceWithTax={priceWithTax} />
                 </span>
               </div> : <DynamicPrice priceWithTax={priceWithTax} />
@@ -121,7 +121,7 @@ const ProductCard = ({
               stock === 'OUT_OF_STOCK' ||
               !productVariantId
             }
-            className={`flex-1 flex items-center justify-center gap-3 py-3 px-4 rounded-lg text-sm font-medium transition-all duration-150
+            className={`flex-1 flex items-center justify-center gap-3 py-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all duration-150
               ${stock === 'OUT_OF_STOCK' || !productVariantId
                 ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
                 : 'bg-white text-primary border border-primary hover:shadow-sm'}
