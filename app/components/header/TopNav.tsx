@@ -69,9 +69,7 @@ const TopNav = ({
   }, []);
 
   useEffect(() => {
-    console.log('This component just ran');
     if (fetcher?.data && fetcher.data.data.length > 0) {
-      console.log(fetcher.data);
       setSearchResults(fetcher?.data?.data);
     } else {
       setSearchResults([]);

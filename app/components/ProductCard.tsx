@@ -1,10 +1,11 @@
-import { Link, useOutletContext } from '@remix-run/react';
+import { Link, useFetcher, useOutletContext } from '@remix-run/react';
 import { Loader2Icon } from 'lucide-react';
 import { PriceRange, Product, SinglePrice } from '~/generated/graphql';
 import { OutletContext } from '~/types';
 import { DynamicPrice } from './products/DynamicPrice';
 import placeholderImage from '~/assets/images/placeholder.png';
 import heartIcon from '~/assets/svgs/heart.svg'
+import filledHeartIcon from '~/assets/svgs/filledHeart.svg'
 
 export interface ProductCardProps {
   name: string;
@@ -44,8 +45,19 @@ const ProductCard = ({
     );
   };
 
-  const handleWishList = (varientId: string) => {
-    console.log("Wishlist clicked for variantId: ", varientId);
+  const fetcher = useFetcher();
+  const handleWishList = (varientId: string, isFavourite: boolean) => {
+
+    fetcher.submit(
+      {
+        productId: varientId,
+        isFavourite: isFavourite ? 'true' : 'false',
+      },
+      {
+        method: 'post',
+        action: '/api/wishlist',
+      },
+    );
   }
 
   const discountPercent = productVariant?.prices[0].customFields?.discountPercentage;
@@ -127,11 +139,15 @@ const ProductCard = ({
 
           <button
             type="button"
-            onClick={() => handleWishList(productVariantId)}
+            onClick={() => handleWishList(productVariantId, productVariant?.isInWishlist || false)} // TODO : make this isFavourate dynamic when extended by backend
             className="w-12 h-12 rounded-lg bg-white border border-gray-100 flex items-center justify-center hover:shadow-sm transition"
             aria-label="Add to wishlist"
           >
-            <img src={heartIcon} alt="wishlist" className="w-5 h-5" />
+            {
+              productVariant?.isInWishlist ?
+                <img src={filledHeartIcon} alt="wishlist" className="w-full h-full" />
+                : <img src={heartIcon} alt="wishlist" className="w-5 h-5" />
+            }
           </button>
         </div>
       </div>
