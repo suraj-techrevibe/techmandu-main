@@ -17,8 +17,6 @@ const SecondNav = () => {
         <div className="flex items-center justify-between h-14">
           {/* Desktop Navigation */}
           <nav className="w-full hidden lg:flex items-center justify-center">
-            {/* <CollectionDropdown collections={data.collections} /> */}
-
             <div className="w-full flex items-center justify-evenly ml-4">
               {visibleCollections.map((collection) => (
                 <DropdownMenu key={collection.id}>
@@ -42,7 +40,7 @@ const SecondNav = () => {
                       collection.children && collection.children?.length > 0 ? (
                         collection.children.map((child) => (
                           <DropdownMenuItem key={child.id}>
-                            <Link to={`/collections/${child.slug}`}>
+                            <Link to={`/collections/${child.slug}`} className="w-full">
                               {child.name}
                             </Link>
                           </DropdownMenuItem>
