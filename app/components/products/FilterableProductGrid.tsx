@@ -65,7 +65,7 @@ export function FilterableProductGrid({
       {result.items.length > 0 ? (
         <div className="sm:col-span-5 lg:col-span-4 space-y-6">
           {selectedValues.length > 0 && (
-            <div className="hidden md:flex md:col-span-5 lg:col-span-4 items-center">
+            <div className="md:flex md:col-span-5 lg:col-span-4 items-center">
               <ul className="flex flex-wrap gap-3 w-full">
                 {selectedValues.map((value) => (
                   <li key={value.id} className="list-none">

@@ -27,7 +27,7 @@ enum FormIntent {
 export const detailsValidator = withZod(
   z.object({
     firstName: z.string().min(1, { message: 'First name is required' }),
-    middleName: z.string().optional(),
+    // middleName: z.string().optional(),
     lastName: z.string().min(1, { message: 'Last name is required' }),
     phoneNumber: z.string().optional(),
   }),
@@ -111,7 +111,7 @@ export async function action({ request }: DataFunctionArgs) {
       return validationError(result.error);
     }
 
-    const { firstName, middleName, lastName, phoneNumber } = result.data;
+    const { firstName, /* middleName, */ lastName, phoneNumber } = result.data;
     await updateCustomer(
       {
         firstName,
@@ -307,7 +307,6 @@ export default function AccountDetails() {
       {/* Account Details Section */}
       <AccountDetailsSection
         firstName={firstName}
-        middleName=""
         lastName={lastName}
         email={emailAddress}
         phoneNumber={phoneNumber || ''}
