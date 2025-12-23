@@ -1,4 +1,3 @@
-// ...existing code...
 import { XCircleIcon } from '@heroicons/react/24/solid';
 
 import {
@@ -29,7 +28,7 @@ export default function SignUpPage() {
   const [activeTab, setActiveTab] = useState<'sign-in' | 'sign-up'>(
     pathname.includes('sign-up') ? 'sign-up' : 'sign-in',
   );
-  const fetcher = useFetcher();
+  const [isAccountTypePersonal, setIsAccountTypePersonal] = useState<boolean>(true);
   const [isPasswordVisible, setIsPasswordVisible] = useState<boolean>(false);
   const [isPasswordRepeatVisible, setIsPasswordRepeatVisible] = useState<boolean>(false);
 
@@ -186,6 +185,76 @@ export default function SignUpPage() {
                   </div>
                 )}
 
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                  <p className="text-sm text-gray-500">What type of customer are you?</p>
+
+                  <div className="inline-flex items-center gap-2 rounded-full bg-transparent p-1">
+                    <label
+                      className={`cursor-pointer relative inline-flex items-center justify-center px-6 py-2 rounded-full text-sm font-medium transition
+                        ${isAccountTypePersonal ? 'bg-primary text-white shadow' : 'bg-white text-primary border border-primary/20'}`}
+                    >
+                      <input
+                        className="sr-only"
+                        id="Personal"
+                        name="accountType"
+                        type="radio"
+                        value="personal"
+                        checked={isAccountTypePersonal === true}
+                        onChange={() => setIsAccountTypePersonal(true)}
+                      />
+                      Personal
+                    </label>
+
+                    <label
+                      className={`cursor-pointer relative inline-flex items-center justify-center px-6 py-2 rounded-full text-sm font-medium transition
+                        ${!isAccountTypePersonal ? 'bg-primary text-white shadow' : 'bg-white text-primary border border-primary/20'}`}
+                    >
+                      <input
+                        className="sr-only"
+                        id="Business"
+                        name="accountType"
+                        type="radio"
+                        value="business"
+                        checked={isAccountTypePersonal === false}
+                        onChange={() => setIsAccountTypePersonal(false)}
+                      />
+                      Business
+                    </label>
+                  </div>
+
+                  {/* hidden value for form submit */}
+                  <input
+                    type="hidden"
+                    name="accountType"
+                    value={isAccountTypePersonal ? 'personal' : 'business'}
+                  />
+                </div>
+
+                {
+                  !isAccountTypePersonal && (
+                    <div>
+                      <Input
+                        label="Company Name"
+                        // error={formErrors?.companyName}
+                        id="companyName"
+                        name="companyName"
+                        type="text"
+                        placeholder="Company name"
+                      />
+
+                      <Input
+                        label="Company Phone"
+                        // error={formErrors?.phoneNumber}
+                        id="companyPhone"
+                        name="companyPhone"
+                        type="text"
+                        autoComplete="phone"
+                        placeholder="ex: 9876543210"
+                      />
+                    </div>
+                  )
+                }
+
                 <div className="flex items-center space-x-2 ">
                   <input
                     type="checkbox"
@@ -212,24 +281,20 @@ export default function SignUpPage() {
                   <div className="flex-1 border-t border-gray-200" />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    className="w-full flex items-center justify-center gap-2 border border-primary text-primary rounded-md py-2"
-                    aria-label="Sign up with Google"
-                  >
-                    <span className="font-medium">G</span>
-                    Google
-                  </button>
-                  <button
-                    type="button"
-                    className="w-full flex items-center justify-center gap-2 border border-primary text-primary rounded-md py-2"
-                    aria-label="Sign up with Facebook"
-                  >
-                    <span className="font-medium">f</span>
-                    Facebook
-                  </button>
-                </div>
+                {
+                  isAccountTypePersonal && (
+                    <div className="w-full">
+                      <button
+                        type="button"
+                        className="w-full flex items-center justify-center gap-2 border border-primary text-primary rounded-md py-2"
+                        aria-label="Sign up with Google"
+                      >
+                        <span className="font-medium">G</span>
+                        Google
+                      </button>
+                    </div>
+                  )
+                }
                 <p className="text-center text-sm text-gray-600 mt-4">
                   Already have an account? <Link to="/sign-in" className="text-primary hover:underline"> Login</Link>
                 </p>
