@@ -8,6 +8,7 @@ export type RegisterValidationErrors = {
   password?: string;
   repeatPassword?: string;
   phoneNumber?: string;
+  vatpanNumber?: string;
 };
 
 export const validateRegistrationForm = (
@@ -39,6 +40,14 @@ export const validateRegistrationForm = (
   }
   if (repeatPassword !== password) {
     errors.repeatPassword = 'Passwords do not match!';
+  }
+
+  const isBusiness = formData.get('isBusiness') === 'true';
+  if (isBusiness) {
+    const vatpan = formData.get('vatpanNumber');
+    if (!vatpan || typeof vatpan !== 'string' || vatpan.trim().length === 0) {
+      errors.vatpanNumber = 'VAT/PAN number is required for business accounts.';
+    }
   }
 
   return errors;

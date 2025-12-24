@@ -4,7 +4,7 @@ import { FieldsetInput } from './FieldsetInput';
 
 interface AccountDetailsSectionProps {
     firstName: string;
-    middleName?: string;
+    // middleName?: string;
     lastName: string;
     email: string;
     phoneNumber?: string;
@@ -14,7 +14,7 @@ interface AccountDetailsSectionProps {
 
 export function AccountDetailsSection({
     firstName,
-    middleName,
+    // middleName,
     lastName,
     email,
     phoneNumber,
@@ -41,7 +41,7 @@ export function AccountDetailsSection({
                 >
                     <input type="hidden" name="intent" value="updateDetails" />
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                         <FieldsetInput
                             name="firstName"
                             label="First Name"
@@ -49,12 +49,12 @@ export function AccountDetailsSection({
                             defaultValue={firstName}
                         />
 
-                        <FieldsetInput
+                        {/* <FieldsetInput
                             name="middleName"
                             label="Middle Name"
                             placeholder="Enter your middle name"
                             defaultValue={middleName ?? ''}
-                        />
+                        /> */}
 
                         <FieldsetInput
                             name="lastName"

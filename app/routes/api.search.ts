@@ -10,7 +10,6 @@ export async function action({ request }: ActionFunctionArgs) {
   const q = String(body.get('q'));
   if (!q || q.length < 1) return json({ data: [] }); 
   try {
-    console.log(q);
     const res = await search(
       { input: { term: q, take: 5, groupByProduct: true } },
       { request },

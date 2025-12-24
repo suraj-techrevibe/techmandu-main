@@ -1,62 +1,39 @@
-import { BuildingOfficeIcon } from '@heroicons/react/24/outline';
-import { Link, useActionData } from '@remix-run/react';
+import { useActionData } from '@remix-run/react';
 import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
-import { withZod } from '@remix-validated-form/with-zod';
-import { UserPlusIcon } from 'lucide-react';
-import { ValidatedForm, validationError } from 'remix-validated-form';
-import { z } from 'zod';
-import { ValidatedInput } from '~/components/Input';
+import { useState } from 'react';
+import { FileUploadZone } from '~/components/seller-registration/FileUploadZone';
 import { SELLER_REGISTRATION_ENDPOINT } from '~/constants';
-
-const validator = withZod(
-  z.object({
-    businessName: z.string().min(1, { message: 'Business name is required' }),
-    businessRegistrationNo: z
-      .string()
-      .min(1, { message: 'Business registration number is required' }),
-    ownerName: z.string().min(1, { message: 'Owner name is required' }),
-    address: z.string().min(1, { message: 'Address is required' }),
-    phone: z.string().min(1, { message: 'Phone number is required' }),
-    email: z.string().email({ message: 'Invalid email address' }),
-    panNo: z.string().min(1, { message: 'PAN number is required' }),
-  }),
-);
 
 export async function action({ request }: DataFunctionArgs) {
   const formData = await request.formData();
 
-  // get both uploaded files (inputs named 'panFile' and 'shopFile')
-  const panFile = formData.get('panFile');
-  const shopFile = formData.get('shopFile');
+  // Get all uploaded files from the 'documents' input
+  const allFiles = formData.getAll('documents');
 
-  if (!(panFile instanceof File) || panFile.size === 0) {
-    // return a validation-like error so the UI can show it
+  // Filter to get only File objects
+  const files = allFiles.filter((file): file is File => file instanceof File && file.size > 0);
+
+  if (files.length < 2) {
     return {
-      error: 'A photo or pdf of your PAN card is required.',
-    };
-  }
-  if (!(shopFile instanceof File) || shopFile.size === 0) {
-    // return a validation-like error so the UI can show it
-    return {
-      error:
-        'A photo or pdf of your shop registration certificate is required.',
+      error: 'Please upload at least 2 documents (PAN card and shop registration certificate).',
     };
   }
 
   try {
-    // Use the same FormData received from the request (contains files)
     const outgoing = new FormData();
 
+    // Append other scalar fields (string values)
     for (const [key, value] of formData.entries()) {
-      if (key === 'panFile' || key === 'shopFile') continue; // skip file inputs
-      // append other scalar fields (string values). File values are handled below.
+      if (key === 'documents') continue; // skip file inputs
       if (typeof value === 'string') {
         outgoing.append(key, value);
       }
     }
 
-    outgoing.append('file', panFile as File);
-    outgoing.append('file', shopFile as File);
+    // Append all files
+    files.forEach((file) => {
+      outgoing.append('file', file);
+    });
 
     const externalRes = await fetch(SELLER_REGISTRATION_ENDPOINT, {
       method: 'POST',
@@ -71,7 +48,6 @@ export async function action({ request }: DataFunctionArgs) {
     }
 
     if (!externalRes.ok) {
-      // return error to UI
       return json(
         {
           error:
@@ -81,213 +57,463 @@ export async function action({ request }: DataFunctionArgs) {
       );
     }
 
-    // success: redirect or return a success response
     return redirect('/seller-registration/success');
   } catch (err: any) {
     return json({ error: err?.message || 'Network error' }, { status: 500 });
   }
 }
 
+interface FormData {
+  businessName: string;
+  address: string;
+  businessRegistrationNo: string;
+  panNo: string;
+  ownerName: string;
+  phone: string;
+  email: string;
+}
+
 const SellerRegistrationForm = () => {
   const actionData = useActionData<typeof action>();
+  const [currentStep, setCurrentStep] = useState(1);
+  const [completedSteps, setCompletedSteps] = useState<number[]>([]);
+  const [formData, setFormData] = useState<FormData>({
+    businessName: '',
+    address: '',
+    businessRegistrationNo: '',
+    panNo: '',
+    ownerName: '',
+    phone: '',
+    email: '',
+  });
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
+
+  // Validation for each step
+  const isStep1Valid = () => {
+    return (
+      formData.businessName.trim() !== '' &&
+      formData.address.trim() !== '' &&
+      formData.businessRegistrationNo.trim() !== '' &&
+      formData.panNo.trim() !== ''
+    );
+  };
+
+  const isStep2Valid = () => {
+    return (
+      formData.ownerName.trim() !== '' &&
+      formData.phone.trim() !== '' &&
+      formData.email.trim() !== '' &&
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)
+    );
+  };
+
+  const isStep3Valid = () => {
+    return uploadedFiles.length >= 2;
+  };
+
+  const handleContinue = () => {
+    if (currentStep === 1 && isStep1Valid()) {
+      setCompletedSteps([...completedSteps, 1]);
+      setCurrentStep(2);
+    } else if (currentStep === 2 && isStep2Valid()) {
+      setCompletedSteps([...completedSteps, 2]);
+      setCurrentStep(3);
+    }
+  };
+
+  const handleBack = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const handleInputChange = (name: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const form = e.currentTarget;
+    const outgoingFormData = new FormData(); // Renamed to avoid conflict with state formData
+
+    // Add all text fields
+    outgoingFormData.append('businessName', formData.businessName);
+    outgoingFormData.append('address', formData.address);
+    outgoingFormData.append('businessRegistrationNo', formData.businessRegistrationNo);
+    outgoingFormData.append('panNo', formData.panNo);
+    outgoingFormData.append('ownerName', formData.ownerName);
+    outgoingFormData.append('phone', formData.phone);
+    outgoingFormData.append('email', formData.email);
+
+    // Add all uploaded files
+    uploadedFiles.forEach((file) => {
+      outgoingFormData.append('documents', file);
+    });
+
+    // Submit the form
+    try {
+      const response = await fetch(form.action || '/seller-registration', {
+        method: 'POST',
+        body: outgoingFormData,
+      });
+
+      if (response.redirected) {
+        window.location.href = response.url;
+        return;
+      }
+
+      const data = (await response.json()) as { error?: string };
+      if (data.error) {
+        // Since we are using fetch, we need to handle the error UI manually
+        // or trigger a re-render with the error.
+        // For now, we'll alert the error if it exists.
+        alert(data.error);
+      } else if (response.ok) {
+        // If it's OK but didn't redirect in the response object (sometimes Remix behavior)
+        // Check if the body contains a redirect path
+        window.location.href = '/seller-registration/success';
+      }
+    } catch (err) {
+      console.error('Submission error:', err);
+      alert('An error occurred during submission. Please try again.');
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-2xl mx-auto">
-        {/* Header Section */}
-        <div className="text-center mb-8">
-          <div className="mx-auto h-16 w-16 flex items-center justify-center rounded-full bg-blue-100 mb-4">
-            <BuildingOfficeIcon className="h-8 w-8 text-blue-600" />
-          </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Become a Seller
-          </h1>
-        </div>
-
+    <div className="min-h-screen bg-gradient-to-br from-purple-100 via-gray-100 to-purple-50 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-3xl mx-auto">
         {/* Form Card */}
-        <div className="bg-white shadow-lg rounded-lg p-8">
-          <ValidatedForm
-            id="sellerRegistrationForm"
-            validator={validator}
+        <div className="bg-white/80 backdrop-blur shadow-xl rounded-2xl p-8 md:p-12">
+          <form
             method="post"
             encType="multipart/form-data"
-            className="space-y-6"
+            onSubmit={handleSubmit}
+            className="space-y-8"
           >
-            {/* Business Information Section */}
-            <div className="border-b border-gray-200 pb-6">
-              <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center">
-                <BuildingOfficeIcon className="h-5 w-5 mr-2 text-gray-600" />
-                Business Information
-              </h3>
+            {/* Hidden inputs to preserve data */}
+            <input type="hidden" name="ownerName" value={formData.ownerName} />
+            <input type="hidden" name="phone" value={formData.phone} />
+            <input type="hidden" name="email" value={formData.email} />
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="md:col-span-2">
-                  <ValidatedInput
-                    label="Business Name"
-                    name="businessName"
-                    required
-                    autoComplete="organization"
-                  />
+            {/* Step 1: Business Information */}
+            <div className={currentStep === 1 ? 'block' : 'hidden'}>
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-semibold text-gray-900">
+                  1. Business Information
+                </h2>
+                {/* Outlined indigo circle with checkmark for current step */}
+                <div className="relative">
+                  <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" stroke="#312e81" strokeWidth="2" fill="none" />
+                    <path d="M8 12l3 3 5-5" stroke="#312e81" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                  </svg>
+                </div>
+              </div>
+
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <fieldset className="border border-gray-300 rounded-lg px-4 pt-2 pb-3">
+                    <legend className="text-sm text-gray-600 px-2">
+                      Business Name<span className="text-red-500">*</span>
+                    </legend>
+                    <input
+                      type="text"
+                      value={formData.businessName}
+                      onChange={(e) => handleInputChange('businessName', e.target.value)}
+                      className="w-full border-0 p-0 text-gray-900 placeholder-gray-400 focus:ring-0 focus:outline-none"
+                      autoComplete="organization"
+                    />
+                  </fieldset>
+
+                  <fieldset className="border border-gray-300 rounded-lg px-4 pt-2 pb-3">
+                    <legend className="text-sm text-gray-600 px-2">
+                      Business Address<span className="text-red-500">*</span>
+                    </legend>
+                    <input
+                      type="text"
+                      value={formData.address}
+                      onChange={(e) => handleInputChange('address', e.target.value)}
+                      className="w-full border-0 p-0 text-gray-900 placeholder-gray-400 focus:ring-0 focus:outline-none"
+                      autoComplete="street-address"
+                    />
+                  </fieldset>
                 </div>
 
-                <ValidatedInput
-                  label="Business Registration Number"
-                  name="businessRegistrationNo"
-                  required
-                  autoComplete="off"
-                />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <fieldset className="border border-gray-300 rounded-lg px-4 pt-2 pb-3">
+                    <legend className="text-sm text-gray-600 px-2">
+                      Business Registration Number<span className="text-red-500">*</span>
+                    </legend>
+                    <input
+                      type="text"
+                      value={formData.businessRegistrationNo}
+                      onChange={(e) => handleInputChange('businessRegistrationNo', e.target.value)}
+                      className="w-full border-0 p-0 text-gray-900 placeholder-gray-400 focus:ring-0 focus:outline-none"
+                      autoComplete="off"
+                    />
+                  </fieldset>
 
-                <ValidatedInput
-                  label="PAN Number"
-                  name="panNo"
-                  required
-                  autoComplete="off"
-                />
+                  <fieldset className="border border-gray-300 rounded-lg px-4 pt-2 pb-3">
+                    <legend className="text-sm text-gray-600 px-2">
+                      PAN Number<span className="text-red-500">*</span>
+                    </legend>
+                    <input
+                      type="text"
+                      value={formData.panNo}
+                      onChange={(e) => handleInputChange('panNo', e.target.value)}
+                      className="w-full border-0 p-0 text-gray-900 placeholder-gray-400 focus:ring-0 focus:outline-none"
+                      autoComplete="off"
+                    />
+                  </fieldset>
+                </div>
+              </div>
+
+              <div className="flex gap-4 mt-8">
+                <button
+                  type="button"
+                  onClick={handleContinue}
+                  disabled={!isStep1Valid()}
+                  className={`px-8 py-3 rounded-lg font-medium transition-colors ${isStep1Valid()
+                    ? 'bg-indigo-900 text-white hover:bg-indigo-800'
+                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    }`}
+                >
+                  Continue
+                </button>
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  disabled={currentStep === 1}
+                  className="px-8 py-3 rounded-lg font-medium border-2 border-gray-300 text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Back
+                </button>
               </div>
             </div>
 
-            {/* Contact Information Section */}
-            <div className="border-b border-gray-200 pb-6">
-              <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center">
-                <UserPlusIcon className="h-5 w-5 mr-2 text-gray-600" />
-                Contact Information
-              </h3>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <ValidatedInput
-                  label="Owner Name"
-                  name="ownerName"
-                  required
-                  autoComplete="name"
-                />
-
-                <ValidatedInput
-                  label="Phone Number"
-                  name="phone"
-                  type="tel"
-                  required
-                  autoComplete="tel"
-                />
-
-                <div className="md:col-span-2">
-                  <ValidatedInput
-                    label="Email Address"
-                    name="email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                  />
-                </div>
-
-                <div className="md:col-span-2">
-                  <ValidatedInput
-                    label="Business Address"
-                    name="address"
-                    required
-                    autoComplete="street-address"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* PAN Card upload */}
-            <div className="pt-4">
-              <label
-                htmlFor="panCardFile"
-                className="block text-sm font-medium text-gray-700 mb-2"
-              >
-                Upload PAN Card (image or PDF)
-              </label>
-              <input
-                id="panCardFile"
-                name="panFile"
-                type="file"
-                accept="image/*,application/pdf"
-                className="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-primary2 file:text-white"
-              />
-            </div>
-
-            {/* Shop Registration File upload */}
-            <div className="pt-4">
-              <label
-                htmlFor="shopCardFile"
-                className="block text-sm font-medium text-gray-700 mb-2"
-              >
-                Upload Shop Registration Certificate (image or PDF)
-              </label>
-              <input
-                id="shopCardFile"
-                name="shopFile"
-                type="file"
-                accept="image/*,application/pdf"
-                className="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-primary2 file:text-white"
-              />
-            </div>
-
-            {/* Terms and Conditions */}
-            <div className="bg-gray-50 p-4 rounded-lg">
-              <p className="text-sm text-gray-600 mb-2">
-                By registering as a seller, you agree to our{' '}
-                <Link
-                  to="/terms"
-                  className="text-blue-600 hover:text-blue-800 underline"
-                >
-                  Terms of Service
-                </Link>{' '}
-                and{' '}
-                <Link
-                  to="/privacy"
-                  className="text-blue-600 hover:text-blue-800 underline"
-                >
-                  Privacy Policy
-                </Link>
-                .
-              </p>
-            </div>
-
-            {/* Error Message Display */}
-            {actionData?.error && (
-              <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
-                <div className="flex">
-                  <div className="flex-shrink-0">
-                    <svg
-                      className="h-5 w-5 text-red-400"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
+            {/* Collapsed Step 1 (when on step 2 or 3) */}
+            {currentStep > 1 && (
+              <div className="border-b border-gray-200 pb-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-lg font-medium text-gray-500">
+                      1. Business Information
+                    </h2>
+                    <p className="text-gray-600 mt-1">{formData.businessName}</p>
                   </div>
-                  <div className="ml-3">
-                    <h3 className="text-sm font-medium text-red-800">
-                      Registration Failed
-                    </h3>
-                    <div className="mt-2 text-sm text-red-700">
-                      {actionData.error}
-                    </div>
+                  {/* Filled gray circle with white checkmark for completed step */}
+                  <div className="relative">
+                    <svg className="h-8 w-8" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="10" fill="#9ca3af" />
+                      <path d="M8 12l3 3 5-5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                    </svg>
                   </div>
                 </div>
               </div>
             )}
 
-            {/* Submit Button */}
-            <div className="mt-2">
-              <button
-                type="submit"
-                className="w-full flex justify-center items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-white bg-primary2 hover:bg-orange-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200"
-              >
-                <UserPlusIcon className="h-5 w-5 mr-2" />
-                Register as Seller
-              </button>
+            {/* Step 2: Contact Information */}
+            <div className={currentStep === 2 ? 'block' : 'hidden'}>
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-semibold text-gray-900">
+                  2. Contact Information
+                </h2>
+                {/* Outlined indigo circle with checkmark for current step */}
+                <div className="relative">
+                  <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" stroke="#312e81" strokeWidth="2" fill="none" />
+                    <path d="M8 12l3 3 5-5" stroke="#312e81" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                  </svg>
+                </div>
+              </div>
+
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <fieldset className="border border-gray-300 rounded-lg px-4 pt-2 pb-3">
+                    <legend className="text-sm text-gray-600 px-2">
+                      Owner Name<span className="text-red-500">*</span>
+                    </legend>
+                    <input
+                      type="text"
+                      value={formData.ownerName}
+                      onChange={(e) => handleInputChange('ownerName', e.target.value)}
+                      className="w-full border-0 p-0 text-gray-900 placeholder-gray-400 focus:ring-0 focus:outline-none"
+                      autoComplete="name"
+                    />
+                  </fieldset>
+
+                  <fieldset className="border border-gray-300 rounded-lg px-4 pt-2 pb-3">
+                    <legend className="text-sm text-gray-600 px-2">
+                      Phone Number<span className="text-red-500">*</span>
+                    </legend>
+                    <input
+                      type="tel"
+                      value={formData.phone}
+                      onChange={(e) => handleInputChange('phone', e.target.value)}
+                      className="w-full border-0 p-0 text-gray-900 placeholder-gray-400 focus:ring-0 focus:outline-none"
+                      autoComplete="tel"
+                    />
+                  </fieldset>
+                </div>
+
+                <fieldset className="border border-gray-300 rounded-lg px-4 pt-2 pb-3">
+                  <legend className="text-sm text-gray-600 px-2">
+                    Email Address<span className="text-red-500">*</span>
+                  </legend>
+                  <input
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => handleInputChange('email', e.target.value)}
+                    className="w-full border-0 p-0 text-gray-900 placeholder-gray-400 focus:ring-0 focus:outline-none"
+                    autoComplete="email"
+                  />
+                </fieldset>
+              </div>
+
+              <div className="flex gap-4 mt-8">
+                <button
+                  type="button"
+                  onClick={handleContinue}
+                  disabled={!isStep2Valid()}
+                  className={`px-8 py-3 rounded-lg font-medium transition-colors ${isStep2Valid()
+                    ? 'bg-indigo-900 text-white hover:bg-indigo-800'
+                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    }`}
+                >
+                  Continue
+                </button>
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  className="px-8 py-3 rounded-lg font-medium border-2 border-gray-300 text-gray-600 hover:bg-gray-50"
+                >
+                  Back
+                </button>
+              </div>
             </div>
-          </ValidatedForm>
+
+            {/* Collapsed Step 2 (when on step 3) */}
+            {currentStep > 2 && (
+              <div className="border-b border-gray-200 pb-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-lg font-medium text-gray-500">
+                      2. Contact Information
+                    </h2>
+                    <p className="text-gray-600 mt-1">Phone No.</p>
+                  </div>
+                  {/* Filled gray circle with white checkmark for completed step */}
+                  <div className="relative">
+                    <svg className="h-8 w-8" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="10" fill="#9ca3af" />
+                      <path d="M8 12l3 3 5-5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Step 3: Documents Upload */}
+            <div className={currentStep === 3 ? 'block' : 'hidden'}>
+              <div className="flex items-center justify-between mb-2">
+                <h2 className="text-xl font-semibold text-gray-900">
+                  3. Documents Upload<span className="text-red-500">*</span>
+                </h2>
+                {/* Outlined indigo circle with checkmark for current step */}
+                <div className="relative">
+                  <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" stroke="#312e81" strokeWidth="2" fill="none" />
+                    <path d="M8 12l3 3 5-5" stroke="#312e81" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                  </svg>
+                </div>
+              </div>
+
+              <p className="text-sm text-gray-600 mb-6">
+                Upload PAN Card (image or PDF) & Shop{' '}
+                <span className="bg-yellow-200">Registration</span> Certificate
+                (image or PDF)
+              </p>
+
+              <FileUploadZone
+                name="documents"
+                multiple={true}
+                onChange={setUploadedFiles}
+              />
+
+              <div className="flex gap-4 mt-8">
+                <button
+                  type="submit"
+                  disabled={!isStep3Valid()}
+                  className={`px-8 py-3 rounded-lg font-medium transition-colors ${isStep3Valid()
+                    ? 'bg-indigo-900 text-white hover:bg-indigo-800'
+                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    }`}
+                >
+                  Continue as Vendor
+                </button>
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  className="px-8 py-3 rounded-lg font-medium border-2 border-gray-300 text-gray-600 hover:bg-gray-50"
+                >
+                  Back
+                </button>
+              </div>
+            </div>
+
+            {/* Collapsed Steps Summary (only show below current step) */}
+            {currentStep === 1 && (
+              <div className="space-y-4 pt-6 border-t border-gray-200">
+                <div className="flex items-center justify-between py-3">
+                  <h3 className="text-lg font-medium text-gray-500">2. Contact Method</h3>
+                  {/* Outlined gray circle for future step */}
+                  <div className="relative">
+                    <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none">
+                      <circle cx="12" cy="12" r="10" stroke="#d1d5db" strokeWidth="2" fill="none" />
+                      <path d="M8 12l3 3 5-5" stroke="#d1d5db" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                    </svg>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between py-3 border-t border-gray-200">
+                  <h3 className="text-lg font-medium text-gray-500">3. Documents Upload</h3>
+                  {/* Outlined gray circle for future step */}
+                  <div className="relative">
+                    <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none">
+                      <circle cx="12" cy="12" r="10" stroke="#d1d5db" strokeWidth="2" fill="none" />
+                      <path d="M8 12l3 3 5-5" stroke="#d1d5db" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {currentStep === 2 && (
+              <div className="space-y-4 pt-6 border-t border-gray-200">
+                <div className="flex items-center justify-between py-3">
+                  <h3 className="text-lg font-medium text-gray-500">3. Documents Upload<span className="text-red-500">*</span></h3>
+                  {/* Outlined gray circle for future step */}
+                  <div className="relative">
+                    <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none">
+                      <circle cx="12" cy="12" r="10" stroke="#d1d5db" strokeWidth="2" fill="none" />
+                      <path d="M8 12l3 3 5-5" stroke="#d1d5db" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Error Message Display */}
+            {actionData?.error && (
+              <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                <p className="text-sm text-red-700">{actionData.error}</p>
+              </div>
+            )}
+          </form>
         </div>
       </div>
     </div>
   );
 };
+
 export default SellerRegistrationForm;

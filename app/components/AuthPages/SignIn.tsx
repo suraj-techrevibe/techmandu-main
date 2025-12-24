@@ -167,7 +167,7 @@ const SignIn = () => {
                   <div className="flex-1 border-t border-gray-200" />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="w-full">
                   <button
                     type="button"
                     className="w-full flex items-center justify-center gap-2 border border-primary text-primary rounded-md py-2"
@@ -175,14 +175,6 @@ const SignIn = () => {
                   >
                     <span className="font-medium">G</span>
                     Google
-                  </button>
-                  <button
-                    type="button"
-                    className="w-full flex items-center justify-center gap-2 border border-primary text-primary rounded-md py-2"
-                    aria-label="Login with Facebook"
-                  >
-                    <span className="font-medium">f</span>
-                    Facebook
                   </button>
                 </div>
 
