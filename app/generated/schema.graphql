@@ -180,6 +180,7 @@ type Channel implements Node {
 }
 
 type ChannelCustomFields {
+  banner: [Asset!]
   heroSection: [ChannelHeroSectionStruct!]
   loyaltyCodeName: String
   loyaltyCurrencyCode: String
@@ -190,6 +191,7 @@ type ChannelCustomFields {
   sellerBusinessName: String
   sellerName: String
   socialLinks: ChannelSocialLinksStruct
+  techCoinsSchema: [ChannelTechCoinsSchemaStruct!]
 }
 
 type ChannelHeroSectionStruct {
@@ -209,6 +211,12 @@ type ChannelSocialLinksStruct {
   twitter: String
   whatsapp: String
   youtube: String
+}
+
+type ChannelTechCoinsSchemaStruct {
+  coins: Int
+  per: Int
+  range: Int
 }
 
 type CityListResponse {
@@ -1071,6 +1079,7 @@ input CustomerBankAccountStructInput {
 }
 
 type CustomerCustomFields {
+  avatar: Asset
   avatarUrl: Asset
   bankAccount: CustomerBankAccountStruct
   isBusiness: Boolean
@@ -1130,6 +1139,7 @@ input CustomerListOptions {
 }
 
 input CustomerSortParameter {
+  avatar: SortOrder
   avatarUrl: SortOrder
   createdAt: SortOrder
   emailAddress: SortOrder
@@ -4108,12 +4118,10 @@ input RegisterCustomerInput {
   customFields: RegisterCustomerCustomFieldsInput
   emailAddress: String!
   firstName: String
-  isBusiness: Boolean
   lastName: String
   password: String
   phoneNumber: String
   title: String
-  vatPan: String
 }
 
 type RelationCustomFieldConfig implements CustomField {

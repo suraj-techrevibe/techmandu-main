@@ -212,6 +212,7 @@ export type Channel = Node & {
 
 export type ChannelCustomFields = {
   __typename?: 'ChannelCustomFields';
+  banner?: Maybe<Array<Asset>>;
   heroSection?: Maybe<Array<ChannelHeroSectionStruct>>;
   loyaltyCodeName?: Maybe<Scalars['String']>;
   loyaltyCurrencyCode?: Maybe<Scalars['String']>;
@@ -222,6 +223,7 @@ export type ChannelCustomFields = {
   sellerBusinessName?: Maybe<Scalars['String']>;
   sellerName?: Maybe<Scalars['String']>;
   socialLinks?: Maybe<ChannelSocialLinksStruct>;
+  techCoinsSchema?: Maybe<Array<ChannelTechCoinsSchemaStruct>>;
 };
 
 export type ChannelHeroSectionStruct = {
@@ -243,6 +245,13 @@ export type ChannelSocialLinksStruct = {
   twitter?: Maybe<Scalars['String']>;
   whatsapp?: Maybe<Scalars['String']>;
   youtube?: Maybe<Scalars['String']>;
+};
+
+export type ChannelTechCoinsSchemaStruct = {
+  __typename?: 'ChannelTechCoinsSchemaStruct';
+  coins?: Maybe<Scalars['Int']>;
+  per?: Maybe<Scalars['Int']>;
+  range?: Maybe<Scalars['Int']>;
 };
 
 export type CityListResponse = {
@@ -971,6 +980,7 @@ export type CustomerBankAccountStructInput = {
 
 export type CustomerCustomFields = {
   __typename?: 'CustomerCustomFields';
+  avatar?: Maybe<Asset>;
   avatarUrl?: Maybe<Asset>;
   bankAccount?: Maybe<CustomerBankAccountStruct>;
   isBusiness?: Maybe<Scalars['Boolean']>;
@@ -1031,6 +1041,7 @@ export type CustomerListOptions = {
 };
 
 export type CustomerSortParameter = {
+  avatar?: InputMaybe<SortOrder>;
   avatarUrl?: InputMaybe<SortOrder>;
   createdAt?: InputMaybe<SortOrder>;
   emailAddress?: InputMaybe<SortOrder>;
@@ -3994,12 +4005,10 @@ export type RegisterCustomerInput = {
   customFields?: InputMaybe<RegisterCustomerCustomFieldsInput>;
   emailAddress: Scalars['String'];
   firstName?: InputMaybe<Scalars['String']>;
-  isBusiness?: InputMaybe<Scalars['Boolean']>;
   lastName?: InputMaybe<Scalars['String']>;
   password?: InputMaybe<Scalars['String']>;
   phoneNumber?: InputMaybe<Scalars['String']>;
   title?: InputMaybe<Scalars['String']>;
-  vatPan?: InputMaybe<Scalars['String']>;
 };
 
 export type RelationCustomFieldConfig = CustomField & {

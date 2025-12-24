@@ -225,8 +225,8 @@ export default function SignUpPage() {
                   {/* hidden value for form submit */}
                   <input
                     type="hidden"
-                    name="accountType"
-                    value={isAccountTypePersonal ? 'personal' : 'business'}
+                    name="isBusiness"
+                    value={isAccountTypePersonal ? 'false' : 'true'}
                   />
                 </div>
 
@@ -234,22 +234,12 @@ export default function SignUpPage() {
                   !isAccountTypePersonal && (
                     <div>
                       <Input
-                        label="Company Name"
-                        // error={formErrors?.companyName}
-                        id="companyName"
-                        name="companyName"
+                        label="VATPAN Number"
+                        error={formErrors?.vatpanNumber}
+                        id="vatpanNumber"
+                        name="vatpanNumber"
                         type="text"
-                        placeholder="Company name"
-                      />
-
-                      <Input
-                        label="Company Phone"
-                        // error={formErrors?.phoneNumber}
-                        id="companyPhone"
-                        name="companyPhone"
-                        type="text"
-                        autoComplete="phone"
-                        placeholder="ex: 9876543210"
+                        placeholder="VATPAN Number"
                       />
                     </div>
                   )
