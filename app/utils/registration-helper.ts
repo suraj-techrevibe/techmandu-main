@@ -61,6 +61,15 @@ export const extractRegistrationFormValues = (
     firstName: (formData.get('firstName') as string) || void 0,
     lastName: (formData.get('lastName') as string) || void 0,
     password: formData.get('password') as string,
+    phoneNumber: (formData.get('phoneNumber') as string) || void 0,
+    customFields: {
+      isBusiness:
+        formData.get('isBusiness') === 'true' ? true : false,
+      vatPan:
+        formData.get('isBusiness') === 'true'
+          ? (formData.get('vatpanNumber') as string)
+          : void 0,
+    }
   };
 
   return { input };
