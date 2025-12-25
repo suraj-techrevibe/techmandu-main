@@ -121,6 +121,7 @@ export enum AssetType {
 }
 
 export type AuthenticationInput = {
+  google?: InputMaybe<GoogleAuthInput>;
   native?: InputMaybe<NativeAuthInput>;
 };
 
@@ -142,6 +143,7 @@ export type Banner = {
   description: Scalars['String'];
   id: Scalars['ID'];
   image: Asset;
+  price: Scalars['Int'];
   title: Scalars['String'];
   updatedAt: Scalars['DateTime'];
 };
@@ -212,8 +214,8 @@ export type Channel = Node & {
 
 export type ChannelCustomFields = {
   __typename?: 'ChannelCustomFields';
-  banner?: Maybe<Array<Asset>>;
   heroSection?: Maybe<Array<ChannelHeroSectionStruct>>;
+  khaltiSecretKey?: Maybe<Scalars['String']>;
   loyaltyCodeName?: Maybe<Scalars['String']>;
   loyaltyCurrencyCode?: Maybe<Scalars['String']>;
   loyaltyCurrencyRate?: Maybe<Scalars['Float']>;
@@ -575,7 +577,7 @@ export type CreateCustomerInput = {
 };
 
 export type CreateSellerRegistrationInput = {
-  address: Scalars['String'];
+  address?: InputMaybe<Scalars['String']>;
   businessName: Scalars['String'];
   businessRegistrationNo: Scalars['String'];
   email: Scalars['String'];
@@ -1404,6 +1406,10 @@ export enum GlobalFlag {
   True = 'TRUE'
 }
 
+export type GoogleAuthInput = {
+  token: Scalars['String'];
+};
+
 /** Returned when attempting to set the Customer on a guest checkout when the configured GuestCheckoutStrategy does not allow it. */
 export type GuestCheckoutError = ErrorResult & {
   __typename?: 'GuestCheckoutError';
@@ -2192,6 +2198,7 @@ export type MutationCreateTestBannerArgs = {
   ctaText: Scalars['String'];
   description: Scalars['String'];
   imageId: Scalars['ID'];
+  price?: InputMaybe<Scalars['Int']>;
   title: Scalars['String'];
 };
 
@@ -2307,6 +2314,7 @@ export type MutationUpdateBannerArgs = {
   description: Scalars['String'];
   id: Scalars['ID'];
   imageId: Scalars['ID'];
+  price?: InputMaybe<Scalars['Int']>;
   title: Scalars['String'];
 };
 
@@ -4132,7 +4140,7 @@ export type Seller = Node & {
 
 export type SellerRegistration = Node & {
   __typename?: 'SellerRegistration';
-  address: Scalars['String'];
+  address?: Maybe<Scalars['String']>;
   businessName: Scalars['String'];
   businessRegistrationNo: Scalars['String'];
   createdAt: Scalars['DateTime'];
@@ -4741,6 +4749,13 @@ export type ResetPasswordMutationVariables = Exact<{
 
 export type ResetPasswordMutation = { __typename?: 'Mutation', resetPassword: { __typename: 'CurrentUser', identifier: string } | { __typename: 'NativeAuthStrategyError', errorCode: ErrorCode, message: string } | { __typename: 'NotVerifiedError', errorCode: ErrorCode, message: string } | { __typename: 'PasswordResetTokenExpiredError', errorCode: ErrorCode, message: string } | { __typename: 'PasswordResetTokenInvalidError', errorCode: ErrorCode, message: string } | { __typename: 'PasswordValidationError', errorCode: ErrorCode, message: string } };
 
+export type AuthenticateMutationVariables = Exact<{
+  input: AuthenticationInput;
+}>;
+
+
+export type AuthenticateMutation = { __typename?: 'Mutation', authenticate: { __typename: 'CurrentUser', id: string, identifier: string } | { __typename: 'InvalidCredentialsError', message: string } | { __typename: 'NotVerifiedError', message: string } };
+
 export type ActiveChannelQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -4929,10 +4944,18 @@ export type GetLoaylityCouponCodesQueryVariables = Exact<{ [key: string]: never;
 
 export type GetLoaylityCouponCodesQuery = { __typename?: 'Query', loyaltyCouponCodes?: Array<string | null> | null };
 
+export type TrackMyOrderQueryVariables = Exact<{
+  orderCode: Scalars['String'];
+  email: Scalars['String'];
+}>;
+
+
+export type TrackMyOrderQuery = { __typename?: 'Query', trackOrder?: { __typename?: 'Order', id: string, state: string, code: string, orderPlacedAt?: any | null, currencyCode: CurrencyCode, totalWithTax: number, subTotal: number, lines: Array<{ __typename?: 'OrderLine', id: string, quantity: number, unitPriceWithTax: number, linePriceWithTax: number, featuredAsset?: { __typename?: 'Asset', preview: string } | null, productVariant: { __typename?: 'ProductVariant', name: string, priceWithTax: number, product: { __typename?: 'Product', slug: string } } }> } | null };
+
 export type GetStaticPagesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetStaticPagesQuery = { __typename?: 'Query', pages: { __typename?: 'PageList', items: Array<{ __typename?: 'Page', id: string, title: string, slug: string }> } };
+export type GetStaticPagesQuery = { __typename?: 'Query', pages: { __typename?: 'PageList', items: Array<{ __typename?: 'Page', id: string, title: string, slug: string, group?: { __typename?: 'PageGroup', name: string, slug: string } | null }> } };
 
 export type GetStaticPageQueryVariables = Exact<{
   slug: Scalars['String'];
@@ -5332,6 +5355,20 @@ export const ResetPasswordDocument = gql`
   }
 }
     `;
+export const AuthenticateDocument = gql`
+    mutation Authenticate($input: AuthenticationInput!) {
+  authenticate(input: $input) {
+    __typename
+    ... on CurrentUser {
+      id
+      identifier
+    }
+    ... on ErrorResult {
+      message
+    }
+  }
+}
+    `;
 export const ActiveChannelDocument = gql`
     query activeChannel {
   activeChannel {
@@ -5718,6 +5755,35 @@ export const GetLoaylityCouponCodesDocument = gql`
   loyaltyCouponCodes
 }
     `;
+export const TrackMyOrderDocument = gql`
+    query TrackMyOrder($orderCode: String!, $email: String!) {
+  trackOrder(orderCode: $orderCode, email: $email) {
+    id
+    state
+    code
+    orderPlacedAt
+    currencyCode
+    totalWithTax
+    lines {
+      id
+      featuredAsset {
+        preview
+      }
+      productVariant {
+        name
+        priceWithTax
+        product {
+          slug
+        }
+      }
+      quantity
+      unitPriceWithTax
+      linePriceWithTax
+    }
+    subTotal
+  }
+}
+    `;
 export const GetStaticPagesDocument = gql`
     query getStaticPages {
   pages {
@@ -5725,6 +5791,10 @@ export const GetStaticPagesDocument = gql`
       id
       title
       slug
+      group {
+        name
+        slug
+      }
     }
   }
 }
@@ -6012,6 +6082,9 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     resetPassword(variables: ResetPasswordMutationVariables, options?: C): Promise<ResetPasswordMutation> {
       return requester<ResetPasswordMutation, ResetPasswordMutationVariables>(ResetPasswordDocument, variables, options) as Promise<ResetPasswordMutation>;
     },
+    Authenticate(variables: AuthenticateMutationVariables, options?: C): Promise<AuthenticateMutation> {
+      return requester<AuthenticateMutation, AuthenticateMutationVariables>(AuthenticateDocument, variables, options) as Promise<AuthenticateMutation>;
+    },
     activeChannel(variables?: ActiveChannelQueryVariables, options?: C): Promise<ActiveChannelQuery> {
       return requester<ActiveChannelQuery, ActiveChannelQueryVariables>(ActiveChannelDocument, variables, options) as Promise<ActiveChannelQuery>;
     },
@@ -6101,6 +6174,9 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     GetLoaylityCouponCodes(variables?: GetLoaylityCouponCodesQueryVariables, options?: C): Promise<GetLoaylityCouponCodesQuery> {
       return requester<GetLoaylityCouponCodesQuery, GetLoaylityCouponCodesQueryVariables>(GetLoaylityCouponCodesDocument, variables, options) as Promise<GetLoaylityCouponCodesQuery>;
+    },
+    TrackMyOrder(variables: TrackMyOrderQueryVariables, options?: C): Promise<TrackMyOrderQuery> {
+      return requester<TrackMyOrderQuery, TrackMyOrderQueryVariables>(TrackMyOrderDocument, variables, options) as Promise<TrackMyOrderQuery>;
     },
     getStaticPages(variables?: GetStaticPagesQueryVariables, options?: C): Promise<GetStaticPagesQuery> {
       return requester<GetStaticPagesQuery, GetStaticPagesQueryVariables>(GetStaticPagesDocument, variables, options) as Promise<GetStaticPagesQuery>;

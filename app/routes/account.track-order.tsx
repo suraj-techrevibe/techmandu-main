@@ -2,44 +2,7 @@ import { CubeIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
 import { Form, useActionData, useNavigation } from '@remix-run/react';
 import { ActionFunctionArgs, json, redirect } from '@remix-run/server-runtime';
 import { getOrderByCode } from '~/providers/orders/order';
-
-export async function action({ request }: ActionFunctionArgs) {
-    const formData = await request.formData();
-    const orderId = formData.get('orderId') as string;
-    const email = formData.get('email') as string;
-
-    if (!orderId || !email) {
-        return json({ error: 'Please provide both Order ID and Billing Email.' });
-    }
-
-    try {
-        const order = await getOrderByCode(orderId, { request });
-        if (!order) {
-            return json({ error: 'Order not found.' });
-        }
-
-        // Basic verification: Check if email matches customer email or billing address email
-        // Note: adjust logic based on actual needs. 
-        // Generically, we might just redirect if the order exists, but for security we should check email.
-        const customerEmail = order.customer?.emailAddress;
-        // const billingEmail = order.billingAddress?. ... (Address usually doesn't have email in some schemas, depends on implementation)
-        // Checking OrderDetailFragment, customer has emailAddress.
-
-        // If strict checking is required:
-        if (customerEmail && customerEmail.toLowerCase() !== email.toLowerCase()) {
-            return json({ error: 'Order not found matching this email.' });
-        }
-
-        // If validation passes, redirect to order details
-        // Ideally to a tracking page, or the order confirmation/history page.
-        // checkout/confirmation is a public view usually.
-        return redirect(`/checkout/confirmation/${order.code}`);
-
-    } catch (e) {
-        console.error(e);
-        return json({ error: 'An error occurred while tracking the order.' });
-    }
-}
+import { action } from './api.track-order';
 
 export default function Tracking() {
     const actionData = useActionData<typeof action>();
@@ -58,7 +21,7 @@ export default function Tracking() {
                     To track your order please enter your order ID in the input field below and press the "Track Order" button. this was given to you on your receipt and in the confirmation email you should have received.
                 </p>
 
-                <Form method="post" className="space-y-4">
+                <Form method="post" action='/api/track-order' className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {/* Order ID */}
                         <div className="space-y-2">

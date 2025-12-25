@@ -7,7 +7,7 @@ import { Select } from '~/components/Select';
 import { useTranslation } from 'react-i18next';
 import { Province } from '~/types';
 import { classNames } from '~/utils/class-names';
-import Input from '../Input';
+import { FieldsetInput } from './FieldsetInput';
 
 export const validator = withZod(
   z.object({
@@ -100,7 +100,7 @@ export default function CustomerAddressForm({
       <input type="hidden" name="intent" value="updateAddress" />
       <div className="grid grid-cols-1 gap-y-2 my-8">
         <div className="grid grid-cols-2 gap-x-2">
-          <Input
+          <FieldsetInput
             label={t('account.fullName')}
             name="fullName"
             required
@@ -108,8 +108,8 @@ export default function CustomerAddressForm({
           />
         </div>
         <div className="grid grid-cols-2 gap-x-2">
-          <Input label={t('address.company')} name="company" />
-          <Input label={t('address.companyPAN')} name="vat" />
+          <FieldsetInput label={t('address.company')} name="company" />
+          <FieldsetInput label={t('address.companyPAN')} name="vat" />
         </div>
         <Select
           name="countryCode"
@@ -225,12 +225,12 @@ export default function CustomerAddressForm({
             </Select>
           </div>
         </div>
-        <Input
+        <FieldsetInput
           label={t('address.postalCode')}
           name="postalCode"
           autoComplete="postal-code"
         />
-        <Input
+        <FieldsetInput
           label={t('address.phoneNumber')}
           name="phone"
           required
