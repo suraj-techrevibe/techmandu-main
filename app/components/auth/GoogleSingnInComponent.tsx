@@ -28,7 +28,7 @@ export function GoogleSignInComponent({
       GOOGLE_CLIENT_ID={googleClientId}
       onSuccessCallback={handleGoogleSignIn}
       buttonOptions={{
-        shape: 'circle',
+        shape: 'rectangular',
       }}
       className={className}
     />

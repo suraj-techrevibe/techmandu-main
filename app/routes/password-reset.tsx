@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import PasswordHideIcon from '~/assets/icons/PasswordHideIcon';
 import PasswordShowIcon from '~/assets/icons/PasswordShowIcon';
 import { Button } from '~/components/Button';
-import Input from '~/components/Input';
+import { Input } from '~/components/Input';
 import { ErrorCode, ErrorResult } from '~/generated/graphql';
 import { resetPassword } from '~/providers/account/account';
 import {
@@ -58,8 +58,8 @@ export default function passwordResetPage() {
   const [spinner, setSpinner] = useState(false);
 
   const [isPasswordVisible, setIsPasswordVisible] = useState<boolean>(false);
-  const [isPasswordRepeatVisible, setIsPasswordRepeatVisible] = useState<boolean>(false);
-
+  const [isPasswordRepeatVisible, setIsPasswordRepeatVisible] =
+    useState<boolean>(false);
 
   useEffect(() => {
     setSpinner(false);
@@ -97,11 +97,17 @@ export default function passwordResetPage() {
                   />
                   <button
                     type="button"
-                    aria-label={isPasswordVisible ? 'Hide password' : 'Show password'}
-                   className="absolute top-11 right-4"
+                    aria-label={
+                      isPasswordVisible ? 'Hide password' : 'Show password'
+                    }
+                    className="absolute top-11 right-4"
                     onClick={() => setIsPasswordVisible(!isPasswordVisible)}
                   >
-                    {isPasswordVisible ? <PasswordShowIcon /> : <PasswordHideIcon />}
+                    {isPasswordVisible ? (
+                      <PasswordShowIcon />
+                    ) : (
+                      <PasswordHideIcon />
+                    )}
                   </button>
                 </div>
 
@@ -117,11 +123,21 @@ export default function passwordResetPage() {
                   />
                   <button
                     type="button"
-                    aria-label={isPasswordRepeatVisible ? 'Hide password' : 'Show password'}
+                    aria-label={
+                      isPasswordRepeatVisible
+                        ? 'Hide password'
+                        : 'Show password'
+                    }
                     className="absolute right-4 top-11"
-                    onClick={() => setIsPasswordRepeatVisible(!isPasswordRepeatVisible)}
+                    onClick={() =>
+                      setIsPasswordRepeatVisible(!isPasswordRepeatVisible)
+                    }
                   >
-                    {isPasswordRepeatVisible ? <PasswordShowIcon /> : <PasswordHideIcon />}
+                    {isPasswordRepeatVisible ? (
+                      <PasswordShowIcon />
+                    ) : (
+                      <PasswordHideIcon />
+                    )}
                   </button>
                 </div>
               </div>
