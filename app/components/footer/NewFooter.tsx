@@ -87,19 +87,18 @@ const NewFooter = ({ collections, staticPages, socialLinks }: FooterProps) => {
   }))
 
   const usefulLinks = [
-    { title: "Customer Support", href: "/support" },
-    { title: "Delivary Details", href: "/delivary-details" },
-    { title: "News", href: "/news" },
-    { title: "Terms & Conditions", href: "/terms" },
-    { title: "Privacy Policy", href: "/privacy-policy" },
+    { title: "Customer Support", href: "support" },
+    { title: "Delivary Details", href: "delivary-details" },
+    { title: "News", href: "news" },
+    { title: "Terms & Conditions", href: "terms" },
+    { title: "Privacy Policy", href: "privacy-policy" },
   ]
 
   const contackUsLinks = [
-    { title: "FAQs", href: "/faqs" },
-    { title: "Track Orders", href: "/#track-order" },
-    { title: "Shipping", href: "/shipping" },
-    { title: "Cancellation", href: "/cancellation" },
-    { title: "Returns", href: "/returns" },
+    { title: "FAQs", href: "faqs" },
+    { title: "Shipping", href: "shipping" },
+    { title: "Cancellation", href: "cancellation" },
+    { title: "Returns", href: "returns" },
   ]
 
   const contactDetails = [
@@ -163,7 +162,7 @@ const NewFooter = ({ collections, staticPages, socialLinks }: FooterProps) => {
               {usefulLinks.map((link, i) => (
                 <li key={i}>
                   <a
-                    href={`static/${link.href}`}
+                    href={`/static/${link.href}`}
                     className="text-white/80 hover:text-white text-sm transition-colors block"
                   >
                     {link.title}

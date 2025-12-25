@@ -95,6 +95,7 @@ enum AssetType {
 }
 
 input AuthenticationInput {
+  google: GoogleAuthInput
   native: NativeAuthInput
 }
 
@@ -114,6 +115,7 @@ type Banner {
   description: String!
   id: ID!
   image: Asset!
+  price: Int!
   title: String!
   updatedAt: DateTime!
 }
@@ -180,8 +182,8 @@ type Channel implements Node {
 }
 
 type ChannelCustomFields {
-  banner: [Asset!]
   heroSection: [ChannelHeroSectionStruct!]
+  khaltiSecretKey: String
   loyaltyCodeName: String
   loyaltyCurrencyCode: String
   loyaltyCurrencyRate: Float
@@ -529,7 +531,7 @@ input CreateCustomerInput {
 }
 
 input CreateSellerRegistrationInput {
-  address: String!
+  address: String
   businessName: String!
   businessRegistrationNo: String!
   email: String!
@@ -1501,6 +1503,10 @@ enum GlobalFlag {
   TRUE
 }
 
+input GoogleAuthInput {
+  token: String!
+}
+
 """
 Returned when attempting to set the Customer on a guest checkout when the configured GuestCheckoutStrategy does not allow it.
 """
@@ -2287,7 +2293,7 @@ type Mutation {
   createCustomerAddress(input: CreateAddressInput!): Address!
   createSellerRegistration(input: CreateSellerRegistrationInput!): SellerRegistration!
   createStripePaymentIntent: String!
-  createTestBanner(ctaLink: String!, ctaText: String!, description: String!, imageId: ID!, title: String!): Banner!
+  createTestBanner(ctaLink: String!, ctaText: String!, description: String!, imageId: ID!, price: Int, title: String!): Banner!
   deleteBanner(id: ID!): DeleteBannerResponse!
 
   """Delete an existing Address"""
@@ -2394,7 +2400,7 @@ type Mutation {
   """
   unsetOrderShippingAddress: ActiveOrderResult!
   unsubscribeFromNewsletter(input: UnsubscribeFromNewsletterInput!): UnsubscribeFromNewsletterResult!
-  updateBanner(ctaLink: String!, ctaText: String!, description: String!, id: ID!, imageId: ID!, title: String!): Banner!
+  updateBanner(ctaLink: String!, ctaText: String!, description: String!, id: ID!, imageId: ID!, price: Int, title: String!): Banner!
 
   """Update an existing Customer"""
   updateCustomer(input: UpdateCustomerInput!): Customer!
@@ -4240,7 +4246,7 @@ type Seller implements Node {
 }
 
 type SellerRegistration implements Node {
-  address: String!
+  address: String
   businessName: String!
   businessRegistrationNo: String!
   createdAt: DateTime!

@@ -259,7 +259,7 @@ const TopNav = ({
 
               {/* Track Package */}
               <Link
-                to="/"
+                to="/#track-order"
                 className="hidden sm:flex flex-col items-center text-center p-2 rounded-md hover:bg-gray-50 transition-colors"
               >
                 <div className="bg-gray-100 w-10 h-10 rounded-full flex items-center justify-center">

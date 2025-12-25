@@ -25,7 +25,6 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 
   const variables = extractRegistrationFormValues(body);
-  console.log(variables);
   const result = await registerCustomerAccount({ request }, variables);
   if (result.__typename === 'Success') {
     return redirect('/sign-up/success');
