@@ -22,5 +22,4 @@ export function Header({
       <SecondNav />
     </header>
   );
-
 }

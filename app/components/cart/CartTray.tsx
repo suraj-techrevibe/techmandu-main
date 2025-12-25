@@ -5,9 +5,11 @@ import { Fragment } from 'react';
 import { Price } from '~/components/products/Price';
 import { CurrencyCode } from '~/generated/graphql';
 import { CartLoaderData } from '~/routes/api.active-order';
-import { Button } from '../Button';
+import { Button } from '../ui/button';
 import { CartContents } from './CartContents';
 import { DynamicPrice } from '../products/DynamicPrice';
+import CrossIcon from '~/assets/svgs/Navbar/crossIcon.svg'
+import { ChevronRightIcon } from 'lucide-react';
 
 export function CartTray({
   open,
@@ -61,7 +63,7 @@ export function CartTray({
                   <div className="py-6 overflow-y-auto px-4 sm:px-6">
                     <div className="flex items-start justify-between">
                       <Dialog.Title className="text-lg font-medium text-gray-900">
-                        Shopping cart
+                        Cart ({activeOrder?.lines?.length ?? 0} items)
                       </Dialog.Title>
                       <div className="ml-3 h-7 flex items-center">
                         <button
@@ -70,7 +72,8 @@ export function CartTray({
                           onClick={() => onClose(false)}
                         >
                           <span className="sr-only">Close panel</span>
-                          <XMarkIcon className="h-6 w-6" aria-hidden="true" />
+                          {/* <XMarkIcon className="h-6 w-6" aria-hidden="true" /> */}
+                          <img src={CrossIcon} alt="X" className="h-6 w-6" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
@@ -92,49 +95,40 @@ export function CartTray({
                   </div>
 
                   {activeOrder?.totalQuantity && editable && (
-                    <div className="border-t border-gray-200 py-6 px-4 sm:px-6">
-                      <div className="flex justify-between text-base font-medium text-gray-900">
-                        <p>Subtotal</p>
-                        <p>
-                          {currencyCode && (
-                            <DynamicPrice
-                              priceWithTax={activeOrder?.subTotalWithTax ?? 0}
-                            />
-                          )}
-                        </p>
-                      </div>
-                      <p className="mt-0.5 text-sm text-gray-500">
-                        Shipping will be calculated at checkout.
-                      </p>
+                    <div className="border-t border-gray-200 py-6 px-3 sm:px-6">
+                      <div className="flex items-center sm:items-start justify-between gap-2">
+                        {/* Left: total label + amount */}
+                        <div className="text-left">
+                          <div className="text-sm text-gray-500">Grand total</div>
+                          <div className="mt-1 text-lg sm:text-xl font-semibold text-gray-900">
+                            {currencyCode && (
+                              <DynamicPrice
+                                priceWithTax={activeOrder?.subTotalWithTax ?? 0}
+                              />
+                            )}
+                          </div>
+                        </div>
 
-                      {/* Updated button layout */}
-                      <div className="mt-6 space-y-3">
-                        {/* Checkout Button */}
-                        <Button className="w-full">
+                        {/* Right: action buttons (native/link buttons styled with tailwind) */}
+                        <div className="w-full h-full sm:w-auto flex items-center justify-center gap-2 mx-auto">
                           <Link
                             to="/checkout"
                             onClick={() => onClose(false)}
-                            className="block w-full"
+                            className="inline-flex items-center justify-center px-5 py-2 bg-primary text-white text-xs sm:text-sm font-medium rounded-md shadow hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 transition whitespace-nowrap"
                           >
-                            Checkout
+                            Proceed to Checkout
+                            <ChevronRightIcon className="ml-2 h-4 w-4" />
                           </Link>
-                        </Button>
 
-                        {/* Continue Shopping Button */}
-                        <Button
-                          onClick={() => onClose(false)}
-                          className="w-full"
-                        >
-                          Continue Shopping
-                        </Button>
-
-                        {/* Loading indicator */}
-                        {navigation.state !== 'idle' && (
-                          <div className="flex justify-center">
-                            <ArrowPathIcon className="animate-spin h-6 w-6 text-gray-500" />
-                          </div>
-                        )}
+                        </div>
                       </div>
+
+                      {/* Loading indicator */}
+                      {navigation.state !== 'idle' && (
+                        <div className="mt-4 flex justify-center">
+                          <ArrowPathIcon className="animate-spin h-6 w-6 text-gray-500" />
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

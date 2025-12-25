@@ -9,8 +9,9 @@ import {
 } from '~/generated/graphql';
 import { ActiveOrderFetcherReturnType, CHECKOUT_STEPS } from '~/types';
 import { CustomerForOrderSchema } from '~/utils/validation';
-import { Button } from '../Button';
 import { ValidatedInput as Input } from '../Input';
+import { Button } from '../ui/button';
+import { FieldsetInput } from '../account/FieldsetInput';
 
 interface Props {
   activeOrder: OrderDetailFragment;
@@ -43,36 +44,39 @@ export function CustomerForOrderForm({ activeOrder }: Props) {
       <input type="hidden" name="action" value="setOrderCustomer" />
       <div className="sm:grid sm:grid-cols-2 gap-3">
         <div className="col-span-2">
-          <Input
+          <FieldsetInput
             name="emailAddress"
             label="Email Address"
             autoComplete="email"
             type="email"
             defaultValue={customer?.emailAddress}
+            className="bg-transparent"
           />
         </div>
 
-        <Input
+        <FieldsetInput
           name="firstName"
           label="First Name"
           autoComplete="given-name"
           defaultValue={customer?.firstName}
           required
+          className="bg-transparent"
         />
 
-        <Input
+        <FieldsetInput
           name="lastName"
           label="Last Name"
           autoComplete="family-name"
           defaultValue={customer?.lastName}
           required
+          className="bg-transparent"
         />
       </div>
       {fetcher.data?.errorMessage && (
         <p className="italic text-red-500">{fetcher?.data?.errorMessage}</p>
       )}
-      <Button className="my-3" disabled={isSubmitting}>
-        Proceed To Address{' '}
+      <Button className="my-3 w-full text-center" disabled={isSubmitting}>
+        Next
         {isSubmitting && <ArrowPathIcon className="w-5 h-5 animate-spin" />}
       </Button>
     </ValidatedForm>

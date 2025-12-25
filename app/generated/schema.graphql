@@ -58,6 +58,10 @@ type AlreadyLoggedInError implements ErrorResult {
 
 union ApplyCouponCodeResult = CouponCodeExpiredError | CouponCodeInvalidError | CouponCodeLimitError | Order
 
+type AreasListResponse {
+  areas: [String!]!
+}
+
 type Asset implements Node {
   createdAt: DateTime!
   customFields: AssetCustomFields
@@ -147,6 +151,10 @@ type BooleanStructFieldConfig implements StructField {
   ui: JSON
 }
 
+type BranchListResponse {
+  branches: [String!]!
+}
+
 type Channel implements Node {
   availableCurrencyCodes: [CurrencyCode!]!
   availableLanguageCodes: [LanguageCode!]
@@ -172,14 +180,18 @@ type Channel implements Node {
 }
 
 type ChannelCustomFields {
+  banner: [Asset!]
   heroSection: [ChannelHeroSectionStruct!]
   loyaltyCodeName: String
   loyaltyCurrencyCode: String
   loyaltyCurrencyRate: Float
+  ncmApiKey: String
+  ncmCreationBranch: String
   pickupLocation: String
   sellerBusinessName: String
   sellerName: String
   socialLinks: ChannelSocialLinksStruct
+  techCoinsSchema: [ChannelTechCoinsSchemaStruct!]
 }
 
 type ChannelHeroSectionStruct {
@@ -199,6 +211,16 @@ type ChannelSocialLinksStruct {
   twitter: String
   whatsapp: String
   youtube: String
+}
+
+type ChannelTechCoinsSchemaStruct {
+  coins: Int
+  per: Int
+  range: Int
+}
+
+type CityListResponse {
+  cities: [String!]!
 }
 
 type Collection implements Node {
@@ -342,6 +364,65 @@ input ConfigurableOperationInput {
   code: String!
 }
 
+type Contact implements Node {
+  createdAt: DateTime!
+  emailAddress: String!
+  id: ID!
+  message: String!
+  name: String!
+  phone: String!
+  subject: String!
+  updatedAt: DateTime!
+}
+
+input ContactFilterParameter {
+  _and: [ContactFilterParameter!]
+  _or: [ContactFilterParameter!]
+  createdAt: DateOperators
+  emailAddress: StringOperators
+  id: IDOperators
+  message: StringOperators
+  name: StringOperators
+  phone: StringOperators
+  subject: StringOperators
+  updatedAt: DateOperators
+}
+
+type ContactList implements PaginatedList {
+  items: [Contact!]!
+  totalItems: Int!
+}
+
+input ContactListOptions {
+  """Allows the results to be filtered"""
+  filter: ContactFilterParameter
+
+  """
+  Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND.
+  """
+  filterOperator: LogicalOperator
+
+  """Skips the first n results, for use in pagination"""
+  skip: Int
+
+  """Specifies which properties to sort the results by"""
+  sort: ContactSortParameter
+
+  """Takes n results, for use in pagination"""
+  take: Int
+}
+
+input ContactSortParameter {
+  createdAt: SortOrder
+  emailAddress: SortOrder
+  id: SortOrder
+  message: SortOrder
+  name: SortOrder
+  phone: SortOrder
+  subject: SortOrder
+  updatedAt: SortOrder
+}
+
 type Coordinate {
   x: Float!
   y: Float!
@@ -421,9 +502,21 @@ input CreateAddressInput {
   streetLine2: String
 }
 
+input CreateContactInput {
+  emailAddress: String!
+  message: String!
+  name: String!
+  phone: String!
+  subject: String!
+}
+
 input CreateCustomerCustomFieldsInput {
+  avatarUrlId: ID
   bankAccount: CustomerBankAccountStructInput
+  isBusiness: Boolean
+  isVerified: Boolean
   loyaltyPoints: Int
+  vatPan: String
 }
 
 input CreateCustomerInput {
@@ -986,8 +1079,13 @@ input CustomerBankAccountStructInput {
 }
 
 type CustomerCustomFields {
+  avatar: Asset
+  avatarUrl: Asset
   bankAccount: CustomerBankAccountStruct
+  isBusiness: Boolean
+  isVerified: Boolean
   loyaltyPoints: Int
+  vatPan: String
 }
 
 input CustomerFilterParameter {
@@ -997,11 +1095,14 @@ input CustomerFilterParameter {
   emailAddress: StringOperators
   firstName: StringOperators
   id: IDOperators
+  isBusiness: BooleanOperators
+  isVerified: BooleanOperators
   lastName: StringOperators
   loyaltyPoints: NumberOperators
   phoneNumber: StringOperators
   title: StringOperators
   updatedAt: DateOperators
+  vatPan: StringOperators
 }
 
 type CustomerGroup implements Node {
@@ -1038,15 +1139,20 @@ input CustomerListOptions {
 }
 
 input CustomerSortParameter {
+  avatar: SortOrder
+  avatarUrl: SortOrder
   createdAt: SortOrder
   emailAddress: SortOrder
   firstName: SortOrder
   id: SortOrder
+  isBusiness: SortOrder
+  isVerified: SortOrder
   lastName: SortOrder
   loyaltyPoints: SortOrder
   phoneNumber: SortOrder
   title: SortOrder
   updatedAt: SortOrder
+  vatPan: SortOrder
 }
 
 """Operators for filtering on a list of Date fields"""
@@ -2134,6 +2240,11 @@ enum LogicalOperator {
   OR
 }
 
+type MessageResponse {
+  message: String!
+  status: Boolean!
+}
+
 """
 Returned when attempting to register or verify a customer account without a password, when one is required.
 """
@@ -2152,10 +2263,13 @@ type Mutation {
   Adds an item to the Order. If custom fields are defined on the OrderLine entity, a third argument 'customFields' will be available.
   """
   addItemToOrder(customFields: OrderLineCustomFieldsInput = null, productVariantId: ID!, quantity: Int!): UpdateOrderItemsResult!
+  addNcmBranchToOrder(destinationBranch: String!, orderId: ID!): MessageResponse!
+  addOrderNote(note: String!, orderId: ID!): MessageResponse!
 
   """Add a Payment to the Order"""
   addPaymentToOrder(input: PaymentInput!): AddPaymentToOrderResult!
   addQrPaymentProof(assetId: ID!, orderCode: String!): AddQrPaymentProofResponse!
+  addToWishlist(productVariantId: ID!): WishlistItem!
 
   """
   Adjusts an OrderLine. If custom fields are defined on the OrderLine entity, a third argument 'customFields' of type `OrderLineCustomFieldsInput` will be available.
@@ -2167,6 +2281,7 @@ type Mutation {
 
   """Authenticates the user using a named authentication strategy"""
   authenticate(input: AuthenticationInput!, rememberMe: Boolean): AuthenticationResult!
+  createContact(input: CreateContactInput!): Contact!
 
   """Create a new Customer Address"""
   createCustomerAddress(input: CreateAddressInput!): Address!
@@ -2218,6 +2333,11 @@ type Mutation {
   """Removes the given coupon code from the active Order"""
   removeCouponCode(couponCode: String!): Order
 
+  """
+  Removes a wishlist by its id or product variant id. If neither 'id' nor 'slug' is specified, an error will result.
+  """
+  removeFromWishlist(id: ID, productVariantId: ID): DeletionResponse!
+
   """Remove an OrderLine from the Order"""
   removeOrderLine(orderLineId: ID!): RemoveOrderItemsResult!
 
@@ -2256,6 +2376,7 @@ type Mutation {
   shipping method will apply to.
   """
   setOrderShippingMethod(shippingMethodId: [ID!]!): SetOrderShippingMethodResult!
+  submitProductReview(input: SubmitProductReviewInput!): ProductReview!
   subscribeToNewsletter(input: SubscribeToNewsletterInput!): SubscribeToNewsletterResult!
 
   """
@@ -2289,6 +2410,7 @@ type Mutation {
 
   """Update the password of the active Customer"""
   updateCustomerPassword(currentPassword: String!, newPassword: String!): UpdateCustomerPasswordResult!
+  valleyStatus(orderId: ID!, outOfValley: Boolean!): MessageResponse!
 
   """
   Verify a Customer email address with the token sent to that address. Only applicable if `authOptions.requireVerification` is set to true.
@@ -2297,6 +2419,7 @@ type Mutation {
   provided here.
   """
   verifyCustomerAccount(password: String, token: String!): VerifyCustomerAccountResult!
+  voteOnReview(id: ID!, vote: Boolean!): ProductReview!
 }
 
 input NativeAuthInput {
@@ -2452,6 +2575,13 @@ type OrderAddress {
 }
 
 type OrderCustomFields {
+  destinationBranch: String
+  estimatedDeliveryDate: DateTime
+  ncmQuote: String
+  ncmTrackingId: String
+  nearestNcmBranch: String
+  orderNotes: String
+  outOfValley: Boolean
   paymentId: String
   qrPaymentProof: Asset
   scanDetails: [OrderScanDetailsStruct!]
@@ -2464,8 +2594,15 @@ input OrderFilterParameter {
   code: StringOperators
   createdAt: DateOperators
   currencyCode: StringOperators
+  destinationBranch: StringOperators
+  estimatedDeliveryDate: DateOperators
   id: IDOperators
+  ncmQuote: StringOperators
+  ncmTrackingId: StringOperators
+  nearestNcmBranch: StringOperators
+  orderNotes: StringOperators
   orderPlacedAt: DateOperators
+  outOfValley: BooleanOperators
   paymentId: StringOperators
   shipping: NumberOperators
   shippingWithTax: NumberOperators
@@ -2640,8 +2777,15 @@ input OrderScanDetailsStructInput {
 input OrderSortParameter {
   code: SortOrder
   createdAt: SortOrder
+  destinationBranch: SortOrder
+  estimatedDeliveryDate: SortOrder
   id: SortOrder
+  ncmQuote: SortOrder
+  ncmTrackingId: SortOrder
+  nearestNcmBranch: SortOrder
+  orderNotes: SortOrder
   orderPlacedAt: SortOrder
+  outOfValley: SortOrder
   paymentId: SortOrder
   qrPaymentProof: SortOrder
   shipping: SortOrder
@@ -2662,6 +2806,13 @@ type OrderStateTransitionError implements ErrorResult {
   message: String!
   toState: String!
   transitionError: String!
+}
+
+type OrderStatus {
+  added_time: String!
+  orderid: Int!
+  status: String!
+  vendor_return: Boolean!
 }
 
 """
@@ -3007,6 +3158,9 @@ enum Permission {
   """Grants permission to create Collection"""
   CreateCollection
 
+  """Grants permission to create Contact"""
+  CreateContact
+
   """Grants permission to create Country"""
   CreateCountry
 
@@ -3080,6 +3234,9 @@ enum Permission {
 
   """Grants permission to delete Collection"""
   DeleteCollection
+
+  """Grants permission to delete Contact"""
+  DeleteContact
 
   """Grants permission to delete Country"""
   DeleteCountry
@@ -3172,6 +3329,9 @@ enum Permission {
 
   """Grants permission to read Collection"""
   ReadCollection
+
+  """Grants permission to read Contact"""
+  ReadContact
 
   """Grants permission to read Country"""
   ReadCountry
@@ -3277,6 +3437,9 @@ enum Permission {
   """Grants permission to update Collection"""
   UpdateCollection
 
+  """Grants permission to update Contact"""
+  UpdateContact
+
   """Grants permission to update Country"""
   UpdateCountry
 
@@ -3356,6 +3519,8 @@ type Product implements Node {
   languageCode: LanguageCode!
   name: String!
   optionGroups: [ProductOptionGroup!]!
+  reviews(options: ProductReviewListOptions): ProductReviewList!
+  reviewsHistogram: [ProductReviewHistogramItem!]!
   slug: String!
   translations: [ProductTranslation!]!
   updatedAt: DateTime!
@@ -3370,9 +3535,17 @@ type Product implements Node {
 type ProductCustomFields {
   additionalDescription: String
   additionalInfo: String
+  featuredReview: ProductReview
+  height: String
+  isBusinessExclusive: Boolean
+  length: String
   popularityScore: Int
+  reviewCount: Float
+  reviewRating: Float
   sellerBusinessName: String
   sellerName: String
+  weight: String
+  width: String
   youtubeVideoLink: String
 }
 
@@ -3384,14 +3557,21 @@ input ProductFilterParameter {
   createdAt: DateOperators
   description: StringOperators
   enabled: BooleanOperators
+  height: StringOperators
   id: IDOperators
+  isBusinessExclusive: BooleanOperators
   languageCode: StringOperators
+  length: StringOperators
   name: StringOperators
   popularityScore: NumberOperators
+  reviewCount: NumberOperators
+  reviewRating: NumberOperators
   sellerBusinessName: StringOperators
   sellerName: StringOperators
   slug: StringOperators
   updatedAt: DateOperators
+  weight: StringOperators
+  width: StringOperators
   youtubeVideoLink: StringOperators
 }
 
@@ -3460,18 +3640,107 @@ type ProductOptionTranslation {
   updatedAt: DateTime!
 }
 
+type ProductReview implements Node {
+  authorLocation: String
+  authorName: String!
+  body: String
+  createdAt: DateTime!
+  downvotes: Int!
+  id: ID!
+  product: Product!
+  productVariant: ProductVariant
+  rating: Float!
+  response: String
+  responseCreatedAt: DateTime
+  state: String!
+  summary: String!
+  updatedAt: DateTime!
+  upvotes: Int!
+}
+
+input ProductReviewFilterParameter {
+  _and: [ProductReviewFilterParameter!]
+  _or: [ProductReviewFilterParameter!]
+  authorLocation: StringOperators
+  authorName: StringOperators
+  body: StringOperators
+  createdAt: DateOperators
+  downvotes: NumberOperators
+  id: IDOperators
+  rating: NumberOperators
+  response: StringOperators
+  responseCreatedAt: DateOperators
+  state: StringOperators
+  summary: StringOperators
+  updatedAt: DateOperators
+  upvotes: NumberOperators
+}
+
+type ProductReviewHistogramItem {
+  bin: Int!
+  frequency: Int!
+}
+
+type ProductReviewList implements PaginatedList {
+  items: [ProductReview!]!
+  totalItems: Int!
+}
+
+input ProductReviewListOptions {
+  """Allows the results to be filtered"""
+  filter: ProductReviewFilterParameter
+
+  """
+  Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND.
+  """
+  filterOperator: LogicalOperator
+
+  """Skips the first n results, for use in pagination"""
+  skip: Int
+
+  """Specifies which properties to sort the results by"""
+  sort: ProductReviewSortParameter
+
+  """Takes n results, for use in pagination"""
+  take: Int
+}
+
+input ProductReviewSortParameter {
+  authorLocation: SortOrder
+  authorName: SortOrder
+  body: SortOrder
+  createdAt: SortOrder
+  downvotes: SortOrder
+  id: SortOrder
+  rating: SortOrder
+  response: SortOrder
+  responseCreatedAt: SortOrder
+  state: SortOrder
+  summary: SortOrder
+  updatedAt: SortOrder
+  upvotes: SortOrder
+}
+
 input ProductSortParameter {
   additionalDescription: SortOrder
   additionalInfo: SortOrder
   createdAt: SortOrder
   description: SortOrder
+  featuredReview: SortOrder
+  height: SortOrder
   id: SortOrder
+  isBusinessExclusive: SortOrder
+  length: SortOrder
   name: SortOrder
   popularityScore: SortOrder
+  reviewCount: SortOrder
+  reviewRating: SortOrder
   sellerBusinessName: SortOrder
   sellerName: SortOrder
   slug: SortOrder
   updatedAt: SortOrder
+  weight: SortOrder
+  width: SortOrder
   youtubeVideoLink: SortOrder
 }
 
@@ -3493,6 +3762,7 @@ type ProductVariant implements Node {
   facetValues: [FacetValue!]!
   featuredAsset: Asset
   id: ID!
+  isInWishlist: Boolean!
   languageCode: LanguageCode!
   name: String!
   options: [ProductOption!]!
@@ -3513,6 +3783,8 @@ type ProductVariantCustomFields {
   audPrice: Float
   currentBidPrice: Float
   nprPrice: Float
+  return: String
+  specification: [ProductVariantSpecificationStruct!]
   usdPrice: Float
   variantSerialCode: [String!]
 }
@@ -3525,12 +3797,14 @@ input ProductVariantFilterParameter {
   currencyCode: StringOperators
   currentBidPrice: NumberOperators
   id: IDOperators
+  isInWishlist: BooleanOperators
   languageCode: StringOperators
   name: StringOperators
   nprPrice: NumberOperators
   price: NumberOperators
   priceWithTax: NumberOperators
   productId: IDOperators
+  return: StringOperators
   sku: StringOperators
   stockLevel: StringOperators
   updatedAt: DateOperators
@@ -3586,10 +3860,16 @@ input ProductVariantSortParameter {
   price: SortOrder
   priceWithTax: SortOrder
   productId: SortOrder
+  return: SortOrder
   sku: SortOrder
   stockLevel: SortOrder
   updatedAt: SortOrder
   usdPrice: SortOrder
+}
+
+type ProductVariantSpecificationStruct {
+  key: String
+  value: String
 }
 
 type ProductVariantTranslation {
@@ -3700,6 +3980,8 @@ type Query {
 
   """A list of Collections available to the shop"""
   collections(options: CollectionListOptions): CollectionList!
+  contact(id: ID!): Contact
+  contacts(options: ContactListOptions): ContactList!
   currencyExchangeRate: CurrencyExchangeRateResponse
 
   """
@@ -3718,6 +4000,9 @@ type Query {
   """A list of Facets available to the shop"""
   facets(options: FacetListOptions): FacetList!
   generateBraintreeClientToken: String
+  getAllProductsOnSale: [ProductVariant!]
+  getAllPromotionsForProduct(productId: ID!): [Promotion!]
+  getOrderStatus(orderId: ID!): OrderStatus!
   heroSectionBanner(id: ID!): Banner
   heroSectionBanners: [Banner!]!
   highestSellingProduct(options: ProductListOptions = null, take: Int!): ProductList
@@ -3765,6 +4050,7 @@ type Query {
   """Search Products based on the criteria set by the `SearchInput`"""
   search(input: SearchInput!): SearchResponse!
   trackOrder(email: String!, orderCode: String!): Order
+  wishlists(options: WishlistItemListOptions): WishlistItemList!
 }
 
 union RefreshCustomerVerificationResult = NativeAuthStrategyError | Success
@@ -3820,8 +4106,12 @@ type RegionTranslation {
 union RegisterCustomerAccountResult = MissingPasswordError | NativeAuthStrategyError | PasswordValidationError | Success
 
 input RegisterCustomerCustomFieldsInput {
+  avatarUrlId: ID
   bankAccount: CustomerBankAccountStructInput
+  isBusiness: Boolean
+  isVerified: Boolean
   loyaltyPoints: Int
+  vatPan: String
 }
 
 input RegisterCustomerInput {
@@ -3856,6 +4146,10 @@ union RequestPasswordResetResult = NativeAuthStrategyError | Success
 union RequestUpdateCustomerEmailAddressResult = EmailAddressConflictError | InvalidCredentialsError | NativeAuthStrategyError | Success
 
 union ResetPasswordResult = CurrentUser | NativeAuthStrategyError | NotVerifiedError | PasswordResetTokenExpiredError | PasswordResetTokenInvalidError | PasswordValidationError
+
+type RingRoadListResponse {
+  ringroad: [String!]!
+}
 
 type Role implements Node {
   channels: [Channel!]!
@@ -4103,6 +4397,17 @@ interface StructField {
 
 union StructFieldConfig = BooleanStructFieldConfig | DateTimeStructFieldConfig | FloatStructFieldConfig | IntStructFieldConfig | StringStructFieldConfig | TextStructFieldConfig
 
+input SubmitProductReviewInput {
+  authorLocation: String
+  authorName: String!
+  body: String!
+  customerId: ID
+  productId: ID!
+  rating: Float!
+  summary: String!
+  variantId: ID
+}
+
 input SubscribeToNewsletterInput {
   email: String!
   name: String
@@ -4238,8 +4543,12 @@ input UpdateAddressInput {
 }
 
 input UpdateCustomerCustomFieldsInput {
+  avatarUrlId: ID
   bankAccount: CustomerBankAccountStructInput
+  isBusiness: Boolean
+  isVerified: Boolean
   loyaltyPoints: Int
+  vatPan: String
 }
 
 union UpdateCustomerEmailAddressResult = IdentifierChangeTokenExpiredError | IdentifierChangeTokenInvalidError | NativeAuthStrategyError | Success
@@ -4255,6 +4564,13 @@ input UpdateCustomerInput {
 union UpdateCustomerPasswordResult = InvalidCredentialsError | NativeAuthStrategyError | PasswordValidationError | Success
 
 input UpdateOrderCustomFieldsInput {
+  destinationBranch: String
+  estimatedDeliveryDate: DateTime
+  ncmQuote: String
+  ncmTrackingId: String
+  nearestNcmBranch: String
+  orderNotes: String
+  outOfValley: Boolean
   paymentId: String
   qrPaymentProofId: ID
   scanDetails: [OrderScanDetailsStructInput!]
@@ -4300,6 +4616,51 @@ type VerificationTokenInvalidError implements ErrorResult {
 }
 
 union VerifyCustomerAccountResult = CurrentUser | MissingPasswordError | NativeAuthStrategyError | PasswordAlreadySetError | PasswordValidationError | VerificationTokenExpiredError | VerificationTokenInvalidError
+
+type WishlistItem implements Node {
+  createdAt: DateTime!
+  id: ID!
+  productVariant: ProductVariant!
+  updatedAt: DateTime!
+}
+
+input WishlistItemFilterParameter {
+  _and: [WishlistItemFilterParameter!]
+  _or: [WishlistItemFilterParameter!]
+  createdAt: DateOperators
+  id: IDOperators
+  updatedAt: DateOperators
+}
+
+type WishlistItemList implements PaginatedList {
+  items: [WishlistItem!]!
+  totalItems: Int!
+}
+
+input WishlistItemListOptions {
+  """Allows the results to be filtered"""
+  filter: WishlistItemFilterParameter
+
+  """
+  Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND.
+  """
+  filterOperator: LogicalOperator
+
+  """Skips the first n results, for use in pagination"""
+  skip: Int
+
+  """Specifies which properties to sort the results by"""
+  sort: WishlistItemSortParameter
+
+  """Takes n results, for use in pagination"""
+  take: Int
+}
+
+input WishlistItemSortParameter {
+  createdAt: SortOrder
+  id: SortOrder
+  updatedAt: SortOrder
+}
 
 type Zone implements Node {
   createdAt: DateTime!

@@ -7,11 +7,11 @@ import {
   useSearchParams,
 } from '@remix-run/react';
 import { LoaderFunctionArgs, redirect } from '@remix-run/server-runtime';
-import { Button } from '~/components/Button';
 import { CheckoutStepWrapper } from '~/components/checkout/CheckoutStepsWrapper';
 import { CustomerForOrderForm } from '~/components/checkout/CustomerForOrderForm';
 import { ShippingAddressForm } from '~/components/checkout/ShippingAddressForm';
 import { ShippingMethodSelector } from '~/components/checkout/ShippingMethodSelector';
+import { Button } from '~/components/ui/button';
 import {
   EligibleShippingMethodsQuery,
   OrderDetailFragment,
@@ -177,7 +177,7 @@ export default function CheckoutShipping() {
           }
         }}
         complete={isCustomerFormComplete}
-        disabled={isSignedIn}
+        disabled={isSignedIn || currentStep === CHECKOUT_STEPS.CUSTOMER}
       >
         {currentStep === CHECKOUT_STEPS.CUSTOMER && !isSignedIn && (
           <CustomerForOrderForm

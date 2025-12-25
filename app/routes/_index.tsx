@@ -4,16 +4,12 @@ import {
   json,
   LoaderFunctionArgs,
 } from '@remix-run/server-runtime';
-import BecomeSeller from '~/components/HomePage/BecomeSeller/BecomeSeller';
-import CustomizationComponent from '~/components/HomePage/Customization/CustomizationComponent';
+import Collections from '~/components/collections/collections';
 import FeaturedProducts from '~/components/HomePage/FeaturedProducts';
 import Hero from '~/components/HomePage/Hero/Hero';
-import HighestSellingProducts from '~/components/HomePage/HighestSellingProducts/HighestSellingProducts';
 import NewArrivals from '~/components/HomePage/NewArrivals';
-import OurBussinessComponent from '~/components/HomePage/OurBusiness/OurBussinessComponent';
-import OurProducts from '~/components/HomePage/OurProduct/OurProducts';
-import Solutions from '~/components/HomePage/OurSolutions/Solutions';
 import PopularProducts from '~/components/HomePage/PopularProducts';
+import ProductsOnSale from '~/components/HomePage/ProductsOnSale';
 import SubContainer from '~/components/HomePage/SubContainer';
 import NewsLetter from '~/components/NewsLetter/NewsLetter';
 import TrackOrder from '~/components/TrackOrder/TrackOrder';
@@ -102,9 +98,9 @@ export default function Index() {
         <Hero banners={banners} />
       </section>
 
-      {/* <section>
+      <section>
         <Collections />
-      </section> */}
+      </section>
 
       <section>
         <FeaturedProducts products={highestSellingProducts?.items ?? []} />
@@ -116,7 +112,7 @@ export default function Index() {
         <PopularProducts products={popularProducts.items} />
       </section>
 
-      <section>
+      <section id='track-order'>
         <TrackOrder />
       </section>
 
@@ -128,36 +124,9 @@ export default function Index() {
         <SubContainer />
       </section>
 
-
-      {/* <section>
-        {ourProducts.totalItems > 0 && (
-          <OurProducts products={ourProducts.items} />
-        )}
-      </section> */}
-
-      {/* <section>
-        <OurBussinessComponent />
-      </section> */}
-
-      {/* <section>
-        {highestSellingProducts &&
-          highestSellingProducts?.totalItems > 0 &&
-          highestSellingProducts?.items.length > 0 && (
-            <HighestSellingProducts
-              products={highestSellingProducts?.items ?? []}
-            />
-          )}
-      </section> */}
-
-      {/* {customProducts?.items?.length > 0 && (
-        <section>
-          <CustomizationComponent products={customProducts} />
-        </section>
-      )} */}
-
-      {/* <section>
-        <BecomeSeller />
-      </section> */}
+      <section>
+        <ProductsOnSale products={productsOnSale.items} />
+      </section>
 
       <section>
         <NewsLetter />

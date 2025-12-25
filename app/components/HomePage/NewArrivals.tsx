@@ -1,10 +1,10 @@
 import { Link } from '@remix-run/react';
 import { ChevronRight } from 'lucide-react';
-import { OurProductsQuery } from '~/generated/graphql';
+import { ProductsQuery } from '~/generated/graphql';
 import ProductCard from '../ProductCard';
 
 interface Props {
-    products: OurProductsQuery['products']['items'];
+    products: ProductsQuery['products']['items'];
 }
 
 const NewArrivals = ({ products }: Props) => {
@@ -17,7 +17,7 @@ const NewArrivals = ({ products }: Props) => {
                 </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 items-stretch">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 items-stretch">
                 {products?.length > 0 ? (
                     products.map((product) => (
                         <div key={product.id} className="h-full">

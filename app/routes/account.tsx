@@ -1,14 +1,8 @@
-import {
-  HashtagIcon,
-  MapPinIcon,
-  ShoppingBagIcon,
-  UserCircleIcon,
-} from '@heroicons/react/24/solid';
-import { Form, Outlet, useLoaderData } from '@remix-run/react';
+import { Link, Outlet, useLoaderData, useOutletContext } from '@remix-run/react';
 import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
+import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { TabProps } from '~/components/tabs/Tab';
-import { TabsContainer } from '~/components/tabs/TabsContainer';
+import { AccountSidebar } from '~/components/account/AccountSidebar';
 import { getActiveCustomerDetails } from '~/providers/customer/customer';
 
 export async function loader({ request }: DataFunctionArgs) {
@@ -21,57 +15,37 @@ export async function loader({ request }: DataFunctionArgs) {
 
 export default function AccountDashboard() {
   const { activeCustomer } = useLoaderData<typeof loader>();
-  const { firstName, lastName } = activeCustomer!;
+  const { firstName, lastName, emailAddress } = activeCustomer!;
+  const fullName = `${firstName} ${lastName}`;
   const { t } = useTranslation();
-
-  const tabs: TabProps[] = [
-    {
-      Icon: UserCircleIcon,
-      text: t('account.details'),
-      to: './',
-    },
-    {
-      Icon: ShoppingBagIcon,
-      text: t('account.purchaseHistory'),
-      to: './history',
-    },
-    {
-      Icon: MapPinIcon,
-      text: t('account.addresses'),
-      to: './addresses',
-    },
-    {
-      Icon: HashtagIcon,
-      text: t('account.password'),
-      to: './password',
-    },
-  ];
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        <div className="bg-white rounded-lg shadow-sm p-8 mb-8">
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">
-            {t('account.myAccount')}
-          </h2>
-          <p className="text-gray-600 mb-6">
-            {t('account.welcomeBack')}, {firstName} {lastName}
-          </p>
-          <Form method="post" action="/api/logout">
-            <button
-              type="submit"
-              className="inline-flex text-white items-center px-4 py-2 text-sm font-medium  bg-red-600 hover:bg-red-800 rounded-md transition-colors"
-            >
-              {t('account.signOut')}
-            </button>
-          </Form>
-        </div>
-        <div className="bg-white rounded-lg shadow-sm">
-          <TabsContainer tabs={tabs}>
-            <div className="p-6">
-              <Outlet />
-            </div>
-          </TabsContainer>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {/* Breadcrumb Navigation */}
+        <nav className="flex items-center space-x-2 text-sm text-gray-500 mb-6">
+          <Link to="/" className="hover:text-gray-700">
+            Home
+          </Link>
+          <ChevronRight className="w-4 h-4" />
+          <Link to="/account" className="hover:text-gray-700">
+            Profile
+          </Link>
+          <ChevronRight className="w-4 h-4" />
+          <span className="text-gray-900 font-medium">Profile Settings</span>
+        </nav>
+
+        {/* Main Content Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Sidebar */}
+          <div className="lg:col-span-3">
+            <AccountSidebar userName={fullName} userEmail={emailAddress} />
+          </div>
+
+          {/* Main Content Area */}
+          <div className="lg:col-span-9">
+            <Outlet context={useOutletContext()} />
+          </div>
         </div>
       </div>
     </div>
