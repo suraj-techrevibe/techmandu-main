@@ -8,6 +8,14 @@ export let API_URL =
     ? process.env.VENDURE_API_URL ?? DEMO_API_URL
     : DEMO_API_URL;
 
+const DEMO_GOOGLE_CLIENT_ID =
+  '623486441336-iecr03ppcqkhp2j158vltp5jd0m5bdab.apps.googleusercontent.com';
+
+export const GOOGLE_CLIENT_ID =
+  typeof process !== undefined
+    ? process.env.GOOGLE_CLIENT_ID ?? DEMO_GOOGLE_CLIENT_ID
+    : DEMO_GOOGLE_CLIENT_ID;
+
 const urlWithoutShopApi = API_URL.replace('/shop-api', '');
 export const KHALTI_CALLBACK_URL = `${urlWithoutShopApi}/payment/callback`;
 export const QR_PAYMENT_UPLOAD_URL = `${urlWithoutShopApi}/qr-payment/upload`;
