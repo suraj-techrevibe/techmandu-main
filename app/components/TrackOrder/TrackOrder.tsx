@@ -1,8 +1,9 @@
 import { CubeIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
 import { Form, useActionData, useNavigation } from '@remix-run/react';
+import { action } from '~/routes/api.track-order';
 
 export default function TrackOrder() {
-    const actionData = useActionData();
+    const actionData = useActionData<typeof action>;
     const navigation = useNavigation();
     const isSubmitting = navigation.state === 'submitting';
 
@@ -18,7 +19,7 @@ export default function TrackOrder() {
                     To track your order please enter your order ID in the input field below and press the "Track Order" button. this was given to you on your receipt and in the confirmation email you should have received.
                 </p>
 
-                <Form method="post" action='/account/track-order' className="space-y-4">
+                <Form method="post" action='/api/track-order' className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {/* Order ID */}
                         <div className="space-y-2">

@@ -1,5 +1,6 @@
 import gql from 'graphql-tag';
 import {
+  AuthenticationInput,
   CreateAddressInput,
   LoginMutation,
   LogoutMutation,
@@ -128,6 +129,13 @@ export async function resetPassword(token: string, password: string) {
   return sdk
     .resetPassword({ token, password })
     .then((res) => res.resetPassword);
+}
+
+export async function authenticate(
+  input: AuthenticationInput,
+  options: QueryOptions,
+) {
+  return sdk.Authenticate({ input }, options);
 }
 
 gql`
@@ -292,6 +300,21 @@ gql`
       }
       ... on ErrorResult {
         errorCode
+        message
+      }
+    }
+  }
+`;
+
+gql`
+  mutation Authenticate($input: AuthenticationInput!) {
+    authenticate(input: $input) {
+      __typename
+      ... on CurrentUser {
+        id
+        identifier
+      }
+      ... on ErrorResult {
         message
       }
     }
