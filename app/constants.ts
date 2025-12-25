@@ -12,7 +12,7 @@ const DEMO_GOOGLE_CLIENT_ID =
   '623486441336-iecr03ppcqkhp2j158vltp5jd0m5bdab.apps.googleusercontent.com';
 
 export const GOOGLE_CLIENT_ID =
-  typeof process !== undefined
+  typeof process !== 'undefined'
     ? process.env.GOOGLE_CLIENT_ID ?? DEMO_GOOGLE_CLIENT_ID
     : DEMO_GOOGLE_CLIENT_ID;
 
