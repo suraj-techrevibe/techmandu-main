@@ -18,7 +18,7 @@ export default function SuccessPage() {
               <div className="flex justify-center">
                 <div className="flex-grow">
                   <CheckCircleIcon
-                    className="h-20 w-20 m-auto mb-2 text-primary"
+                    className="h-20 w-20 m-auto mb-2 text-green-700"
                     aria-hidden="true"
                   />
                 </div>
@@ -26,7 +26,7 @@ export default function SuccessPage() {
               <p className=" mb-5">
                 Password reset link has been successfully sent to your email
               </p>
-              <Button className="w-full" type="submit" onClick={()=>{navigate("/")}}>
+              <Button className='bg-primary text-white w-full p-3 rounded-md' type="submit" onClick={()=>{navigate("/")}}>
                 Go Home
               </Button>
             </div>

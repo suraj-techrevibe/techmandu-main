@@ -1,29 +1,40 @@
-import { Form, Link, useActionData, useSearchParams } from '@remix-run/react';
-import { ActionFunctionArgs, DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
+import {
+  Form,
+  Link,
+  useActionData,
+  useLoaderData,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from '@remix-run/react';
+import {
+  ActionFunctionArgs,
+  DataFunctionArgs,
+  json,
+  redirect,
+} from '@remix-run/server-runtime';
+import { KeyRound, Mail, PhoneCall, User, XCircleIcon } from 'lucide-react';
+import { useState } from 'react';
+import PasswordHideIcon from '~/assets/icons/PasswordHideIcon';
+import PasswordShowIcon from '~/assets/icons/PasswordShowIcon';
+import { GoogleSignInComponent } from '~/components/auth/GoogleSingnInComponent';
+import { Button } from '~/components/Button';
+import Container from '~/components/Container';
+import { Input } from '~/components/Input';
 import { registerCustomerAccount } from '~/providers/account/account';
-import { XCircleIcon } from '@heroicons/react/24/solid';
+import { getActiveCustomer } from '~/providers/customer/customer';
 import {
   extractRegistrationFormValues,
   RegisterValidationErrors,
   validateRegistrationForm,
 } from '~/utils/registration-helper';
-import { API_URL, DEMO_API_URL } from '~/constants';
-import { useTranslation } from 'react-i18next';
-import { getFixedT } from '~/i18next.server';
-import { getActiveCustomer } from '~/providers/customer/customer';
-import { useState } from 'react';
-import Container from '~/components/Container';
-import TechManduImage from '~/assets/images/Hero_Image.png';
-import Input from '~/components/Input';
-import PasswordShowIcon from '~/assets/icons/PasswordShowIcon';
-import PasswordHideIcon from '~/assets/icons/PasswordHideIcon';
-import { Button } from '~/components/Button';
 export async function loader({ request }: DataFunctionArgs) {
   const activeCustomer = await getActiveCustomer({ request });
   if (activeCustomer.activeCustomer) {
     return redirect('/');
   }
-  return null;
+  const googleClientId = process.env.GOOGLE_CLIENT_ID;
+  return { googleClientId };
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -45,66 +56,81 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 }
 
-export default function SignUpPage() {
+export default function SignUp() {
+  const { googleClientId } = useLoaderData<typeof loader>();
   const [searchParams] = useSearchParams();
   const formErrors = useActionData<RegisterValidationErrors>();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  const [isAccountTypePersonal, setIsAccountTypePersonal] =
+    useState<boolean>(true);
   const [isPasswordVisible, setIsPasswordVisible] = useState<boolean>(false);
+  const [isPasswordRepeatVisible, setIsPasswordRepeatVisible] =
+    useState<boolean>(false);
+
+  const isSignUpPage = pathname.includes('/sign-up');
 
   return (
-    <div className="bg-gray-100 flex items-center justify-center  px-4 sm:px-6 lg:px-12">
-      <Container>
-        <div className="max-w-6xl mx-auto bg-white shadow-lg rounded-lg overflow-hidden my-12">
-          <div className=" flex flex-col lg:flex-row">
-            {/* Left Side: Banner */}
-            <div className=" hidden lg:block  w-[580px] h-[680px] px-6 py-4 self-center">
-              <img
-                src={TechManduImage}
-                alt="naulo"
-                className="w-full h-full  rounded-xl object-contain transform transition-transform duration-300 group-hover:scale-125"
-              />
+    <Container>
+      <div className="flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+        <div className="sm:mx-auto sm:w-full sm:max-w-md">
+          <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+            {/* Tabs */}
+            <div className="flex bg-white">
+              <button
+                onClick={() => navigate('/sign-in')}
+                className={`flex-1 text-sm font-medium py-3 text-gray-600 hover:text-primary`}
+              >
+                Log in
+              </button>
+              <button
+                onClick={() => navigate('/sign-up')}
+                className={`flex-1 text-sm font-medium py-3 ${
+                  isSignUpPage
+                    ? 'text-primary border-b-2 border-primary'
+                    : 'text-gray-600 hover:text-primary'
+                }`}
+              >
+                Sign up
+              </button>
             </div>
-            {/* right component */}
-            <div className="w-full lg:w-2/3 px-12 pt-16 pb-8">
-              <h3 className=" text-xl font-bold  py-2 text-gray-900">
-                Create your account with us below
-              </h3>
-              <p className="mt-2 font-medium text-md text-zinc-600 mb-4">
-                Already have an account?
-                <Link
-                  prefetch="intent"
-                  to="/sign-in"
-                  className="font-medium text-primary2 ml-2 hover:text-primary-500 hover:underline"
-                >
-                  Login
-                </Link>
-              </p>
 
-              <Form className="space-y-5" method="post">
+            <div className="p-8">
+              <h2 className="text-2xl font-semibold text-gray-900 text-center mb-6">
+                Create your account
+              </h2>
+
+              <Form className="space-y-4" method="post">
                 <input
                   type="hidden"
                   name="redirectTo"
                   value={searchParams.get('redirectTo') ?? undefined}
                 />
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 ">
-                  <Input
-                    label="First name *"
-                    id="firstName"
-                    name="firstName"
-                    type="text"
-                    autoComplete="given-name"
-                    placeholder="ex.John"
-                    className="w-full"
-                  />
-                  <Input
-                    label="Last name *"
-                    id="lastName"
-                    name="lastName"
-                    type="text"
-                    autoComplete="family-name"
-                    placeholder="ex.Doe"
-                    className="w-full"
-                  />
-                </div>
+
+                <Input
+                  label="First name *"
+                  id="firstName"
+                  name="firstName"
+                  type="text"
+                  autoComplete="given-name"
+                  placeholder="ex.John"
+                  className="w-full"
+                  icon={<User size={18} className="text-gray-300" />}
+                  required
+                />
+                <Input
+                  label="Last name *"
+                  id="lastName"
+                  name="lastName"
+                  type="text"
+                  autoComplete="family-name"
+                  placeholder="ex.Doe"
+                  className="w-full"
+                  icon={<User size={18} className="text-gray-300" />}
+                  required
+                />
+
                 <Input
                   label="Email address"
                   error={formErrors?.email}
@@ -113,7 +139,21 @@ export default function SignUpPage() {
                   type="email"
                   autoComplete="email"
                   placeholder="Enter your email address"
+                  icon={<Mail size={18} className="text-gray-300" />}
+                  required
                 />
+
+                <Input
+                  label="Phone number"
+                  error={formErrors?.phoneNumber}
+                  id="phoneNumber"
+                  name="phoneNumber"
+                  type="text"
+                  autoComplete="phone"
+                  placeholder="ex: 9876543210"
+                  icon={<PhoneCall size={18} className="text-gray-300" />}
+                />
+
                 <div className="relative">
                   <Input
                     label="Password"
@@ -123,41 +163,48 @@ export default function SignUpPage() {
                     autoComplete="current-password"
                     type={isPasswordVisible ? 'text' : 'password'}
                     placeholder="Create your password"
+                    icon={<KeyRound size={18} className="text-gray-300" />}
                   />
                   <button
                     type="button"
-                    className="absolute top-11 right-4"
+                    className="absolute top-1/2 right-4 -translate-y-1/3"
                     onClick={() => setIsPasswordVisible(!isPasswordVisible)}
                   >
                     {isPasswordVisible ? (
-                      <PasswordShowIcon />
-                    ) : (
                       <PasswordHideIcon />
+                    ) : (
+                      <PasswordShowIcon />
                     )}
                   </button>
                 </div>
-                <Input
-                  label="Phone number"
-                  error={formErrors?.phoneNumber}
-                  id="phoneNumber"
-                  name="phoneNumber"
-                  type="text"
-                  autoComplete="phone"
-                  placeholder="ex: +33"
-                />
-
-                <Input
-                  label="Repeat password"
-                  error={formErrors?.repeatPassword}
-                  id="repeatPassword"
-                  name="repeatPassword"
-                  type="password"
-                  autoComplete="current-password"
-                  placeholder="Confirm your password"
-                />
+                <div className="relative">
+                  <Input
+                    label="Repeat password"
+                    error={formErrors?.repeatPassword}
+                    id="repeatPassword"
+                    name="repeatPassword"
+                    type={isPasswordRepeatVisible ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    placeholder="Confirm your password"
+                    icon={<KeyRound size={18} className="text-gray-300" />}
+                  />
+                  <button
+                    type="button"
+                    className="absolute top-1/2 right-4 -translate-y-1/3"
+                    onClick={() =>
+                      setIsPasswordRepeatVisible(!isPasswordRepeatVisible)
+                    }
+                  >
+                    {isPasswordRepeatVisible ? (
+                      <PasswordHideIcon />
+                    ) : (
+                      <PasswordShowIcon />
+                    )}
+                  </button>
+                </div>
 
                 {formErrors?.form && (
-                  <div className="rounded-md bg-red-50 p-4">
+                  <div className="rounded-md bg-red-50 p-3">
                     <div className="flex">
                       <div className="flex-shrink-0">
                         <XCircleIcon
@@ -169,7 +216,7 @@ export default function SignUpPage() {
                         <h3 className="text-sm font-medium text-red-800">
                           We ran into a problem while creating your account!
                         </h3>
-                        <p className="text-sm text-red-700 mt-2">
+                        <p className="text-sm text-red-700 mt-1">
                           {formErrors.form}
                         </p>
                       </div>
@@ -177,17 +224,121 @@ export default function SignUpPage() {
                   </div>
                 )}
 
+                <div className="space-y-4">
+                  <p className="text-sm text-gray-500 w-full">
+                    What type of customer are you?
+                  </p>
+
+                  <div className="flex items-center gap-2 p-1">
+                    <label
+                      className={`grow cursor-pointer relative inline-flex items-center justify-center px-6 py-2 rounded-lg text-sm font-medium transition
+                        ${
+                          isAccountTypePersonal
+                            ? 'bg-primary text-white shadow'
+                            : 'bg-white text-primary border border-primary/20'
+                        }`}
+                    >
+                      <input
+                        className="sr-only"
+                        id="Personal"
+                        name="accountType"
+                        type="radio"
+                        value="personal"
+                        checked={isAccountTypePersonal === true}
+                        onChange={() => setIsAccountTypePersonal(true)}
+                      />
+                      Personal
+                    </label>
+
+                    <label
+                      className={`grow cursor-pointer relative inline-flex items-center justify-center px-6 py-2 rounded-lg text-sm font-medium transition
+                        ${
+                          !isAccountTypePersonal
+                            ? 'bg-primary text-white shadow'
+                            : 'bg-white text-primary border border-primary/20'
+                        }`}
+                    >
+                      <input
+                        className="sr-only"
+                        id="Business"
+                        name="accountType"
+                        type="radio"
+                        value="business"
+                        checked={isAccountTypePersonal === false}
+                        onChange={() => setIsAccountTypePersonal(false)}
+                      />
+                      Business
+                    </label>
+                  </div>
+
+                  {/* hidden value for form submit */}
+                  <input
+                    type="hidden"
+                    name="isBusiness"
+                    value={isAccountTypePersonal ? 'false' : 'true'}
+                  />
+                </div>
+
+                {!isAccountTypePersonal && (
+                  <div>
+                    <Input
+                      label="VATPAN Number"
+                      error={formErrors?.vatpanNumber}
+                      id="vatpanNumber"
+                      name="vatpanNumber"
+                      type="text"
+                      placeholder="VATPAN Number"
+                      required={!isAccountTypePersonal}
+                    />
+                  </div>
+                )}
+
+                <div className="flex items-center space-x-2 ">
+                  <input
+                    type="checkbox"
+                    id="rememberMe"
+                    name="rememberMe"
+                    className="h-4 w-4 text-gray-800 focus:outline-none focus:ring-0"
+                    defaultChecked
+                  />
+                  <label htmlFor="rememberME" className="text-sm text-gray-700">
+                    I agree to{' '}
+                    <Link to="/terms" className="underline text-primary">
+                      Terms & Conditions
+                    </Link>
+                  </label>
+                </div>
+
                 <Button
+                  className="w-full bg-primary text-white !rounded-md py-3"
                   type="submit"
-                  className='block w-full text-center mx-auto bg-primary2 text-white hover:bg-orange-500'
                 >
                   Create Account
                 </Button>
+
+                <div className="flex items-center gap-3 py-3">
+                  <div className="flex-1 border-t border-gray-200" />
+                  <div className="text-sm text-gray-400">Or</div>
+                  <div className="flex-1 border-t border-gray-200" />
+                </div>
+
+                {isAccountTypePersonal && (
+                  <GoogleSignInComponent
+                    googleClientId={googleClientId || ''}
+                  />
+                )}
+                <p className="text-center text-sm text-gray-600 mt-4">
+                  Already have an account?{' '}
+                  <Link to="/sign-in" className="text-primary hover:underline">
+                    {' '}
+                    Login
+                  </Link>
+                </p>
               </Form>
             </div>
           </div>
         </div>
-      </Container>
-    </div>
+      </div>
+    </Container>
   );
 }

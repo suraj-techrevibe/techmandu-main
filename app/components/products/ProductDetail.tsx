@@ -1,11 +1,22 @@
 import { ArrowPathIcon, CheckIcon } from '@heroicons/react/24/outline';
 import {
   FetcherWithComponents,
+  useFetcher,
   useNavigate,
   useOutletContext,
 } from '@remix-run/react';
-import { Facebook, Instagram, Linkedin } from 'lucide-react';
+import {
+  StarIcon
+} from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import {
+  FaFacebookF,
+  FaInstagram,
+  FaTwitter
+} from 'react-icons/fa';
+import CustomShoppingCartIcon from '~/assets/svgs/CustomShoppingCartIcon';
+import filledHeartIcon from '~/assets/svgs/filledHeart.svg';
+import heartIcon from '~/assets/svgs/heart.svg';
 import { CartLoaderData } from '~/routes/api.active-order';
 import { Button } from '../Button';
 import { QuantityAdjuster } from '../cart/QuantityAdjuster';
@@ -35,6 +46,9 @@ interface ProductDetailProps {
   variants: Variant[];
   collections: string[];
   facetValues: string[];
+  selectedVariantId: string;
+  setSelectedVariantId: (id: string) => void;
+  selectedVariant: Variant;
 }
 
 const ProductDetail = ({
@@ -44,17 +58,14 @@ const ProductDetail = ({
   variants,
   collections,
   facetValues,
+  selectedVariantId,
+  setSelectedVariantId,
+  selectedVariant,
 }: ProductDetailProps) => {
   const [selectedImage, setSelectedImage] = useState(0);
-  const [selectedVariantId, setSelectedVariantId] = useState(
-    variants[0]?.id || '',
-  );
-  const navigate = useNavigate();
-
-  // Get selected variant
-  const selectedVariant =
-    variants.find((v) => v.id === selectedVariantId) || variants[0];
-
+  const [qty, setQty] = useState(1);
+  
+  
   // Get discount percent from backend
   const discountPercent =
     selectedVariant?.prices?.[0]?.customFields?.discountPercentage ?? 0;
@@ -81,10 +92,10 @@ const ProductDetail = ({
         navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
         alert('Link copied to clipboard! You can now paste it on Instagram.');
         return;
-      case 'LinkedIn':
-        url = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
-          shareUrl,
-        )}&quote=This%20Product%20is%20amazing!`;
+      case 'Twitter':
+        url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+          shareText,
+        )}&url=${encodeURIComponent(shareUrl)}`;
         break;
       default:
         return;
@@ -130,26 +141,50 @@ const ProductDetail = ({
     }
   }, [activeOrderFetcher.data]);
 
-  const socialIcons = [
-    { name: 'Facebook', icon: <Facebook />, color: 'bg-blue-600' },
-    { name: 'Instagram', icon: <Instagram />, color: 'bg-pink-500' },
-    { name: 'LinkedIn', icon: <Linkedin />, color: 'bg-blue-700' },
-  ];
+  useEffect(() => {
+    setQty(qtyInCart || 1);
+  }, [qtyInCart]);
 
+  const fetcher = useFetcher();
+  const handleWishList = (varientId: string, isFavourite: boolean) => {
+    fetcher.submit(
+      {
+        productId: varientId,
+        isFavourite: isFavourite ? 'true' : 'false',
+      },
+      {
+        method: 'post',
+        action: '/api/wishlist',
+      },
+    );
+  }
+
+  const socialIcons = [
+    { name: 'Facebook', icon: FaFacebookF },
+    { name: 'Instagram', icon: FaInstagram },
+    { name: 'Twitter', icon: FaTwitter },
+  ] as const;
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+    <div className="">
+      <div className="flex flex-col md:flex-row gap-4 lg:gap-8">
         {/* Left - Images */}
-        <div className="flex flex-col-reverse sm:flex-row gap-4">
-          {/* Thumbnails */}
-          <div className="flex sm:flex-col gap-2 overflow-auto">
+        <div className="flex flex-col gap-4 w-full max-w-[496px]">
+          {/* Main Image */}
+          <div className="flex-1 rounded-lg overflow-hidden">
+            <img
+              src={images[selectedImage] || images[0]}
+              alt={name}
+              className="w-full h-96 sm:h-[500px] object-cover aspect-square"
+            />
+          </div>
+
+          <div className="flex flex-row gap-2 overflow-auto">
             {images.map((image, index) => (
               <button
                 key={index}
                 onClick={() => setSelectedImage(index)}
-                className={`flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 border-2 rounded-lg overflow-hidden ${
-                  selectedImage === index ? 'border-primary' : 'border-gray-200'
-                }`}
+                className={`flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 border-2 rounded-lg overflow-hidden ${selectedImage === index ? 'border-primary' : 'border-gray-200'
+                  }`}
               >
                 <img
                   src={image}
@@ -159,25 +194,22 @@ const ProductDetail = ({
               </button>
             ))}
           </div>
-          {/* Main Image */}
-          <div className="flex-1 rounded-lg overflow-hidden">
-            <img
-              src={images[selectedImage] || images[0]}
-              alt={name}
-              className="w-full h-96 sm:h-[500px] object-cover"
-            />
-          </div>
         </div>
 
         {/* Right - Info */}
-        <div className="space-y-6">
-          {/* Discount Badge */}
-          {discountPercent > 0 && (
-            <div className="inline-block bg-red-100 text-red-600 px-3 py-1 rounded-full text-sm font-medium">
-              {discountPercent}% OFF
-            </div>
-          )}
-
+        <div className="space-y-6 w-full">
+          {/* Product Name */}
+          <h1 className="text-[24px] leading-[24px] py-3 border-b border-[#81818140]  font-medium text-gray-900">
+            {name}
+          </h1>
+          <div className="my-6 flex items-center gap-4">
+            <p className="flex items-center gap-[6px] bg-primary py-[3px] px-3 rounded-[4px]">
+              <StarIcon className="w-[18px] h-[18px] text-white fill-white" />
+              <span className="text-white text-[12px] leading-4">4.9</span>
+            </p>
+            <div className="self-stretch w-px bg-[#D9D9D9]" />
+            <p className="text-[14px] leading-5 text-[#717171]">sold 125</p>
+          </div>
           {/* Price */}
           <div className="flex items-center gap-3">
             <PriceWithDiscount
@@ -186,170 +218,181 @@ const ProductDetail = ({
               discountPrice={discountedPrice}
               discountPercentage={discountPercent}
             />
+            {/* Discount Badge */}
+            {discountPercent > 0 && (
+              <div className="inline-block bg-[#EFD33D] text-[#191C1F] px-[10px] py-[5px] rounded-[2px] text-sm font-semibold">
+                {discountPercent}% OFF
+              </div>
+            )}
           </div>
-
-          {/* Product Name */}
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
-            {name}
-          </h1>
 
           {/* Description */}
-          <div
-            className="text-gray-600 leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: description }}
-          />
-
-          {/* Stock */}
-          <div className="text-sm">
-            <span
-              className={`font-medium ${
-                selectedVariant?.stockLevel === 'OUT_OF_STOCK'
-                  ? 'text-red-600'
+          <div className="my-6 space-y-[7px]">
+            <div className="flex items-center gap-[30px]">
+              <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
+                Availability
+              </p>
+              <p className="font-bold text-primary text-[12px] leading-4">
+                {selectedVariant?.stockLevel === 'OUT_OF_STOCK'
+                  ? 'Out of Stock'
                   : selectedVariant?.stockLevel === 'LOW_STOCK'
-                  ? 'text-orange-600'
-                  : 'text-green-600'
-              }`}
-            >
-              {selectedVariant?.stockLevel === 'OUT_OF_STOCK'
-                ? 'Out of Stock'
-                : selectedVariant?.stockLevel === 'LOW_STOCK'
-                ? 'Low Stock'
-                : 'In Stock'}
-            </span>
-          </div>
-
-          {/* Social Share */}
-          <div className="border-t border-b border-gray-200 py-4">
-            <div className="flex items-center gap-3">
-              <span className="text-sm font-medium text-gray-700">
-                Share item:
-              </span>
-              <div className="flex gap-2">
-                {socialIcons.map((social) => (
-                  <button
-                    key={social.name}
-                    onClick={() => handleSocialShare(social.name)}
-                    className={`w-12 h-12 rounded-2xl ${social.color} text-white flex items-center justify-center shadow-sm hover:shadow-md transform hover:scale-105 transition-all duration-200 border border-white/10`}
-                    title={`Share on ${social.name}`}
-                  >
-                    <span className="w-6 h-6">{social.icon}</span>
-                  </button>
-                ))}
-              </div>
+                    ? 'Low Stock'
+                    : 'In Stock'}
+              </p>
+            </div>
+            <div className="flex items-center gap-[30px]">
+              <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
+                Brand
+              </p>
+              <p className="font-bold text-[#818181] text-[12px] leading-4">
+                Sample Brand Name
+              </p>
+            </div>
+            <div className="flex items-center gap-[30px]">
+              <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
+                Size
+              </p>
+              <p className="font-bold text-[#818181] text-[12px] leading-4">
+                sample size
+              </p>
+            </div>
+            <div className="flex items-center gap-[30px]">
+              <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
+                Weight
+              </p>
+              <p className="font-bold text-[#818181] text-[12px] leading-4">
+                sample weight
+              </p>
+            </div>
+            <div className="flex items-center gap-[30px]">
+              <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
+                Delivery
+              </p>
+              <p className="font-bold text-[#818181] text-[12px] leading-4">
+                sample delivery
+              </p>
             </div>
           </div>
 
-          {/* Cart Form */}
-          <activeOrderFetcher.Form
-            method="post"
-            action="/api/active-order"
-            className="space-y-6"
-          >
-            <input type="hidden" name="action" value="addItemToOrder" />
-
-            {/* Variant Select */}
-            {variants.length > 1 ? (
-              <div className="space-y-3">
-                <label
-                  htmlFor="productVariant"
-                  className="block text-sm font-semibold text-gray-800"
-                >
-                  Select Variant
-                </label>
-                <select
-                  className="w-full px-4 py-3 text-base border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors shadow-sm hover:border-gray-400"
-                  id="productVariant"
-                  value={selectedVariantId}
-                  name="variantId"
-                  onChange={(e) => setSelectedVariantId(e.target.value)}
-                >
-                  {variants.map((variant) => (
-                    <option key={variant.id} value={variant.id}>
-                      {variant.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ) : (
+          <div>
+            <h4 className="font-medium text-[18px] leading-7">Varient</h4>
+            <activeOrderFetcher.Form
+              method="post"
+              action="/api/active-order"
+              className="space-y-6"
+            >
+              <input
+                type="hidden"
+                name="action"
+                value={
+                  currentProductVariantLineId ? 'adjustItem' : 'addItemToOrder'
+                }
+              />
+              <input
+                type="hidden"
+                name="lineId"
+                value={currentProductVariantLineId}
+              />
               <input type="hidden" name="variantId" value={selectedVariantId} />
-            )}
+              <input type="hidden" name="quantity" value={qty} />
 
-            {/* Quantity Adjuster */}
-            {currentProductVariantLineId && (
-              <div className="flex justify-center">
-                <div className="inline-flex items-center bg-gray-50 rounded-lg p-1 border border-gray-200">
-                  <span className="text-sm font-medium text-gray-600 px-3 py-2">
-                    Quantity:
-                  </span>
-                  <QuantityAdjuster
-                    lineId={currentProductVariantLineId}
-                    quantity={qtyInCart}
-                  />
+              {/* Variant Select */}
+              {variants.length > 1 && (
+                <div className="flex lg:flex-row flex-col lg:items-center gap-6">
+                  {variants.map((item) => (
+                    <button
+                      type="button"
+                      key={item.id}
+                      onClick={() => setSelectedVariantId(item.id)}
+                      className={`rounded-[4px] border  px-[70px] py-3 text-primary ${selectedVariantId === item.id
+                        ? 'border-primary'
+                        : 'border-[#81818140]'
+                        }`}
+                    >
+                      {item.name}
+                    </button>
+                  ))}
                 </div>
-              </div>
-            )}
-
-            {/* Add to Cart */}
-            <Button
-              type="submit"
-              className={`w-full py-4 px-6 text-base font-semibold rounded-lg transition-all duration-200 shadow-sm ${
-                activeOrderFetcher.state !== 'idle' ||
-                selectedVariant?.stockLevel === 'OUT_OF_STOCK'
-                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  : qtyInCart > 0
-                  ? 'bg-green-600 hover:bg-green-700 text-white shadow-md hover:shadow-lg'
-                  : 'bg-primary hover:bg-primary-dark text-white shadow-md hover:shadow-lg'
-              }`}
-              disabled={
-                activeOrderFetcher.state !== 'idle' ||
-                selectedVariant?.stockLevel === 'OUT_OF_STOCK'
-              }
-            >
-              {qtyInCart ? (
-                <span className="flex items-center justify-center gap-2">
-                  <CheckIcon className="w-5 h-5" />
-                  <span>{qtyInCart} in cart</span>
-                </span>
-              ) : activeOrderFetcher.state === 'submitting' ? (
-                <span className="flex items-center justify-center gap-3">
-                  <span>Adding to cart</span>
-                  <ArrowPathIcon className="w-5 h-5 animate-spin" />
-                </span>
-              ) : selectedVariant?.stockLevel === 'OUT_OF_STOCK' ? (
-                'Out of Stock'
-              ) : (
-                'Add to Cart'
               )}
-            </Button>
 
-            <Button
-              type="button"
-              className={`w-full py-4 px-6 text-base font-semibold rounded-lg transition-all duration-200 shadow-sm ${
-                activeOrderFetcher.state !== 'idle' ||
-                selectedVariant?.stockLevel === 'OUT_OF_STOCK'
-                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  : 'bg-primary hover:bg-primary-dark text-white shadow-md hover:shadow-lg'
-              }`}
-              onClick={() => handleAddToCartAndCheckout(selectedVariantId)}
-            >
-              Order Now
-            </Button>
-          </activeOrderFetcher.Form>
+              <div className="flex lg:flex-row flex-col lg:items-center gap-8">
+                {/* Quantity Adjuster */}
 
-          {/* Product Details */}
-          <div className="space-y-3 pt-4">
-            {collections.length > 0 && (
-              <div>
-                <span className="font-medium text-gray-700">Category: </span>
-                <span className="text-gray-600">{collections.join(', ')}</span>
+                <QuantityAdjuster quantity={qty} setQty={setQty} />
+
+                {/* Add to Cart */}
+                <Button
+                  type="submit"
+                  className={`w-full py-4 px-6 text-base font-semibold rounded-lg transition-all duration-200 shadow-sm ${activeOrderFetcher.state !== 'idle' ||
+                    selectedVariant?.stockLevel === 'OUT_OF_STOCK'
+                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    : qtyInCart > 0
+                      ? 'bg-green-600 hover:bg-green-700 text-white shadow-md hover:shadow-lg'
+                      : 'bg-primary hover:bg-primary-dark text-white shadow-md hover:shadow-lg'
+                    }`}
+                  disabled={
+                    activeOrderFetcher.state !== 'idle' ||
+                    selectedVariant?.stockLevel === 'OUT_OF_STOCK'
+                  }
+                >
+                  {qtyInCart ? (
+                    <span className="flex items-center justify-center gap-2 text-center">
+                      <CheckIcon className="w-5 h-5" />
+                      <span>{qtyInCart} in cart</span>
+                    </span>
+                  ) : activeOrderFetcher.state === 'submitting' ? (
+                    <span className="flex items-center justify-center gap-3">
+                      <span>Adding to cart</span>
+                      <ArrowPathIcon className="w-5 h-5 animate-spin" />
+                    </span>
+                  ) : selectedVariant?.stockLevel === 'OUT_OF_STOCK' ? (
+                    'Out of Stock'
+                  ) : (
+                    <div className="flex items-center gap-2 justify-center">
+                      <CustomShoppingCartIcon />
+                      <span>Add to Cart</span>
+                    </div>
+                  )}
+                </Button>
               </div>
-            )}
-            {facetValues.length > 0 && (
-              <div>
-                <span className="font-medium text-gray-700">Tags: </span>
-                <span className="text-gray-600">{facetValues.join(', ')}</span>
+            </activeOrderFetcher.Form>
+          </div>
+
+          <div className="mt-6 flex lg:flex-row flex-col lg:items-center gap-6 justify-between">
+            <div className="flex items-center gap-6">
+              {/* TODO : make this isFavourate dynamic when extended by backend */}
+              <button onClick={() => handleWishList(selectedVariantId, selectedVariant.isInWishlist || false)} className="flex items-center gap-[6px] text-[14px] leading-5 text-[#475156]" >
+                {
+                  selectedVariant.isInWishlist ?
+                    <span className='flex gap-2'>
+                      <img src={filledHeartIcon} alt="wishlist" className="w-5 h-5" />
+                      In WishList
+                    </span>
+                    : <span className='flex gap-2'>
+                      <img src={heartIcon} alt="wishlist" className="w-5 h-5" />
+                      Add to Wishlist
+                    </span>
+                }
+              </button>
+            </div>
+            <div className="flex items-center gap-3 text-[14px] leading-5 text-[#475156]">
+              Share product:
+              <div className="flex gap-2">
+                {socialIcons.map(({ name, icon }) => {
+                  const IconComponent = icon as any;
+                  return (
+                    <button
+                      key={name}
+                      aria-label={name}
+                      onClick={() => handleSocialShare(name)}
+                      title={`Share on ${name}`}
+                    >
+                      <IconComponent className="size-[16px] text-[#5F6C72] hover:text-primary transition-colors duration-200 ease-in-out" />
+                    </button>
+                  );
+                })}
               </div>
-            )}
+            </div>
           </div>
         </div>
       </div>

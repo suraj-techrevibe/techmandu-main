@@ -1,26 +1,25 @@
-import React from 'react';
-import { Link } from '@remix-run/react';
 import {
-  TwitterIcon,
   FacebookIcon,
   InstagramIcon,
-  GithubIcon,
-  MailIcon,
-  PhoneIcon,
-  MapPinIcon,
-  YoutubeIcon,
   LinkedinIcon,
+  MailIcon,
+  MapPinIcon,
   MessageCircleIcon,
+  PhoneIcon,
+  TwitterIcon,
+  YoutubeIcon,
 } from 'lucide-react';
+import React from 'react';
+import KhaltiIcon from '~/assets/svgs/payment-methods/khalti.svg';
+import StripeIcon from '~/assets/svgs/payment-methods/stripe.svg';
 import { RootLoaderData } from '~/root';
 
 interface FooterProps {
-  collections: RootLoaderData['collections'];
   staticPages: RootLoaderData['staticPages'];
   socialLinks: RootLoaderData['socialLinks'];
 }
 
-const NewFooter = ({ collections, staticPages, socialLinks }: FooterProps) => {
+const NewFooter = ({ staticPages, socialLinks }: FooterProps) => {
   const socialLinksObject = React.useMemo(() => {
     if (!socialLinks) return [];
 
@@ -73,49 +72,69 @@ const NewFooter = ({ collections, staticPages, socialLinks }: FooterProps) => {
         name: 'TikTok',
         href: socialLinks.tiktok,
         icon: TwitterIcon,
-      }); // Using Twitter icon as placeholder for TikTok
+      });
     }
 
     return links;
   }, [socialLinks]);
 
-  const companyLinks = staticPages.items.map((item) => ({
-    name: item.title,
-    href: item.slug,
-  }));
+  const companyLinks = staticPages.items
+    ?.filter((item) => item?.group?.slug?.includes('company'))
+    .map((item) => ({
+      name: item.title,
+      href: item.slug,
+    }));
 
-  const contactInfo = [
-    { type: 'email', value: 'info@techmandu.com', icon: MailIcon },
-    { type: 'phone', value: '+977 9841234567', icon: PhoneIcon },
-    { type: 'location', value: 'Kathmandu, Nepal', icon: MapPinIcon },
+  const usefulLinks = staticPages.items
+    ?.filter((item) => item?.group?.slug?.includes('useful'))
+    .map((item) => ({
+      name: item.title,
+      href: item.slug,
+    }));
+
+  const contactUsLinks = staticPages.items
+    ?.filter((item) => item?.group?.slug?.includes('contact'))
+    .map((item) => ({
+      name: item.title,
+      href: item.slug,
+    }));
+
+  const contactDetails = [
+    { type: 'email', value: 'solutions.techmandu@gmail.com', icon: MailIcon },
+    { type: 'phone', value: '+977 9768520433', icon: PhoneIcon },
+    {
+      type: 'location',
+      value: 'Kathmandu, Nepal',
+      icon: MapPinIcon,
+    },
   ];
 
   const aboutText =
     'It is your all-in-one destination for the latest gadgets, home appliances, and cutting-edge electronics. From smartphones to smart home devices, we bring you quality, variety, and unbeatable prices.';
 
   return (
-    <footer className="bg-white border-t border-gray-200 mt-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <footer className="bg-primary text-white">
+      <div className="container mx-auto px-4 py-8 md:py-12 lg:py-16">
         {/* Main Footer Content */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12">
-          {/* About Section */}
-          <div className="lg:col-span-1">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-8 lg:gap-6">
+          {/* About Section - Full width on mobile, spans 2 columns on tablet, 1 column on desktop */}
+          <div className="md:col-span-3 lg:col-span-1">
+            <h3 className="text-base md:text-lg font-semibold mb-3 md:mb-4">
               About Techmandu
             </h3>
-            <p className="text-gray-600 text-sm leading-relaxed mb-6">
+            <p className="text-white/80 text-sm leading-relaxed mb-4 md:mb-6">
               {aboutText}
             </p>
 
-            {/* Social Media Icons */}
-            <div className="flex space-x-4">
+            {/* Social Media Icons - Show on mobile and tablet */}
+            <div className="flex gap-3 lg:hidden">
               {socialLinksObject.map((social) => {
                 const IconComponent = social.icon;
                 return (
                   <a
                     key={social.name}
                     href={social.href}
-                    className="text-gray-400 hover:text-gray-600 transition-colors"
+                    className="text-white hover:text-white/80 transition-colors"
                     aria-label={social.name}
                   >
                     <IconComponent size={20} />
@@ -127,102 +146,89 @@ const NewFooter = ({ collections, staticPages, socialLinks }: FooterProps) => {
 
           {/* Company Section */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
+            <h3 className="text-base md:text-lg font-semibold mb-3 md:mb-4">
               Company
             </h3>
-            <ul className="space-y-3">
-              {companyLinks.map((link) => (
-                <li key={link.name}>
-                  <Link
-                    to={`static/${link.href}`}
-                    className="text-gray-600 hover:text-gray-900 text-sm transition-colors"
-                  >
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <LinksGroup links={companyLinks} />
           </div>
 
           {/* Useful Links Section */}
-          {/* <div>
-                        <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                            Collections
-                        </h3>
-                        <ul className="space-y-3">
-                            {collections.map((collection) => (
-                                <li key={collection.id}>
-                                    <Link
-                                        to={`/collections/${collection.slug}`}
-                                        className="text-gray-600 hover:text-gray-900 text-sm transition-colors"
-                                    >
-                                        {collection.name}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </div> */}
-
-          {/* Useful Links Section */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
-              Collections
+            <h3 className="text-base md:text-lg font-semibold mb-3 md:mb-4">
+              Useful Links
             </h3>
-            <ul className="space-y-3">
-              {collections.slice(0, 3).map((collection) => (
-                <li key={collection.id}>
-                  <Link
-                    to={`/collections/${collection.slug}`}
-                    className="text-gray-600 hover:text-gray-900 text-sm transition-colors"
-                  >
-                    {collection.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-
-            {/* View More Button */}
-            {collections.length > 3 && (
-              <div className="mt-3">
-                <Link
-                  to="/categories"
-                  className="text-pink-600 hover:text-pink-800 text-sm font-medium transition-colors"
-                >
-                  View More &rarr;
-                </Link>
-              </div>
-            )}
+            <LinksGroup links={usefulLinks} />
           </div>
 
           {/* Contact Us Section */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
+            <h3 className="text-base md:text-lg font-semibold mb-3 md:mb-4">
               Contact Us
             </h3>
+            <LinksGroup links={contactUsLinks} />
+          </div>
 
-            {/* Contact Info */}
-            <div className="space-y-3">
-              {contactInfo.map((contact) => {
+          {/* Details Section */}
+          <div>
+            <h3 className="text-base md:text-lg font-semibold mb-3 md:mb-4">
+              Details
+            </h3>
+            <div className="space-y-2">
+              {contactDetails.map((contact) => {
                 const IconComponent = contact.icon;
                 return (
                   <div
                     key={contact.type}
-                    className="flex items-center text-gray-600 text-sm"
+                    className="flex items-start text-white/80 text-sm"
                   >
-                    <IconComponent size={16} className="mr-2 flex-shrink-0" />
-                    <span>{contact.value}</span>
+                    <IconComponent
+                      size={16}
+                      className="mr-2 mt-0.5 flex-shrink-0"
+                    />
+                    <span className="break-words">{contact.value}</span>
                   </div>
                 );
               })}
             </div>
           </div>
+
+          {/* Payment Methods Section */}
+          <div>
+            <h3 className="text-base md:text-lg font-semibold mb-3 md:mb-4">
+              Payment Methods
+            </h3>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="bg-white px-3 py-1.5 rounded">
+                <img src={KhaltiIcon} className="font-bold text-sm" />
+              </div>
+              <div className="bg-white px-3 py-1.5 rounded">
+                <img src={StripeIcon} className="font-bold text-sm" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Social Media Icons - Show only on desktop */}
+        <div className="hidden lg:flex gap-3 mt-8 pt-8">
+          {socialLinksObject.map((social) => {
+            const IconComponent = social.icon;
+            return (
+              <a
+                key={social.name}
+                href={social.href}
+                className="text-white hover:text-white/80 transition-colors"
+                aria-label={social.name}
+              >
+                <IconComponent size={20} />
+              </a>
+            );
+          })}
         </div>
 
         {/* Bottom Copyright */}
-        <div className="border-t border-gray-200 mt-12 pt-8">
-          <div className="text-center text-sm text-gray-600">
-            © 2025 Techmandu — All Rights Reserved | Powered by{' '}
-            <span className="text-orange-500 font-medium">Techmandu</span>
+        <div className="border-t border-white mt-6 md:mt-8 lg:mt-6 pt-6 md:pt-8">
+          <div className="text-center text-sm text-white/80">
+            © 2025 Techmandu — All Rights Reserved
           </div>
         </div>
       </div>
@@ -231,3 +237,23 @@ const NewFooter = ({ collections, staticPages, socialLinks }: FooterProps) => {
 };
 
 export default NewFooter;
+
+function LinksGroup({ links }: { links: { name: string; href: string }[] }) {
+  if (!links || !links?.length) {
+    return <p className="text-gray-400">No links available</p>;
+  }
+  return (
+    <ul className="space-y-2">
+      {links?.map((link) => (
+        <li key={link.name}>
+          <a
+            href={`/static/${link.href}`}
+            className="text-white/80 hover:text-white text-sm transition-colors block"
+          >
+            {link.name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}

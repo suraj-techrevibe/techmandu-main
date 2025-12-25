@@ -40,9 +40,9 @@ export default function PriceWithDiscount({
 
   if (isDiscountApplied) {
     return (
-      <div className="flex items-end gap-2 font-semibold text-3xl">
+      <div className="flex items-center gap-2 font-medium text-[24px] leading-6">
         <DynamicPrice priceWithTax={resultPrice} />
-        <span className="text-base font-normal text-gray-600 line-through">
+        <span className="text-[#81818180] font-medium text-[18px] leading-6 line-through">
           <DynamicPrice priceWithTax={priceWithTax} />
         </span>
       </div>

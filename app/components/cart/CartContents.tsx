@@ -1,12 +1,12 @@
-import { Form, Link } from '@remix-run/react';
-import { Price } from '~/components/products/Price';
-import { ActiveOrderQuery, CurrencyCode } from '~/generated/graphql';
+import { Link } from '@remix-run/react';
 import { useTranslation } from 'react-i18next';
+import { ActiveOrderQuery, CurrencyCode } from '~/generated/graphql';
 import { DynamicPrice } from '../products/DynamicPrice';
+import { QuantityControl } from './QuantityControl';
+import { Trash2 } from 'lucide-react';
 
 export function CartContents({
   orderLines,
-  currencyCode,
   editable = true,
   adjustOrderLine,
   removeItem,
@@ -47,32 +47,20 @@ export function CartContents({
                 </div>
               </div>
               <div className="flex-1 flex items-center text-sm">
-                {editable ? (
-                  <Form>
-                    <label htmlFor={`quantity-${line.id}`} className="mr-2">
+                {isEditable ? (
+                  <div className="flex items-center space-x-3">
+                    <label htmlFor={`quantity-${line.id}`} className="sr-only">
                       {t('common.quantity')}
                     </label>
-                    <select
-                      disabled={!isEditable}
-                      id={`quantity-${line.id}`}
-                      name={`quantity-${line.id}`}
-                      value={line.quantity}
-                      onChange={(e) =>
-                        adjustOrderLine &&
-                        adjustOrderLine(line.id, +e.target.value)
+
+                    <QuantityControl
+                      quantity={line.quantity}
+                      onAdjust={(newQty) =>
+                        adjustOrderLine && adjustOrderLine(line.id, newQty)
                       }
-                      className="max-w-full rounded-md border border-gray-300 py-1.5 text-base leading-5 font-medium text-gray-700 text-left shadow-sm focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
-                    >
-                      <option value={1}>1</option>
-                      <option value={2}>2</option>
-                      <option value={3}>3</option>
-                      <option value={4}>4</option>
-                      <option value={5}>5</option>
-                      <option value={6}>6</option>
-                      <option value={7}>7</option>
-                      <option value={8}>8</option>
-                    </select>
-                  </Form>
+                      min={1}
+                    />
+                  </div>
                 ) : (
                   <div className="text-gray-800">
                     <span className="mr-1">{t('common.quantity')}</span>
@@ -83,13 +71,13 @@ export function CartContents({
                 <div className="flex">
                   {isEditable && (
                     <button
-                      type="submit"
+                      type="button"
                       name="removeItem"
                       value={line.id}
                       className="font-medium text-primary-600 hover:text-primary-500"
                       onClick={() => removeItem && removeItem(line.id)}
                     >
-                      {t('common.remove')}
+                      <Trash2 className="w-5 h-5 text-red-500" />
                     </button>
                   )}
                 </div>

@@ -34,13 +34,13 @@ export function CheckoutStepWrapper({
       onClick={onClick}
       className={clsx(
         'relative border p-2 md:p-4 rounded border-primary-300',
-        { 'hover:bg-primary-100': !disabled },
+        { 'hover:bg-primary2/10': !disabled },
         { 'cursor-default': disabled },
         className,
       )}
     >
       {complete ? (
-        <CheckCircleIcon className="size-4 absolute top-2 right-2 text-primary-500" />
+        <CheckCircleIcon className="size-4 absolute top-2 right-2 text-primary2" />
       ) : null}
       <div className="flex items-center gap-2 md:gap-6 mb-3">
         <div className="w-12 aspect-square flex items-center justify-center text-xl bg-primary-100 rounded-full text-primary-500">

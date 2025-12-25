@@ -21,11 +21,11 @@ export function getHighestSellingProducts(take: number, options: QueryOptions) {
   return sdk.HighestSellingProducts({ take }, options);
 }
 
-export function getOurProducts(
+export function getProducts(
   productOptions: ProductListOptions,
   options: QueryOptions,
 ) {
-  return sdk.ourProducts({ options: productOptions }, options);
+  return sdk.Products({ options: productOptions }, options);
 }
 
 export function getCustomProducts(
@@ -71,6 +71,7 @@ export const detailedProductFragment = gql`
     variants {
       id
       name
+      # isInWishlist
       priceWithTax
       currencyCode
       sku
@@ -83,6 +84,11 @@ export const detailedProductFragment = gql`
         audPrice
         nprPrice
         usdPrice
+        specification {
+          key
+          value
+        }
+      return
       }
       prices {
         customFields {
@@ -117,6 +123,15 @@ gql`
                 priceWithTax
                 currencyCode
                 stockLevel
+                 prices {
+            price
+            discountPrice
+            currencyCode
+            customFields {
+              discountPrice
+              discountPercentage
+            }
+          }
               }
               featuredAsset {
                 id
@@ -207,6 +222,7 @@ gql`
         slug
         variants {
           id
+          # isInWishlist
           productId
           price
           currencyCode
@@ -215,6 +231,15 @@ gql`
             audPrice
             nprPrice
             usdPrice
+          }
+           prices {
+            price
+            discountPrice
+            currencyCode
+            customFields {
+              discountPrice
+              discountPercentage
+            }
           }
         }
         featuredAsset {
@@ -227,7 +252,7 @@ gql`
 `;
 
 gql`
-  query ourProducts($options: ProductListOptions) {
+  query Products($options: ProductListOptions) {
     products(options: $options) {
       items {
         id
@@ -235,6 +260,7 @@ gql`
         slug
         variants {
           id
+          # isInWishlist
           productId
           price
           currencyCode
@@ -243,6 +269,15 @@ gql`
             audPrice
             nprPrice
             usdPrice
+          }
+          prices {
+            price
+            discountPrice
+            currencyCode
+            customFields {
+              discountPrice
+              discountPercentage
+            }
           }
         }
         featuredAsset {
@@ -253,6 +288,7 @@ gql`
     }
   }
 `;
+
 gql`
   query CustomProduct($options: ProductListOptions) {
     products(options: $options) {

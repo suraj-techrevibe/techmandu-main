@@ -1,11 +1,12 @@
-import { useLoaderData } from "@remix-run/react";
-import { DataFunctionArgs } from "@remix-run/server-runtime"
-import { getStaticPage } from "~/providers/pages/pages";
+import { useLoaderData } from '@remix-run/react';
+import { DataFunctionArgs } from '@remix-run/server-runtime';
+import Container from '~/components/Container';
+import { getStaticPage } from '~/providers/pages/pages';
 
 export async function loader({ params, request }: DataFunctionArgs) {
   const pageDetails = await getStaticPage(params.slug!);
   return {
-    pageDetails
+    pageDetails,
   };
 }
 
@@ -13,10 +14,10 @@ const StaticPages = () => {
   const { pageDetails } = useLoaderData<typeof loader>();
 
   return (
-    <div className="flex items-center justify-center p-5 m-16">
+    <Container className="my-12">
       <div dangerouslySetInnerHTML={{ __html: pageDetails?.content! }} />
-    </div>
-  )
-}
+    </Container>
+  );
+};
 
-export default StaticPages
+export default StaticPages;

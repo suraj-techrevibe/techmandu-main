@@ -10,6 +10,7 @@ import { useRef } from 'react';
 import { FacetFilterTracker } from '~/components/facet-filter/facet-filter-tracker';
 import { filteredSearchLoaderFromPagination } from '~/utils/filtered-search-loader';
 import { useTranslation } from 'react-i18next';
+import CrossIcon from '~/assets/svgs/crossIcon.svg'
 
 export function FilterableProductGrid({
   result,
@@ -38,9 +39,24 @@ export function FilterableProductGrid({
     resultWithoutFacetValueFilters,
     facetValueIds,
   );
+  const selectedValues = facetValuesTracker.current.selectedValues();
+
+  const removeFacet = (id: string) => () => {
+    const params = new URLSearchParams(window.location.search);
+    const existing = params.getAll('fvid');
+    const updated = existing.filter((val) => val !== id);
+    params.delete('fvid');
+    updated.forEach((val) => params.append('fvid', val));
+    const queryString = params.toString();
+    const newUrl =
+      window.location.pathname + (queryString ? `?${queryString}` : '');
+    window.history.replaceState({}, '', newUrl);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  }
 
   return (
     <div className="mt-6 grid sm:grid-cols-5 gap-x-4">
+
       <FacetFilterControls
         facetFilterTracker={facetValuesTracker.current}
         mobileFiltersOpen={mobileFiltersOpen}
@@ -48,14 +64,39 @@ export function FilterableProductGrid({
       />
       {result.items.length > 0 ? (
         <div className="sm:col-span-5 lg:col-span-4 space-y-6">
-          <div className="grid grid-cols-1 gap-y-10 gap-x-6 sm:grid-cols-2 lg:grid-cols-4 xl:gap-x-8">
+          {selectedValues.length > 0 && (
+            <div className="md:flex md:col-span-5 lg:col-span-4 items-center">
+              <ul className="flex flex-wrap gap-3 w-full">
+                {selectedValues.map((value) => (
+                  <li key={value.id} className="list-none">
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-primary text-primary bg-white shadow-sm">
+                      <span className="text-sm font-medium leading-none max-w-[10rem] truncate">
+                        {value.name}
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={removeFacet(value.id)}
+                        aria-label={`Remove ${value.name}`}
+                        className="ml-1 -mr-1 inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary hover:bg-primary/20 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                      >
+                        <img src={CrossIcon} className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="grid gap-y-10 gap-x-6 grid-cols-2 lg:grid-cols-4 xl:gap-x-8">
             {result.items.map((item) => (
               <ProductCard
                 key={item.productId}
                 name={item.productName}
                 slug={item.slug}
                 img={item.productAsset?.preview}
-                priceWithTax={item.priceWithTax} // TODO : handle this typescript error properly
+                priceWithTax={item.priceWithTax}
                 productId={item.productId}
                 productVariantId={item.productVariantId}
               />
