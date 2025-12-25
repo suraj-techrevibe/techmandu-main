@@ -4749,6 +4749,13 @@ export type ResetPasswordMutationVariables = Exact<{
 
 export type ResetPasswordMutation = { __typename?: 'Mutation', resetPassword: { __typename: 'CurrentUser', identifier: string } | { __typename: 'NativeAuthStrategyError', errorCode: ErrorCode, message: string } | { __typename: 'NotVerifiedError', errorCode: ErrorCode, message: string } | { __typename: 'PasswordResetTokenExpiredError', errorCode: ErrorCode, message: string } | { __typename: 'PasswordResetTokenInvalidError', errorCode: ErrorCode, message: string } | { __typename: 'PasswordValidationError', errorCode: ErrorCode, message: string } };
 
+export type AuthenticateMutationVariables = Exact<{
+  input: AuthenticationInput;
+}>;
+
+
+export type AuthenticateMutation = { __typename?: 'Mutation', authenticate: { __typename: 'CurrentUser', id: string, identifier: string } | { __typename: 'InvalidCredentialsError', message: string } | { __typename: 'NotVerifiedError', message: string } };
+
 export type ActiveChannelQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -5343,6 +5350,20 @@ export const ResetPasswordDocument = gql`
     }
     ... on ErrorResult {
       errorCode
+      message
+    }
+  }
+}
+    `;
+export const AuthenticateDocument = gql`
+    mutation Authenticate($input: AuthenticationInput!) {
+  authenticate(input: $input) {
+    __typename
+    ... on CurrentUser {
+      id
+      identifier
+    }
+    ... on ErrorResult {
       message
     }
   }
@@ -6056,6 +6077,9 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     resetPassword(variables: ResetPasswordMutationVariables, options?: C): Promise<ResetPasswordMutation> {
       return requester<ResetPasswordMutation, ResetPasswordMutationVariables>(ResetPasswordDocument, variables, options) as Promise<ResetPasswordMutation>;
+    },
+    Authenticate(variables: AuthenticateMutationVariables, options?: C): Promise<AuthenticateMutation> {
+      return requester<AuthenticateMutation, AuthenticateMutationVariables>(AuthenticateDocument, variables, options) as Promise<AuthenticateMutation>;
     },
     activeChannel(variables?: ActiveChannelQueryVariables, options?: C): Promise<ActiveChannelQuery> {
       return requester<ActiveChannelQuery, ActiveChannelQueryVariables>(ActiveChannelDocument, variables, options) as Promise<ActiveChannelQuery>;
