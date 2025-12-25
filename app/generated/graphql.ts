@@ -4948,7 +4948,7 @@ export type TrackMyOrderQuery = { __typename?: 'Query', trackOrder?: { __typenam
 export type GetStaticPagesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetStaticPagesQuery = { __typename?: 'Query', pages: { __typename?: 'PageList', items: Array<{ __typename?: 'Page', id: string, title: string, slug: string }> } };
+export type GetStaticPagesQuery = { __typename?: 'Query', pages: { __typename?: 'PageList', items: Array<{ __typename?: 'Page', id: string, title: string, slug: string, group?: { __typename?: 'PageGroup', name: string, slug: string } | null }> } };
 
 export type GetStaticPageQueryVariables = Exact<{
   slug: Scalars['String'];
@@ -5770,6 +5770,10 @@ export const GetStaticPagesDocument = gql`
       id
       title
       slug
+      group {
+        name
+        slug
+      }
     }
   }
 }

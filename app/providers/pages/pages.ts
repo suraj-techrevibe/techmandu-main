@@ -6,28 +6,32 @@ export function getStaticPages() {
 }
 
 export function getStaticPage(slug: string) {
-  return sdk.getStaticPage({slug}).then(({ page }) => page);
+  return sdk.getStaticPage({ slug }).then(({ page }) => page);
 }
 
 gql`
-query getStaticPages {
-     pages {
-    items {
+  query getStaticPages {
+    pages {
+      items {
+        id
+        title
+        slug
+        group {
+          name
+          slug
+        }
+      }
+    }
+  }
+`;
+
+gql`
+  query getStaticPage($slug: String!) {
+    page(slug: $slug) {
       id
       title
+      content
       slug
-   }
+    }
   }
-}
-`
-
-gql`
-query getStaticPage($slug: String!) {
-  page(slug: $slug) {
-    id
-    title
-    content
-    slug
-  }
-}
-`
+`;
