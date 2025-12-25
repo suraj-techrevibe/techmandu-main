@@ -9,7 +9,7 @@ interface Props {
 
 const PopularProducts = ({ products }: Props) => {
    return (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-bold  text-black">Popular Products</h2>
                 <Link to="/search" className="inline-flex p-3 rounded-lg border-2 items-center gap-2 text-black hover:text-primary-dark font-medium">
