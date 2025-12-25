@@ -214,6 +214,7 @@ export type ChannelCustomFields = {
   __typename?: 'ChannelCustomFields';
   banner?: Maybe<Array<Asset>>;
   heroSection?: Maybe<Array<ChannelHeroSectionStruct>>;
+  khaltiSecretKey?: Maybe<Scalars['String']>;
   loyaltyCodeName?: Maybe<Scalars['String']>;
   loyaltyCurrencyCode?: Maybe<Scalars['String']>;
   loyaltyCurrencyRate?: Maybe<Scalars['Float']>;
@@ -575,7 +576,7 @@ export type CreateCustomerInput = {
 };
 
 export type CreateSellerRegistrationInput = {
-  address: Scalars['String'];
+  address?: InputMaybe<Scalars['String']>;
   businessName: Scalars['String'];
   businessRegistrationNo: Scalars['String'];
   email: Scalars['String'];
@@ -4132,7 +4133,7 @@ export type Seller = Node & {
 
 export type SellerRegistration = Node & {
   __typename?: 'SellerRegistration';
-  address: Scalars['String'];
+  address?: Maybe<Scalars['String']>;
   businessName: Scalars['String'];
   businessRegistrationNo: Scalars['String'];
   createdAt: Scalars['DateTime'];
@@ -4935,7 +4936,7 @@ export type TrackMyOrderQueryVariables = Exact<{
 }>;
 
 
-export type TrackMyOrderQuery = { __typename?: 'Query', trackOrder?: { __typename?: 'Order', id: string, code: string, state: string, totalWithTax: number, currencyCode: CurrencyCode, lines: Array<{ __typename?: 'OrderLine', quantity: number, productVariant: { __typename?: 'ProductVariant', name: string } }>, shippingLines: Array<{ __typename?: 'ShippingLine', shippingMethod: { __typename?: 'ShippingMethod', name: string } }> } | null };
+export type TrackMyOrderQuery = { __typename?: 'Query', trackOrder?: { __typename?: 'Order', id: string, state: string, code: string, orderPlacedAt?: any | null, currencyCode: CurrencyCode, totalWithTax: number, subTotal: number, lines: Array<{ __typename?: 'OrderLine', quantity: number, linePrice: number, productVariant: { __typename?: 'ProductVariant', name: string, priceWithTax: number, featuredAsset?: { __typename?: 'Asset', preview: string } | null } }> } | null };
 
 export type GetStaticPagesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -5730,21 +5731,23 @@ export const TrackMyOrderDocument = gql`
     query TrackMyOrder($orderCode: String!, $email: String!) {
   trackOrder(orderCode: $orderCode, email: $email) {
     id
-    code
     state
-    totalWithTax
+    code
+    orderPlacedAt
     currencyCode
+    totalWithTax
     lines {
       productVariant {
+        featuredAsset {
+          preview
+        }
         name
+        priceWithTax
       }
       quantity
+      linePrice
     }
-    shippingLines {
-      shippingMethod {
-        name
-      }
-    }
+    subTotal
   }
 }
     `;
