@@ -14,10 +14,9 @@ import {
   redirect,
 } from '@remix-run/server-runtime';
 import { KeyRound, Mail, PhoneCall, User, XCircleIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import PasswordHideIcon from '~/assets/icons/PasswordHideIcon';
 import PasswordShowIcon from '~/assets/icons/PasswordShowIcon';
-import { GoogleSignIn } from '~/components/auth/GoogleSignIn';
 import { GoogleSignInComponent } from '~/components/auth/GoogleSingnInComponent';
 import { Button } from '~/components/Button';
 import Container from '~/components/Container';
