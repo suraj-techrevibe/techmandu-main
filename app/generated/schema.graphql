@@ -58,6 +58,10 @@ type AlreadyLoggedInError implements ErrorResult {
 
 union ApplyCouponCodeResult = CouponCodeExpiredError | CouponCodeInvalidError | CouponCodeLimitError | Order
 
+type AreasListResponse {
+  areas: [String!]!
+}
+
 type Asset implements Node {
   createdAt: DateTime!
   customFields: AssetCustomFields
@@ -91,6 +95,7 @@ enum AssetType {
 }
 
 input AuthenticationInput {
+  google: GoogleAuthInput
   native: NativeAuthInput
 }
 
@@ -110,6 +115,7 @@ type Banner {
   description: String!
   id: ID!
   image: Asset!
+  price: Int!
   title: String!
   updatedAt: DateTime!
 }
@@ -147,6 +153,10 @@ type BooleanStructFieldConfig implements StructField {
   ui: JSON
 }
 
+type BranchListResponse {
+  branches: [String!]!
+}
+
 type Channel implements Node {
   availableCurrencyCodes: [CurrencyCode!]!
   availableLanguageCodes: [LanguageCode!]
@@ -173,13 +183,17 @@ type Channel implements Node {
 
 type ChannelCustomFields {
   heroSection: [ChannelHeroSectionStruct!]
+  khaltiSecretKey: String
   loyaltyCodeName: String
   loyaltyCurrencyCode: String
   loyaltyCurrencyRate: Float
+  ncmApiKey: String
+  ncmCreationBranch: String
   pickupLocation: String
   sellerBusinessName: String
   sellerName: String
   socialLinks: ChannelSocialLinksStruct
+  techCoinsSchema: [ChannelTechCoinsSchemaStruct!]
 }
 
 type ChannelHeroSectionStruct {
@@ -199,6 +213,16 @@ type ChannelSocialLinksStruct {
   twitter: String
   whatsapp: String
   youtube: String
+}
+
+type ChannelTechCoinsSchemaStruct {
+  coins: Int
+  per: Int
+  range: Int
+}
+
+type CityListResponse {
+  cities: [String!]!
 }
 
 type Collection implements Node {
@@ -342,6 +366,65 @@ input ConfigurableOperationInput {
   code: String!
 }
 
+type Contact implements Node {
+  createdAt: DateTime!
+  emailAddress: String!
+  id: ID!
+  message: String!
+  name: String!
+  phone: String!
+  subject: String!
+  updatedAt: DateTime!
+}
+
+input ContactFilterParameter {
+  _and: [ContactFilterParameter!]
+  _or: [ContactFilterParameter!]
+  createdAt: DateOperators
+  emailAddress: StringOperators
+  id: IDOperators
+  message: StringOperators
+  name: StringOperators
+  phone: StringOperators
+  subject: StringOperators
+  updatedAt: DateOperators
+}
+
+type ContactList implements PaginatedList {
+  items: [Contact!]!
+  totalItems: Int!
+}
+
+input ContactListOptions {
+  """Allows the results to be filtered"""
+  filter: ContactFilterParameter
+
+  """
+  Specifies whether multiple top-level "filter" fields should be combined with a logical AND or OR operation. Defaults to AND.
+  """
+  filterOperator: LogicalOperator
+
+  """Skips the first n results, for use in pagination"""
+  skip: Int
+
+  """Specifies which properties to sort the results by"""
+  sort: ContactSortParameter
+
+  """Takes n results, for use in pagination"""
+  take: Int
+}
+
+input ContactSortParameter {
+  createdAt: SortOrder
+  emailAddress: SortOrder
+  id: SortOrder
+  message: SortOrder
+  name: SortOrder
+  phone: SortOrder
+  subject: SortOrder
+  updatedAt: SortOrder
+}
+
 type Coordinate {
   x: Float!
   y: Float!
@@ -421,10 +504,21 @@ input CreateAddressInput {
   streetLine2: String
 }
 
+input CreateContactInput {
+  emailAddress: String!
+  message: String!
+  name: String!
+  phone: String!
+  subject: String!
+}
+
 input CreateCustomerCustomFieldsInput {
   avatarUrlId: ID
   bankAccount: CustomerBankAccountStructInput
+  isBusiness: Boolean
+  isVerified: Boolean
   loyaltyPoints: Int
+  vatPan: String
 }
 
 input CreateCustomerInput {
@@ -437,7 +531,7 @@ input CreateCustomerInput {
 }
 
 input CreateSellerRegistrationInput {
-  address: String!
+  address: String
   businessName: String!
   businessRegistrationNo: String!
   email: String!
@@ -987,9 +1081,13 @@ input CustomerBankAccountStructInput {
 }
 
 type CustomerCustomFields {
+  avatar: Asset
   avatarUrl: Asset
   bankAccount: CustomerBankAccountStruct
+  isBusiness: Boolean
+  isVerified: Boolean
   loyaltyPoints: Int
+  vatPan: String
 }
 
 input CustomerFilterParameter {
@@ -999,11 +1097,14 @@ input CustomerFilterParameter {
   emailAddress: StringOperators
   firstName: StringOperators
   id: IDOperators
+  isBusiness: BooleanOperators
+  isVerified: BooleanOperators
   lastName: StringOperators
   loyaltyPoints: NumberOperators
   phoneNumber: StringOperators
   title: StringOperators
   updatedAt: DateOperators
+  vatPan: StringOperators
 }
 
 type CustomerGroup implements Node {
@@ -1040,16 +1141,20 @@ input CustomerListOptions {
 }
 
 input CustomerSortParameter {
+  avatar: SortOrder
   avatarUrl: SortOrder
   createdAt: SortOrder
   emailAddress: SortOrder
   firstName: SortOrder
   id: SortOrder
+  isBusiness: SortOrder
+  isVerified: SortOrder
   lastName: SortOrder
   loyaltyPoints: SortOrder
   phoneNumber: SortOrder
   title: SortOrder
   updatedAt: SortOrder
+  vatPan: SortOrder
 }
 
 """Operators for filtering on a list of Date fields"""
@@ -1396,6 +1501,10 @@ enum GlobalFlag {
   FALSE
   INHERIT
   TRUE
+}
+
+input GoogleAuthInput {
+  token: String!
 }
 
 """
@@ -2137,6 +2246,11 @@ enum LogicalOperator {
   OR
 }
 
+type MessageResponse {
+  message: String!
+  status: Boolean!
+}
+
 """
 Returned when attempting to register or verify a customer account without a password, when one is required.
 """
@@ -2155,6 +2269,8 @@ type Mutation {
   Adds an item to the Order. If custom fields are defined on the OrderLine entity, a third argument 'customFields' will be available.
   """
   addItemToOrder(customFields: OrderLineCustomFieldsInput = null, productVariantId: ID!, quantity: Int!): UpdateOrderItemsResult!
+  addNcmBranchToOrder(destinationBranch: String!, orderId: ID!): MessageResponse!
+  addOrderNote(note: String!, orderId: ID!): MessageResponse!
 
   """Add a Payment to the Order"""
   addPaymentToOrder(input: PaymentInput!): AddPaymentToOrderResult!
@@ -2171,12 +2287,13 @@ type Mutation {
 
   """Authenticates the user using a named authentication strategy"""
   authenticate(input: AuthenticationInput!, rememberMe: Boolean): AuthenticationResult!
+  createContact(input: CreateContactInput!): Contact!
 
   """Create a new Customer Address"""
   createCustomerAddress(input: CreateAddressInput!): Address!
   createSellerRegistration(input: CreateSellerRegistrationInput!): SellerRegistration!
   createStripePaymentIntent: String!
-  createTestBanner(ctaLink: String!, ctaText: String!, description: String!, imageId: ID!, title: String!): Banner!
+  createTestBanner(ctaLink: String!, ctaText: String!, description: String!, imageId: ID!, price: Int, title: String!): Banner!
   deleteBanner(id: ID!): DeleteBannerResponse!
 
   """Delete an existing Address"""
@@ -2283,7 +2400,7 @@ type Mutation {
   """
   unsetOrderShippingAddress: ActiveOrderResult!
   unsubscribeFromNewsletter(input: UnsubscribeFromNewsletterInput!): UnsubscribeFromNewsletterResult!
-  updateBanner(ctaLink: String!, ctaText: String!, description: String!, id: ID!, imageId: ID!, title: String!): Banner!
+  updateBanner(ctaLink: String!, ctaText: String!, description: String!, id: ID!, imageId: ID!, price: Int, title: String!): Banner!
 
   """Update an existing Customer"""
   updateCustomer(input: UpdateCustomerInput!): Customer!
@@ -2299,6 +2416,7 @@ type Mutation {
 
   """Update the password of the active Customer"""
   updateCustomerPassword(currentPassword: String!, newPassword: String!): UpdateCustomerPasswordResult!
+  valleyStatus(orderId: ID!, outOfValley: Boolean!): MessageResponse!
 
   """
   Verify a Customer email address with the token sent to that address. Only applicable if `authOptions.requireVerification` is set to true.
@@ -2463,6 +2581,13 @@ type OrderAddress {
 }
 
 type OrderCustomFields {
+  destinationBranch: String
+  estimatedDeliveryDate: DateTime
+  ncmQuote: String
+  ncmTrackingId: String
+  nearestNcmBranch: String
+  orderNotes: String
+  outOfValley: Boolean
   paymentId: String
   qrPaymentProof: Asset
   scanDetails: [OrderScanDetailsStruct!]
@@ -2475,8 +2600,15 @@ input OrderFilterParameter {
   code: StringOperators
   createdAt: DateOperators
   currencyCode: StringOperators
+  destinationBranch: StringOperators
+  estimatedDeliveryDate: DateOperators
   id: IDOperators
+  ncmQuote: StringOperators
+  ncmTrackingId: StringOperators
+  nearestNcmBranch: StringOperators
+  orderNotes: StringOperators
   orderPlacedAt: DateOperators
+  outOfValley: BooleanOperators
   paymentId: StringOperators
   shipping: NumberOperators
   shippingWithTax: NumberOperators
@@ -2651,8 +2783,15 @@ input OrderScanDetailsStructInput {
 input OrderSortParameter {
   code: SortOrder
   createdAt: SortOrder
+  destinationBranch: SortOrder
+  estimatedDeliveryDate: SortOrder
   id: SortOrder
+  ncmQuote: SortOrder
+  ncmTrackingId: SortOrder
+  nearestNcmBranch: SortOrder
+  orderNotes: SortOrder
   orderPlacedAt: SortOrder
+  outOfValley: SortOrder
   paymentId: SortOrder
   qrPaymentProof: SortOrder
   shipping: SortOrder
@@ -2673,6 +2812,13 @@ type OrderStateTransitionError implements ErrorResult {
   message: String!
   toState: String!
   transitionError: String!
+}
+
+type OrderStatus {
+  added_time: String!
+  orderid: Int!
+  status: String!
+  vendor_return: Boolean!
 }
 
 """
@@ -3018,6 +3164,9 @@ enum Permission {
   """Grants permission to create Collection"""
   CreateCollection
 
+  """Grants permission to create Contact"""
+  CreateContact
+
   """Grants permission to create Country"""
   CreateCountry
 
@@ -3091,6 +3240,9 @@ enum Permission {
 
   """Grants permission to delete Collection"""
   DeleteCollection
+
+  """Grants permission to delete Contact"""
+  DeleteContact
 
   """Grants permission to delete Country"""
   DeleteCountry
@@ -3183,6 +3335,9 @@ enum Permission {
 
   """Grants permission to read Collection"""
   ReadCollection
+
+  """Grants permission to read Contact"""
+  ReadContact
 
   """Grants permission to read Country"""
   ReadCountry
@@ -3288,6 +3443,9 @@ enum Permission {
   """Grants permission to update Collection"""
   UpdateCollection
 
+  """Grants permission to update Contact"""
+  UpdateContact
+
   """Grants permission to update Country"""
   UpdateCountry
 
@@ -3384,11 +3542,16 @@ type ProductCustomFields {
   additionalDescription: String
   additionalInfo: String
   featuredReview: ProductReview
+  height: String
+  isBusinessExclusive: Boolean
+  length: String
   popularityScore: Int
   reviewCount: Float
   reviewRating: Float
   sellerBusinessName: String
   sellerName: String
+  weight: String
+  width: String
   youtubeVideoLink: String
 }
 
@@ -3400,8 +3563,11 @@ input ProductFilterParameter {
   createdAt: DateOperators
   description: StringOperators
   enabled: BooleanOperators
+  height: StringOperators
   id: IDOperators
+  isBusinessExclusive: BooleanOperators
   languageCode: StringOperators
+  length: StringOperators
   name: StringOperators
   popularityScore: NumberOperators
   reviewCount: NumberOperators
@@ -3410,6 +3576,8 @@ input ProductFilterParameter {
   sellerName: StringOperators
   slug: StringOperators
   updatedAt: DateOperators
+  weight: StringOperators
+  width: StringOperators
   youtubeVideoLink: StringOperators
 }
 
@@ -3565,7 +3733,10 @@ input ProductSortParameter {
   createdAt: SortOrder
   description: SortOrder
   featuredReview: SortOrder
+  height: SortOrder
   id: SortOrder
+  isBusinessExclusive: SortOrder
+  length: SortOrder
   name: SortOrder
   popularityScore: SortOrder
   reviewCount: SortOrder
@@ -3574,6 +3745,8 @@ input ProductSortParameter {
   sellerName: SortOrder
   slug: SortOrder
   updatedAt: SortOrder
+  weight: SortOrder
+  width: SortOrder
   youtubeVideoLink: SortOrder
 }
 
@@ -3813,6 +3986,8 @@ type Query {
 
   """A list of Collections available to the shop"""
   collections(options: CollectionListOptions): CollectionList!
+  contact(id: ID!): Contact
+  contacts(options: ContactListOptions): ContactList!
   currencyExchangeRate: CurrencyExchangeRateResponse
 
   """
@@ -3833,6 +4008,7 @@ type Query {
   generateBraintreeClientToken: String
   getAllProductsOnSale: [ProductVariant!]
   getAllPromotionsForProduct(productId: ID!): [Promotion!]
+  getOrderStatus(orderId: ID!): OrderStatus!
   heroSectionBanner(id: ID!): Banner
   heroSectionBanners: [Banner!]!
   highestSellingProduct(options: ProductListOptions = null, take: Int!): ProductList
@@ -3938,7 +4114,10 @@ union RegisterCustomerAccountResult = MissingPasswordError | NativeAuthStrategyE
 input RegisterCustomerCustomFieldsInput {
   avatarUrlId: ID
   bankAccount: CustomerBankAccountStructInput
+  isBusiness: Boolean
+  isVerified: Boolean
   loyaltyPoints: Int
+  vatPan: String
 }
 
 input RegisterCustomerInput {
@@ -3973,6 +4152,10 @@ union RequestPasswordResetResult = NativeAuthStrategyError | Success
 union RequestUpdateCustomerEmailAddressResult = EmailAddressConflictError | InvalidCredentialsError | NativeAuthStrategyError | Success
 
 union ResetPasswordResult = CurrentUser | NativeAuthStrategyError | NotVerifiedError | PasswordResetTokenExpiredError | PasswordResetTokenInvalidError | PasswordValidationError
+
+type RingRoadListResponse {
+  ringroad: [String!]!
+}
 
 type Role implements Node {
   channels: [Channel!]!
@@ -4063,7 +4246,7 @@ type Seller implements Node {
 }
 
 type SellerRegistration implements Node {
-  address: String!
+  address: String
   businessName: String!
   businessRegistrationNo: String!
   createdAt: DateTime!
@@ -4368,7 +4551,10 @@ input UpdateAddressInput {
 input UpdateCustomerCustomFieldsInput {
   avatarUrlId: ID
   bankAccount: CustomerBankAccountStructInput
+  isBusiness: Boolean
+  isVerified: Boolean
   loyaltyPoints: Int
+  vatPan: String
 }
 
 union UpdateCustomerEmailAddressResult = IdentifierChangeTokenExpiredError | IdentifierChangeTokenInvalidError | NativeAuthStrategyError | Success
@@ -4384,6 +4570,13 @@ input UpdateCustomerInput {
 union UpdateCustomerPasswordResult = InvalidCredentialsError | NativeAuthStrategyError | PasswordValidationError | Success
 
 input UpdateOrderCustomFieldsInput {
+  destinationBranch: String
+  estimatedDeliveryDate: DateTime
+  ncmQuote: String
+  ncmTrackingId: String
+  nearestNcmBranch: String
+  orderNotes: String
+  outOfValley: Boolean
   paymentId: String
   qrPaymentProofId: ID
   scanDetails: [OrderScanDetailsStructInput!]
