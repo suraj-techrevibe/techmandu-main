@@ -300,24 +300,28 @@ gql`
 
 gql`
 query TrackMyOrder($orderCode: String!, $email: String!) {
- trackOrder(orderCode: $orderCode, email: $email) {
+trackOrder(orderCode: $orderCode, email: $email) {
     id
     state
     code
     orderPlacedAt
     currencyCode
     totalWithTax
-    
     lines {
+      id
+      featuredAsset {
+        preview
+      }
       productVariant {
-        featuredAsset {
-          preview
-        }
         name
         priceWithTax
+        product {
+          slug
+        }
       }
       quantity
-      linePrice
+      unitPriceWithTax
+      linePriceWithTax
     }
     subTotal
   }

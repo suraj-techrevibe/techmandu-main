@@ -7,7 +7,7 @@ export async function action({ request }: ActionFunctionArgs) {
     const formData = await request.formData();
     const orderId = formData.get('orderId') as string;
     const email = formData.get('email') as string;
-
+    
     if (!orderId || !email) {
         return json({ error: 'Please provide both Order ID and Billing Email.' });
     }
@@ -33,7 +33,8 @@ export async function action({ request }: ActionFunctionArgs) {
         // If validation passes, redirect to order details
         // Ideally to a tracking page, or the order confirmation/history page.
         // checkout/confirmation is a public view usually.
-        return redirect(`/checkout/confirmation/${order.code}`);
+        // return redirect(`/checkout/confirmation/${order.code}`);
+        return redirect(`/track-order?ordercode=${orderId}&email=${email}`);
 
     } catch (e) {
         console.error(e);

@@ -65,22 +65,24 @@ const ProductCard = ({
   return (
     <article className="bg-white rounded-lg border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden flex flex-col h-full">
       {/* image / media */}
-      <div className="relative">
-        {discountPercent ? (
-          <span className="absolute top-3 left-0 z-10 inline-flex items-center px-3 py-1 rounded-md text-sm font-medium bg-red-50 text-red-700">
-            -{discountPercent}%
-          </span>
-        ) : null}
+      <Link to={`/products/${slug}`} prefetch="intent" className="group">
+        <div className="relative">
+          {discountPercent ? (
+            <span className="absolute top-3 left-0 z-10 inline-flex items-center px-3 py-1 rounded-md text-sm font-medium bg-red-50 text-red-700">
+              -{discountPercent}%
+            </span>
+          ) : null}
 
-        <div className="bg-gray-50 flex items-center justify-center aspect-[4/3] overflow-hidden">
-          <img
-            src={(img ?? placeholderImage) + '?w=680&h=520&format=webp'}
-            alt={name}
-            className="max-w-[80%] max-h-[80%] object-contain transition-transform duration-300 hover:scale-105"
-            loading="lazy"
-          />
+          <div className="bg-gray-50 flex items-center justify-center aspect-[4/3] overflow-hidden">
+            <img
+              src={(img ?? placeholderImage) + '?w=680&h=520&format=webp'}
+              alt={name}
+              className="max-w-[80%] max-h-[80%] object-contain transition-transform duration-300 hover:scale-105"
+              loading="lazy"
+            />
+          </div>
         </div>
-      </div>
+      </Link>
 
       {/* body */}
       <div className="p-4 flex-1 flex flex-col">
@@ -88,28 +90,30 @@ const ProductCard = ({
           <h3 className="text-sm sm:text-base font-medium text-gray-800 mb-2 line-clamp-2">
             {name}
           </h3>
+
+
+          <div className="mb-2">
+            {stock === 'OUT_OF_STOCK' ? (
+              <span className="text-sm text-gray-500">N/A</span>
+            ) : (
+              <span className="text-sm text-primary2">In Stock</span>
+            )}
+          </div>
+
+          {/* Price */}
+          <div className="text-xs sm:text-base md:text-lg font-bold text-gray-900 mb-3">
+            {
+              productVariant?.prices?.[0].discountPrice ?
+                <div className="flex items-end gap-2 font-semibold text-xs sm:text-base md:text-lg">
+                  <DynamicPrice priceWithTax={productVariant?.prices?.[0]?.discountPrice} />
+                  <span className="text-xs sm:text-base md:text-lg font-normal text-gray-600 line-through">
+                    <DynamicPrice priceWithTax={priceWithTax} />
+                  </span>
+                </div> : <DynamicPrice priceWithTax={priceWithTax} />
+            }
+          </div>
         </Link>
 
-        <div className="mb-2">
-          {stock === 'OUT_OF_STOCK' ? (
-            <span className="text-sm text-gray-500">N/A</span>
-          ) : (
-            <span className="text-sm text-primary2">In Stock</span>
-          )}
-        </div>
-
-        {/* Price */}
-        <div className="text-xs sm:text-base md:text-lg font-bold text-gray-900 mb-3">
-          {
-            productVariant?.prices?.[0].discountPrice ?
-              <div className="flex items-end gap-2 font-semibold text-xs sm:text-base md:text-lg">
-                <DynamicPrice priceWithTax={productVariant?.prices?.[0]?.discountPrice} />
-                <span className="text-xs sm:text-base md:text-lg font-normal text-gray-600 line-through">
-                  <DynamicPrice priceWithTax={priceWithTax} />
-                </span>
-              </div> : <DynamicPrice priceWithTax={priceWithTax} />
-          }
-        </div>
 
         {/* actions */}
         <div className="mt-auto flex items-center gap-3">

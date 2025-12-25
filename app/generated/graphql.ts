@@ -121,6 +121,7 @@ export enum AssetType {
 }
 
 export type AuthenticationInput = {
+  google?: InputMaybe<GoogleAuthInput>;
   native?: InputMaybe<NativeAuthInput>;
 };
 
@@ -142,6 +143,7 @@ export type Banner = {
   description: Scalars['String'];
   id: Scalars['ID'];
   image: Asset;
+  price: Scalars['Int'];
   title: Scalars['String'];
   updatedAt: Scalars['DateTime'];
 };
@@ -212,7 +214,6 @@ export type Channel = Node & {
 
 export type ChannelCustomFields = {
   __typename?: 'ChannelCustomFields';
-  banner?: Maybe<Array<Asset>>;
   heroSection?: Maybe<Array<ChannelHeroSectionStruct>>;
   khaltiSecretKey?: Maybe<Scalars['String']>;
   loyaltyCodeName?: Maybe<Scalars['String']>;
@@ -1405,6 +1406,10 @@ export enum GlobalFlag {
   True = 'TRUE'
 }
 
+export type GoogleAuthInput = {
+  token: Scalars['String'];
+};
+
 /** Returned when attempting to set the Customer on a guest checkout when the configured GuestCheckoutStrategy does not allow it. */
 export type GuestCheckoutError = ErrorResult & {
   __typename?: 'GuestCheckoutError';
@@ -2193,6 +2198,7 @@ export type MutationCreateTestBannerArgs = {
   ctaText: Scalars['String'];
   description: Scalars['String'];
   imageId: Scalars['ID'];
+  price?: InputMaybe<Scalars['Int']>;
   title: Scalars['String'];
 };
 
@@ -2308,6 +2314,7 @@ export type MutationUpdateBannerArgs = {
   description: Scalars['String'];
   id: Scalars['ID'];
   imageId: Scalars['ID'];
+  price?: InputMaybe<Scalars['Int']>;
   title: Scalars['String'];
 };
 
@@ -4936,7 +4943,7 @@ export type TrackMyOrderQueryVariables = Exact<{
 }>;
 
 
-export type TrackMyOrderQuery = { __typename?: 'Query', trackOrder?: { __typename?: 'Order', id: string, state: string, code: string, orderPlacedAt?: any | null, currencyCode: CurrencyCode, totalWithTax: number, subTotal: number, lines: Array<{ __typename?: 'OrderLine', quantity: number, linePrice: number, productVariant: { __typename?: 'ProductVariant', name: string, priceWithTax: number, featuredAsset?: { __typename?: 'Asset', preview: string } | null } }> } | null };
+export type TrackMyOrderQuery = { __typename?: 'Query', trackOrder?: { __typename?: 'Order', id: string, state: string, code: string, orderPlacedAt?: any | null, currencyCode: CurrencyCode, totalWithTax: number, subTotal: number, lines: Array<{ __typename?: 'OrderLine', id: string, quantity: number, unitPriceWithTax: number, linePriceWithTax: number, featuredAsset?: { __typename?: 'Asset', preview: string } | null, productVariant: { __typename?: 'ProductVariant', name: string, priceWithTax: number, product: { __typename?: 'Product', slug: string } } }> } | null };
 
 export type GetStaticPagesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -5737,15 +5744,20 @@ export const TrackMyOrderDocument = gql`
     currencyCode
     totalWithTax
     lines {
+      id
+      featuredAsset {
+        preview
+      }
       productVariant {
-        featuredAsset {
-          preview
-        }
         name
         priceWithTax
+        product {
+          slug
+        }
       }
       quantity
-      linePrice
+      unitPriceWithTax
+      linePriceWithTax
     }
     subTotal
   }
