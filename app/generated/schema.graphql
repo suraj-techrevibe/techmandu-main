@@ -182,6 +182,7 @@ type Channel implements Node {
 }
 
 type ChannelCustomFields {
+  banner: [Asset!]
   heroSection: [ChannelHeroSectionStruct!]
   khaltiSecretKey: String
   loyaltyCodeName: String

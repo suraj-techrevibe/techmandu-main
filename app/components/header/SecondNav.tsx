@@ -17,23 +17,8 @@ const SecondNav = () => {
         <div className="flex items-center justify-between h-14">
           {/* Desktop Navigation */}
           <nav className="w-full hidden lg:flex items-center justify-center">
-            {/* <CollectionDropdown collections={data.collections} /> */}
-
             <div className="w-full flex items-center justify-evenly ml-4">
               {visibleCollections.map((collection) => (
-                // <div
-                //   key={collection.id}
-                //   className="flex items-center justify-center text-gray-700 hover:text-primary hover:bg-gray-50 "
-                // >
-                //   <Link
-                //     to={`/collections/${collection.slug}`}
-                //     className="px-3 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap"
-                //   >
-                //     {collection.name}
-                //   </Link>
-                //   <ChevronDown className="w-4 h-4" />
-                // </div>
-
                 <DropdownMenu key={collection.id}>
                   <DropdownMenuTrigger asChild>
                     <div className=' text-gray-700 hover:text-primary hover:bg-gray-50'>
@@ -55,13 +40,13 @@ const SecondNav = () => {
                       collection.children && collection.children?.length > 0 ? (
                         collection.children.map((child) => (
                           <DropdownMenuItem key={child.id}>
-                            <Link to={`/collections/${child.slug}`}>
+                            <Link to={`/collections/${child.slug}`} className="w-full">
                               {child.name}
                             </Link>
                           </DropdownMenuItem>
                         ))
                       ) : (
-                        <DropdownMenuItem>
+                        <DropdownMenuItem className='cursor-not-allowed'>
                           No sub-collections
                         </DropdownMenuItem>
                       )

@@ -69,9 +69,7 @@ const TopNav = ({
   }, []);
 
   useEffect(() => {
-    console.log('This component just ran');
     if (fetcher?.data && fetcher.data.data.length > 0) {
-      console.log(fetcher.data);
       setSearchResults(fetcher?.data?.data);
     } else {
       setSearchResults([]);
@@ -98,7 +96,7 @@ const TopNav = ({
       {/* Top Orange info bar */}
       <div className="bg-primary2 text-white">
         <div className="container h-10 flex items-center justify-between">
-          <div className="flex items-center gap-6 text-sm">
+          <div className="flex items-center gap-2 sm:gap-6 text-sm">
             <div className="flex items-center gap-2">
               <Phone className="w-4 h-4" />
               <span className="leading-none">+977 9812345678</span>
@@ -114,7 +112,7 @@ const TopNav = ({
             <DropdownMenu>
               <DropdownMenuTrigger value={currency}>
                 <div className="flex items-center gap-1 text-sm px-3 py-1 rounded-md bg-transparent hover:bg-primary/5">
-                  <span className="hidden sm:inline">{currency}</span>
+                  <span className="inline">{currency}</span>
                   <ChevronDown className="w-4 h-4" />
                 </div>
               </DropdownMenuTrigger>

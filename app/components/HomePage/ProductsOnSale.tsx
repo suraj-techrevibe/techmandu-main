@@ -16,7 +16,7 @@ interface Props {
 const ProductsOnSale = ({ products }: Props) => {
 
     return (
-        <div className='bg-primary flex items-center justify-center gap-4 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 rounded-lg'>
+        <div className='bg-primary flex flex-col md:flex-row items-center justify-center gap-4 container mx-auto px-4 sm:px-6 lg:px-8 py-8 rounded-lg'>
             <div className="text-white basis-1/4 flex flex-col justify-center gap-4">
                 <h2 className="text-2xl font-semibold">Products On Sale</h2>
                 <h3 className="text-lg opacity-90">Shop Now!</h3>
