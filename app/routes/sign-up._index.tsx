@@ -21,6 +21,7 @@ import { GoogleSignInComponent } from '~/components/auth/GoogleSingnInComponent'
 import { Button } from '~/components/Button';
 import Container from '~/components/Container';
 import { Input } from '~/components/Input';
+import { GOOGLE_CLIENT_ID } from '~/constants';
 import { registerCustomerAccount } from '~/providers/account/account';
 import { getActiveCustomer } from '~/providers/customer/customer';
 import {
@@ -33,8 +34,7 @@ export async function loader({ request }: DataFunctionArgs) {
   if (activeCustomer.activeCustomer) {
     return redirect('/');
   }
-  const googleClientId = process.env.GOOGLE_CLIENT_ID;
-  return { googleClientId };
+  return { googleClientId: GOOGLE_CLIENT_ID };
 }
 
 export async function action({ request }: ActionFunctionArgs) {
