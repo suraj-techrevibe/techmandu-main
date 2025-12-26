@@ -9,12 +9,13 @@ import {
   CarouselPrevious,
 } from "~/components/ui/carousel"
 import { GetBannerQuery } from '~/generated/graphql'
+import { useRootLoader } from '~/utils/use-root-loader'
+import CarouselComponent2 from './CarouselComponent2'
 
-interface HeroProps {
-  banners: GetBannerQuery['heroSectionBanners'];
-}
+const Hero = () => {
+  const { activeChannel } = useRootLoader();
+  const banners = activeChannel.customFields?.heroSection || [];
 
-const Hero = ({ banners }: HeroProps) => {
   return (
     <div className='mx-4 sm:mx-6 lg:mx-10'>
       <div className="relative">
@@ -28,8 +29,13 @@ const Hero = ({ banners }: HeroProps) => {
             ]}>
             <CarouselContent>
               {
-                banners.map((banner) => (
-                  <CarouselItem key={banner.id}><CarouselComponent1 banner={banner} /></CarouselItem>
+                banners.map((banner, index) => (
+                  <CarouselItem key={index}>
+                    {index % 2 === 0 ?
+                     <CarouselComponent2 banner={banner} /> :
+                      <CarouselComponent1 banner={banner} />
+                    }
+                  </CarouselItem>
                 ))
               }
             </CarouselContent>

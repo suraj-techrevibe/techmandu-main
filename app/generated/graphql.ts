@@ -4763,7 +4763,7 @@ export type AuthenticateMutation = { __typename?: 'Mutation', authenticate: { __
 export type ActiveChannelQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ActiveChannelQuery = { __typename?: 'Query', activeChannel: { __typename?: 'Channel', id: string, currencyCode: CurrencyCode } };
+export type ActiveChannelQuery = { __typename?: 'Query', activeChannel: { __typename?: 'Channel', id: string, currencyCode: CurrencyCode, customFields?: { __typename?: 'ChannelCustomFields', heroSection?: Array<{ __typename?: 'ChannelHeroSectionStruct', buttonLabel?: string | null, buttonUrl?: string | null, heading?: string | null, imageUrl?: string | null, subtext?: string | null, tagline?: string | null }> | null } | null } };
 
 export type GetBannerQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -5385,6 +5385,16 @@ export const ActiveChannelDocument = gql`
   activeChannel {
     id
     currencyCode
+    customFields {
+      heroSection {
+        buttonLabel
+        buttonUrl
+        heading
+        imageUrl
+        subtext
+        tagline
+      }
+    }
   }
 }
     `;

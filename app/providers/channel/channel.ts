@@ -41,6 +41,16 @@ gql`
     activeChannel {
       id
       currencyCode
+      customFields {
+      heroSection {
+        buttonLabel
+        buttonUrl
+        heading
+        imageUrl
+        subtext
+        tagline
+      }
+    }
     }
   }
 `;
