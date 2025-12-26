@@ -221,11 +221,12 @@ export type ChannelCustomFields = {
   loyaltyCurrencyRate?: Maybe<Scalars['Float']>;
   ncmApiKey?: Maybe<Scalars['String']>;
   ncmCreationBranch?: Maybe<Scalars['String']>;
+  orderBonus?: Maybe<Array<ChannelOrderBonusStruct>>;
   pickupLocation?: Maybe<Scalars['String']>;
   sellerBusinessName?: Maybe<Scalars['String']>;
   sellerName?: Maybe<Scalars['String']>;
+  signupBonus?: Maybe<Scalars['Int']>;
   socialLinks?: Maybe<ChannelSocialLinksStruct>;
-  techCoinsSchema?: Maybe<Array<ChannelTechCoinsSchemaStruct>>;
 };
 
 export type ChannelHeroSectionStruct = {
@@ -238,6 +239,16 @@ export type ChannelHeroSectionStruct = {
   tagline?: Maybe<Scalars['String']>;
 };
 
+export type ChannelOrderBonusStruct = {
+  __typename?: 'ChannelOrderBonusStruct';
+  coins?: Maybe<Scalars['Int']>;
+  description?: Maybe<Scalars['String']>;
+  maxOrderValue?: Maybe<Scalars['Int']>;
+  minOrderValue?: Maybe<Scalars['Int']>;
+  name?: Maybe<Scalars['String']>;
+  rewardInterval?: Maybe<Scalars['Int']>;
+};
+
 export type ChannelSocialLinksStruct = {
   __typename?: 'ChannelSocialLinksStruct';
   facebook?: Maybe<Scalars['String']>;
@@ -247,13 +258,6 @@ export type ChannelSocialLinksStruct = {
   twitter?: Maybe<Scalars['String']>;
   whatsapp?: Maybe<Scalars['String']>;
   youtube?: Maybe<Scalars['String']>;
-};
-
-export type ChannelTechCoinsSchemaStruct = {
-  __typename?: 'ChannelTechCoinsSchemaStruct';
-  coins?: Maybe<Scalars['Int']>;
-  per?: Maybe<Scalars['Int']>;
-  range?: Maybe<Scalars['Int']>;
 };
 
 export type CityListResponse = {
@@ -4778,6 +4782,13 @@ export type GetSocialLinksQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetSocialLinksQuery = { __typename?: 'Query', activeChannel: { __typename?: 'Channel', id: string, customFields?: { __typename?: 'ChannelCustomFields', socialLinks?: { __typename?: 'ChannelSocialLinksStruct', facebook?: string | null, instagram?: string | null, linkedin?: string | null, tiktok?: string | null, twitter?: string | null, whatsapp?: string | null, youtube?: string | null } | null } | null } };
 
+export type ContactMutationVariables = Exact<{
+  input: CreateContactInput;
+}>;
+
+
+export type ContactMutation = { __typename?: 'Mutation', createContact: { __typename?: 'Contact', name: string, phone: string, emailAddress: string, subject: string, message: string } };
+
 export type EligibleShippingMethodsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -5010,6 +5021,13 @@ export type CustomProductQueryVariables = Exact<{
 
 
 export type CustomProductQuery = { __typename?: 'Query', products: { __typename?: 'ProductList', items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, description: string, assets: Array<{ __typename?: 'Asset', source: string, preview: string }>, customFields?: { __typename?: 'ProductCustomFields', additionalInfo?: string | null } | null }> } };
+
+export type RelatedProductsQueryVariables = Exact<{
+  productSlug: Scalars['String'];
+}>;
+
+
+export type RelatedProductsQuery = { __typename?: 'Query', relatedProducts: Array<{ __typename?: 'Product', id: string, slug: string, name: string, variants: Array<{ __typename?: 'ProductVariant', id: string, isInWishlist: boolean, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string, customFields?: { __typename?: 'ProductVariantCustomFields', audPrice?: number | null, nprPrice?: number | null, usdPrice?: number | null } | null, prices: Array<{ __typename?: 'ProductVariantPrice', price: number, discountPrice: number, currencyCode: string, customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> };
 
 export type GetExchangeRatesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -5417,6 +5435,17 @@ export const GetSocialLinksDocument = gql`
         youtube
       }
     }
+  }
+}
+    `;
+export const ContactDocument = gql`
+    mutation Contact($input: CreateContactInput!) {
+  createContact(input: $input) {
+    name
+    phone
+    emailAddress
+    subject
+    message
   }
 }
     `;
@@ -5980,6 +6009,40 @@ export const CustomProductDocument = gql`
   }
 }
     `;
+export const RelatedProductsDocument = gql`
+    query RelatedProducts($productSlug: String!) {
+  relatedProducts(productSlug: $productSlug) {
+    id
+    slug
+    name
+    variants {
+      id
+      isInWishlist
+      productId
+      price
+      currencyCode
+      stockLevel
+      customFields {
+        audPrice
+        nprPrice
+        usdPrice
+      }
+      prices {
+        price
+        discountPrice
+        currencyCode
+        customFields {
+          discountPrice
+          discountPercentage
+        }
+      }
+    }
+    featuredAsset {
+      preview
+    }
+  }
+}
+    `;
 export const GetExchangeRatesDocument = gql`
     query GetExchangeRates {
   currencyExchangeRate {
@@ -6097,6 +6160,9 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     GetSocialLinks(variables?: GetSocialLinksQueryVariables, options?: C): Promise<GetSocialLinksQuery> {
       return requester<GetSocialLinksQuery, GetSocialLinksQueryVariables>(GetSocialLinksDocument, variables, options) as Promise<GetSocialLinksQuery>;
     },
+    Contact(variables: ContactMutationVariables, options?: C): Promise<ContactMutation> {
+      return requester<ContactMutation, ContactMutationVariables>(ContactDocument, variables, options) as Promise<ContactMutation>;
+    },
     eligibleShippingMethods(variables?: EligibleShippingMethodsQueryVariables, options?: C): Promise<EligibleShippingMethodsQuery> {
       return requester<EligibleShippingMethodsQuery, EligibleShippingMethodsQueryVariables>(EligibleShippingMethodsDocument, variables, options) as Promise<EligibleShippingMethodsQuery>;
     },
@@ -6201,6 +6267,9 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     CustomProduct(variables?: CustomProductQueryVariables, options?: C): Promise<CustomProductQuery> {
       return requester<CustomProductQuery, CustomProductQueryVariables>(CustomProductDocument, variables, options) as Promise<CustomProductQuery>;
+    },
+    RelatedProducts(variables: RelatedProductsQueryVariables, options?: C): Promise<RelatedProductsQuery> {
+      return requester<RelatedProductsQuery, RelatedProductsQueryVariables>(RelatedProductsDocument, variables, options) as Promise<RelatedProductsQuery>;
     },
     GetExchangeRates(variables?: GetExchangeRatesQueryVariables, options?: C): Promise<GetExchangeRatesQuery> {
       return requester<GetExchangeRatesQuery, GetExchangeRatesQueryVariables>(GetExchangeRatesDocument, variables, options) as Promise<GetExchangeRatesQuery>;

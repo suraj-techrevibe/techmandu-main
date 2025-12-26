@@ -1,4 +1,5 @@
 import gql from 'graphql-tag';
+import { CreateContactInput } from '~/generated/graphql';
 import { QueryOptions, sdk } from '~/graphqlWrapper';
 
 export function activeChannel(options: QueryOptions) {
@@ -24,6 +25,12 @@ export function getSocialLinks(options: QueryOptions) {
   return sdk
     .GetSocialLinks(undefined, options)
     .then(({ activeChannel }) => activeChannel.customFields?.socialLinks);
+}
+
+export function createContact(input: CreateContactInput, options: QueryOptions) {
+  return sdk
+    .Contact({ input }, options)
+    .then(({ createContact }) => createContact);
 }
 
 gql`
@@ -76,6 +83,18 @@ query GetSocialLinks {
         youtube
       }
     }
+  }
+}
+`
+
+gql`
+mutation Contact($input: CreateContactInput!){
+  createContact(input: $input) {
+    name
+    phone
+    emailAddress
+    subject
+    message
   }
 }
 `
