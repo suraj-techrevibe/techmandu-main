@@ -108,9 +108,9 @@ export default function Index() {
       </section>
 
       {/* Banner Remaining */}
-      {/* <section>
-        <Banners />
-      </section> */}
+      <section>
+        <Banners banners={banners} />
+      </section>
 
 
       <section>
