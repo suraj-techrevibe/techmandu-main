@@ -1,4 +1,5 @@
 import gql from 'graphql-tag';
+import { UnsubscribeFromNewsletterInput } from '~/generated/graphql';
 import { QueryOptions, sdk } from '~/graphqlWrapper';
 
 export function activeChannel(options: QueryOptions) {
@@ -18,6 +19,15 @@ export function subscribeToNewsLetter(
   return sdk
     .Newsletter({ input }, options)
     .then(({ subscribeToNewsletter }) => subscribeToNewsletter);
+}
+
+export function unSubscribeNewsLetter(
+  input: UnsubscribeFromNewsletterInput,
+  options: QueryOptions
+) {
+  return sdk
+    .unSubscribeNewsLetter({ input }, options)
+    .then(({ unsubscribeFromNewsletter }) => unsubscribeFromNewsletter);
 }
 
 export function getSocialLinks(options: QueryOptions) {
@@ -60,6 +70,15 @@ gql`
     }
   }
 `;
+
+gql`
+mutation unSubscribeNewsLetter($input: UnsubscribeFromNewsletterInput!){
+  unsubscribeFromNewsletter(input: $input) {
+    success
+    removed
+  }
+}
+`
 
 gql`
 query GetSocialLinks {
