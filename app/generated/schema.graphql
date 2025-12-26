@@ -189,11 +189,12 @@ type ChannelCustomFields {
   loyaltyCurrencyRate: Float
   ncmApiKey: String
   ncmCreationBranch: String
+  orderBonus: [ChannelOrderBonusStruct!]
   pickupLocation: String
   sellerBusinessName: String
   sellerName: String
+  signupBonus: Int
   socialLinks: ChannelSocialLinksStruct
-  techCoinsSchema: [ChannelTechCoinsSchemaStruct!]
 }
 
 type ChannelHeroSectionStruct {
@@ -205,6 +206,15 @@ type ChannelHeroSectionStruct {
   tagline: String
 }
 
+type ChannelOrderBonusStruct {
+  coins: Int
+  description: String
+  maxOrderValue: Int
+  minOrderValue: Int
+  name: String
+  rewardInterval: Int
+}
+
 type ChannelSocialLinksStruct {
   facebook: String
   instagram: String
@@ -213,12 +223,6 @@ type ChannelSocialLinksStruct {
   twitter: String
   whatsapp: String
   youtube: String
-}
-
-type ChannelTechCoinsSchemaStruct {
-  coins: Int
-  per: Int
-  range: Int
 }
 
 type CityListResponse {
