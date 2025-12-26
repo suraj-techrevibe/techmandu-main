@@ -9,12 +9,14 @@ export function activeChannel(options: QueryOptions) {
 }
 
 export function getBanner(options: QueryOptions) {
-  return sdk.getBanner(undefined, options).then(({ heroSectionBanners }) => heroSectionBanners);
+  return sdk
+    .getBanner(undefined, options)
+    .then(({ heroSectionBanners }) => heroSectionBanners);
 }
 
 export function subscribeToNewsLetter(
   input: { email: string },
-  options: QueryOptions
+  options: QueryOptions,
 ) {
   return sdk
     .Newsletter({ input }, options)
@@ -23,7 +25,7 @@ export function subscribeToNewsLetter(
 
 export function unSubscribeNewsLetter(
   input: UnsubscribeFromNewsletterInput,
-  options: QueryOptions
+  options: QueryOptions,
 ) {
   return sdk
     .unSubscribeNewsLetter({ input }, options)
@@ -42,15 +44,15 @@ gql`
       id
       currencyCode
       customFields {
-      heroSection {
-        buttonLabel
-        buttonUrl
-        heading
-        imageUrl
-        subtext
-        tagline
+        heroSection {
+          buttonLabel
+          buttonUrl
+          heading
+          imageUrl
+          subtext
+          tagline
+        }
       }
-    }
     }
   }
 `;
@@ -58,19 +60,19 @@ gql`
 gql`
   query getBanner {
     heroSectionBanners {
-    id
-    title
-    description
-    ctaLink
-    ctaText
-    image {
-      mimeType
-      preview
-      source
+      id
+      title
+      description
+      ctaLink
+      ctaText
+      image {
+        mimeType
+        preview
+        source
+      }
     }
   }
-  }
-`
+`;
 gql`
   mutation Newsletter($input: SubscribeToNewsletterInput!) {
     subscribeToNewsletter(input: $input) {
@@ -82,29 +84,29 @@ gql`
 `;
 
 gql`
-mutation unSubscribeNewsLetter($input: UnsubscribeFromNewsletterInput!){
-  unsubscribeFromNewsletter(input: $input) {
-    success
-    removed
+  mutation unSubscribeNewsLetter($input: UnsubscribeFromNewsletterInput!) {
+    unsubscribeFromNewsletter(input: $input) {
+      success
+      removed
+    }
   }
-}
-`
+`;
 
 gql`
-query GetSocialLinks {
-  activeChannel {
-    id
-     customFields {
-      socialLinks {
-        facebook
-        instagram
-        linkedin
-        tiktok
-        twitter
-        whatsapp
-        youtube
+  query GetSocialLinks {
+    activeChannel {
+      id
+      customFields {
+        socialLinks {
+          facebook
+          instagram
+          linkedin
+          tiktok
+          twitter
+          whatsapp
+          youtube
+        }
       }
     }
   }
-}
-`
+`;
