@@ -5,6 +5,7 @@ import {
   LoaderFunctionArgs,
 } from '@remix-run/server-runtime';
 import Collections from '~/components/collections/collections';
+import Banners from '~/components/HomePage/Banners';
 import FeaturedProducts from '~/components/HomePage/FeaturedProducts';
 import Hero from '~/components/HomePage/Hero/Hero';
 import NewArrivals from '~/components/HomePage/NewArrivals';
@@ -51,32 +52,44 @@ export async function action({ request }: ActionFunctionArgs) {
 export async function loader({ request }: LoaderFunctionArgs) {
   const bannersPromise = getBanner({ request });
   const productOnSalePromise = getProducts({ take: 8 }, { request });
-  const popularProductsPromise = getProducts({
-    sort: {
-      popularityScore: SortOrder.Desc,
+  const popularProductsPromise = getProducts(
+    {
+      sort: {
+        popularityScore: SortOrder.Desc,
+      },
+      take: 8,
     },
-    take: 8
-  }, { request });
-  const newArrivalPromise = getProducts({
-    sort: {
-      updatedAt: SortOrder.Desc,
+    { request },
+  );
+  const newArrivalPromise = getProducts(
+    {
+      sort: {
+        updatedAt: SortOrder.Desc,
+      },
+      take: 8,
     },
-    take: 8
-  }, { request });
+    { request },
+  );
   const highestSellingProductsPromise = getHighestSellingProducts(8, {
     request,
   });
   const customProductsPromise = getCustomProducts({ take: 2 }, { request });
 
-  const [banners, highestSellingProducts, popularProducts, newArrivalProducts, productsOnSale, customProducts] =
-    await Promise.all([
-      bannersPromise,
-      highestSellingProductsPromise,
-      popularProductsPromise,
-      newArrivalPromise,
-      productOnSalePromise,
-      customProductsPromise,
-    ]);
+  const [
+    banners,
+    highestSellingProducts,
+    popularProducts,
+    newArrivalProducts,
+    productsOnSale,
+    customProducts,
+  ] = await Promise.all([
+    bannersPromise,
+    highestSellingProductsPromise,
+    popularProductsPromise,
+    newArrivalPromise,
+    productOnSalePromise,
+    customProductsPromise,
+  ]);
 
   return {
     banners,
@@ -89,13 +102,19 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export default function Index() {
-  const { banners, highestSellingProducts, popularProducts, newArrivalProducts, productsOnSale, customProducts } =
-    useLoaderData<typeof loader>();
+  const {
+    banners,
+    highestSellingProducts,
+    popularProducts,
+    newArrivalProducts,
+    productsOnSale,
+    customProducts,
+  } = useLoaderData<typeof loader>();
 
   return (
     <div>
       <section className="mx-4 lg:mx-10 my-5 lg:my-10 rounded-md">
-        <Hero banners={banners} />
+        <Hero />
       </section>
 
       <section>
@@ -107,12 +126,18 @@ export default function Index() {
       </section>
 
       {/* Banner Remaining */}
+      <section>
+        <Banners banners={banners} />
+      </section>
 
       <section>
         <PopularProducts products={popularProducts.items} />
       </section>
 
-      <section id='track-order' className='container my-5 md:my-10 scroll-mt-20 md:scroll-mt-60'>
+      <section
+        id="track-order"
+        className="container my-5 md:my-10 scroll-mt-20 md:scroll-mt-60"
+      >
         <TrackOrder />
       </section>
 
@@ -124,11 +149,11 @@ export default function Index() {
         <SubContainer />
       </section>
 
-      <section>
+      <section className="container">
         <ProductsOnSale products={productsOnSale.items} />
       </section>
 
-      <section>
+      <section className="container">
         <NewsLetter />
       </section>
     </div>

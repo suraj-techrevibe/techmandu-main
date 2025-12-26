@@ -12,6 +12,7 @@ import {
 import React from 'react';
 import KhaltiIcon from '~/assets/svgs/payment-methods/khalti.svg';
 import StripeIcon from '~/assets/svgs/payment-methods/stripe.svg';
+import { COMPANY_ADDRESS, COMPANY_EMAIL, COMPANY_PHONE } from '~/constants';
 import { RootLoaderData } from '~/root';
 
 interface FooterProps {
@@ -100,11 +101,11 @@ const NewFooter = ({ staticPages, socialLinks }: FooterProps) => {
     }));
 
   const contactDetails = [
-    { type: 'email', value: 'solutions.techmandu@gmail.com', icon: MailIcon },
-    { type: 'phone', value: '+977 9768520433', icon: PhoneIcon },
+    { type: 'email', value: COMPANY_EMAIL, icon: MailIcon },
+    { type: 'phone', value: COMPANY_PHONE, icon: PhoneIcon },
     {
       type: 'location',
-      value: 'Kathmandu, Nepal',
+      value: COMPANY_ADDRESS,
       icon: MapPinIcon,
     },
   ];

@@ -221,11 +221,12 @@ export type ChannelCustomFields = {
   loyaltyCurrencyRate?: Maybe<Scalars['Float']>;
   ncmApiKey?: Maybe<Scalars['String']>;
   ncmCreationBranch?: Maybe<Scalars['String']>;
+  orderBonus?: Maybe<Array<ChannelOrderBonusStruct>>;
   pickupLocation?: Maybe<Scalars['String']>;
   sellerBusinessName?: Maybe<Scalars['String']>;
   sellerName?: Maybe<Scalars['String']>;
+  signupBonus?: Maybe<Scalars['Int']>;
   socialLinks?: Maybe<ChannelSocialLinksStruct>;
-  techCoinsSchema?: Maybe<Array<ChannelTechCoinsSchemaStruct>>;
 };
 
 export type ChannelHeroSectionStruct = {
@@ -238,6 +239,16 @@ export type ChannelHeroSectionStruct = {
   tagline?: Maybe<Scalars['String']>;
 };
 
+export type ChannelOrderBonusStruct = {
+  __typename?: 'ChannelOrderBonusStruct';
+  coins?: Maybe<Scalars['Int']>;
+  description?: Maybe<Scalars['String']>;
+  maxOrderValue?: Maybe<Scalars['Int']>;
+  minOrderValue?: Maybe<Scalars['Int']>;
+  name?: Maybe<Scalars['String']>;
+  rewardInterval?: Maybe<Scalars['Int']>;
+};
+
 export type ChannelSocialLinksStruct = {
   __typename?: 'ChannelSocialLinksStruct';
   facebook?: Maybe<Scalars['String']>;
@@ -247,13 +258,6 @@ export type ChannelSocialLinksStruct = {
   twitter?: Maybe<Scalars['String']>;
   whatsapp?: Maybe<Scalars['String']>;
   youtube?: Maybe<Scalars['String']>;
-};
-
-export type ChannelTechCoinsSchemaStruct = {
-  __typename?: 'ChannelTechCoinsSchemaStruct';
-  coins?: Maybe<Scalars['Int']>;
-  per?: Maybe<Scalars['Int']>;
-  range?: Maybe<Scalars['Int']>;
 };
 
 export type CityListResponse = {
@@ -4759,7 +4763,7 @@ export type AuthenticateMutation = { __typename?: 'Mutation', authenticate: { __
 export type ActiveChannelQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ActiveChannelQuery = { __typename?: 'Query', activeChannel: { __typename?: 'Channel', id: string, currencyCode: CurrencyCode } };
+export type ActiveChannelQuery = { __typename?: 'Query', activeChannel: { __typename?: 'Channel', id: string, currencyCode: CurrencyCode, customFields?: { __typename?: 'ChannelCustomFields', heroSection?: Array<{ __typename?: 'ChannelHeroSectionStruct', buttonLabel?: string | null, buttonUrl?: string | null, heading?: string | null, imageUrl?: string | null, subtext?: string | null, tagline?: string | null }> | null } | null } };
 
 export type GetBannerQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -4772,6 +4776,13 @@ export type NewsletterMutationVariables = Exact<{
 
 
 export type NewsletterMutation = { __typename?: 'Mutation', subscribeToNewsletter: { __typename: 'SubscribeToNewsletterResult', created: boolean, success: boolean } };
+
+export type UnSubscribeNewsLetterMutationVariables = Exact<{
+  input: UnsubscribeFromNewsletterInput;
+}>;
+
+
+export type UnSubscribeNewsLetterMutation = { __typename?: 'Mutation', unsubscribeFromNewsletter: { __typename?: 'UnsubscribeFromNewsletterResult', success: boolean, removed: boolean } };
 
 export type GetSocialLinksQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -5374,6 +5385,16 @@ export const ActiveChannelDocument = gql`
   activeChannel {
     id
     currencyCode
+    customFields {
+      heroSection {
+        buttonLabel
+        buttonUrl
+        heading
+        imageUrl
+        subtext
+        tagline
+      }
+    }
   }
 }
     `;
@@ -5399,6 +5420,14 @@ export const NewsletterDocument = gql`
     created
     success
     __typename
+  }
+}
+    `;
+export const UnSubscribeNewsLetterDocument = gql`
+    mutation unSubscribeNewsLetter($input: UnsubscribeFromNewsletterInput!) {
+  unsubscribeFromNewsletter(input: $input) {
+    success
+    removed
   }
 }
     `;
@@ -6093,6 +6122,9 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     Newsletter(variables: NewsletterMutationVariables, options?: C): Promise<NewsletterMutation> {
       return requester<NewsletterMutation, NewsletterMutationVariables>(NewsletterDocument, variables, options) as Promise<NewsletterMutation>;
+    },
+    unSubscribeNewsLetter(variables: UnSubscribeNewsLetterMutationVariables, options?: C): Promise<UnSubscribeNewsLetterMutation> {
+      return requester<UnSubscribeNewsLetterMutation, UnSubscribeNewsLetterMutationVariables>(UnSubscribeNewsLetterDocument, variables, options) as Promise<UnSubscribeNewsLetterMutation>;
     },
     GetSocialLinks(variables?: GetSocialLinksQueryVariables, options?: C): Promise<GetSocialLinksQuery> {
       return requester<GetSocialLinksQuery, GetSocialLinksQueryVariables>(GetSocialLinksDocument, variables, options) as Promise<GetSocialLinksQuery>;
