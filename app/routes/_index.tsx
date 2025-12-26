@@ -5,6 +5,7 @@ import {
   LoaderFunctionArgs,
 } from '@remix-run/server-runtime';
 import Collections from '~/components/collections/collections';
+import Banners from '~/components/HomePage/Banners';
 import FeaturedProducts from '~/components/HomePage/FeaturedProducts';
 import Hero from '~/components/HomePage/Hero/Hero';
 import NewArrivals from '~/components/HomePage/NewArrivals';
@@ -107,6 +108,10 @@ export default function Index() {
       </section>
 
       {/* Banner Remaining */}
+      {/* <section>
+        <Banners />
+      </section> */}
+
 
       <section>
         <PopularProducts products={popularProducts.items} />
