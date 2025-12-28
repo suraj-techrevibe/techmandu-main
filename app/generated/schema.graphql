@@ -519,6 +519,7 @@ input CreateContactInput {
 input CreateCustomerCustomFieldsInput {
   avatarUrlId: ID
   bankAccount: CustomerBankAccountStructInput
+  businessName: String
   isBusiness: Boolean
   isVerified: Boolean
   loyaltyPoints: Int
@@ -1088,6 +1089,7 @@ type CustomerCustomFields {
   avatar: Asset
   avatarUrl: Asset
   bankAccount: CustomerBankAccountStruct
+  businessName: String
   isBusiness: Boolean
   isVerified: Boolean
   loyaltyPoints: Int
@@ -1097,6 +1099,7 @@ type CustomerCustomFields {
 input CustomerFilterParameter {
   _and: [CustomerFilterParameter!]
   _or: [CustomerFilterParameter!]
+  businessName: StringOperators
   createdAt: DateOperators
   emailAddress: StringOperators
   firstName: StringOperators
@@ -1147,6 +1150,7 @@ input CustomerListOptions {
 input CustomerSortParameter {
   avatar: SortOrder
   avatarUrl: SortOrder
+  businessName: SortOrder
   createdAt: SortOrder
   emailAddress: SortOrder
   firstName: SortOrder
@@ -4118,6 +4122,7 @@ union RegisterCustomerAccountResult = MissingPasswordError | NativeAuthStrategyE
 input RegisterCustomerCustomFieldsInput {
   avatarUrlId: ID
   bankAccount: CustomerBankAccountStructInput
+  businessName: String
   isBusiness: Boolean
   isVerified: Boolean
   loyaltyPoints: Int
@@ -4555,6 +4560,7 @@ input UpdateAddressInput {
 input UpdateCustomerCustomFieldsInput {
   avatarUrlId: ID
   bankAccount: CustomerBankAccountStructInput
+  businessName: String
   isBusiness: Boolean
   isVerified: Boolean
   loyaltyPoints: Int

@@ -22,13 +22,14 @@ export async function loader({ request }: DataFunctionArgs) {
 
 export default function Wishlist() {
     const { wishlists } = useLoaderData<typeof loader>();
+
     const wishlistItems = wishlists.items.map((item) => ({
         id: item.productVariant.id,
         name: item.productVariant.name,
         category: item.productVariant.product.collections[0]?.name || 'UNCATEGORIZED',
         price: item.productVariant.priceWithTax,
         stockStatus: item.productVariant.stockLevel,
-        image: item.productVariant.featuredAsset?.preview || placeholderImage,
+        image: item.productVariant.product?.featuredAsset?.preview || placeholderImage,
     }));
 
     const { activeOrderFetcher } = useOutletContext<OutletContext>();
