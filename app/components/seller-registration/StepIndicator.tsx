@@ -23,7 +23,6 @@ export const StepIndicator = ({
                     const stepNumber = index + 1;
                     const isCompleted = completedSteps.includes(stepNumber);
                     const isCurrent = currentStep === stepNumber;
-                    const isFuture = stepNumber > currentStep && !isCompleted;
 
                     return (
                         <li
@@ -34,8 +33,8 @@ export const StepIndicator = ({
                             {index !== 0 && (
                                 <div
                                     className={`absolute top-5 right-1/2 hidden md:block w-full h-0.5 ${isCompleted || isCurrent
-                                            ? 'bg-primary2'
-                                            : 'bg-gray-300'
+                                        ? 'bg-primary2'
+                                        : 'bg-gray-300'
                                         }`}
                                     style={{ right: '50%', left: '-50%', transform: 'translateY(-50%)' }}
                                 />
@@ -45,10 +44,10 @@ export const StepIndicator = ({
                             <div className="relative flex items-center justify-center">
                                 <div
                                     className={`flex h-10 w-10 items-center justify-center rounded-full border-2 ${isCompleted
-                                            ? 'border-primary2 bg-primary2'
-                                            : isCurrent
-                                                ? 'border-primary2 bg-white'
-                                                : 'border-gray-300 bg-white'
+                                        ? 'border-primary2 bg-primary2'
+                                        : isCurrent
+                                            ? 'border-primary2 bg-white'
+                                            : 'border-gray-300 bg-white'
                                         }`}
                                 >
                                     {isCompleted ? (
@@ -68,10 +67,10 @@ export const StepIndicator = ({
                             <div className="mt-2 text-center">
                                 <p
                                     className={`text-sm font-medium ${isCurrent
-                                            ? 'text-primary2'
-                                            : isCompleted
-                                                ? 'text-gray-900'
-                                                : 'text-gray-500'
+                                        ? 'text-primary2'
+                                        : isCompleted
+                                            ? 'text-gray-900'
+                                            : 'text-gray-500'
                                         }`}
                                 >
                                     {step.title}
