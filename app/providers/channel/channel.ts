@@ -1,5 +1,9 @@
 import gql from 'graphql-tag';
+<<<<<<< HEAD
 import { CreateContactInput } from '~/generated/graphql';
+=======
+import { UnsubscribeFromNewsletterInput } from '~/generated/graphql';
+>>>>>>> d9f7973084afd7685e39e7afea1c8cb68f312101
 import { QueryOptions, sdk } from '~/graphqlWrapper';
 
 export function activeChannel(options: QueryOptions) {
@@ -9,16 +13,27 @@ export function activeChannel(options: QueryOptions) {
 }
 
 export function getBanner(options: QueryOptions) {
-  return sdk.getBanner(undefined, options).then(({ heroSectionBanners }) => heroSectionBanners);
+  return sdk
+    .getBanner(undefined, options)
+    .then(({ heroSectionBanners }) => heroSectionBanners);
 }
 
 export function subscribeToNewsLetter(
   input: { email: string },
-  options: QueryOptions
+  options: QueryOptions,
 ) {
   return sdk
     .Newsletter({ input }, options)
     .then(({ subscribeToNewsletter }) => subscribeToNewsletter);
+}
+
+export function unSubscribeNewsLetter(
+  input: UnsubscribeFromNewsletterInput,
+  options: QueryOptions,
+) {
+  return sdk
+    .unSubscribeNewsLetter({ input }, options)
+    .then(({ unsubscribeFromNewsletter }) => unsubscribeFromNewsletter);
 }
 
 export function getSocialLinks(options: QueryOptions) {
@@ -38,6 +53,16 @@ gql`
     activeChannel {
       id
       currencyCode
+      customFields {
+        heroSection {
+          buttonLabel
+          buttonUrl
+          heading
+          imageUrl
+          subtext
+          tagline
+        }
+      }
     }
   }
 `;
@@ -45,19 +70,19 @@ gql`
 gql`
   query getBanner {
     heroSectionBanners {
-    id
-    title
-    description
-    ctaLink
-    ctaText
-    image {
-      mimeType
-      preview
-      source
+      id
+      title
+      description
+      ctaLink
+      ctaText
+      image {
+        mimeType
+        preview
+        source
+      }
     }
   }
-  }
-`
+`;
 gql`
   mutation Newsletter($input: SubscribeToNewsletterInput!) {
     subscribeToNewsletter(input: $input) {
@@ -69,21 +94,32 @@ gql`
 `;
 
 gql`
-query GetSocialLinks {
-  activeChannel {
-    id
-     customFields {
-      socialLinks {
-        facebook
-        instagram
-        linkedin
-        tiktok
-        twitter
-        whatsapp
-        youtube
+  mutation unSubscribeNewsLetter($input: UnsubscribeFromNewsletterInput!) {
+    unsubscribeFromNewsletter(input: $input) {
+      success
+      removed
+    }
+  }
+`;
+
+gql`
+  query GetSocialLinks {
+    activeChannel {
+      id
+      customFields {
+        socialLinks {
+          facebook
+          instagram
+          linkedin
+          tiktok
+          twitter
+          whatsapp
+          youtube
+        }
       }
     }
   }
+<<<<<<< HEAD
 }
 `
 
@@ -98,3 +134,6 @@ mutation Contact($input: CreateContactInput!){
   }
 }
 `
+=======
+`;
+>>>>>>> d9f7973084afd7685e39e7afea1c8cb68f312101

@@ -4763,7 +4763,7 @@ export type AuthenticateMutation = { __typename?: 'Mutation', authenticate: { __
 export type ActiveChannelQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ActiveChannelQuery = { __typename?: 'Query', activeChannel: { __typename?: 'Channel', id: string, currencyCode: CurrencyCode } };
+export type ActiveChannelQuery = { __typename?: 'Query', activeChannel: { __typename?: 'Channel', id: string, currencyCode: CurrencyCode, customFields?: { __typename?: 'ChannelCustomFields', heroSection?: Array<{ __typename?: 'ChannelHeroSectionStruct', buttonLabel?: string | null, buttonUrl?: string | null, heading?: string | null, imageUrl?: string | null, subtext?: string | null, tagline?: string | null }> | null } | null } };
 
 export type GetBannerQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -4776,6 +4776,13 @@ export type NewsletterMutationVariables = Exact<{
 
 
 export type NewsletterMutation = { __typename?: 'Mutation', subscribeToNewsletter: { __typename: 'SubscribeToNewsletterResult', created: boolean, success: boolean } };
+
+export type UnSubscribeNewsLetterMutationVariables = Exact<{
+  input: UnsubscribeFromNewsletterInput;
+}>;
+
+
+export type UnSubscribeNewsLetterMutation = { __typename?: 'Mutation', unsubscribeFromNewsletter: { __typename?: 'UnsubscribeFromNewsletterResult', success: boolean, removed: boolean } };
 
 export type GetSocialLinksQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -5392,6 +5399,16 @@ export const ActiveChannelDocument = gql`
   activeChannel {
     id
     currencyCode
+    customFields {
+      heroSection {
+        buttonLabel
+        buttonUrl
+        heading
+        imageUrl
+        subtext
+        tagline
+      }
+    }
   }
 }
     `;
@@ -5417,6 +5434,14 @@ export const NewsletterDocument = gql`
     created
     success
     __typename
+  }
+}
+    `;
+export const UnSubscribeNewsLetterDocument = gql`
+    mutation unSubscribeNewsLetter($input: UnsubscribeFromNewsletterInput!) {
+  unsubscribeFromNewsletter(input: $input) {
+    success
+    removed
   }
 }
     `;
@@ -6156,6 +6181,9 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     Newsletter(variables: NewsletterMutationVariables, options?: C): Promise<NewsletterMutation> {
       return requester<NewsletterMutation, NewsletterMutationVariables>(NewsletterDocument, variables, options) as Promise<NewsletterMutation>;
+    },
+    unSubscribeNewsLetter(variables: UnSubscribeNewsLetterMutationVariables, options?: C): Promise<UnSubscribeNewsLetterMutation> {
+      return requester<UnSubscribeNewsLetterMutation, UnSubscribeNewsLetterMutationVariables>(UnSubscribeNewsLetterDocument, variables, options) as Promise<UnSubscribeNewsLetterMutation>;
     },
     GetSocialLinks(variables?: GetSocialLinksQueryVariables, options?: C): Promise<GetSocialLinksQuery> {
       return requester<GetSocialLinksQuery, GetSocialLinksQueryVariables>(GetSocialLinksDocument, variables, options) as Promise<GetSocialLinksQuery>;
