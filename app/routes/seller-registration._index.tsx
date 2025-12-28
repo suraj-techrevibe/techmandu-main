@@ -2,6 +2,8 @@ import { useActionData } from '@remix-run/react';
 import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
 import { useState } from 'react';
 import { FileUploadZone } from '~/components/seller-registration/FileUploadZone';
+import { SellerBenefits } from '~/components/seller-registration/SellerBenefits';
+import { SellerFAQ } from '~/components/seller-registration/SellerFAQ';
 import { SELLER_REGISTRATION_ENDPOINT } from '~/constants';
 
 export async function action({ request }: DataFunctionArgs) {
@@ -269,7 +271,7 @@ const SellerRegistrationForm = () => {
                 </div>
               </div>
 
-              <div className="flex gap-4 mt-8">
+              <div className="flex justify-center mt-8">
                 <button
                   type="button"
                   onClick={handleContinue}
@@ -280,14 +282,6 @@ const SellerRegistrationForm = () => {
                     }`}
                 >
                   Continue
-                </button>
-                <button
-                  type="button"
-                  onClick={handleBack}
-                  disabled={currentStep === 1}
-                  className="px-8 py-3 rounded-lg font-medium border-2 border-gray-300 text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Back
                 </button>
               </div>
             </div>
@@ -431,7 +425,7 @@ const SellerRegistrationForm = () => {
 
               <p className="text-sm text-gray-600 mb-6">
                 Upload PAN Card (image or PDF) & Shop{' '}
-                <span className="bg-yellow-200">Registration</span> Certificate
+                Registration{' '} Certificate
                 (image or PDF)
               </p>
 
@@ -511,6 +505,12 @@ const SellerRegistrationForm = () => {
             )}
           </form>
         </div>
+
+        {/* Benefits Section */}
+        <SellerBenefits />
+
+        {/* FAQ Section */}
+        <SellerFAQ />
       </div>
     </div>
   );
