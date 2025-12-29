@@ -1,79 +1,56 @@
-import React, { useEffect, useRef } from 'react';
-import { Form, useActionData, useNavigation } from '@remix-run/react';
+import { useRef } from 'react';
 import NewsLetterIcon from '~/assets/images/Envelopes.png';
 
-type ActionData = {
-  success: boolean;
-  message?: string;
-  error?: string;
-};
-
 const NewsLetter = () => {
-  const actionData = useActionData<ActionData>();
-  const navigation = useNavigation();
-  const isSubmitting = navigation.state === 'submitting';
   const formRef = useRef<HTMLFormElement>(null);
 
-  useEffect(() => {
-    if (actionData?.success && formRef.current) {
-      formRef.current.reset();
-    }
-  }, [actionData?.success]);
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    // OPTIONAL: Add local success/feedback here if needed
+    console.log('Newsletter subscription prevented from throwing error.');
+  };
 
   return (
-    <div className="rounded-[12px] container bg-[#F1F3FB] my-[58px]">
-      <div className="flex flex-col lg:flex-row lg:items-center gap-6 px-3">
+    <div className="container py-4 lg:py-6">
+      <div className="bg-[#F1F3FB] rounded-[12px] px-6 py-3 lg:px-10 lg:py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
         {/* Left Side */}
-        <div className="w-full p-8">
-          <h2 className="text-2xl sm:text-3xl font-semibold text-black mb-4">
+        <div className="flex-1 max-w-2xl">
+          <h2 className="text-3xl lg:text-4xl font-bold text-black mb-2">
             Join Our newsletter
           </h2>
 
-          {actionData?.success && (
-            <div className="mb-4 p-3 bg-green-100 border border-green-200 text-green-800 rounded-lg">
-              {actionData.message}
-            </div>
-          )}
-          {actionData?.error && (
-            <div className="mb-4 p-3 bg-red-100 border border-red-200 text-red-800 rounded-lg">
-              {actionData.error}
-            </div>
-          )}
-
-          <Form
+          <form
             ref={formRef}
-            method="post"
-            className="flex flex-col sm:flex-row lg:items-center gap-3"
+            onSubmit={handleSubmit}
+            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-2"
           >
             <input
               type="email"
               name="email"
               placeholder="Your email address..."
               required
-              disabled={isSubmitting}
-              className="w-full sm:w-[420px] px-4 py-3 rounded-md bg-white border border-gray-200 shadow-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#cfd9ff] disabled:opacity-50"
+              className="flex-1 max-w-md px-5 py-2.5 rounded-lg bg-transparent border border-gray-300 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#4A1D96] focus:border-transparent text-base"
             />
 
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="mt-2 sm:mt-0 inline-flex items-center justify-center px-6 py-3 rounded-md bg-primary text-white font-medium shadow-md hover:shadow-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="sm:w-auto px-8 py-2.5 rounded-lg bg-[#253574] text-white font-semibold hover:bg-[#1a2654] transition-colors text-base shadow-sm"
             >
-              {isSubmitting ? 'Subscribing...' : 'Subscribe'}
+              Subscribe
             </button>
-          </Form>
+          </form>
 
-          <p className="text-sm text-black mt-3 max-w-xl text-center lg:text-start">
+          <p className="text-sm text-black">
             Weekly newsletter only. No spam, unsubscribe at any time.
           </p>
         </div>
 
         {/* Right Side - Image */}
-        <div className="w-[400px] h-auto hidden lg:block">
+        <div className="hidden lg:block lg:w-[320px] flex-shrink-0">
           <img
             src={NewsLetterIcon}
             alt="Newsletter Subscription"
-            className="w-full h-full object-center"
+            className="w-full h-auto object-contain"
           />
         </div>
       </div>

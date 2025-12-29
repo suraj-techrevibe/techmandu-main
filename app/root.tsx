@@ -30,10 +30,12 @@ import { getActiveCustomer } from '~/providers/customer/customer';
 import { useActiveOrder } from '~/utils/use-active-order';
 import NewFooter from './components/footer/NewFooter';
 import { Header } from './components/header/Header';
+import NewsLetter from './components/NewsLetter/NewsLetter';
 import { OrderDetailFragment } from './generated/graphql';
 import { getStaticPages } from './providers/pages/pages';
 import { getExchangeRate } from './providers/rates/rate';
 import stylesheet from './tailwind.css';
+import collections from './components/collections/collections';
 
 export const meta: MetaFunction = () => {
   return [{ title: APP_META_TITLE }, { description: APP_META_DESCRIPTION }];
@@ -112,7 +114,8 @@ export async function loader({ request }: DataFunctionArgs) {
 export default function App() {
   const [open, setOpen] = useState(false);
   const loaderData = useLoaderData<RootLoaderData>();
-  const { topLevelCollections, staticPages, socialLinks } = loaderData;
+  const { topLevelCollections, allCollections, staticPages, socialLinks } =
+    loaderData;
   const { locale } = useLoaderData<typeof loader>();
   const { i18n } = useTranslation();
   const {
@@ -164,7 +167,12 @@ export default function App() {
         />
         <ScrollRestoration />
         <Scripts />
-        <NewFooter staticPages={staticPages} socialLinks={socialLinks} />
+        <NewsLetter />
+        <NewFooter
+          collections={allCollections}
+          staticPages={staticPages}
+          socialLinks={socialLinks}
+        />
 
         <LiveReload />
         {/* </CurrencyProvider> */}

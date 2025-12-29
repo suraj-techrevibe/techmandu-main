@@ -12,7 +12,6 @@ import NewArrivals from '~/components/HomePage/NewArrivals';
 import PopularProducts from '~/components/HomePage/PopularProducts';
 import ProductsOnSale from '~/components/HomePage/ProductsOnSale';
 import SubContainer from '~/components/HomePage/SubContainer';
-import NewsLetter from '~/components/NewsLetter/NewsLetter';
 import TrackOrder from '~/components/TrackOrder/TrackOrder';
 import { SortOrder } from '~/generated/graphql';
 import { getBanner, subscribeToNewsLetter } from '~/providers/channel/channel';
@@ -147,9 +146,6 @@ export default function Index() {
         <ProductsOnSale products={productsOnSale.items} />
       </section>
 
-      <section className="container">
-        <NewsLetter />
-      </section>
     </div>
   );
 }
