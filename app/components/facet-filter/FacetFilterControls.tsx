@@ -19,7 +19,7 @@ export default function FacetFilterControls({
   const [searchParams] = useSearchParams();
   const q = searchParams.getAll('q');
   const { t } = useTranslation();
-  
+
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -146,10 +146,10 @@ export default function FacetFilterControls({
         </Dialog>
       </Transition.Root>
 
-      <div className="hidden lg:block p-8 bg-[#F9F9F9] rounded-md">
-        <input type="hidden" name="q" value={q} />
-        {
-          facetFilterTracker.facetsWithValues.length > 0 &&
+      {
+        facetFilterTracker.facetsWithValues.length > 0 &&
+        <div className="hidden lg:block p-8 bg-[#F9F9F9] rounded-md">
+          <input type="hidden" name="q" value={q} />
           <div className="py-3 w-full flex items-center justify-between text-black text-border">
             <h3 className="font-lg text-black text-xl">
               Filters
@@ -157,62 +157,63 @@ export default function FacetFilterControls({
             <button onClick={clearAllFilters} className="ml-6 flex items-center text-primary">
               Clear All
             </button>
-          </div>}
+          </div>
 
-        {facetFilterTracker.facetsWithValues.map((facet) => (
-          <Disclosure
-            as="div"
-            key={facet.id}
-            defaultOpen={true}
-            className="border-b border-gray-200 py-6"
-          >
-            {({ open }) => (
-              <>
-                <h3 className="-my-3 flow-root">
-                  <Disclosure.Button className="py-3 w-full flex items-center justify-between text-sm text-black text-border">
-                    <span className="font-medium text-black uppercase">
-                      {facet.name}
-                    </span>
-                    <span className="ml-6 flex items-center">
-                      {open ? (
-                        <ChevronUp
-                          className="h-5 w-5 text-black"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <ChevronDown className="h-5 w-5 text-black" aria-hidden="true" />
-                      )}
-                    </span>
-                  </Disclosure.Button>
-                </h3>
-                <Disclosure.Panel className="pt-6">
-                  <div className="space-y-4">
-                    {facet.values.map((value, optionIdx) => (
-                      <div key={value.id} className="flex items-center">
-                        <input
-                          id={`filter-${facet.id}-${optionIdx}`}
-                          name={`fvid`}
-                          defaultValue={value.id}
-                          type="checkbox"
-                          checked={value.selected}
-                          onChange={() => { }}
-                          className="h-4 w-4 rounded outline-none text-primary-600 focus:ring-primary-500"
-                        />
-                        <label
-                          htmlFor={`filter-${facet.id}-${optionIdx}`}
-                          className="ml-3 text-sm text-black"
-                        >
-                          {value.name}
-                        </label>
-                      </div>
-                    ))}
-                  </div>
-                </Disclosure.Panel>
-              </>
-            )}
-          </Disclosure>
-        ))}
-      </div>
+          {facetFilterTracker.facetsWithValues.map((facet) => (
+            <Disclosure
+              as="div"
+              key={facet.id}
+              defaultOpen={true}
+              className="border-b border-gray-200 py-6"
+            >
+              {({ open }) => (
+                <>
+                  <h3 className="-my-3 flow-root">
+                    <Disclosure.Button className="py-3 w-full flex items-center justify-between text-sm text-black text-border">
+                      <span className="font-medium text-black uppercase">
+                        {facet.name}
+                      </span>
+                      <span className="ml-6 flex items-center">
+                        {open ? (
+                          <ChevronUp
+                            className="h-5 w-5 text-black"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <ChevronDown className="h-5 w-5 text-black" aria-hidden="true" />
+                        )}
+                      </span>
+                    </Disclosure.Button>
+                  </h3>
+                  <Disclosure.Panel className="pt-6">
+                    <div className="space-y-4">
+                      {facet.values.map((value, optionIdx) => (
+                        <div key={value.id} className="flex items-center">
+                          <input
+                            id={`filter-${facet.id}-${optionIdx}`}
+                            name={`fvid`}
+                            defaultValue={value.id}
+                            type="checkbox"
+                            checked={value.selected}
+                            onChange={() => { }}
+                            className="h-4 w-4 rounded outline-none text-primary-600 focus:ring-primary-500"
+                          />
+                          <label
+                            htmlFor={`filter-${facet.id}-${optionIdx}`}
+                            className="ml-3 text-sm text-black"
+                          >
+                            {value.name}
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+                  </Disclosure.Panel>
+                </>
+              )}
+            </Disclosure>
+          ))}
+        </div>
+      }
     </>
   );
 }
