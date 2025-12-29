@@ -7,7 +7,6 @@ const NewsLetter = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // OPTIONAL: Add local success/feedback here if needed
-    console.log('Newsletter subscription prevented from throwing error.');
   };
 
   return (
