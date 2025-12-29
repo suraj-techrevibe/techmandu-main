@@ -8,21 +8,6 @@ export default {
 
   theme: {
     extend: {
-      container: {
-        center: true,
-        padding: {
-          DEFAULT: '1rem',
-          md: '2rem',
-          lg: '4rem',
-        },
-        screens: {
-          sm: '640px',
-          md: '768px',
-          lg: '1024px',
-          xl: '1280px',
-          '2xl': '1536px',
-        },
-      },
       colors: {
         primary: '#253574',
         primary2: '#F15A27',

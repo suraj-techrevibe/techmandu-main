@@ -10,7 +10,7 @@ const SecondNav = () => {
   const navRef = useRef<HTMLDivElement>(null);
 
   // Show first 8 collections in navbar
-  const visibleCollections = data.collections.slice(0, 8);
+  const visibleCollections = data.topLevelCollections.slice(0, 8);
 
   // Close dropdown when clicking outside or navigating
   useEffect(() => {
@@ -31,7 +31,7 @@ const SecondNav = () => {
     setOpenCollectionId(openCollectionId === id ? null : id);
   };
 
-  const activeCollection = data.collections.find(
+  const activeCollection = data.topLevelCollections.find(
     (c) => c.id === openCollectionId,
   );
 
