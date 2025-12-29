@@ -9,6 +9,7 @@ import {
 import { ProductsQuery } from '~/generated/graphql';
 import ProductCard from '../ProductCard';
 import { Link } from '@remix-run/react';
+import { ChevronRight } from 'lucide-react';
 
 interface Props {
   products: ProductsQuery['products']['items'];
@@ -16,18 +17,28 @@ interface Props {
 
 const ProductsOnSale = ({ products }: Props) => {
   return (
-    <div className="bg-primary flex flex-col md:flex-row items-center justify-center gap-4 py-8 rounded-lg px-4 md:px-6 lg:px-8">
-      <div className="text-white basis-1/4 flex flex-col justify-center gap-4">
-        <h2 className="text-2xl font-semibold">Products On Sale</h2>
-        <h3 className="text-lg opacity-90">Shop Now!</h3>
+    <div className="relative bg-primary flex md:items-center gap-2 md:gap-4 pt-12 pb-1 rounded-lg md:px-6 lg:px-8">
+      <div className="md:hidden block absolute bottom-14 left-8">
+        <Link to={`/search`} className="flex items-center gap-2 text-white">
+          View <ChevronRight />
+        </Link>
+      </div>
+      <div className="block h-full space-y-3 md:space-y-6 text-white p-2 md:p-3">
+        <h2 className="text-base md:text-2xl font-medium text-nowrap">
+          Products On Sale
+        </h2>
+        <h3 className="text-sm font-light text-center md:text-start">
+          Shop Now!
+        </h3>
+
         <Link
           to="/search"
-          className="bg-primary2 text-white px-6 py-2 rounded-md w-fit"
+          className="hidden md:block bg-primary2 text-white px-6 py-2 rounded-md w-full text-center"
         >
           View All
         </Link>
       </div>
-      <div className="w-full overflow-hidden relative pb-8 items-center justify-center">
+      <div className="w-full overflow-hidden relative pb-12 items-center justify-center">
         <Carousel
           opts={{
             align: 'start',
@@ -39,7 +50,7 @@ const ProductsOnSale = ({ products }: Props) => {
               products.map((product) => (
                 <CarouselItem
                   key={product.id}
-                  className="sm:basis-1/2 lg:basis-1/3 2xl:basis-1/4 pl-1"
+                  className="basis-2/3 sm:basis-1/2 lg:basis-1/3 2xl:basis-1/4 pl-1"
                 >
                   <div className="h-full p-1">
                     <ProductCard
@@ -51,6 +62,8 @@ const ProductsOnSale = ({ products }: Props) => {
                       productVariant={product.variants[0]}
                       productVariantId={product.variants[0]?.id || ''}
                       stock={product.variants[0]?.stockLevel || '0'}
+                      shouldShowStock={false}
+                      shouldShowWishlistButton={false}
                     />
                   </div>
                 </CarouselItem>
@@ -66,10 +79,10 @@ const ProductsOnSale = ({ products }: Props) => {
               </div>
             )}
           </CarouselContent>
-          <div className="absolute z-20 right-14 -bottom-4">
+          <div className="absolute z-20 right-10 -bottom-6">
             <CarouselPrevious />
           </div>
-          <div className="absolute z-20 right-14 -bottom-4">
+          <div className="absolute z-20 right-14 -bottom-6">
             <CarouselNext />
           </div>
         </Carousel>

@@ -17,7 +17,6 @@ import TrackOrder from '~/components/TrackOrder/TrackOrder';
 import { SortOrder } from '~/generated/graphql';
 import { getBanner, subscribeToNewsLetter } from '~/providers/channel/channel';
 import {
-  getCustomProducts,
   getHighestSellingProducts,
   getProducts,
 } from '~/providers/products/products';

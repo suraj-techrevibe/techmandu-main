@@ -11,6 +11,7 @@ import { DynamicPrice } from './products/DynamicPrice';
 import placeholderImage from '~/assets/images/placeholder.png';
 import heartIcon from '~/assets/svgs/heart.svg';
 import filledHeartIcon from '~/assets/svgs/filledHeart.svg';
+import { CartIcon } from './products/CartIcon';
 
 export interface ProductCardProps {
   name: string;
@@ -25,6 +26,8 @@ export interface ProductCardProps {
         HighestSellingProductsQuery['highestSellingProduct']
       >['items'][0]['variants'][0];
   stock?: string;
+  shouldShowStock?: boolean;
+  shouldShowWishlistButton?: boolean;
 }
 
 const ProductCard = ({
@@ -35,6 +38,8 @@ const ProductCard = ({
   productVariantId,
   productVariant,
   stock,
+  shouldShowStock = true,
+  shouldShowWishlistButton = false,
 }: ProductCardProps) => {
   const { activeOrderFetcher } = useOutletContext<OutletContext>();
   const isBeingAddedToCart =
@@ -82,11 +87,11 @@ const ProductCard = ({
             </span>
           ) : null}
 
-          <div className="bg-gray-50 flex items-center justify-center aspect-[4/3] overflow-hidden">
+          <div className="m-2 md:m-3 flex items-center justify-center aspect-[4/3] overflow-hidden rounded-lg">
             <img
               src={(img ?? placeholderImage) + '?w=680&h=520&format=webp'}
               alt={name}
-              className="max-w-[80%] max-h-[80%] object-contain transition-transform duration-300 hover:scale-105"
+              className="size-full object-cover transition-transform duration-300 hover:scale-105"
               loading="lazy"
             />
           </div>
@@ -96,26 +101,28 @@ const ProductCard = ({
       {/* body */}
       <div className="p-4 flex-1 flex flex-col">
         <Link to={`/products/${slug}`} prefetch="intent" className="group">
-          <h3 className="text-sm sm:text-base font-medium text-gray-800 mb-2 line-clamp-2">
+          <h3 className="text-sm sm:text-base font-medium text-gray-800 mb-2 line-clamp-2 min-h-10 md:min-h-12">
             {name}
           </h3>
 
-          <div className="mb-2">
-            {stock === 'OUT_OF_STOCK' ? (
-              <span className="text-sm text-gray-500">N/A</span>
-            ) : (
-              <span className="text-sm text-primary2">In Stock</span>
-            )}
-          </div>
+          {shouldShowStock ? (
+            <div className="mb-2">
+              {stock === 'OUT_OF_STOCK' ? (
+                <span className="text-sm text-gray-500">N/A</span>
+              ) : (
+                <span className="text-sm text-primary2">In Stock</span>
+              )}
+            </div>
+          ) : null}
 
           {/* Price */}
-          <div className="text-xs sm:text-base md:text-lg font-bold text-gray-900 mb-3">
+          <div className="font-semibold text-gray-900 mb-3 text-base">
             {productVariant?.prices?.[0].discountPrice ? (
-              <div className="flex items-end gap-2 font-semibold text-xs sm:text-base md:text-lg">
+              <div className="flex items-end gap-2 font-semibold flex-wrap">
                 <DynamicPrice
                   priceWithTax={productVariant?.prices?.[0]?.discountPrice}
                 />
-                <span className="text-xs sm:text-base md:text-lg font-normal text-gray-600 line-through">
+                <span className="font-normal text-gray-600 line-through">
                   <DynamicPrice priceWithTax={priceWithTax} />
                 </span>
               </div>
@@ -126,7 +133,7 @@ const ProductCard = ({
         </Link>
 
         {/* actions */}
-        <div className="mt-auto flex items-center gap-3">
+        <div className="hidden mt-auto md:flex items-center gap-2">
           <button
             type="button"
             onClick={() =>
@@ -137,11 +144,11 @@ const ProductCard = ({
               stock === 'OUT_OF_STOCK' ||
               !productVariantId
             }
-            className={`flex-1 flex items-center justify-center gap-3 py-3 md:px-4 rounded-lg text-xs md:text-sm font-medium transition-all duration-150
+            className={`flex-1 flex items-center justify-center gap-3 py-3 rounded-lg font-medium transition-all duration-150
               ${
                 stock === 'OUT_OF_STOCK' || !productVariantId
                   ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                  : 'bg-white text-primary border border-primary hover:shadow-sm'
+                  : 'bg-white text-primary border-2 border-primary hover:shadow-sm'
               }
               disabled:opacity-60 disabled:cursor-not-allowed`}
             aria-disabled={
@@ -154,38 +161,41 @@ const ProductCard = ({
               <Loader2Icon size={16} className="animate-spin" />
             ) : (
               <>
-                <span>
+                <span className="text-primary font-semibold flex items-center gap-1 lg:gap-2">
                   {stock === 'OUT_OF_STOCK'
                     ? 'Out of stock'
                     : !productVariantId
                     ? 'Unavailable'
                     : 'Add to cart'}
+                  <CartIcon />
                 </span>
               </>
             )}
           </button>
 
-          <button
-            type="button"
-            onClick={() =>
-              handleWishList(
-                productVariantId,
-                productVariant?.isInWishlist || false,
-              )
-            } // TODO : make this isFavourate dynamic when extended by backend
-            className="w-12 h-12 rounded-lg bg-white border border-gray-100 flex items-center justify-center hover:shadow-sm transition"
-            aria-label="Add to wishlist"
-          >
-            {productVariant?.isInWishlist ? (
-              <img
-                src={filledHeartIcon}
-                alt="wishlist"
-                className="w-full h-full"
-              />
-            ) : (
-              <img src={heartIcon} alt="wishlist" className="w-5 h-5" />
-            )}
-          </button>
+          {shouldShowWishlistButton ? (
+            <button
+              type="button"
+              onClick={() =>
+                handleWishList(
+                  productVariantId,
+                  productVariant?.isInWishlist || false,
+                )
+              } // TODO : make this isFavourate dynamic when extended by backend
+              className="w-12 h-12 rounded-lg bg-white border border-gray-100 flex items-center justify-center hover:shadow-sm transition"
+              aria-label="Add to wishlist"
+            >
+              {productVariant?.isInWishlist ? (
+                <img
+                  src={filledHeartIcon}
+                  alt="wishlist"
+                  className="w-full h-full"
+                />
+              ) : (
+                <img src={heartIcon} alt="wishlist" className="w-5 h-5" />
+              )}
+            </button>
+          ) : null}
         </div>
       </div>
     </article>

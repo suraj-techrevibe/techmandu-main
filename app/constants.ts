@@ -1,3 +1,5 @@
+import placeholderImage from '~/assets/images/placeholder.png';
+
 export const APP_META_TITLE = 'TechMandu';
 export const APP_META_DESCRIPTION =
   'The best place to buy tech products online in Nepal';
@@ -40,3 +42,5 @@ export function setApiUrl(apiUrl: string) {
 export const COMPANY_EMAIL = 'solutions.techmandu@gmail.com';
 export const COMPANY_PHONE = '+977 9768520433';
 export const COMPANY_ADDRESS = 'Kathmandu, Nepal';
+
+export const PLACEHOLDER_IMAGE = placeholderImage;

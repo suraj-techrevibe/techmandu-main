@@ -13,7 +13,9 @@ const FeaturedProducts = ({ products }: Props) => {
   return (
     <div className="container py-8">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold  text-black">Featured Products</h2>
+        <h2 className="text-xl md:text-2xl font-bold  text-black">
+          Featured Products
+        </h2>
         <Link
           to="/search"
           className="inline-flex p-3 rounded-lg border-2 items-center gap-2 text-black hover:text-primary-dark font-medium"
@@ -22,7 +24,7 @@ const FeaturedProducts = ({ products }: Props) => {
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 items-stretch">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-6 items-stretch">
         {products?.length > 0 ? (
           products.map((product) => (
             <div key={product.id} className="h-full">
