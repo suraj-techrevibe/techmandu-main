@@ -73,7 +73,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const highestSellingProductsPromise = getHighestSellingProducts(8, {
     request,
   });
-  const customProductsPromise = getCustomProducts({ take: 2 }, { request });
 
   const [
     banners,
@@ -81,14 +80,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
     popularProducts,
     newArrivalProducts,
     productsOnSale,
-    customProducts,
   ] = await Promise.all([
     bannersPromise,
     highestSellingProductsPromise,
     popularProductsPromise,
     newArrivalPromise,
     productOnSalePromise,
-    customProductsPromise,
   ]);
 
   return {
@@ -97,7 +94,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
     popularProducts: popularProducts.products,
     newArrivalProducts: newArrivalProducts.products,
     productsOnSale: productsOnSale.products,
-    customProducts: customProducts.products,
   };
 }
 
@@ -108,7 +104,6 @@ export default function Index() {
     popularProducts,
     newArrivalProducts,
     productsOnSale,
-    customProducts,
   } = useLoaderData<typeof loader>();
 
   return (
