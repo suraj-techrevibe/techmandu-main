@@ -43,27 +43,8 @@ const TopNav = ({ onCartIconClick, cartQuantity, isSignedIn }: TopNavProps) => {
       {/* Top Orange Info Bar */}
       <div className="bg-primary2 text-white">
         <div className="container h-10 flex items-center justify-between">
-          <div className="flex items-center gap-2 sm:gap-6 text-sm">
-            <a
-              href={`tel:${COMPANY_PHONE}`}
-              className="flex items-center gap-2 hover:opacity-80 transition-opacity"
-              aria-label={`Call ${COMPANY_PHONE}`}
-            >
-              <Phone className="w-4 h-4" />
-              <span className="leading-none hidden sm:inline">
-                {COMPANY_PHONE}
-              </span>
-            </a>
-            <a
-              href={`mailto:${COMPANY_EMAIL}`}
-              className="flex items-center gap-2 hover:opacity-80 transition-opacity"
-              aria-label={`Email ${COMPANY_EMAIL}`}
-            >
-              <Mail className="w-4 h-4" />
-              <span className="leading-none hidden md:inline">
-                {COMPANY_EMAIL}
-              </span>
-            </a>
+          <div className="flex items-center text-sm">
+            <a href="/contact"> Need Support ?</a>
           </div>
 
           {/* Currency Dropdown */}
