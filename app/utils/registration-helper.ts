@@ -9,6 +9,7 @@ export type RegisterValidationErrors = {
   repeatPassword?: string;
   phoneNumber?: string;
   vatpanNumber?: string;
+  bussinessName?: string;
 };
 
 export const validateRegistrationForm = (
@@ -47,6 +48,13 @@ export const validateRegistrationForm = (
     const vatpan = formData.get('vatpanNumber');
     if (!vatpan || typeof vatpan !== 'string' || vatpan.trim().length === 0) {
       errors.vatpanNumber = 'VAT/PAN number is required for business accounts.';
+    }
+  }
+
+  if(isBusiness){
+    const bussinessName = formData.get('bussinessName');
+    if(!bussinessName || typeof bussinessName !== 'string' || bussinessName.trim().length === 0){
+      errors.bussinessName = 'Business Name is required for business accounts.';
     }
   }
 

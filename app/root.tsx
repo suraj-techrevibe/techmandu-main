@@ -74,7 +74,8 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
 export type RootLoaderData = {
   activeCustomer: Awaited<ReturnType<typeof getActiveCustomer>>;
   activeChannel: Awaited<ReturnType<typeof activeChannel>>;
-  collections: Awaited<ReturnType<typeof getCollections>>;
+  topLevelCollections: Awaited<ReturnType<typeof getCollections>>;
+  allCollections: Awaited<ReturnType<typeof getCollections>>;
   rates: Awaited<ReturnType<typeof getExchangeRate>>;
   staticPages: Awaited<ReturnType<typeof getStaticPages>>;
   socialLinks: Awaited<ReturnType<typeof getSocialLinks>>;
@@ -97,11 +98,12 @@ export async function loader({ request }: DataFunctionArgs) {
   const loaderData: RootLoaderData = {
     activeCustomer,
     activeChannel: await activeChannel({ request }),
-    collections: topLevelCollections,
+    topLevelCollections: topLevelCollections,
     rates: rates,
     staticPages: staticPages,
     socialLinks: socialLinks,
     locale,
+    allCollections: collections,
   };
 
   return json(loaderData, { headers: activeCustomer._headers });
@@ -110,7 +112,7 @@ export async function loader({ request }: DataFunctionArgs) {
 export default function App() {
   const [open, setOpen] = useState(false);
   const loaderData = useLoaderData<RootLoaderData>();
-  const { collections, staticPages, socialLinks } = loaderData;
+  const { topLevelCollections, staticPages, socialLinks } = loaderData;
   const { locale } = useLoaderData<typeof loader>();
   const { i18n } = useTranslation();
   const {
@@ -162,11 +164,7 @@ export default function App() {
         />
         <ScrollRestoration />
         <Scripts />
-        <NewFooter
-          collections={collections}
-          staticPages={staticPages}
-          socialLinks={socialLinks}
-        />
+        <NewFooter staticPages={staticPages} socialLinks={socialLinks} />
 
         <LiveReload />
         {/* </CurrencyProvider> */}
