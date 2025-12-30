@@ -1,4 +1,4 @@
-import { ProductQuery } from '~/generated/graphql';
+import { ProductQuery, RelatedProductsQuery } from '~/generated/graphql';
 import ProductCard from '../ProductCard';
 import {
   Carousel,
@@ -9,11 +9,13 @@ import {
 } from '../ui/carousel';
 
 interface Props {
-  products: Array<
-    NonNullable<
-      ProductQuery['product']
-    >['collections'][0]['productVariants']['items'][0]['product']
-  >;
+  products: RelatedProductsQuery['relatedProducts']
+  
+  // Array<
+  //   NonNullable<
+  //     ProductQuery['product']
+  //   >['collections'][0]['productVariants']['items'][0]['product']
+  // >;
 }
 
 const RelatedProducts = ({ products }: Props) => {
