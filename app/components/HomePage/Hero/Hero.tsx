@@ -15,32 +15,30 @@ const Hero = () => {
   const banners = activeChannel.customFields?.heroSection || [];
 
   return (
-    <div className="mx-4 sm:mx-6 lg:mx-10">
-      <div className="relative">
-        {banners.length > 0 && (
-          <Carousel
-            plugins={[
-              Autoplay({
-                delay: 2000,
-              }),
-            ]}
-          >
-            <CarouselContent>
-              {banners.map((banner, index) => (
-                <CarouselItem key={index}>
-                  {index % 2 === 0 ? (
-                    <CarouselComponent2 banner={banner} />
-                  ) : (
-                    <CarouselComponent1 banner={banner} />
-                  )}
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            <CarouselPrevious className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-10" />
-            <CarouselNext className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-10" />
-          </Carousel>
-        )}
-      </div>
+    <div className="container relative">
+      {banners.length > 0 && (
+        <Carousel
+          plugins={[
+            Autoplay({
+              delay: 2000,
+            }),
+          ]}
+        >
+          <CarouselContent>
+            {banners.map((banner, index) => (
+              <CarouselItem key={index}>
+                {index % 2 === 0 ? (
+                  <CarouselComponent1 banner={banner} />
+                ) : (
+                  <CarouselComponent2 banner={banner} />
+                )}
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-10" />
+          <CarouselNext className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-10" />
+        </Carousel>
+      )}
     </div>
   );
 };

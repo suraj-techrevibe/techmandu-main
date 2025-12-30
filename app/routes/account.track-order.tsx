@@ -11,7 +11,7 @@ export default function Tracking() {
 
     return (
         <div className="w-full">
-            <div className="bg-[#dbe0e6] rounded-2xl p-6 shadow-sm">
+            <div className="bg-[#F1F3FB] rounded-2xl p-6 shadow-sm">
                 <div className="flex items-center gap-3 mb-4">
                     <CubeIcon className="w-8 h-8 text-gray-900 stroke-2" />
                     <h1 className="text-2xl font-bold text-gray-900">Track your order</h1>

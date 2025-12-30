@@ -100,7 +100,7 @@ export function CartTray({
                         {/* Left: total label + amount */}
                         <div className="text-left">
                           <div className="text-sm text-gray-500">Grand total</div>
-                          <div className="mt-1 text-lg sm:text-xl font-semibold text-gray-900">
+                          <div className="mt-1 text-sm sm:text-xl font-semibold text-gray-900">
                             {currencyCode && (
                               <DynamicPrice
                                 priceWithTax={activeOrder?.subTotalWithTax ?? 0}
@@ -114,9 +114,17 @@ export function CartTray({
                           <Link
                             to="/checkout"
                             onClick={() => onClose(false)}
-                            className="inline-flex items-center justify-center px-5 py-2 bg-primary text-white text-xs sm:text-sm font-medium rounded-md shadow hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 transition whitespace-nowrap"
+                            className="inline-flex items-center justify-center px-3 py-2 bg-primary text-white text-xs sm:text-sm font-medium rounded-md shadow hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 transition whitespace-nowrap"
                           >
                             Proceed to Checkout
+                            <ChevronRightIcon className="ml-2 h-4 w-4" />
+                          </Link>
+                          <Link
+                            to="/cart"
+                            onClick={() => onClose(false)}
+                            className="inline-flex items-center justify-center px-3 py-2 text-primary text-xs sm:text-sm font-medium rounded-md border-2 border-primary shadow focus:outline-none focus:ring-2 focus:ring-primary transition whitespace-nowrap"
+                          >
+                            view Cart
                             <ChevronRightIcon className="ml-2 h-4 w-4" />
                           </Link>
 

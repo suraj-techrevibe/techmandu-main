@@ -20,7 +20,7 @@ export function CartLineItem({
 
     return (
         <div
-            className="bg-[#E8E8E8] rounded-lg p-4"
+            className="shadow-md bg-[#fdfdfdb0] rounded-lg p-4"
             style={{
                 opacity: isLoading ? 0.5 : 1,
                 transition: 'opacity 0.2s ease-in-out',
