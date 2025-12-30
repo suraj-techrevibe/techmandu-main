@@ -39,7 +39,7 @@ const ProductCard = ({
   productVariant,
   stock,
   shouldShowStock = true,
-  shouldShowWishlistButton = false,
+  shouldShowWishlistButton = true,
 }: ProductCardProps) => {
   const { activeOrderFetcher } = useOutletContext<OutletContext>();
   const isBeingAddedToCart =
@@ -182,7 +182,7 @@ const ProductCard = ({
                   productVariant?.isInWishlist || false,
                 )
               } // TODO : make this isFavourate dynamic when extended by backend
-              className="w-12 h-12 rounded-lg bg-white border border-gray-100 flex items-center justify-center hover:shadow-sm transition"
+              className="w-12 h-12 rounded-lg bg-red-50 border border-gray-100 flex items-center justify-center hover:shadow-sm transition"
               aria-label="Add to wishlist"
             >
               {productVariant?.isInWishlist ? (
