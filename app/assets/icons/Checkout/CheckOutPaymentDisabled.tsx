@@ -29,3 +29,4 @@ const CheckOutPaymentDisabled = () => {
 };
 
 export default CheckOutPaymentDisabled;
+
