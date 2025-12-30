@@ -41,7 +41,7 @@ const Profile = () => {
             <img src={LoginSignUp} className="w-4 h-4 text-gray-700" />
           </div>
           <span className="hidden md:block text-xs mt-1 text-gray-700">
-            {isSignedIn ? t('account.myAccount') : t('account.signIn')}
+            {isSignedIn ? t('account.myAccount') : 'Login/Sign Up'}
           </span>
         </Link>
       )}

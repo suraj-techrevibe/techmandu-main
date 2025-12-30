@@ -98,6 +98,8 @@ const ProductCard = ({
         </div>
       </Link>
 
+      <div className="h-[2px] bg-gradient-to-r from-primary/10 via-primary/80 to-primary/10 mx-auto w-[90%] rounded-full my-2"></div>
+
       {/* body */}
       <div className="p-4 flex-1 flex flex-col">
         <Link to={`/products/${slug}`} prefetch="intent" className="group">
