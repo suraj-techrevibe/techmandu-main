@@ -54,8 +54,8 @@ export const FileUploadZone = ({
                 onDragOver={handleDrag}
                 onDrop={handleDrop}
                 className={`relative border-2 border-dashed rounded-lg p-12 text-center transition-colors ${dragActive
-                        ? 'border-gray-400 bg-gray-50'
-                        : 'border-gray-300 bg-white'
+                    ? 'border-gray-400 bg-gray-50'
+                    : 'border-gray-300 bg-white'
                     }`}
             >
                 <input

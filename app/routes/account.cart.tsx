@@ -52,7 +52,23 @@ export default function AccountCart() {
                 },
                 {
                     method: 'post',
-                    action: '/api/active-order',
+                    action: '/api/coupon-code',
+                },
+            );
+        }
+        setCouponCode('')
+    };
+
+    const removeCoupon = (code: string) => {
+        if (code.trim() && activeOrderFetcher) {
+            activeOrderFetcher.submit(
+                {
+                    action: 'removeCouponCode',
+                    couponCode: code.trim(),
+                },
+                {
+                    method: 'post',
+                    action: '/api/coupon-code',
                 },
             );
         }
@@ -114,7 +130,7 @@ export default function AccountCart() {
                     </div>
 
                     {/* Action Buttons - Full Width */}
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid">
                         <Link
                             to="/"
                             className="flex items-center justify-center gap-2 py-3 px-4 bg-white border-2 border-[#2E1065] text-[#2E1065] font-medium rounded-xl hover:bg-gray-50 transition-colors"
@@ -122,12 +138,6 @@ export default function AccountCart() {
                             <ChevronLeft className="w-5 h-5" />
                             Return to Shop
                         </Link>
-                        <button
-                            type="button"
-                            className="py-3 px-4 bg-[#2E1065] text-white font-medium rounded-xl hover:bg-[#1a093b] transition-colors"
-                        >
-                            Update Cart
-                        </button>
                     </div>
 
                     {/* Bottom Section - Cart Totals & Coupon Code Side by Side */}
@@ -212,6 +222,33 @@ export default function AccountCart() {
                             >
                                 Apply Coupon
                             </button>
+
+                            <div>
+                                {activeOrder?.couponCodes && activeOrder.couponCodes.length > 0 && (
+                                    <div className="mt-4">
+                                        <h4 className="text-md font-medium text-gray-900 mb-2">
+                                            Applied Coupons:
+                                        </h4>
+                                        <ul className="space-y-2">
+                                            {activeOrder.couponCodes.map((code) => (
+                                                <li
+                                                    key={code}
+                                                    className="flex items-center justify-between bg-gray-100 px-4 py-2 rounded-lg"
+                                                >
+                                                    <span className="text-gray-900">{code}</span>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => removeCoupon(code)}
+                                                        className="text-sm text-red-600 hover:underline"
+                                                    >
+                                                        Remove
+                                                    </button>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div>

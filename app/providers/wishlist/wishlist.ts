@@ -52,6 +52,10 @@ query GetWishlists {
         id
         name
 				       product{
+                 featuredAsset{
+                  preview
+                  id
+                }
                 collections{
                   id
                   name
@@ -64,10 +68,6 @@ query GetWishlists {
         }
         priceWithTax
         stockLevel
-        featuredAsset{
-          preview
-          id
-        }
       }
     }
   }

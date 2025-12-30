@@ -1,9 +1,6 @@
 import gql from 'graphql-tag';
-<<<<<<< HEAD
 import { CreateContactInput } from '~/generated/graphql';
-=======
 import { UnsubscribeFromNewsletterInput } from '~/generated/graphql';
->>>>>>> d9f7973084afd7685e39e7afea1c8cb68f312101
 import { QueryOptions, sdk } from '~/graphqlWrapper';
 
 export function activeChannel(options: QueryOptions) {
@@ -119,8 +116,6 @@ gql`
       }
     }
   }
-<<<<<<< HEAD
-}
 `
 
 gql`
@@ -134,6 +129,3 @@ mutation Contact($input: CreateContactInput!){
   }
 }
 `
-=======
-`;
->>>>>>> d9f7973084afd7685e39e7afea1c8cb68f312101

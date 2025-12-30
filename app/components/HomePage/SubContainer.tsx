@@ -29,9 +29,9 @@ const SubContainer = () => {
   ];
 
   return (
-    <section className="container py-8">
-      <div className="rounded-2xl bg-indigo-50 ring-1 ring-indigo-100 p-4 sm:p-6">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <section className="container my-8">
+      <div className="rounded-lg bg-[#F1F3FB] p-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {features.map(({ id, title, description, icon }) => (
             <div
               key={id}
