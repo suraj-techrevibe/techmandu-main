@@ -13,11 +13,14 @@ export async function action({ request }: DataFunctionArgs) {
   const allFiles = formData.getAll('documents');
 
   // Filter to get only File objects
-  const files = allFiles.filter((file): file is File => file instanceof File && file.size > 0);
+  const files = allFiles.filter(
+    (file): file is File => file instanceof File && file.size > 0,
+  );
 
   if (files.length < 2) {
     return {
-      error: 'Please upload at least 2 documents (PAN card and shop registration certificate).',
+      error:
+        'Please upload at least 2 documents (PAN card and shop registration certificate).',
     };
   }
 
@@ -59,7 +62,7 @@ export async function action({ request }: DataFunctionArgs) {
       );
     }
 
-    return redirect('/seller-registration/success');
+    return redirect('/vendor-registration/success');
   } catch (err: any) {
     return json({ error: err?.message || 'Network error' }, { status: 500 });
   }
@@ -142,7 +145,10 @@ const SellerRegistrationForm = () => {
     // Add all text fields
     outgoingFormData.append('businessName', formData.businessName);
     outgoingFormData.append('address', formData.address);
-    outgoingFormData.append('businessRegistrationNo', formData.businessRegistrationNo);
+    outgoingFormData.append(
+      'businessRegistrationNo',
+      formData.businessRegistrationNo,
+    );
     outgoingFormData.append('panNo', formData.panNo);
     outgoingFormData.append('ownerName', formData.ownerName);
     outgoingFormData.append('phone', formData.phone);
@@ -155,7 +161,7 @@ const SellerRegistrationForm = () => {
 
     // Submit the form
     try {
-      const response = await fetch(form.action || '/seller-registration', {
+      const response = await fetch(form.action || '/vendor-registration', {
         method: 'POST',
         body: outgoingFormData,
       });
@@ -174,7 +180,7 @@ const SellerRegistrationForm = () => {
       } else if (response.ok) {
         // If it's OK but didn't redirect in the response object (sometimes Remix behavior)
         // Check if the body contains a redirect path
-        window.location.href = '/seller-registration/success';
+        window.location.href = '/vendor-registration/success';
       }
     } catch (err) {
       console.error('Submission error:', err);
@@ -207,8 +213,22 @@ const SellerRegistrationForm = () => {
                 {/* Outlined indigo circle with checkmark for current step */}
                 <div className="relative">
                   <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="12" r="10" stroke="#312e81" strokeWidth="2" fill="none" />
-                    <path d="M8 12l3 3 5-5" stroke="#312e81" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="#312e81"
+                      strokeWidth="2"
+                      fill="none"
+                    />
+                    <path
+                      d="M8 12l3 3 5-5"
+                      stroke="#312e81"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      fill="none"
+                    />
                   </svg>
                 </div>
               </div>
@@ -222,7 +242,9 @@ const SellerRegistrationForm = () => {
                     <input
                       type="text"
                       value={formData.businessName}
-                      onChange={(e) => handleInputChange('businessName', e.target.value)}
+                      onChange={(e) =>
+                        handleInputChange('businessName', e.target.value)
+                      }
                       className="w-full border-0 p-0 text-gray-900 placeholder-gray-400 focus:ring-0 focus:outline-none"
                       autoComplete="organization"
                     />
@@ -235,7 +257,9 @@ const SellerRegistrationForm = () => {
                     <input
                       type="text"
                       value={formData.address}
-                      onChange={(e) => handleInputChange('address', e.target.value)}
+                      onChange={(e) =>
+                        handleInputChange('address', e.target.value)
+                      }
                       className="w-full border-0 p-0 text-gray-900 placeholder-gray-400 focus:ring-0 focus:outline-none"
                       autoComplete="street-address"
                     />
@@ -245,12 +269,18 @@ const SellerRegistrationForm = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <fieldset className="border border-gray-300 rounded-lg px-4 pt-2 pb-3">
                     <legend className="text-sm text-gray-600 px-2">
-                      Business Registration Number<span className="text-red-500">*</span>
+                      Business Registration Number
+                      <span className="text-red-500">*</span>
                     </legend>
                     <input
                       type="text"
                       value={formData.businessRegistrationNo}
-                      onChange={(e) => handleInputChange('businessRegistrationNo', e.target.value)}
+                      onChange={(e) =>
+                        handleInputChange(
+                          'businessRegistrationNo',
+                          e.target.value,
+                        )
+                      }
                       className="w-full border-0 p-0 text-gray-900 placeholder-gray-400 focus:ring-0 focus:outline-none"
                       autoComplete="off"
                     />
@@ -263,7 +293,9 @@ const SellerRegistrationForm = () => {
                     <input
                       type="text"
                       value={formData.panNo}
-                      onChange={(e) => handleInputChange('panNo', e.target.value)}
+                      onChange={(e) =>
+                        handleInputChange('panNo', e.target.value)
+                      }
                       className="w-full border-0 p-0 text-gray-900 placeholder-gray-400 focus:ring-0 focus:outline-none"
                       autoComplete="off"
                     />
@@ -276,10 +308,11 @@ const SellerRegistrationForm = () => {
                   type="button"
                   onClick={handleContinue}
                   disabled={!isStep1Valid()}
-                  className={`px-8 py-3 rounded-lg font-medium transition-colors ${isStep1Valid()
-                    ? 'bg-indigo-900 text-white hover:bg-indigo-800'
-                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                    }`}
+                  className={`px-8 py-3 rounded-lg font-medium transition-colors ${
+                    isStep1Valid()
+                      ? 'bg-indigo-900 text-white hover:bg-indigo-800'
+                      : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  }`}
                 >
                   Continue
                 </button>
@@ -294,13 +327,22 @@ const SellerRegistrationForm = () => {
                     <h2 className="text-lg font-medium text-gray-500">
                       1. Business Information
                     </h2>
-                    <p className="text-gray-600 mt-1">{formData.businessName}</p>
+                    <p className="text-gray-600 mt-1">
+                      {formData.businessName}
+                    </p>
                   </div>
                   {/* Filled gray circle with white checkmark for completed step */}
                   <div className="relative">
                     <svg className="h-8 w-8" viewBox="0 0 24 24">
                       <circle cx="12" cy="12" r="10" fill="#9ca3af" />
-                      <path d="M8 12l3 3 5-5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                      <path
+                        d="M8 12l3 3 5-5"
+                        stroke="white"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        fill="none"
+                      />
                     </svg>
                   </div>
                 </div>
@@ -316,8 +358,22 @@ const SellerRegistrationForm = () => {
                 {/* Outlined indigo circle with checkmark for current step */}
                 <div className="relative">
                   <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="12" r="10" stroke="#312e81" strokeWidth="2" fill="none" />
-                    <path d="M8 12l3 3 5-5" stroke="#312e81" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="#312e81"
+                      strokeWidth="2"
+                      fill="none"
+                    />
+                    <path
+                      d="M8 12l3 3 5-5"
+                      stroke="#312e81"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      fill="none"
+                    />
                   </svg>
                 </div>
               </div>
@@ -331,7 +387,9 @@ const SellerRegistrationForm = () => {
                     <input
                       type="text"
                       value={formData.ownerName}
-                      onChange={(e) => handleInputChange('ownerName', e.target.value)}
+                      onChange={(e) =>
+                        handleInputChange('ownerName', e.target.value)
+                      }
                       className="w-full border-0 p-0 text-gray-900 placeholder-gray-400 focus:ring-0 focus:outline-none"
                       autoComplete="name"
                     />
@@ -344,7 +402,9 @@ const SellerRegistrationForm = () => {
                     <input
                       type="tel"
                       value={formData.phone}
-                      onChange={(e) => handleInputChange('phone', e.target.value)}
+                      onChange={(e) =>
+                        handleInputChange('phone', e.target.value)
+                      }
                       className="w-full border-0 p-0 text-gray-900 placeholder-gray-400 focus:ring-0 focus:outline-none"
                       autoComplete="tel"
                     />
@@ -370,10 +430,11 @@ const SellerRegistrationForm = () => {
                   type="button"
                   onClick={handleContinue}
                   disabled={!isStep2Valid()}
-                  className={`px-8 py-3 rounded-lg font-medium transition-colors ${isStep2Valid()
-                    ? 'bg-indigo-900 text-white hover:bg-indigo-800'
-                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                    }`}
+                  className={`px-8 py-3 rounded-lg font-medium transition-colors ${
+                    isStep2Valid()
+                      ? 'bg-indigo-900 text-white hover:bg-indigo-800'
+                      : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  }`}
                 >
                   Continue
                 </button>
@@ -401,7 +462,14 @@ const SellerRegistrationForm = () => {
                   <div className="relative">
                     <svg className="h-8 w-8" viewBox="0 0 24 24">
                       <circle cx="12" cy="12" r="10" fill="#9ca3af" />
-                      <path d="M8 12l3 3 5-5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                      <path
+                        d="M8 12l3 3 5-5"
+                        stroke="white"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        fill="none"
+                      />
                     </svg>
                   </div>
                 </div>
@@ -417,15 +485,28 @@ const SellerRegistrationForm = () => {
                 {/* Outlined indigo circle with checkmark for current step */}
                 <div className="relative">
                   <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="12" r="10" stroke="#312e81" strokeWidth="2" fill="none" />
-                    <path d="M8 12l3 3 5-5" stroke="#312e81" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="#312e81"
+                      strokeWidth="2"
+                      fill="none"
+                    />
+                    <path
+                      d="M8 12l3 3 5-5"
+                      stroke="#312e81"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      fill="none"
+                    />
                   </svg>
                 </div>
               </div>
 
               <p className="text-sm text-gray-600 mb-6">
-                Upload PAN Card (image or PDF) & Shop{' '}
-                Registration{' '} Certificate
+                Upload PAN Card (image or PDF) & Shop Registration Certificate
                 (image or PDF)
               </p>
 
@@ -439,10 +520,11 @@ const SellerRegistrationForm = () => {
                 <button
                   type="submit"
                   disabled={!isStep3Valid()}
-                  className={`px-8 py-3 rounded-lg font-medium transition-colors ${isStep3Valid()
-                    ? 'bg-indigo-900 text-white hover:bg-indigo-800'
-                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                    }`}
+                  className={`px-8 py-3 rounded-lg font-medium transition-colors ${
+                    isStep3Valid()
+                      ? 'bg-indigo-900 text-white hover:bg-indigo-800'
+                      : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  }`}
                 >
                   Continue as Vendor
                 </button>
@@ -460,22 +542,54 @@ const SellerRegistrationForm = () => {
             {currentStep === 1 && (
               <div className="space-y-4 pt-6 border-t border-gray-200">
                 <div className="flex items-center justify-between py-3">
-                  <h3 className="text-lg font-medium text-gray-500">2. Contact Method</h3>
+                  <h3 className="text-lg font-medium text-gray-500">
+                    2. Contact Method
+                  </h3>
                   {/* Outlined gray circle for future step */}
                   <div className="relative">
                     <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none">
-                      <circle cx="12" cy="12" r="10" stroke="#d1d5db" strokeWidth="2" fill="none" />
-                      <path d="M8 12l3 3 5-5" stroke="#d1d5db" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="#d1d5db"
+                        strokeWidth="2"
+                        fill="none"
+                      />
+                      <path
+                        d="M8 12l3 3 5-5"
+                        stroke="#d1d5db"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        fill="none"
+                      />
                     </svg>
                   </div>
                 </div>
                 <div className="flex items-center justify-between py-3 border-t border-gray-200">
-                  <h3 className="text-lg font-medium text-gray-500">3. Documents Upload</h3>
+                  <h3 className="text-lg font-medium text-gray-500">
+                    3. Documents Upload
+                  </h3>
                   {/* Outlined gray circle for future step */}
                   <div className="relative">
                     <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none">
-                      <circle cx="12" cy="12" r="10" stroke="#d1d5db" strokeWidth="2" fill="none" />
-                      <path d="M8 12l3 3 5-5" stroke="#d1d5db" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="#d1d5db"
+                        strokeWidth="2"
+                        fill="none"
+                      />
+                      <path
+                        d="M8 12l3 3 5-5"
+                        stroke="#d1d5db"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        fill="none"
+                      />
                     </svg>
                   </div>
                 </div>
@@ -485,12 +599,28 @@ const SellerRegistrationForm = () => {
             {currentStep === 2 && (
               <div className="space-y-4 pt-6 border-t border-gray-200">
                 <div className="flex items-center justify-between py-3">
-                  <h3 className="text-lg font-medium text-gray-500">3. Documents Upload<span className="text-red-500">*</span></h3>
+                  <h3 className="text-lg font-medium text-gray-500">
+                    3. Documents Upload<span className="text-red-500">*</span>
+                  </h3>
                   {/* Outlined gray circle for future step */}
                   <div className="relative">
                     <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none">
-                      <circle cx="12" cy="12" r="10" stroke="#d1d5db" strokeWidth="2" fill="none" />
-                      <path d="M8 12l3 3 5-5" stroke="#d1d5db" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="#d1d5db"
+                        strokeWidth="2"
+                        fill="none"
+                      />
+                      <path
+                        d="M8 12l3 3 5-5"
+                        stroke="#d1d5db"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        fill="none"
+                      />
                     </svg>
                   </div>
                 </div>
