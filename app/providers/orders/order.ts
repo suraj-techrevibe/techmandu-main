@@ -85,7 +85,11 @@ export function getLoaylityCouponCodes(options: QueryOptions) {
   }
 }
 
-export function getTrackMyOrder(orderCode: string, email: string, options: QueryOptions) {
+export function getTrackMyOrder(
+  orderCode: string,
+  email: string,
+  options: QueryOptions,
+) {
   return sdk.TrackMyOrder({ orderCode, email }, options);
 }
 
@@ -266,6 +270,7 @@ gql`
   query orderByCode($code: String!) {
     orderByCode(code: $code) {
       ...OrderDetail
+      orderPlacedAt
     }
   }
 `;
@@ -299,31 +304,31 @@ gql`
 `;
 
 gql`
-query TrackMyOrder($orderCode: String!, $email: String!) {
-trackOrder(orderCode: $orderCode, email: $email) {
-    id
-    state
-    code
-    orderPlacedAt
-    currencyCode
-    totalWithTax
-    lines {
+  query TrackMyOrder($orderCode: String!, $email: String!) {
+    trackOrder(orderCode: $orderCode, email: $email) {
       id
-      featuredAsset {
-        preview
-      }
-      productVariant {
-        name
-        priceWithTax
-        product {
-          slug
+      state
+      code
+      orderPlacedAt
+      currencyCode
+      totalWithTax
+      lines {
+        id
+        featuredAsset {
+          preview
         }
+        productVariant {
+          name
+          priceWithTax
+          product {
+            slug
+          }
+        }
+        quantity
+        unitPriceWithTax
+        linePriceWithTax
       }
-      quantity
-      unitPriceWithTax
-      linePriceWithTax
+      subTotal
     }
-    subTotal
   }
-}
-`
+`;

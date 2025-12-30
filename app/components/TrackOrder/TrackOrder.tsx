@@ -40,24 +40,6 @@ export default function TrackOrder() {
                 required
               />
             </div>
-
-            {/* Billing Email */}
-            <div className="space-y-2">
-              <label
-                htmlFor="email"
-                className="block text-gray-900 font-bold text-base"
-              >
-                Billing Email
-              </label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                placeholder="Enter your address"
-                className="w-full h-12 px-4 bg-transparent border border-gray-400 rounded-lg text-gray-900 placeholder:text-gray-500 focus:outline-none focus:border-gray-600 focus:ring-0 transition-colors"
-                required
-              />
-            </div>
           </div>
 
           <div className="flex items-start gap-2 text-gray-600 mt-4">
