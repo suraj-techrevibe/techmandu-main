@@ -3,6 +3,7 @@ import { ShieldCheck, Trash2, Truck } from 'lucide-react';
 import { DynamicPrice } from '~/components/products/DynamicPrice';
 import { OrderDetailFragment } from '~/generated/graphql';
 import { QuantityControl } from './QuantityControl';
+import { PLACEHOLDER_IMAGE } from '~/constants';
 
 interface CartLineItemProps {
     line: OrderDetailFragment['lines'][0];
@@ -31,7 +32,7 @@ export function CartLineItem({
                 {/* Product Image */}
                 <div className="flex-shrink-0 bg-white rounded-lg p-2">
                     <img
-                        src={line.featuredAsset?.preview + '?preset=thumb'}
+                        src={line.featuredAsset?.preview ? line.featuredAsset?.preview + '?preset=thumb' : PLACEHOLDER_IMAGE}
                         alt={line.productVariant.name}
                         className="w-[104px] h-[104px] object-cover rounded-lg"
                     />

@@ -5040,7 +5040,7 @@ export type RelatedProductsQueryVariables = Exact<{
 }>;
 
 
-export type RelatedProductsQuery = { __typename?: 'Query', relatedProducts: Array<{ __typename?: 'Product', id: string, slug: string, name: string, variants: Array<{ __typename?: 'ProductVariant', id: string, isInWishlist: boolean, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string, customFields?: { __typename?: 'ProductVariantCustomFields', audPrice?: number | null, nprPrice?: number | null, usdPrice?: number | null } | null, prices: Array<{ __typename?: 'ProductVariantPrice', price: number, discountPrice: number, currencyCode: string, customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> };
+export type RelatedProductsQuery = { __typename?: 'Query', relatedProducts: Array<{ __typename?: 'Product', id: string, slug: string, name: string, variants: Array<{ __typename?: 'ProductVariant', id: string, priceWithTax: number, isInWishlist: boolean, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string, prices: Array<{ __typename?: 'ProductVariantPrice', price: number, discountPrice: number, currencyCode: string, customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> };
 
 export type GetExchangeRatesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -6052,16 +6052,12 @@ export const RelatedProductsDocument = gql`
     name
     variants {
       id
+      priceWithTax
       isInWishlist
       productId
       price
       currencyCode
       stockLevel
-      customFields {
-        audPrice
-        nprPrice
-        usdPrice
-      }
       prices {
         price
         discountPrice
