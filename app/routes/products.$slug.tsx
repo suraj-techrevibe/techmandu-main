@@ -34,7 +34,6 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => {
 export async function loader({ params, request }: DataFunctionArgs) {
   const productPromise = getProductBySlug(params.slug!, { request });
   const relatedProductsPromise = getRelatedProducts(params.slug!, { request });
-  // const relatedProductsPromise = getHighestSellingProducts({ take: 6 }, { request });
 
   const [{ product }, relatedProducts] = await Promise.all([
     productPromise,
@@ -69,7 +68,7 @@ export async function loader({ params, request }: DataFunctionArgs) {
 export const shouldRevalidate: ShouldRevalidateFunction = () => true;
 
 export default function ProductSlug() {
-  const { product, relatedProducts: relatedProducts2, error } = useLoaderData<typeof loader>();
+  const { product, relatedProducts, error } = useLoaderData<typeof loader>();
   const assets = product.assets.map((a) => a.preview);
   const [selectedVariantId, setSelectedVariantId] = useState(
     product.variants[0]?.id || '',
@@ -77,19 +76,6 @@ export default function ProductSlug() {
 
   const selectedVariant =
     product.variants.find((v) => v.id === selectedVariantId) || product.variants[0];
-
-  const relatedProducts = [];
-  if (product.collections.length) {
-    for (const collection of product.collections) {
-      for (const item of collection.productVariants.items) {
-        if (item.product.id !== product.id) relatedProducts.push(item.product);
-      }
-    }
-  }
-
-  // TODO : use relatedProducts2 from loader data instead of computing relatedProducts here
-  console.log(relatedProducts2);
-  console.log(relatedProducts);
 
   return (
     <div className="container mt-2">

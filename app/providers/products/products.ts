@@ -324,16 +324,12 @@ query RelatedProducts($productSlug: String!){
     name
     variants {
       id
+      priceWithTax
       isInWishlist
           productId
           price
           currencyCode
           stockLevel
-          customFields {
-            audPrice
-            nprPrice
-            usdPrice
-          }
           prices {
             price
             discountPrice
