@@ -134,7 +134,7 @@ const TopNav = ({ onCartIconClick, cartQuantity, isSignedIn }: TopNavProps) => {
 
               {/* Vendor Registration */}
               <Link
-                to="/seller-registration"
+                to="/vendor-registration"
                 className="hidden sm:flex flex-col items-center text-center p-2 rounded-md hover:bg-gray-50 transition-colors"
                 aria-label="Register as a vendor"
               >

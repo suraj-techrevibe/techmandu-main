@@ -134,21 +134,15 @@ export function PasswordSection({
                     </ul>
                 </div>
 
-                {/* <div className="flex flex-col md:flex-row gap-3">
+                <div className="flex flex-col md:flex-row gap-3">
                     <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="w-full md:w-auto font-semibold rounded-lg px-6 md:px-8 py-2.5 md:py-3 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed flex items-center justify-center gap-2 bg-[#253574] text-white hover:bg-[#253574]/80 focus:ring-[#253574]/80 disabled:bg-[#253574]/80 disabled:text-[#253574]/80 text-sm md:text-base"
+                        className="w-full md:w-auto font-semibold rounded-lg px-6 md:px-8 py-2.5 md:py-3 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed flex items-center justify-center gap-2 bg-[#253574] text-white hover:bg-[#253574]/90 focus:ring-[#253574]/80 disabled:opacity-50 text-sm md:text-base cursor-pointer"
                     >
                         {isSubmitting ? 'Saving...' : 'Save Password'}
                     </button>
-                    <button
-                        type="button"
-                        className="w-full md:w-auto font-semibold rounded-lg px-6 md:px-8 py-2.5 md:py-3 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 disabled:cursor-not-allowed flex items-center justify-center gap-2 bg-transparent border-2 border-[#253574] text-[#253574] hover:bg-[#253574]/80 hover:text-white disabled:opacity-70 disabled:bg-[#253574]/80 disabled:text-[#253574]/80 text-sm md:text-base"
-                    >
-                        Reset Password
-                    </button>
-                </div> */}
+                </div>
             </ValidatedForm>
         </div>
     );

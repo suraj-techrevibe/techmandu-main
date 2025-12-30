@@ -82,7 +82,7 @@ const ProductCard = ({
       <Link to={`/products/${slug}`} prefetch="intent" className="group">
         <div className="relative">
           {discountPercent ? (
-            <span className="absolute top-3 left-0 z-10 inline-flex items-center px-3 py-1 rounded-md text-sm font-medium bg-red-50 text-red-700">
+            <span className="absolute top-3 left-0 z-10 inline-flex items-center px-3 py-1 rounded-r-md text-sm font-light bg-[#FDE6DF] text-[#F15A27]">
               -{discountPercent}%
             </span>
           ) : null}
@@ -97,6 +97,8 @@ const ProductCard = ({
           </div>
         </div>
       </Link>
+
+      <div className="h-[2px] bg-gradient-to-r from-primary/10 via-primary/80 to-primary/10 mx-auto w-[90%] rounded-full my-2"></div>
 
       {/* body */}
       <div className="p-4 flex-1 flex flex-col">

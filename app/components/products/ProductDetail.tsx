@@ -21,6 +21,7 @@ import { CartLoaderData } from '~/routes/api.active-order';
 import { Button } from '../Button';
 import { QuantityAdjuster } from '../cart/QuantityAdjuster';
 import PriceWithDiscount from './PriceWithDiscount';
+import { PLACEHOLDER_IMAGE } from '~/constants';
 
 interface VariantPrice {
   customFields?: {
@@ -172,7 +173,7 @@ const ProductDetail = ({
           {/* Main Image */}
           <div className="flex-1 rounded-lg overflow-hidden">
             <img
-              src={images[selectedImage] || images[0]}
+              src={images[selectedImage] || images[0] || PLACEHOLDER_IMAGE}
               alt={name}
               className="w-full h-96 sm:h-[500px] object-cover aspect-square"
             />
@@ -187,7 +188,7 @@ const ProductDetail = ({
                   }`}
               >
                 <img
-                  src={image}
+                  src={image || PLACEHOLDER_IMAGE}
                   alt={`${name} view ${index + 1}`}
                   className="w-full h-full object-cover"
                 />

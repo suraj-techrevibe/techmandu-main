@@ -95,8 +95,8 @@ export function CartTray({
                   </div>
 
                   {activeOrder?.totalQuantity && editable && (
-                    <div className="border-t border-gray-200 py-6 px-3 sm:px-6">
-                      <div className="flex items-center sm:items-start justify-between gap-2">
+                    <div className="border-t border-gray-200 py-6 px-3 sm:px-1">
+                      <div className="flex flex-col md:flex-row items-center justify-between gap-2">
                         {/* Left: total label + amount */}
                         <div className="text-left">
                           <div className="text-sm text-gray-500">Grand total</div>

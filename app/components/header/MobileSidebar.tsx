@@ -179,7 +179,7 @@ const MobileSidebar: React.FC<MobileSidebarProps> = ({
                   <span>Track Package</span>
                 </Link>
                 <Link
-                  to="/seller-registration"
+                  to="/vendor-registration"
                   onClick={closeSidebar}
                   className="flex items-center gap-3 px-4 py-3 text-[15px] font-medium text-gray-600 hover:text-primary hover:bg-primary/5 rounded-xl transition-all"
                 >

@@ -57,7 +57,7 @@ export default function TechCoinsPage() {
                     {[
                         { title: 'Earn Everywhere', desc: 'Get coins for every purchase and review.' },
                         { title: 'Exclusive Perks', desc: 'Unlock special discounts available only for coin holders.' },
-                        { title: 'Easy Transfers', desc: 'Secure and instant coin transfers within the network.' }
+                        // { title: 'Easy Transfers', desc: 'Secure and instant coin transfers within the network.' }
                     ].map((feature, idx) => (
                         <div
                             key={idx}
