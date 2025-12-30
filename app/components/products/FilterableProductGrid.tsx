@@ -10,7 +10,7 @@ import { useRef } from 'react';
 import { FacetFilterTracker } from '~/components/facet-filter/facet-filter-tracker';
 import { filteredSearchLoaderFromPagination } from '~/utils/filtered-search-loader';
 import { useTranslation } from 'react-i18next';
-import CrossIcon from '~/assets/svgs/crossIcon.svg'
+import CrossIcon from '~/assets/svgs/crossIcon.svg';
 
 export function FilterableProductGrid({
   result,
@@ -52,11 +52,10 @@ export function FilterableProductGrid({
       window.location.pathname + (queryString ? `?${queryString}` : '');
     window.history.replaceState({}, '', newUrl);
     window.dispatchEvent(new PopStateEvent('popstate'));
-  }
+  };
 
   return (
     <div className="mt-6 grid sm:grid-cols-5 gap-x-4">
-
       <FacetFilterControls
         facetFilterTracker={facetValuesTracker.current}
         mobileFiltersOpen={mobileFiltersOpen}
@@ -89,7 +88,7 @@ export function FilterableProductGrid({
             </div>
           )}
 
-          <div className="grid gap-y-10 gap-x-6 grid-cols-2 lg:grid-cols-4 xl:gap-x-8">
+          <div className="grid gap-2 md:gap-4 lg:gap-6 grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
             {result.items.map((item) => (
               <ProductCard
                 key={item.productId}

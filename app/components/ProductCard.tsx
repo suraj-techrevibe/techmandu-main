@@ -82,7 +82,7 @@ const ProductCard = ({
       <Link to={`/products/${slug}`} prefetch="intent" className="group">
         <div className="relative">
           {discountPercent ? (
-            <span className="absolute top-3 left-0 z-10 inline-flex items-center px-3 py-1 rounded-md text-sm font-medium bg-red-50 text-red-700">
+            <span className="absolute top-3 left-0 z-10 inline-flex items-center px-3 py-1 rounded-r-md text-sm font-light bg-[#FDE6DF] text-[#F15A27]">
               -{discountPercent}%
             </span>
           ) : null}
