@@ -35,6 +35,13 @@ export function getCustomProducts(
   return sdk.CustomProduct({ options: productOptions }, options);
 }
 
+export function getRelatedProducts(
+  productSlug: string,
+  options: QueryOptions,
+) {
+  return sdk.RelatedProducts({ productSlug }, options);
+}
+
 export const detailedProductFragment = gql`
   fragment DetailedProduct on Product {
     id
@@ -308,3 +315,38 @@ gql`
     }
   }
 `;
+
+gql`
+query RelatedProducts($productSlug: String!){
+  relatedProducts(productSlug: $productSlug) {
+    id
+    slug
+    name
+    variants {
+      id
+      isInWishlist
+          productId
+          price
+          currencyCode
+          stockLevel
+          customFields {
+            audPrice
+            nprPrice
+            usdPrice
+          }
+          prices {
+            price
+            discountPrice
+            currencyCode
+            customFields {
+              discountPrice
+              discountPercentage
+            }
+          }
+    }
+    featuredAsset {
+      preview
+    }
+  }
+}
+`

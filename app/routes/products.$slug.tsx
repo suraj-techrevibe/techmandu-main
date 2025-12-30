@@ -17,6 +17,7 @@ import { ErrorCode, ErrorResult } from '~/generated/graphql';
 import {
   getHighestSellingProducts,
   getProductBySlug,
+  getRelatedProducts,
 } from '~/providers/products/products';
 import { getSessionStorage } from '~/sessions';
 
@@ -31,14 +32,13 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => {
 };
 
 export async function loader({ params, request }: DataFunctionArgs) {
-  // const { product } = await getProductBySlug(params.slug!, { request });
   const productPromise = getProductBySlug(params.slug!, { request });
-
+  const relatedProductsPromise = getRelatedProducts(params.slug!, { request });
   // const relatedProductsPromise = getHighestSellingProducts({ take: 6 }, { request });
 
-  const [{ product }] = await Promise.all([
+  const [{ product }, relatedProducts] = await Promise.all([
     productPromise,
-    // relatedProductsPromise
+    relatedProductsPromise
   ]);
 
   if (!product) {
@@ -56,7 +56,7 @@ export async function loader({ params, request }: DataFunctionArgs) {
     {
       product: product!,
       error,
-      // relatedProducts: relatedProducts.products
+      relatedProducts: relatedProducts.relatedProducts,
     },
     {
       headers: {
@@ -69,7 +69,7 @@ export async function loader({ params, request }: DataFunctionArgs) {
 export const shouldRevalidate: ShouldRevalidateFunction = () => true;
 
 export default function ProductSlug() {
-  const { product, error } = useLoaderData<typeof loader>();
+  const { product, relatedProducts: relatedProducts2, error } = useLoaderData<typeof loader>();
   const assets = product.assets.map((a) => a.preview);
   const [selectedVariantId, setSelectedVariantId] = useState(
     product.variants[0]?.id || '',
@@ -86,6 +86,11 @@ export default function ProductSlug() {
       }
     }
   }
+
+  // TODO : use relatedProducts2 from loader data instead of computing relatedProducts here
+  console.log(relatedProducts2);
+  console.log(relatedProducts);
+
   return (
     <div className="container mt-2">
       <Breadcrumbs
