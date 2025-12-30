@@ -22,24 +22,22 @@ export default function TrackOrder() {
         </p>
 
         <Form method="post" action="/api/track-order" className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Order ID */}
-            <div className="space-y-2">
-              <label
-                htmlFor="orderId"
-                className="block text-gray-900 font-bold text-base"
-              >
-                Order ID
-              </label>
-              <input
-                type="text"
-                id="orderId"
-                name="orderId"
-                placeholder="Enter your order number"
-                className="w-full h-12 px-4 bg-transparent border border-gray-400 rounded-lg text-gray-900 placeholder:text-gray-500 focus:outline-none focus:border-gray-600 focus:ring-0 transition-colors"
-                required
-              />
-            </div>
+          {/* Order ID */}
+          <div className="space-y-2">
+            <label
+              htmlFor="orderId"
+              className="block text-gray-900 font-bold text-base"
+            >
+              Order ID
+            </label>
+            <input
+              type="text"
+              id="orderId"
+              name="orderId"
+              placeholder="Enter your order number"
+              className="w-full h-12 px-4 bg-transparent border border-gray-400 rounded-lg text-gray-900 placeholder:text-gray-500 focus:outline-none focus:border-gray-600 focus:ring-0 transition-colors"
+              required
+            />
           </div>
 
           <div className="flex items-start gap-2 text-gray-600 mt-4">
