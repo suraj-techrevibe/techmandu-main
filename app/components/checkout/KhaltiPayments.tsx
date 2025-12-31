@@ -2,7 +2,7 @@ import { Form, useActionData } from '@remix-run/react';
 import { XCircleIcon } from 'lucide-react';
 import { Button } from '../Button';
 import { EligiblePaymentMethodsQuery } from '~/generated/graphql';
-import KhaltiSvg from '~/assets/svgs/khalti.svg';
+import KhaltiSvg from '~/assets/svgs/payment/khalti.svg';
 import Alert from '../Alert';
 
 interface Props {
@@ -42,8 +42,10 @@ export function KhaltiPayments({ paymentMethod, paymentError }: Props) {
                 />
                 <button
                     type="submit"
-                    className="group relative flex items-center justify-center w-full min-w-[280px] px-6 py-4 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] border border-purple-500/20"
+                    className="group relative bg-white flex items-center justify-start w-full min-w-[280px] px-6 py-4  text-primary font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] border border-purple-500/20"
                 >
+
+                    <input type="checkbox" disabled className='rounded-md border-2 mr-5 h-8 w-8' />
                     {/* Khalti Logo Container */}
                     <div className="flex items-center justify-center w-12 h-12 bg-white rounded-lg mr-3 p-1.5 shadow-sm">
                         <img
@@ -54,9 +56,10 @@ export function KhaltiPayments({ paymentMethod, paymentError }: Props) {
                     </div>
 
                     {/* Payment Text */}
-                    <span className="text-base font-medium group-hover:text-gray-100 transition-colors">
-                        Pay with {paymentMethod.name}
+                    <span className="text-2xl font-medium transition-colors">
+                        {paymentMethod.name}
                     </span>
+                    
                 </button>
             </Form>
             {actionData?.status === false && actionData?.message && (

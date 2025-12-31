@@ -166,9 +166,11 @@ export default function CheckoutPayment() {
   const { t } = useTranslation();
 
   const paymentError = getPaymentError(error);
-
+  console.log(eligiblePaymentMethods);
+  
   return (
     <div className="flex flex-col items-center divide-gray-200 divide-y">
+      <h2 className='text-4xl'>Payment Method</h2>
       {eligiblePaymentMethods.map((paymentMethod) =>
         paymentMethod.code.includes('braintree') ? (
           <div className="py-3 w-full" key={paymentMethod.id}>
