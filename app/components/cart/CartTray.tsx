@@ -95,12 +95,12 @@ export function CartTray({
                   </div>
 
                   {activeOrder?.totalQuantity && editable && (
-                    <div className="border-t border-gray-200 py-6 px-3 sm:px-1">
+                    <div className="border-t border-gray-200 py-6 px-3 sm:px-2">
                       <div className="flex flex-col md:flex-row items-center justify-between gap-2">
                         {/* Left: total label + amount */}
                         <div className="text-left">
-                          <div className="text-sm text-gray-500">Grand total</div>
-                          <div className="mt-1 text-sm sm:text-xl font-semibold text-gray-900">
+                          <div className="text-sm text-black">Grand total</div>
+                          <div className="mt-1 text-sm sm:text-sm text-black">
                             {currencyCode && (
                               <DynamicPrice
                                 priceWithTax={activeOrder?.subTotalWithTax ?? 0}
@@ -114,7 +114,7 @@ export function CartTray({
                           <Link
                             to="/checkout"
                             onClick={() => onClose(false)}
-                            className="inline-flex items-center justify-center px-3 py-2 bg-primary text-white text-xs sm:text-sm font-medium rounded-md shadow hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 transition whitespace-nowrap"
+                            className="inline-flex items-center justify-center px-3 py-4 bg-primary text-white text-xs sm:text-sm font-medium rounded-md shadow hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 transition whitespace-nowrap"
                           >
                             Proceed to Checkout
                             <ChevronRightIcon className="ml-2 h-4 w-4" />
@@ -122,7 +122,7 @@ export function CartTray({
                           <Link
                             to="/cart"
                             onClick={() => onClose(false)}
-                            className="inline-flex items-center justify-center px-3 py-2 text-primary text-xs sm:text-sm font-medium rounded-md border-2 border-primary shadow focus:outline-none focus:ring-2 focus:ring-primary transition whitespace-nowrap"
+                            className="inline-flex items-center justify-center px-3 py-4 text-primary text-xs sm:text-sm font-medium rounded-md border-2 border-primary shadow focus:outline-none focus:ring-2 focus:ring-primary transition whitespace-nowrap"
                           >
                             view Cart
                             <ChevronRightIcon className="ml-2 h-4 w-4" />
