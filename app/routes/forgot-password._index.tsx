@@ -3,6 +3,7 @@ import { Form, useActionData } from '@remix-run/react';
 import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
 import { useEffect, useState } from 'react';
 import { Button } from '~/components/Button';
+import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
 import { ErrorCode, ErrorResult } from '~/generated/graphql';
 import { requestPasswordReset } from '~/providers/account/account';
 
@@ -23,6 +24,7 @@ export async function action({ params, request }: DataFunctionArgs) {
       });
     }
   }
+  return json({ message: 'Email is required' }, { status: 400 });
 }
 
 export default function forgotPasswordPage() {
@@ -36,9 +38,10 @@ export default function forgotPasswordPage() {
     setSpinner(true);
   };
 
-   return (
+  return (
     <div className="flex justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-md">
+        <CustomBreadCrumb items={[{ name: 'Forgot Password', href: '/forgot-password' }]} />
         <div className="bg-white rounded-2xl shadow-xl p-8">
           <h2 className="text-center text-3xl font-semibold text-gray-900">
             Forget Password
@@ -48,11 +51,7 @@ export default function forgotPasswordPage() {
             Enter the email address or mobile phone number associated with your Techmandu account.
           </p>
 
-          <Form
-            className="mt-6"
-            method="post"
-            onSubmit={() => showSpinner()}
-          >
+          <Form className="mt-6" method="post" onSubmit={() => showSpinner()}>
             <div>
               <label htmlFor="email" className="sr-only">
                 Email Address
@@ -60,7 +59,12 @@ export default function forgotPasswordPage() {
               <div className="relative">
                 <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M3 8.5v7A2.5 2.5 0 005.5 18h13A2.5 2.5 0 0021 15.5v-7A2.5 2.5 0 0018.5 6h-13A2.5 2.5 0 003 8.5z" />
+                    <path
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M3 8.5v7A2.5 2.5 0 005.5 18h13A2.5 2.5 0 0021 15.5v-7A2.5 2.5 0 0018.5 6h-13A2.5 2.5 0 003 8.5z"
+                    />
                     <path strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M21 8l-9 6-9-6" />
                   </svg>
                 </span>
@@ -83,9 +87,7 @@ export default function forgotPasswordPage() {
                     <XCircleIcon className="h-5 w-5 text-red-400" aria-hidden="true" />
                   </div>
                   <div className="ml-3">
-                    <p className="text-sm text-red-700">
-                      {actionData.message}
-                    </p>
+                    <p className="text-sm text-red-700">{actionData.message}</p>
                   </div>
                 </div>
               </div>

@@ -33,6 +33,8 @@ export async function loader({ params, request }: DataFunctionArgs) {
   }
 }
 
+import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
+
 const TrackOrder = () => {
   const { order, error } = useLoaderData<typeof loader>();
   const orderNotFound = !order && !error;
@@ -40,7 +42,8 @@ const TrackOrder = () => {
 
   if (orderNotFound) {
     return (
-      <div>
+      <div className="container mx-auto px-4 py-8">
+        <CustomBreadCrumb items={[{ name: 'Track Order', href: '/track-order' }]} />
         <h2 className="text-3xl sm:text-5xl font-light tracking-tight text-gray-900 my-8">
           {t('checkout.orderNotFound')}
         </h2>
@@ -50,7 +53,10 @@ const TrackOrder = () => {
 
   if (orderErrored) {
     return (
-      <div className="container my-16 w-fit h-[400px] flex flex-col items-center justify-center">
+      <div className="container mx-auto px-4 py-8 flex flex-col items-center justify-center min-h-[400px]">
+        <div className="w-full text-left self-start">
+          <CustomBreadCrumb items={[{ name: 'Track Order', href: '/track-order' }]} />
+        </div>
         <h2 className="text-3xl flex items-center space-x-2 sm:text-5xl font-light tracking-tight text-gray-900 my-8">
           <XCircleIcon className="text-red-600 w-8 h-8 sm:w-12 sm:h-12"></XCircleIcon>
           <span>No Order Found</span>
@@ -80,7 +86,10 @@ const TrackOrder = () => {
   };
 
   return (
-    <div className="container my-16 mx-auto flex flex-col items-center gap-4 sm:gap-6 p-4 sm:p-0">
+    <div className="container mx-auto px-4 py-8 flex flex-col items-center gap-4 sm:gap-6">
+      <div className="w-full text-left self-start">
+        <CustomBreadCrumb items={[{ name: 'Track Order', href: '/track-order' }]} />
+      </div>
       <div className="w-full max-w-3xl bg-white rounded-lg border border-gray-200 p-4 sm:p-8">
         <div className="relative mb-8 sm:mb-12">
           {/* Background Line */}
@@ -99,11 +108,10 @@ const TrackOrder = () => {
             {/* Order Placed */}
             <div className="flex items-center sm:flex-col gap-3 sm:gap-0">
               <div
-                className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center flex-shrink-0 ${
-                  getOrderProgress(selectedOrder.state) >= 1
+                className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center flex-shrink-0 ${getOrderProgress(selectedOrder.state) >= 1
                     ? 'bg-[#2D1B69]'
                     : 'bg-gray-200'
-                }`}
+                  }`}
               >
                 {getOrderProgress(selectedOrder.state) >= 1 ? (
                   <CheckCircleIcon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
@@ -112,11 +120,10 @@ const TrackOrder = () => {
                 )}
               </div>
               <span
-                className={`text-sm font-medium sm:mt-3 ${
-                  getOrderProgress(selectedOrder.state) >= 1
+                className={`text-sm font-medium sm:mt-3 ${getOrderProgress(selectedOrder.state) >= 1
                     ? 'text-gray-900'
                     : 'text-gray-400'
-                }`}
+                  }`}
               >
                 Order Placed
               </span>
@@ -125,26 +132,23 @@ const TrackOrder = () => {
             {/* Packaging */}
             <div className="flex items-center sm:flex-col gap-3 sm:gap-0">
               <div
-                className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center flex-shrink-0 ${
-                  getOrderProgress(selectedOrder.state) >= 2
+                className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center flex-shrink-0 ${getOrderProgress(selectedOrder.state) >= 2
                     ? 'bg-[#2D1B69]'
                     : 'bg-gray-200'
-                }`}
+                  }`}
               >
                 <PackageIcon
-                  className={`w-5 h-5 sm:w-6 sm:h-6 ${
-                    getOrderProgress(selectedOrder.state) >= 2
+                  className={`w-5 h-5 sm:w-6 sm:h-6 ${getOrderProgress(selectedOrder.state) >= 2
                       ? 'text-white'
                       : 'text-gray-400'
-                  }`}
+                    }`}
                 />
               </div>
               <span
-                className={`text-sm font-medium sm:mt-3 ${
-                  getOrderProgress(selectedOrder.state) >= 2
+                className={`text-sm font-medium sm:mt-3 ${getOrderProgress(selectedOrder.state) >= 2
                     ? 'text-gray-900'
                     : 'text-gray-400'
-                }`}
+                  }`}
               >
                 Packaging
               </span>
@@ -153,26 +157,23 @@ const TrackOrder = () => {
             {/* On The Road */}
             <div className="flex items-center sm:flex-col gap-3 sm:gap-0">
               <div
-                className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center flex-shrink-0 ${
-                  getOrderProgress(selectedOrder.state) >= 3
+                className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center flex-shrink-0 ${getOrderProgress(selectedOrder.state) >= 3
                     ? 'bg-[#2D1B69]'
                     : 'bg-gray-200'
-                }`}
+                  }`}
               >
                 <TruckIcon
-                  className={`w-5 h-5 sm:w-6 sm:h-6 ${
-                    getOrderProgress(selectedOrder.state) >= 3
+                  className={`w-5 h-5 sm:w-6 sm:h-6 ${getOrderProgress(selectedOrder.state) >= 3
                       ? 'text-white'
                       : 'text-gray-400'
-                  }`}
+                    }`}
                 />
               </div>
               <span
-                className={`text-sm font-medium sm:mt-3 ${
-                  getOrderProgress(selectedOrder.state) >= 3
+                className={`text-sm font-medium sm:mt-3 ${getOrderProgress(selectedOrder.state) >= 3
                     ? 'text-gray-900'
                     : 'text-gray-400'
-                }`}
+                  }`}
               >
                 On The Road
               </span>
@@ -181,26 +182,23 @@ const TrackOrder = () => {
             {/* Delivered */}
             <div className="flex items-center sm:flex-col gap-3 sm:gap-0">
               <div
-                className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center flex-shrink-0 ${
-                  getOrderProgress(selectedOrder.state) >= 4
+                className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center flex-shrink-0 ${getOrderProgress(selectedOrder.state) >= 4
                     ? 'bg-[#2D1B69]'
                     : 'bg-gray-200'
-                }`}
+                  }`}
               >
                 <HandRaisedIcon
-                  className={`w-5 h-5 sm:w-6 sm:h-6 ${
-                    getOrderProgress(selectedOrder.state) >= 4
+                  className={`w-5 h-5 sm:w-6 sm:h-6 ${getOrderProgress(selectedOrder.state) >= 4
                       ? 'text-white'
                       : 'text-gray-400'
-                  }`}
+                    }`}
                 />
               </div>
               <span
-                className={`text-sm font-medium sm:mt-3 ${
-                  getOrderProgress(selectedOrder.state) >= 4
+                className={`text-sm font-medium sm:mt-3 ${getOrderProgress(selectedOrder.state) >= 4
                     ? 'text-gray-900'
                     : 'text-gray-400'
-                }`}
+                  }`}
               >
                 Delivered
               </span>
@@ -242,7 +240,7 @@ const TrackOrder = () => {
                 Order expected arrival{' '}
                 {new Date(
                   new Date(selectedOrder.orderPlacedAt).getTime() +
-                    7 * 24 * 60 * 60 * 1000,
+                  7 * 24 * 60 * 60 * 1000,
                 ).toLocaleDateString(undefined, {
                   day: 'numeric',
                   month: 'short',

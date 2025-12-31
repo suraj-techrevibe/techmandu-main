@@ -58,10 +58,10 @@ const DetailsTabsComponent = ({ description, returns, specifications }: Props) =
           specifications && specifications.length > 0 ? (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-[74px] items-center justify-between">
               {specifications.map((spec, idx) => (
-                <div key={spec.key ?? idx} className="flex items-center gap-[17px]">
-                  <p className=" text-[14px] leading-4 font-medium">{spec.key}</p>
+                <div key={spec?.key ?? idx} className="flex items-center gap-[17px]">
+                  <p className=" text-[14px] leading-4 font-medium">{spec?.key}</p>
                   <p className="text-[#818181] text-[14px] leading-4 font-medium">
-                    {spec.value}
+                    {spec?.value}
                   </p>
                 </div>
               ))}

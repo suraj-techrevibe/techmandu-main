@@ -1,8 +1,8 @@
-import { Link, Outlet, useLoaderData, useOutletContext } from '@remix-run/react';
+import { Outlet, useLoaderData, useLocation, useOutletContext } from '@remix-run/react';
 import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
-import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AccountSidebar } from '~/components/account/AccountSidebar';
+import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
 import { getActiveCustomerDetails } from '~/providers/customer/customer';
 
 export async function loader({ request }: DataFunctionArgs) {
@@ -18,22 +18,34 @@ export default function AccountDashboard() {
   const { firstName, lastName, emailAddress } = activeCustomer!;
   const fullName = `${firstName} ${lastName}`;
   const { t } = useTranslation();
+  const location = useLocation();
+
+  // Determine breadcrumb items based on sub-route
+  const getBreadcrumbItems = () => {
+    const items = [{ name: 'Profile', href: '/account' }];
+    const pathname = location.pathname;
+
+    if (pathname.includes('/history')) {
+      items.push({ name: 'Order History', href: '/account/history' });
+    } else if (pathname.includes('/addresses')) {
+      items.push({ name: 'Addresses', href: '/account/addresses' });
+    } else if (pathname.includes('/password')) {
+      items.push({ name: 'Change Password', href: '/account/password' });
+    } else if (pathname.includes('/wishlist')) {
+      items.push({ name: 'Wishlist', href: '/account/wishlist' });
+    } else if (pathname.includes('/track-order')) {
+      items.push({ name: 'Track Order', href: '/account/track-order' });
+    } else if (pathname === '/account' || pathname === '/account/') {
+      items[0].name = 'Profile Settings'; // Current page is profile
+    }
+
+    return items;
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {/* Breadcrumb Navigation */}
-        <nav className="flex items-center space-x-2 text-sm text-gray-500 mb-6">
-          <Link to="/" className="hover:text-gray-700">
-            Home
-          </Link>
-          <ChevronRight className="w-4 h-4" />
-          <Link to="/account" className="hover:text-gray-700">
-            Profile
-          </Link>
-          <ChevronRight className="w-4 h-4" />
-          <span className="text-gray-900 font-medium">Profile Settings</span>
-        </nav>
+        <CustomBreadCrumb items={getBreadcrumbItems()} />
 
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
