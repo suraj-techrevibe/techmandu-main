@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Province } from '~/types';
 import { classNames } from '~/utils/class-names';
 import { FieldsetInput } from './FieldsetInput';
+import { FieldsetSelect } from './FieldSetSelect';
 
 export const validator = withZod(
   z.object({
@@ -98,20 +99,18 @@ export default function CustomerAddressForm({
       }}
     >
       <input type="hidden" name="intent" value="updateAddress" />
-      <div className="grid grid-cols-1 gap-y-2 my-8">
-        <div className="grid grid-cols-2 gap-x-2">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 my-8">
+        <div className="md:col-span-2">
           <FieldsetInput
             label={t('account.fullName')}
             name="fullName"
             required
             autoComplete="full-name"
+            defaultValue={address?.fullName || ''}
           />
         </div>
-        <div className="grid grid-cols-2 gap-x-2">
-          <FieldsetInput label={t('address.company')} name="company" />
-          <FieldsetInput label={t('address.companyPAN')} name="vat" />
-        </div>
-        <Select
+
+        <FieldsetSelect
           name="countryCode"
           autoComplete="country"
           placeholder={t('address.selectCountry')}
@@ -123,118 +122,89 @@ export default function CustomerAddressForm({
               {country.name}
             </option>
           ))}
-        </Select>
-        <div>
-          <label
-            htmlFor="province"
-            className="block text-sm font-medium text-gray-700"
-          >
-            {t('address.province')} <span className="text-red-500">*</span>
-          </label>
-          <div className="mt-1">
-            <Select
-              name="province"
-              id="province"
-              className={classNames(
-                'block w-full rounded-md shadow-sm focus:ring-primary/50 focus:border-primary sm:text-sm',
-                'border-gray-300',
-              )}
-              onChange={(e) => {
-                setProvince(e.target.value);
-                setCity(undefined);
-                setArea(undefined);
-              }}
-              value={province}
-              placeholder="Select Province"
+        </FieldsetSelect>
+
+        <FieldsetSelect
+          label="Province"
+          name="province"
+          id="province"
+          onChange={(e) => {
+            setProvince(e.target.value);
+            setCity(undefined);
+            setArea(undefined);
+          }}
+          value={province}
+          placeholder="Select Province"
+          required
+        >
+          <option value="">Select Province</option>
+          {deliveryAreas.map((province) => (
+            <option
+              key={`province-${province.id}`}
+              value={province.name}
+              className="bg-primary/10 active:bg-primary"
             >
-              <option value="">Select Province</option>
-              {deliveryAreas.map((province) => (
-                <option
-                  key={`province-${province.id}`}
-                  value={province.name}
-                  className="bg-primary/10 active:bg-primary"
-                >
-                  {province.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-        </div>
-        <div>
-          <label
-            htmlFor="city"
-            className="block text-sm font-medium text-gray-700"
-          >
-            {t('address.city')} <span className="text-red-500">*</span>
-          </label>
-          <div className="mt-1">
-            <Select
-              name="city"
-              id="city"
-              className={classNames(
-                'block w-full rounded-md shadow-sm focus:ring-primary/50 focus:border-primary sm:text-sm',
-                'border-gray-300',
-              )}
-              onChange={(e) => {
-                setCity(e.target.value);
-                setArea(undefined);
-              }}
-              value={city}
-              placeholder="Select City"
+              {province.name}
+            </option>
+          ))}
+        </FieldsetSelect>
+
+        <FieldsetSelect
+          label="City"
+          name="city"
+          id="city"
+          onChange={(e) => {
+            setCity(e.target.value);
+            setArea(undefined);
+          }}
+          value={city}
+          placeholder="Select City"
+          required
+        >
+          {cities?.map((city) => (
+            <option
+              key={`city-${city.id}`}
+              value={city.name}
+              className="bg-primary/10 active:bg-primary"
             >
-              {cities?.map((city) => (
-                <option
-                  key={`city-${city.id}`}
-                  value={city.name}
-                  className="bg-primary/10 active:bg-primary"
-                >
-                  {city.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-        </div>
-        <div>
-          <label
-            htmlFor="streetLine1"
-            className="block text-sm font-medium text-gray-700"
-          >
-            {t('address.area')} <span className="text-red-500">*</span>
-          </label>
-          <div className="mt-1">
-            <Select
-              name="streetLine1"
-              id="streetLine1"
-              className={classNames(
-                'block w-full rounded-md shadow-sm focus:ring-primary/50 focus:border-primary sm:text-sm',
-                'border-gray-300',
-              )}
-              onChange={(e) => setArea(e.target.value)}
-              value={area}
-              placeholder="Select Area"
+              {city.name}
+            </option>
+          ))}
+        </FieldsetSelect>
+
+        <FieldsetSelect
+          label="Area"
+          name="streetLine1"
+          id="streetLine1"
+          onChange={(e) => setArea(e.target.value)}
+          value={area}
+          placeholder="Select Area"
+          required
+        >
+          {areas?.map((area) => (
+            <option
+              key={`area-${area.id}`}
+              value={area.name}
+              className="bg-primary/10 active:bg-primary"
             >
-              {areas?.map((area) => (
-                <option
-                  key={`area-${area.id}`}
-                  value={area.name}
-                  className="bg-primary/10 active:bg-primary"
-                >
-                  {area.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-        </div>
+              {area.name}
+            </option>
+          ))}
+        </FieldsetSelect>
+
         <FieldsetInput
           label={t('address.postalCode')}
           name="postalCode"
           autoComplete="postal-code"
+          defaultValue={address?.postalCode || ''}
         />
+
         <FieldsetInput
           label={t('address.phoneNumber')}
           name="phone"
           required
           autoComplete="phone"
+          defaultValue={address?.phoneNumber || ''}
         />
         <input type="submit" hidden />
       </div>
