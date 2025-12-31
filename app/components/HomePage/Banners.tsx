@@ -32,14 +32,14 @@ const Banners = ({ banners }: BannersProps) => {
               })}
             >
               <div
-                className={cn('max-w-md', {
+                className={cn('max-w-lg', {
                   'flex flex-col items-end': index === 0,
                 })}
               >
                 {/* Main Header */}
                 <h2
                   className={cn(
-                    'text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-medium mb-4 leading-10',
+                    'text-2xl md:text-3xl lg:text-6xl mb-4 leading-[6]',
                     {
                       'text-end': index === 0,
                     },
@@ -51,8 +51,9 @@ const Banners = ({ banners }: BannersProps) => {
                 {/* Description for banner 2 */}
                 {
                   <p
-                    className={cn('text-sm md:text-base mb-4 max-w-sm', {
+                    className={cn('text-base mb-4 max-w-md', {
                       'text-end': index === 0,
+                      'text-5xl mt-6': banner?.description?.length < 15,
                     })}
                   >
                     {banner.description}
