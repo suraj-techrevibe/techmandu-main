@@ -78,6 +78,8 @@ interface FormData {
   email: string;
 }
 
+import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
+
 const SellerRegistrationForm = () => {
   const actionData = useActionData<typeof action>();
   const [currentStep, setCurrentStep] = useState(1);
@@ -191,6 +193,7 @@ const SellerRegistrationForm = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-100 via-gray-100 to-purple-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
+        <CustomBreadCrumb items={[{ name: 'Vendor Registration', href: '/vendor-registration' }]} />
         {/* Form Card */}
         <div className="bg-white/80 backdrop-blur shadow-xl rounded-2xl p-8 md:p-12">
           <form
@@ -308,11 +311,10 @@ const SellerRegistrationForm = () => {
                   type="button"
                   onClick={handleContinue}
                   disabled={!isStep1Valid()}
-                  className={`px-8 py-3 rounded-lg font-medium transition-colors ${
-                    isStep1Valid()
+                  className={`px-8 py-3 rounded-lg font-medium transition-colors ${isStep1Valid()
                       ? 'bg-indigo-900 text-white hover:bg-indigo-800'
                       : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  }`}
+                    }`}
                 >
                   Continue
                 </button>
@@ -430,11 +432,10 @@ const SellerRegistrationForm = () => {
                   type="button"
                   onClick={handleContinue}
                   disabled={!isStep2Valid()}
-                  className={`px-8 py-3 rounded-lg font-medium transition-colors ${
-                    isStep2Valid()
+                  className={`px-8 py-3 rounded-lg font-medium transition-colors ${isStep2Valid()
                       ? 'bg-indigo-900 text-white hover:bg-indigo-800'
                       : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  }`}
+                    }`}
                 >
                   Continue
                 </button>
@@ -520,11 +521,10 @@ const SellerRegistrationForm = () => {
                 <button
                   type="submit"
                   disabled={!isStep3Valid()}
-                  className={`px-8 py-3 rounded-lg font-medium transition-colors ${
-                    isStep3Valid()
+                  className={`px-8 py-3 rounded-lg font-medium transition-colors ${isStep3Valid()
                       ? 'bg-indigo-900 text-white hover:bg-indigo-800'
                       : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  }`}
+                    }`}
                 >
                   Continue as Vendor
                 </button>

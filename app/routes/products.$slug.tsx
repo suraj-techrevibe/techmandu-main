@@ -15,9 +15,8 @@ import RelatedProducts from '~/components/products/RelatedProducts';
 import { APP_META_TITLE } from '~/constants';
 import { ErrorCode, ErrorResult } from '~/generated/graphql';
 import {
-  getHighestSellingProducts,
   getProductBySlug,
-  getRelatedProducts,
+  getRelatedProducts
 } from '~/providers/products/products';
 import { getSessionStorage } from '~/sessions';
 
@@ -80,9 +79,11 @@ export default function ProductSlug() {
   return (
     <div className="container mt-2">
       <Breadcrumbs
-        items={
-          product.collections[product.collections.length - 1]?.breadcrumbs ?? []
-        }
+        items={[
+          ...(product.collections[product.collections.length - 1]?.breadcrumbs ??
+            []),
+          { name: product.name, id: product.id },
+        ]}
       ></Breadcrumbs>
 
       <section className="mt-[58px]">

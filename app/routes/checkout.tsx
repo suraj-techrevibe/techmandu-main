@@ -1,4 +1,3 @@
-import { ChevronRightIcon } from '@heroicons/react/24/solid';
 import {
   Outlet,
   ShouldRevalidateFunction,
@@ -16,6 +15,7 @@ import CheckOutTruckSelectedIcon from '~/assets/icons/Checkout/CheckOutTruckSele
 import { CartContents } from '~/components/cart/CartContents';
 import { CartTotals } from '~/components/cart/CartTotals';
 import { CouponCodeSection } from '~/components/CouponCodeSection';
+import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
 import NewsLetter from '~/components/NewsLetter/NewsLetter';
 import { OrderDetailFragment } from '~/generated/graphql';
 import { getActiveCustomer } from '~/providers/customer/customer';
@@ -74,6 +74,24 @@ export default function Checkout() {
     <>
       <div className="bg-gray-50">
         <div className={classNames('container pb-24')}>
+          <div className="mt-4">
+            <CustomBreadCrumb
+              items={
+                state === 'shipping'
+                  ? [{ name: 'Checkout', href: '/checkout' }]
+                  : state === 'payment'
+                    ? [
+                      { name: 'Checkout', href: '/checkout' },
+                      { name: 'Payment', href: '/checkout/payment' },
+                    ]
+                    : [
+                      { name: 'Checkout', href: '/checkout' },
+                      { name: 'Payment', href: '/checkout/payment' },
+                      { name: 'Confirmation', href: '#' },
+                    ]
+              }
+            />
+          </div>
           <h2 className="sr-only">{t('cart.checkout')}</h2>
           {isConfirmationPage ? null : (
             <div className="flex items-center justify-center py-[58px] w-full">

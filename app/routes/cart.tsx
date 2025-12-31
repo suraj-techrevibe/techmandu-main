@@ -2,13 +2,10 @@ import { Link, useOutletContext } from '@remix-run/react'
 import { ChevronLeft } from 'lucide-react'
 import { useState } from 'react'
 import CheckOutCartDisabledIcon from '~/assets/icons/Checkout/CheckOutCartDisabled'
-import CheckOutCartSelectedIcon from '~/assets/icons/Checkout/CheckOutCartSelectedIcon'
 import CheckOutPaymentDisabled from '~/assets/icons/Checkout/CheckOutPaymentDisabled'
-import CheckOutPaymentSelectedIcon from '~/assets/icons/Checkout/CheckOutPaymentSelectedIcon'
 import CheckOutTruckDisabled from '~/assets/icons/Checkout/CheckOutTruckDisabled'
-import CheckOutTruckNotSelectedIcon from '~/assets/icons/Checkout/CheckOutTruckNotSelectedIcon'
-import CheckOutTruckSelectedIcon from '~/assets/icons/Checkout/CheckOutTruckSelectedIcon'
 import { CartLineItem } from '~/components/cart/CartLineItem'
+import { CustomBreadCrumb } from '~/components/CustomBreadCrumb'
 import { DynamicPrice } from '~/components/products/DynamicPrice'
 import { OutletContext } from '~/types'
 import { classNames } from '~/utils/class-names'
@@ -56,7 +53,9 @@ const cart = () => {
     };
 
     return (
-        <div>
+        <div className="container mx-auto px-4 mt-2">
+            <CustomBreadCrumb items={[{ name: 'My Cart', href: '/cart' }]} />
+
             {/* Top indicator component */}
             <div className="flex items-center justify-center py-[58px] w-full">
                 <div className="flex flex-col gap-2 items-center">

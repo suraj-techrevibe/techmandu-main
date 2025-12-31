@@ -4,8 +4,8 @@ import { withZod } from '@remix-validated-form/with-zod';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ValidatedForm } from 'remix-validated-form';
-import { Breadcrumbs } from '~/components/Breadcrumbs';
 import { CollectionCard } from '~/components/collections/CollectionCard';
+import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
 import { FacetFilterTracker } from '~/components/facet-filter/facet-filter-tracker';
 import { FiltersButton } from '~/components/FiltersButton';
 import { FilterableProductGrid } from '~/components/products/FilterableProductGrid';
@@ -13,7 +13,7 @@ import { APP_META_TITLE } from '~/constants';
 import { filteredSearchLoaderFromPagination } from '~/utils/filtered-search-loader';
 import { sdk } from '../graphqlWrapper';
 
-export const meta: MetaFunction = ({ data }) => {
+export const meta: MetaFunction<typeof loader> = ({ data }) => {
   return [
     {
       title: data?.collection
@@ -92,7 +92,12 @@ export default function CollectionSlug() {
         />
       </div>
 
-      <Breadcrumbs items={collection.breadcrumbs}></Breadcrumbs>
+      <CustomBreadCrumb
+        items={collection.breadcrumbs.map((b) => ({
+          name: b.name,
+          href: '/collections/' + b.slug,
+        }))}
+      />
       {collection.children?.length ? (
         <div className="max-w-2xl mx-auto py-16 sm:py-16 lg:max-w-none border-b mb-16">
           <h2 className="text-2xl font-light text-gray-900">
