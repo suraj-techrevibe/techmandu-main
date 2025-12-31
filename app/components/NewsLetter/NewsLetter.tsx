@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { Form, useActionData, useNavigation } from '@remix-run/react';
+import { useFetcher } from '@remix-run/react';
+import { useEffect, useRef } from 'react';
 import NewsLetterIcon from '~/assets/images/Envelopes.png';
 
 type ActionData = {
@@ -9,9 +9,11 @@ type ActionData = {
 };
 
 const NewsLetter = () => {
-  const actionData = useActionData<ActionData>();
-  const navigation = useNavigation();
-  const isSubmitting = navigation.state === 'submitting';
+  // We use useFetcher instead of useActionData/useNavigation for global components in root.tsx
+  // This avoids the "405 Method Not Allowed" error on pages without an action.
+  const fetcher = useFetcher<ActionData>();
+  const actionData = fetcher.data;
+  const isSubmitting = fetcher.state === 'submitting';
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -21,29 +23,30 @@ const NewsLetter = () => {
   }, [actionData?.success]);
 
   return (
-    <div className="rounded-[12px] container bg-[#F1F3FB] my-[58px]">
-      <div className="flex flex-col lg:flex-row lg:items-center gap-6 px-3">
+    <div className="container py-4 lg:py-6">
+      <div className="bg-[#F1F3FB] rounded-[12px] px-6 py-3 lg:px-10 lg:py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
         {/* Left Side */}
-        <div className="w-full p-8">
-          <h2 className="text-2xl sm:text-3xl font-semibold text-black mb-4">
+        <div className="flex-1 max-w-2xl">
+          <h2 className="text-3xl lg:text-4xl font-bold text-black mb-2">
             Join Our newsletter
           </h2>
 
           {actionData?.success && (
-            <div className="mb-4 p-3 bg-green-100 border border-green-200 text-green-800 rounded-lg">
+            <div className="mb-4 p-3 bg-green-100 border border-green-200 text-green-800 rounded-lg text-sm">
               {actionData.message}
             </div>
           )}
           {actionData?.error && (
-            <div className="mb-4 p-3 bg-red-100 border border-red-200 text-red-800 rounded-lg">
+            <div className="mb-4 p-3 bg-red-100 border border-red-200 text-red-800 rounded-lg text-sm">
               {actionData.error}
             </div>
           )}
 
-          <Form
+          <fetcher.Form
             ref={formRef}
             method="post"
-            className="flex flex-col sm:flex-row lg:items-center gap-3"
+            action="/api/newsletter"
+            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-2"
           >
             <input
               type="email"
@@ -51,29 +54,29 @@ const NewsLetter = () => {
               placeholder="Your email address..."
               required
               disabled={isSubmitting}
-              className="w-full sm:w-[420px] px-4 py-3 rounded-md bg-white border border-gray-200 shadow-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#cfd9ff] disabled:opacity-50"
+              className="flex-1 max-w-md px-5 py-2.5 rounded-lg bg-transparent border border-gray-300 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#4A1D96] focus:border-transparent text-base disabled:opacity-50"
             />
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mt-2 sm:mt-0 inline-flex items-center justify-center px-6 py-3 rounded-md bg-primary text-white font-medium shadow-md hover:shadow-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="sm:w-auto px-8 py-2.5 rounded-lg bg-[#253574] text-white font-semibold hover:bg-[#1a2654] transition-colors text-base shadow-sm disabled:opacity-50 disabled:cursor-not-allowed min-w-[130px]"
             >
               {isSubmitting ? 'Subscribing...' : 'Subscribe'}
             </button>
-          </Form>
+          </fetcher.Form>
 
-          <p className="text-sm text-black mt-3 max-w-xl text-center lg:text-start">
+          <p className="text-sm text-black">
             Weekly newsletter only. No spam, unsubscribe at any time.
           </p>
         </div>
 
         {/* Right Side - Image */}
-        <div className="w-[400px] h-auto hidden lg:block">
+        <div className="hidden lg:block lg:w-[320px] flex-shrink-0">
           <img
             src={NewsLetterIcon}
             alt="Newsletter Subscription"
-            className="w-full h-full object-center"
+            className="w-full h-auto object-contain"
           />
         </div>
       </div>
