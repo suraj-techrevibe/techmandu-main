@@ -302,6 +302,7 @@ export type CollectionBreadcrumb = {
 export type CollectionCustomFields = {
   __typename?: 'CollectionCustomFields';
   popularityScore?: Maybe<Scalars['Int']>;
+  showInNavBar?: Maybe<Scalars['Boolean']>;
 };
 
 export type CollectionFilterParameter = {
@@ -315,6 +316,7 @@ export type CollectionFilterParameter = {
   parentId?: InputMaybe<IdOperators>;
   popularityScore?: InputMaybe<NumberOperators>;
   position?: InputMaybe<NumberOperators>;
+  showInNavBar?: InputMaybe<BooleanOperators>;
   slug?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
 };
@@ -357,6 +359,7 @@ export type CollectionSortParameter = {
   parentId?: InputMaybe<SortOrder>;
   popularityScore?: InputMaybe<SortOrder>;
   position?: InputMaybe<SortOrder>;
+  showInNavBar?: InputMaybe<SortOrder>;
   slug?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
 };
@@ -3797,6 +3800,7 @@ export type Query = {
   loyaltyCouponCodes?: Maybe<Array<Maybe<Scalars['String']>>>;
   /** Returns information about the current authenticated User */
   me?: Maybe<CurrentUser>;
+  navBarCollections: Array<Collection>;
   /** Returns the possible next states that the activeOrder can transition to */
   nextOrderStates: Array<Scalars['String']>;
   /**
@@ -4877,7 +4881,7 @@ export type ActiveCustomerQuery = { __typename?: 'Query', activeCustomer?: { __t
 export type ActiveCustomerDetailsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ActiveCustomerDetailsQuery = { __typename?: 'Query', activeCustomer?: { __typename?: 'Customer', id: string, title?: string | null, firstName: string, lastName: string, phoneNumber?: string | null, emailAddress: string } | null };
+export type ActiveCustomerDetailsQuery = { __typename?: 'Query', activeCustomer?: { __typename?: 'Customer', id: string, title?: string | null, firstName: string, lastName: string, phoneNumber?: string | null, emailAddress: string, customFields?: { __typename?: 'CustomerCustomFields', avatarUrl?: { __typename?: 'Asset', preview: string } | null } | null } | null };
 
 export type ActiveCustomerAddressesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -5624,6 +5628,11 @@ export const ActiveCustomerDetailsDocument = gql`
     lastName
     phoneNumber
     emailAddress
+    customFields {
+      avatarUrl {
+        preview
+      }
+    }
   }
 }
     `;

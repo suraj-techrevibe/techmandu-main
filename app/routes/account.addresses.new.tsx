@@ -95,16 +95,15 @@ export default function NewAddress() {
           ></CustomerAddressForm>
         </Modal.Body>
         <Modal.Footer>
-          <Button type="button" onClick={close}>
-            {t('common.cancel')}
-          </Button>
-          <HighlightedButton
-            isSubmitting={navigation.state === 'submitting'}
-            type="submit"
-            onClick={submitForm}
-          >
-            {t('common.save')}
-          </HighlightedButton>
+          <div className="w-full">
+            <HighlightedButton
+              isSubmitting={navigation.state === 'submitting'}
+              type="submit"
+              onClick={submitForm}
+            >
+              Save Changes
+            </HighlightedButton>
+          </div>
         </Modal.Footer>
       </Modal>
     </div>
