@@ -1,7 +1,9 @@
+import { Link } from '@remix-run/react';
 import React from 'react';
 import banner1 from '~/assets/images/bannerImage/banner1.png';
 import banner2 from '~/assets/images/bannerImage/banner2.png';
 import { GetBannerQuery } from '~/generated/graphql';
+import { cn } from '~/lib/utils';
 
 interface BannersProps {
   banners: GetBannerQuery['heroSectionBanners'];
@@ -11,10 +13,10 @@ const Banners = ({ banners }: BannersProps) => {
   return (
     <div className="container py-8">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {banners.map((banner) => (
+        {banners.map((banner, index) => (
           <div
             key={banner.id}
-            className="relative overflow-hidden rounded-2xl shadow-lg h-64 md:h-80 lg:h-96"
+            className="relative overflow-hidden rounded-2xl shadow-lg aspect-[9/7]"
           >
             {/* Background Image */}
             <img
@@ -25,28 +27,45 @@ const Banners = ({ banners }: BannersProps) => {
 
             {/* Content Overlay */}
             <div
-              className={`relative h-full flex items-center p-6 md:p-8 lg:p-12`}
+              className={cn('relative h-full flex items-center p-6', {
+                'justify-end': index === 0,
+              })}
             >
-              <div className={`max-w-md`}>
+              <div
+                className={cn('max-w-md', {
+                  'flex flex-col items-end': index === 0,
+                })}
+              >
                 {/* Main Header */}
-                <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold leading-tight mb-4">
+                <h2
+                  className={cn(
+                    'text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-medium mb-4 leading-10',
+                    {
+                      'text-end': index === 0,
+                    },
+                  )}
+                >
                   {banner.title}
                 </h2>
 
                 {/* Description for banner 2 */}
                 {
-                  <p className="text-sm md:text-base mb-4 max-w-sm">
+                  <p
+                    className={cn('text-sm md:text-base mb-4 max-w-sm', {
+                      'text-end': index === 0,
+                    })}
+                  >
                     {banner.description}
                   </p>
                 }
 
                 {/* CTA Button */}
-                <a
-                  href={banner.ctaLink}
-                  className="inline-block bg-orange-500 hover:bg-orange-600 text-white font-semibold px-8 py-3 rounded-lg transition-colors duration-300 shadow-md"
+                <Link
+                  to={banner.ctaLink}
+                  className="inline-block bg-[#F15A27] text-white font-semibold px-8 py-2 rounded-lg transition-colors duration-300 shadow-md"
                 >
                   {banner.ctaText || 'Shop Now'}
-                </a>
+                </Link>
               </div>
             </div>
           </div>
