@@ -56,7 +56,7 @@ const SecondNav = () => {
                   <Link
                     to={`/collections/${collection.slug}`}
                     className={`px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap hover:bg-gray-50 rounded-md ${
-                      isOpen ? 'text-primary bg-gray-50' : 'hover:text-primary'
+                      isOpen ? 'text-black bg-gray-50' : 'hover:text-black'
                     }`}
                   >
                     {collection.name}
@@ -101,7 +101,7 @@ const SecondNav = () => {
                         {/* Level 2 Header */}
                         <Link
                           to={`/collections/${child.slug}`}
-                          className="text-[15px] font-bold text-[#002776] hover:text-primary transition-colors tracking-tight"
+                          className="text-[15px] font-medium text-black transition-colors tracking-tight"
                         >
                           {child.name}
                         </Link>
