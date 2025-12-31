@@ -258,7 +258,6 @@ type CollectionBreadcrumb {
 
 type CollectionCustomFields {
   popularityScore: Int
-  showInNavBar: Boolean
 }
 
 input CollectionFilterParameter {
@@ -272,7 +271,6 @@ input CollectionFilterParameter {
   parentId: IDOperators
   popularityScore: NumberOperators
   position: NumberOperators
-  showInNavBar: BooleanOperators
   slug: StringOperators
   updatedAt: DateOperators
 }
@@ -319,7 +317,6 @@ input CollectionSortParameter {
   parentId: SortOrder
   popularityScore: SortOrder
   position: SortOrder
-  showInNavBar: SortOrder
   slug: SortOrder
   updatedAt: SortOrder
 }
@@ -4027,7 +4024,6 @@ type Query {
 
   """Returns information about the current authenticated User"""
   me: CurrentUser
-  navBarCollections: [Collection!]!
 
   """
   Returns the possible next states that the activeOrder can transition to
