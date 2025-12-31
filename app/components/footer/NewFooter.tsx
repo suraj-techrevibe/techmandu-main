@@ -83,21 +83,24 @@ const NewFooter = ({ staticPages, socialLinks }: FooterProps) => {
     ?.filter((item) => item?.group?.slug?.includes('company'))
     .map((item) => ({
       name: item.title,
-      href: item.slug,
+      href: `/static/${item.slug}`,
     }));
 
-  const usefulLinks = staticPages.items
-    ?.filter((item) => item?.group?.slug?.includes('useful'))
-    .map((item) => ({
-      name: item.title,
-      href: item.slug,
-    }));
+  const usefulLinks = [
+    ...(staticPages.items
+      ?.filter((item) => item?.group?.slug?.includes('useful'))
+      .map((item) => ({
+        name: item.title,
+        href: `/static/${item.slug}`,
+      })) || []),
+    { name: 'Techmandu for Business', href: '/techmandu-for-business' },
+  ];
 
   const contactUsLinks = staticPages.items
     ?.filter((item) => item?.group?.slug?.includes('contact'))
     .map((item) => ({
       name: item.title,
-      href: item.slug,
+      href: `/static/${item.slug}`,
     }));
 
   const contactDetails = [
@@ -200,10 +203,10 @@ const NewFooter = ({ staticPages, socialLinks }: FooterProps) => {
             </h3>
             <div className="flex flex-wrap items-center gap-3">
               <div className="bg-white px-3 py-1.5 rounded">
-                <img src={KhaltiIcon} className="font-bold text-sm" />
+                <img src={KhaltiIcon} className="h-6 w-auto" alt="Khalti" />
               </div>
               <div className="bg-white px-3 py-1.5 rounded">
-                <img src={StripeIcon} className="font-bold text-sm" />
+                <img src={StripeIcon} className="h-6 w-auto" alt="Stripe" />
               </div>
             </div>
           </div>
@@ -248,7 +251,7 @@ function LinksGroup({ links }: { links: { name: string; href: string }[] }) {
       {links?.map((link) => (
         <li key={link.name}>
           <a
-            href={`/static/${link.href}`}
+            href={link.href}
             className="text-white/80 hover:text-white text-sm transition-colors block"
           >
             {link.name}

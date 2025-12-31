@@ -1,4 +1,9 @@
-import { useActionData, useFetcher, useLoaderData, useNavigation } from '@remix-run/react';
+import {
+  useActionData,
+  useFetcher,
+  useLoaderData,
+  useNavigation,
+} from '@remix-run/react';
 import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
 import { withZod } from '@remix-validated-form/with-zod';
 import { useEffect, useState } from 'react';
@@ -10,6 +15,7 @@ import { DeleteAccountSection } from '~/components/account/DeleteAccountSection'
 import { EmailUpdateModal } from '~/components/account/EmailUpdateModal';
 import { PasswordSection } from '~/components/account/PasswordSection';
 import { ProfileHeader } from '~/components/account/ProfileHeader';
+import { ProfilePictureUploadModal } from '~/components/account/ProfilePictureUploadModal';
 import {
   requestUpdateCustomerEmailAddress,
   updateCustomer,
@@ -35,12 +41,18 @@ export const detailsValidator = withZod(
 
 const passwordValidator = withZod(
   z.object({
-    currentPassword: z.string().min(1, { message: 'Current password is required' }),
+    currentPassword: z
+      .string()
+      .min(1, { message: 'Current password is required' }),
     newPassword: z
       .string()
       .min(8, { message: 'Password must be at least 8 characters' })
-      .regex(/[a-z]/, { message: 'Password must contain at least one lowercase letter' })
-      .regex(/[^A-Za-z0-9]/, { message: 'Password must contain at least one special character' }),
+      .regex(/[a-z]/, {
+        message: 'Password must contain at least one lowercase letter',
+      })
+      .regex(/[^A-Za-z0-9]/, {
+        message: 'Password must contain at least one special character',
+      }),
   }),
 );
 
@@ -198,17 +210,22 @@ export default function AccountDetails() {
   const actionDataHook = useActionData<typeof action>();
   const { t } = useTranslation();
 
-  const { firstName, lastName, phoneNumber, emailAddress } = activeCustomer;
+  const { firstName, lastName, phoneNumber, emailAddress, id, customFields } =
+    activeCustomer;
   const fullName = `${firstName} ${lastName}`;
 
   const { state } = useNavigation();
-  const updateEmailFetcher = useFetcher<EmailUpdateRequestedResponse | FormError>();
+  const updateEmailFetcher = useFetcher<
+    EmailUpdateRequestedResponse | FormError
+  >();
 
   const [formError, setFormError] = useState<FormError>();
   const [passwordSuccess, setPasswordSuccess] = useState(false);
   const [showProfilePictureModal, setShowProfilePictureModal] = useState(false);
   const [showEmailUpdateModal, setShowEmailUpdateModal] = useState(false);
   const [pendingEmail, setPendingEmail] = useState<string | undefined>();
+
+  console.log({ customFields });
 
   useEffect(() => {
     if (!actionDataHook) {
@@ -236,7 +253,6 @@ export default function AccountDetails() {
 
   const handleChangeProfilePicture = () => {
     setShowProfilePictureModal(true);
-    // TODO: Implement profile picture upload
   };
 
   const handleUpdateEmail = () => {
@@ -250,7 +266,7 @@ export default function AccountDetails() {
         newEmail,
         password,
       },
-      { method: 'post' }
+      { method: 'post' },
     );
   };
 
@@ -280,6 +296,7 @@ export default function AccountDetails() {
           onChangeProfilePicture={handleChangeProfilePicture}
           onUpdateEmail={handleUpdateEmail}
           pendingEmail={pendingEmail}
+          avatarUrl={customFields?.avatarUrl?.preview}
         />
       </div>
 
@@ -291,17 +308,29 @@ export default function AccountDetails() {
         onSubmit={handleEmailUpdate}
         isSubmitting={updateEmailFetcher.state === 'submitting'}
         error={
-          updateEmailFetcher.data && 'message' in updateEmailFetcher.data && updateEmailFetcher.data.intent === FormIntent.RequestUpdateEmail
+          updateEmailFetcher.data &&
+          'message' in updateEmailFetcher.data &&
+          updateEmailFetcher.data.intent === FormIntent.RequestUpdateEmail
             ? updateEmailFetcher.data.message
             : undefined
         }
         success={
           updateEmailFetcher.state === 'idle' &&
-            updateEmailFetcher.data &&
-            'emailUpdateRequested' in updateEmailFetcher.data
+          updateEmailFetcher.data &&
+          'emailUpdateRequested' in updateEmailFetcher.data
             ? true
             : false
         }
+      />
+
+      <ProfilePictureUploadModal
+        isOpen={showProfilePictureModal}
+        onClose={() => setShowProfilePictureModal(false)}
+        userId={id}
+        onSuccess={(imageUrl) => {
+          // You might want to refresh the page or update local state
+          window.location.reload();
+        }}
       />
 
       {/* Account Details Section */}

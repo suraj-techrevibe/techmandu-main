@@ -14,8 +14,11 @@ export function getActiveCustomerAddresses(options: QueryOptions) {
   return sdk.activeCustomerAddresses(undefined, options);
 }
 
-export function getActiveCustomerOrderList(orderListOptions: OrderListOptions, options: QueryOptions) {
-  return sdk.activeCustomerOrderList({orderListOptions}, options);
+export function getActiveCustomerOrderList(
+  orderListOptions: OrderListOptions,
+  options: QueryOptions,
+) {
+  return sdk.activeCustomerOrderList({ orderListOptions }, options);
 }
 
 gql`
@@ -38,6 +41,11 @@ gql`
       lastName
       phoneNumber
       emailAddress
+      customFields {
+        avatarUrl {
+          preview
+        }
+      }
     }
   }
 `;
