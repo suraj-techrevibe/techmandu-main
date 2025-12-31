@@ -56,6 +56,8 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 }
 
+import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
+
 export default function SignUp() {
   const { googleClientId } = useLoaderData<typeof loader>();
   const [searchParams] = useSearchParams();
@@ -72,7 +74,8 @@ export default function SignUp() {
   const isSignUpPage = pathname.includes('/sign-up');
 
   return (
-    <Container>
+    <Container className="py-8">
+      <CustomBreadCrumb items={[{ name: 'Sign Up', href: '/sign-up' }]} />
       <div className="flex flex-col justify-center py-12 sm:px-6 lg:px-8">
         <div className="sm:mx-auto sm:w-full sm:max-w-md">
           <div className="bg-white rounded-xl shadow-lg overflow-hidden">
@@ -86,11 +89,10 @@ export default function SignUp() {
               </button>
               <button
                 onClick={() => navigate('/sign-up')}
-                className={`flex-1 text-sm font-medium py-3 ${
-                  isSignUpPage
+                className={`flex-1 text-sm font-medium py-3 ${isSignUpPage
                     ? 'text-primary border-b-2 border-primary'
                     : 'text-gray-600 hover:text-primary'
-                }`}
+                  }`}
               >
                 Sign up
               </button>
@@ -232,10 +234,9 @@ export default function SignUp() {
                   <div className="flex items-center gap-2 p-1">
                     <label
                       className={`grow cursor-pointer relative inline-flex items-center justify-center px-6 py-2 rounded-lg text-sm font-medium transition
-                        ${
-                          isAccountTypePersonal
-                            ? 'bg-primary text-white shadow'
-                            : 'bg-white text-primary border border-primary/20'
+                        ${isAccountTypePersonal
+                          ? 'bg-primary text-white shadow'
+                          : 'bg-white text-primary border border-primary/20'
                         }`}
                     >
                       <input
@@ -252,10 +253,9 @@ export default function SignUp() {
 
                     <label
                       className={`grow cursor-pointer relative inline-flex items-center justify-center px-6 py-2 rounded-lg text-sm font-medium transition
-                        ${
-                          !isAccountTypePersonal
-                            ? 'bg-primary text-white shadow'
-                            : 'bg-white text-primary border border-primary/20'
+                        ${!isAccountTypePersonal
+                          ? 'bg-primary text-white shadow'
+                          : 'bg-white text-primary border border-primary/20'
                         }`}
                     >
                       <input

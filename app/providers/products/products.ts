@@ -35,10 +35,7 @@ export function getCustomProducts(
   return sdk.CustomProduct({ options: productOptions }, options);
 }
 
-export function getRelatedProducts(
-  productSlug: string,
-  options: QueryOptions,
-) {
+export function getRelatedProducts(productSlug: string, options: QueryOptions) {
   return sdk.RelatedProducts({ productSlug }, options);
 }
 
@@ -95,7 +92,7 @@ export const detailedProductFragment = gql`
           key
           value
         }
-      return
+        return
       }
       prices {
         customFields {
@@ -130,15 +127,15 @@ gql`
                 priceWithTax
                 currencyCode
                 stockLevel
-                 prices {
-            price
-            discountPrice
-            currencyCode
-            customFields {
-              discountPrice
-              discountPercentage
-            }
-          }
+                prices {
+                  price
+                  discountPrice
+                  currencyCode
+                  customFields {
+                    discountPrice
+                    discountPercentage
+                  }
+                }
               }
               featuredAsset {
                 id
@@ -239,7 +236,7 @@ gql`
             nprPrice
             usdPrice
           }
-           prices {
+          prices {
             price
             discountPrice
             currencyCode
@@ -317,32 +314,32 @@ gql`
 `;
 
 gql`
-query RelatedProducts($productSlug: String!){
-  relatedProducts(productSlug: $productSlug) {
-    id
-    slug
-    name
-    variants {
+  query RelatedProducts($productSlug: String!) {
+    relatedProducts(productSlug: $productSlug) {
       id
-      priceWithTax
-      isInWishlist
-          productId
+      slug
+      name
+      variants {
+        id
+        priceWithTax
+        isInWishlist
+        productId
+        price
+        currencyCode
+        stockLevel
+        prices {
           price
+          discountPrice
           currencyCode
-          stockLevel
-          prices {
-            price
+          customFields {
             discountPrice
-            currencyCode
-            customFields {
-              discountPrice
-              discountPercentage
-            }
+            discountPercentage
           }
-    }
-    featuredAsset {
-      preview
+        }
+      }
+      featuredAsset {
+        preview
+      }
     }
   }
-}
-`
+`;

@@ -302,7 +302,6 @@ export type CollectionBreadcrumb = {
 export type CollectionCustomFields = {
   __typename?: 'CollectionCustomFields';
   popularityScore?: Maybe<Scalars['Int']>;
-  showInNavBar?: Maybe<Scalars['Boolean']>;
 };
 
 export type CollectionFilterParameter = {
@@ -316,7 +315,6 @@ export type CollectionFilterParameter = {
   parentId?: InputMaybe<IdOperators>;
   popularityScore?: InputMaybe<NumberOperators>;
   position?: InputMaybe<NumberOperators>;
-  showInNavBar?: InputMaybe<BooleanOperators>;
   slug?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
 };
@@ -359,7 +357,6 @@ export type CollectionSortParameter = {
   parentId?: InputMaybe<SortOrder>;
   popularityScore?: InputMaybe<SortOrder>;
   position?: InputMaybe<SortOrder>;
-  showInNavBar?: InputMaybe<SortOrder>;
   slug?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
 };
@@ -3800,7 +3797,6 @@ export type Query = {
   loyaltyCouponCodes?: Maybe<Array<Maybe<Scalars['String']>>>;
   /** Returns information about the current authenticated User */
   me?: Maybe<CurrentUser>;
-  navBarCollections: Array<Collection>;
   /** Returns the possible next states that the activeOrder can transition to */
   nextOrderStates: Array<Scalars['String']>;
   /**
@@ -4863,7 +4859,7 @@ export type CollectionsQueryVariables = Exact<{
 }>;
 
 
-export type CollectionsQuery = { __typename?: 'Query', collections: { __typename?: 'CollectionList', items: Array<{ __typename?: 'Collection', id: string, name: string, slug: string, parent?: { __typename?: 'Collection', name: string } | null, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, children?: Array<{ __typename?: 'Collection', name: string, id: string, slug: string }> | null }> } };
+export type CollectionsQuery = { __typename?: 'Query', collections: { __typename?: 'CollectionList', items: Array<{ __typename?: 'Collection', id: string, name: string, slug: string, parent?: { __typename?: 'Collection', name: string } | null, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, children?: Array<{ __typename?: 'Collection', name: string, id: string, slug: string, children?: Array<{ __typename?: 'Collection', name: string, id: string, slug: string }> | null }> | null }> } };
 
 export type CollectionQueryVariables = Exact<{
   slug?: InputMaybe<Scalars['String']>;
@@ -5581,6 +5577,11 @@ export const CollectionsDocument = gql`
         name
         id
         slug
+        children {
+          name
+          id
+          slug
+        }
       }
     }
   }

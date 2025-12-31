@@ -26,10 +26,15 @@ gql`
           id
           preview
         }
-         children {
+        children {
           name
           id
           slug
+          children {
+            name
+            id
+            slug
+          }
         }
       }
     }

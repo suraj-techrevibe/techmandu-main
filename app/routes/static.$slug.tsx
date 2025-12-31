@@ -10,11 +10,14 @@ export async function loader({ params, request }: DataFunctionArgs) {
   };
 }
 
+import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
+
 const StaticPages = () => {
   const { pageDetails } = useLoaderData<typeof loader>();
 
   return (
-    <Container className="my-12">
+    <Container className="my-8">
+      <CustomBreadCrumb items={[{ name: pageDetails?.title!, href: `/static/${pageDetails?.slug}` }]} />
       <div dangerouslySetInnerHTML={{ __html: pageDetails?.content! }} />
     </Container>
   );

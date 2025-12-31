@@ -48,6 +48,8 @@ export async function action({ params, request }: DataFunctionArgs) {
   }
 }
 
+import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
+
 export default function SignInPage() {
   const [searchParams] = useSearchParams();
   const login = useFetcher<ErrorResult>();
@@ -61,7 +63,8 @@ export default function SignInPage() {
   const isSignInPage = pathname.includes('/sign-in');
 
   return (
-    <Container>
+    <Container className="py-8">
+      <CustomBreadCrumb items={[{ name: 'Login', href: '/sign-in' }]} />
       <div className="flex flex-col justify-center py-12 sm:px-6 lg:px-8">
         <div className="sm:mx-auto sm:w-full sm:max-w-md">
           <div className="bg-white rounded-xl shadow-lg overflow-hidden">
@@ -69,11 +72,10 @@ export default function SignInPage() {
             <div className="flex bg-white">
               <button
                 onClick={() => navigate('/sign-in')}
-                className={`flex-1 text-sm font-medium py-3 ${
-                  isSignInPage
+                className={`flex-1 text-sm font-medium py-3 ${isSignInPage
                     ? 'text-primary border-b-2 border-primary'
                     : 'text-gray-600 hover:text-primary'
-                }`}
+                  }`}
               >
                 Log in
               </button>

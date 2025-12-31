@@ -87,43 +87,43 @@ const SecondNav = () => {
         </div>
       </div>
 
-      {/* Full Width Mega Menu Dropdown */}
+      {/* Floating Mega Menu Dropdown */}
       {activeCollection &&
         activeCollection.children &&
         activeCollection.children.length > 0 && (
-          <div className="absolute top-[110%] left-6 w-[calc(100%-3rem)] bg-white border border-gray-200 z-50 animate-in fade-in slide-in-from-top-2 duration-300 rounded-xl shadow-lg">
-            <div className="container py-6">
-              <div className="flex flex-wrap gap-y-8">
-                {(() => {
-                  const itemsPerColumn = 8;
-                  const columns = [];
-                  const children = activeCollection?.children || [];
+          <div className="absolute top-[calc(100%+8px)] left-1/2 -translate-x-1/2 w-[calc(100vw-48px)] max-w-7xl z-50">
+            <div className="bg-white border border-gray-200 shadow-2xl animate-in fade-in duration-300 rounded-2xl overflow-hidden">
+              <div className="max-w-7xl mx-auto px-4 md:px-8 py-10">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-12 gap-y-10 items-start">
+                  {activeCollection.children.map((child: any) => (
+                    <div key={child.id}>
+                      <div className="flex flex-col space-y-4">
+                        {/* Level 2 Header */}
+                        <Link
+                          to={`/collections/${child.slug}`}
+                          className="text-[15px] font-bold text-[#002776] hover:text-primary transition-colors tracking-tight"
+                        >
+                          {child.name}
+                        </Link>
 
-                  for (let i = 0; i < children.length; i += itemsPerColumn) {
-                    columns.push(children.slice(i, i + itemsPerColumn));
-                  }
-
-                  return columns.map((column, colIdx) => (
-                    <div
-                      key={colIdx}
-                      className={`flex flex-col min-w-[200px] flex-1 px-6 ${
-                        colIdx > 0 ? 'border-l border-gray-100' : ''
-                      }`}
-                    >
-                      <div className="flex flex-col space-y-1">
-                        {column.map((child) => (
-                          <Link
-                            key={child.id}
-                            to={`/collections/${child.slug}`}
-                            className="px-3 py-2 text-[14px] font-medium text-gray-600 hover:bg-gray-50 hover:text-primary rounded-lg transition-all"
-                          >
-                            {child.name}
-                          </Link>
-                        ))}
+                        {/* Level 3 Items */}
+                        {child.children && child.children.length > 0 && (
+                          <div className="flex flex-col space-y-2.5">
+                            {child.children.map((subChild: any) => (
+                              <Link
+                                key={subChild.id}
+                                to={`/collections/${subChild.slug}`}
+                                className="text-[14px] text-gray-500 hover:text-primary hover:translate-x-1 transition-all duration-200"
+                              >
+                                {subChild.name}
+                              </Link>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
-                  ));
-                })()}
+                  ))}
+                </div>
               </div>
             </div>
           </div>
