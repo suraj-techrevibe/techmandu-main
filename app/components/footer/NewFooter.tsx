@@ -120,13 +120,13 @@ const NewFooter = ({ staticPages, socialLinks }: FooterProps) => {
     <footer className="bg-primary text-white">
       <div className="container mx-auto px-4 py-8 md:py-12 lg:py-16">
         {/* Main Footer Content */}
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-8 lg:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6">
           {/* About Section - Full width on mobile, spans 2 columns on tablet, 1 column on desktop */}
           <div className="md:col-span-3 lg:col-span-1">
-            <h3 className="text-base md:text-lg font-semibold mb-3 md:mb-4">
+            <h3 className="text-xs md:text-sm font-semibold mb-3">
               About Techmandu
             </h3>
-            <p className="text-white/80 text-sm leading-relaxed mb-4 md:mb-6">
+            <p className="text-white/80 text-xs leading-relaxed mb-4">
               {aboutText}
             </p>
 
@@ -150,15 +150,13 @@ const NewFooter = ({ staticPages, socialLinks }: FooterProps) => {
 
           {/* Company Section */}
           <div>
-            <h3 className="text-base md:text-lg font-semibold mb-3 md:mb-4">
-              Company
-            </h3>
+            <h3 className="text-xs md:text-sm font-semibold mb-3">Company</h3>
             <LinksGroup links={companyLinks} />
           </div>
 
           {/* Useful Links Section */}
           <div>
-            <h3 className="text-base md:text-lg font-semibold mb-3 md:mb-4">
+            <h3 className="text-xs md:text-sm font-semibold mb-3">
               Useful Links
             </h3>
             <LinksGroup links={usefulLinks} />
@@ -166,7 +164,7 @@ const NewFooter = ({ staticPages, socialLinks }: FooterProps) => {
 
           {/* Contact Us Section */}
           <div>
-            <h3 className="text-base md:text-lg font-semibold mb-3 md:mb-4">
+            <h3 className="text-xs md:text-sm font-semibold mb-3">
               Contact Us
             </h3>
             <LinksGroup links={contactUsLinks} />
@@ -174,19 +172,17 @@ const NewFooter = ({ staticPages, socialLinks }: FooterProps) => {
 
           {/* Details Section */}
           <div>
-            <h3 className="text-base md:text-lg font-semibold mb-3 md:mb-4">
-              Details
-            </h3>
+            <h3 className="text-xs md:text-sm font-semibold mb-3">Details</h3>
             <div className="space-y-2">
               {contactDetails.map((contact) => {
                 const IconComponent = contact.icon;
                 return (
                   <div
                     key={contact.type}
-                    className="flex items-start text-white/80 text-sm"
+                    className="flex items-start text-white/80 text-[10px] leading-tight"
                   >
                     <IconComponent
-                      size={16}
+                      size={12}
                       className="mr-2 mt-0.5 flex-shrink-0"
                     />
                     <span className="break-words">{contact.value}</span>
@@ -198,7 +194,7 @@ const NewFooter = ({ staticPages, socialLinks }: FooterProps) => {
 
           {/* Payment Methods Section */}
           <div>
-            <h3 className="text-base md:text-lg font-semibold mb-3 md:mb-4">
+            <h3 className="text-xs md:text-sm font-semibold mb-3">
               Payment Methods
             </h3>
             <div className="flex flex-wrap items-center gap-3">
@@ -230,8 +226,8 @@ const NewFooter = ({ staticPages, socialLinks }: FooterProps) => {
         </div>
 
         {/* Bottom Copyright */}
-        <div className="border-t border-white mt-6 md:mt-8 lg:mt-6 pt-6 md:pt-8">
-          <div className="text-center text-sm text-white/80">
+        <div className="border-t border-white/20 mt-6 pt-6">
+          <div className="text-center text-[10px] text-white/60">
             © 2025 Techmandu — All Rights Reserved
           </div>
         </div>
@@ -252,7 +248,7 @@ function LinksGroup({ links }: { links: { name: string; href: string }[] }) {
         <li key={link.name}>
           <a
             href={link.href}
-            className="text-white/80 hover:text-white text-sm transition-colors block"
+            className="text-white/80 hover:text-white text-xs transition-colors block"
           >
             {link.name}
           </a>
