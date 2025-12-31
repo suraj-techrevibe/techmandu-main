@@ -16,12 +16,11 @@ import { COMPANY_ADDRESS, COMPANY_EMAIL, COMPANY_PHONE } from '~/constants';
 import { RootLoaderData } from '~/root';
 
 interface FooterProps {
-  collections: RootLoaderData['allCollections'];
   staticPages: RootLoaderData['staticPages'];
   socialLinks: RootLoaderData['socialLinks'];
 }
 
-const NewFooter = ({ collections, staticPages, socialLinks }: FooterProps) => {
+const NewFooter = ({ staticPages, socialLinks }: FooterProps) => {
   const socialLinksObject = React.useMemo(() => {
     if (!socialLinks) return [];
 

@@ -35,7 +35,6 @@ import { OrderDetailFragment } from './generated/graphql';
 import { getStaticPages } from './providers/pages/pages';
 import { getExchangeRate } from './providers/rates/rate';
 import stylesheet from './tailwind.css';
-import collections from './components/collections/collections';
 
 export const meta: MetaFunction = () => {
   return [{ title: APP_META_TITLE }, { description: APP_META_DESCRIPTION }];
@@ -169,7 +168,6 @@ export default function App() {
         <Scripts />
         <NewsLetter />
         <NewFooter
-          collections={allCollections}
           staticPages={staticPages}
           socialLinks={socialLinks}
         />
