@@ -67,6 +67,13 @@ export function setOrderShippingMethod(
   return sdk.setOrderShippingMethod({ shippingMethodId }, options);
 }
 
+export function setOrderBillingAddress(
+  input: CreateAddressInput,
+  options: QueryOptions,
+) {
+  return sdk.setOrderBillingAddress({ input }, options);
+}
+
 export function applyCouponCode(couponCode: string, options: QueryOptions) {
   return sdk.ApplyCoupon({ couponCode }, options);
 }
@@ -119,6 +126,18 @@ gql`
 gql`
   mutation setOrderShippingMethod($shippingMethodId: [ID!]!) {
     setOrderShippingMethod(shippingMethodId: $shippingMethodId) {
+      ...OrderDetail
+      ... on ErrorResult {
+        errorCode
+        message
+      }
+    }
+  }
+`;
+
+gql`
+  mutation setOrderBillingAddress($input: CreateAddressInput!) {
+    setOrderBillingAddress(input: $input) {
       ...OrderDetail
       ... on ErrorResult {
         errorCode
@@ -262,6 +281,17 @@ gql`
   query activeOrder {
     activeOrder {
       ...OrderDetail
+       billingAddress {
+       fullName
+      streetLine1
+      streetLine2
+      company
+      city
+      province
+      postalCode
+      countryCode
+      phoneNumber
+    }
     }
   }
 `;

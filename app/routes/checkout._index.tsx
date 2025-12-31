@@ -8,6 +8,7 @@ import {
 } from '@remix-run/react';
 import { LoaderFunctionArgs, redirect } from '@remix-run/server-runtime';
 import { CheckoutStepWrapper } from '~/components/checkout/CheckoutStepsWrapper';
+import { CustomerForBillingForm } from '~/components/checkout/CustomerForBillingForm';
 import { CustomerForOrderForm } from '~/components/checkout/CustomerForOrderForm';
 import { ShippingAddressForm } from '~/components/checkout/ShippingAddressForm';
 import { ShippingMethodSelector } from '~/components/checkout/ShippingMethodSelector';
@@ -76,6 +77,7 @@ export default function CheckoutShipping() {
   const navigate = useNavigate();
 
   const shippingAddress = activeOrder?.shippingAddress;
+  const billingAddress = activeOrder?.billingAddress;
   const isSignedIn = Boolean(activeCustomer?.id);
 
   function getCurrentStep() {
@@ -110,6 +112,20 @@ export default function CheckoutShipping() {
     return true;
   })();
 
+  const isBillingAddressFormComplete = (() => {
+    if (!billingAddress) {
+      return false;
+    }
+
+    // REQUIRED_SHIPPING_ADDRESS_FIELDS can be reused as billing address has same fields as shipping address
+    for (const field of REQUIRED_SHIPPING_ADDRESS_FIELDS) {
+      if (!billingAddress[field]) {
+        return false;
+      }
+    }
+    return true;
+  })();
+
   const selectedShippingMethod = activeOrder?.shippingLines[0]?.shippingMethod;
 
   const isPickupSelected = selectedShippingMethod?.name?.includes('pickup');
@@ -134,6 +150,24 @@ export default function CheckoutShipping() {
     }
     if (shippingAddress?.countryCode) {
       summaryArray.push(shippingAddress?.countryCode);
+    }
+
+    return summaryArray.join(', ');
+  })();
+
+  const billingAddressSummary = (() => {
+    const summaryArray: string[] = [];
+    if (billingAddress?.streetLine1) {
+      summaryArray.push(billingAddress?.streetLine1);
+    }
+    if (billingAddress?.city) {
+      summaryArray.push(billingAddress?.city);
+    }
+    if (billingAddress?.province) {
+      summaryArray.push(billingAddress?.province);
+    }
+    if (billingAddress?.countryCode) {
+      summaryArray.push(billingAddress?.countryCode);
     }
 
     return summaryArray.join(', ');
@@ -194,6 +228,30 @@ export default function CheckoutShipping() {
 
       <CheckoutStepWrapper
         index={2}
+        title="Billing Address"
+        subtitle={billingAddressSummary || ''}
+        onClick={() => {
+          if (currentStep !== CHECKOUT_STEPS.BILLING) {
+            setSearchParams({ step: CHECKOUT_STEPS.BILLING });
+          }
+        }}
+        complete={isBillingAddressFormComplete}
+        disabled={
+          !isCustomerFormComplete || currentStep === CHECKOUT_STEPS.BILLING
+        }
+      >
+        {currentStep === CHECKOUT_STEPS.BILLING && (
+          <CustomerForBillingForm
+            activeOrder={activeOrder as OrderDetailFragment}
+            availableCountries={availableCountries}
+            addresses={activeCustomer?.addresses}
+            deliveryAreas={deliveryAreas}
+          />
+        )}
+      </CheckoutStepWrapper>
+
+      <CheckoutStepWrapper
+        index={3}
         title="Delivery Method"
         subtitle={shippingMethodSummary || ''}
         onClick={() => {
@@ -247,7 +305,7 @@ export default function CheckoutShipping() {
       </CheckoutStepWrapper>
 
       <CheckoutStepWrapper
-        index={3}
+        index={4}
         title="Shipping Address"
         subtitle={shippingAddressSummary || ''}
         onClick={() => {
