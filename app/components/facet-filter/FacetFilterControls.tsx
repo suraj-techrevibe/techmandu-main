@@ -33,7 +33,7 @@ export default function FacetFilterControls({
       <Transition.Root show={mobileFiltersOpen} as={Fragment}>
         <Dialog
           as="div"
-          className="relative z-40 lg:hidden"
+          className="relative z-50 lg:hidden"
           onClose={setMobileFiltersOpen}
         >
           <Transition.Child
@@ -146,15 +146,15 @@ export default function FacetFilterControls({
         </Dialog>
       </Transition.Root>
 
-      {
-        facetFilterTracker.facetsWithValues.length > 0 &&
-        <div className="hidden lg:block p-8 bg-[#F9F9F9] rounded-md">
+      {facetFilterTracker.facetsWithValues.length > 0 && (
+        <div className="hidden lg:block p-8 bg-[#F9F9F9] rounded-md max-h-[calc(100vh-250px)] overflow-y-auto sticky top-48 small-scrollbar">
           <input type="hidden" name="q" value={q} />
           <div className="py-3 w-full flex items-center justify-between text-black text-border">
-            <h3 className="font-lg text-black text-xl">
-              Filters
-            </h3>
-            <button onClick={clearAllFilters} className="ml-6 flex items-center text-primary">
+            <h3 className="font-lg text-black text-xl">Filters</h3>
+            <button
+              onClick={clearAllFilters}
+              className="ml-6 flex items-center text-primary"
+            >
               Clear All
             </button>
           </div>
@@ -180,7 +180,10 @@ export default function FacetFilterControls({
                             aria-hidden="true"
                           />
                         ) : (
-                          <ChevronDown className="h-5 w-5 text-black" aria-hidden="true" />
+                          <ChevronDown
+                            className="h-5 w-5 text-black"
+                            aria-hidden="true"
+                          />
                         )}
                       </span>
                     </Disclosure.Button>
@@ -195,7 +198,7 @@ export default function FacetFilterControls({
                             defaultValue={value.id}
                             type="checkbox"
                             checked={value.selected}
-                            onChange={() => { }}
+                            onChange={() => {}}
                             className="h-4 w-4 rounded outline-none text-primary-600 focus:ring-primary-500"
                           />
                           <label
@@ -213,7 +216,7 @@ export default function FacetFilterControls({
             </Disclosure>
           ))}
         </div>
-      }
+      )}
     </>
   );
 }
