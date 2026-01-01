@@ -1,13 +1,10 @@
 import { Link } from '@remix-run/react';
 import { ChevronRight } from 'lucide-react';
-import { HighestSellingProductsQuery } from '~/generated/graphql';
-import ProductCard from '../ProductCard';
+import { ProductsQuery } from '~/generated/graphql';
 import ProductsGrid from '../products/ProductsGrid';
 
 interface Props {
-  products: NonNullable<
-    HighestSellingProductsQuery['highestSellingProduct']
-  >['items'];
+  products: NonNullable<ProductsQuery['products']>['items'];
 }
 
 const FeaturedProducts = ({ products }: Props) => {

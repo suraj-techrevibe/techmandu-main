@@ -1,25 +1,17 @@
 import {
-  HighestSellingProductsQuery,
-  Product,
-  ProductsQuery,
-} from '~/generated/graphql';
-import ProductCard from '../ProductCard';
-import {
   Carousel,
   CarouselContent,
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
 } from '~/components/ui/carousel';
-
-type HighestSellingProducts = NonNullable<
-  HighestSellingProductsQuery['highestSellingProduct']
->['items'];
+import { ProductsQuery } from '~/generated/graphql';
+import ProductCard from '../ProductCard';
 
 type NormalProducts = ProductsQuery['products']['items'];
 
 interface Props {
-  products: HighestSellingProducts | NormalProducts;
+  products: NormalProducts;
 }
 
 export default function ProductsGrid({ products }: Props) {
@@ -42,15 +34,15 @@ export default function ProductsGrid({ products }: Props) {
     slides.push(displayProducts.slice(i, i + 4));
   }
 
-  const renderProductCard = (product: any) => (
+  const renderProductCard = (product: NormalProducts[number]) => (
     <div key={product.id} className="h-full">
       <ProductCard
         name={product.name!}
         slug={product.slug!}
         img={product.featuredAsset?.preview}
-        priceWithTax={product?.variants?.[0]?.price}
+        priceWithTax={product?.variants?.[0]?.priceWithTax}
         productId={product.id!}
-        productVariant={product.variants?.[0]}
+        productVariant={product?.variants?.[0]}
         productVariantId={product?.variants?.[0]?.id || ''}
         stock={product?.variants?.[0]?.stockLevel || '0'}
       />

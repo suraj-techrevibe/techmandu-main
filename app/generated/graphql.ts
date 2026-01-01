@@ -5028,19 +5028,12 @@ export type SearchFacetValuesQueryVariables = Exact<{
 
 export type SearchFacetValuesQuery = { __typename?: 'Query', search: { __typename?: 'SearchResponse', totalItems: number, facetValues: Array<{ __typename?: 'FacetValueResult', count: number, facetValue: { __typename?: 'FacetValue', id: string, name: string, facet: { __typename?: 'Facet', id: string, name: string } } }> } };
 
-export type HighestSellingProductsQueryVariables = Exact<{
-  take: Scalars['Int'];
-}>;
-
-
-export type HighestSellingProductsQuery = { __typename?: 'Query', highestSellingProduct?: { __typename?: 'ProductList', totalItems: number, items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, variants: Array<{ __typename?: 'ProductVariant', id: string, isInWishlist: boolean, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string, customFields?: { __typename?: 'ProductVariantCustomFields', audPrice?: number | null, nprPrice?: number | null, usdPrice?: number | null } | null, prices: Array<{ __typename?: 'ProductVariantPrice', price: number, discountPrice: number, currencyCode: string, customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> } | null };
-
 export type ProductsQueryVariables = Exact<{
   options?: InputMaybe<ProductListOptions>;
 }>;
 
 
-export type ProductsQuery = { __typename?: 'Query', products: { __typename?: 'ProductList', totalItems: number, items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, variants: Array<{ __typename?: 'ProductVariant', id: string, isInWishlist: boolean, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string, customFields?: { __typename?: 'ProductVariantCustomFields', audPrice?: number | null, nprPrice?: number | null, usdPrice?: number | null } | null, prices: Array<{ __typename?: 'ProductVariantPrice', price: number, discountPrice: number, currencyCode: string, customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> } };
+export type ProductsQuery = { __typename?: 'Query', products: { __typename?: 'ProductList', totalItems: number, items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, variants: Array<{ __typename?: 'ProductVariant', id: string, isInWishlist: boolean, productId: string, price: number, priceWithTax: number, currencyCode: CurrencyCode, stockLevel: string, customFields?: { __typename?: 'ProductVariantCustomFields', audPrice?: number | null, nprPrice?: number | null, usdPrice?: number | null } | null, prices: Array<{ __typename?: 'ProductVariantPrice', price: number, discountPrice: number, currencyCode: string, customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> } };
 
 export type CustomProductQueryVariables = Exact<{
   options?: InputMaybe<ProductListOptions>;
@@ -6001,44 +5994,6 @@ export const SearchFacetValuesDocument = gql`
   }
 }
     `;
-export const HighestSellingProductsDocument = gql`
-    query HighestSellingProducts($take: Int!) {
-  highestSellingProduct(take: $take) {
-    totalItems
-    items {
-      id
-      name
-      slug
-      variants {
-        id
-        isInWishlist
-        productId
-        price
-        currencyCode
-        stockLevel
-        customFields {
-          audPrice
-          nprPrice
-          usdPrice
-        }
-        prices {
-          price
-          discountPrice
-          currencyCode
-          customFields {
-            discountPrice
-            discountPercentage
-          }
-        }
-      }
-      featuredAsset {
-        preview
-      }
-    }
-    totalItems
-  }
-}
-    `;
 export const ProductsDocument = gql`
     query Products($options: ProductListOptions) {
   products(options: $options) {
@@ -6051,6 +6006,7 @@ export const ProductsDocument = gql`
         isInWishlist
         productId
         price
+        priceWithTax
         currencyCode
         stockLevel
         customFields {
@@ -6373,9 +6329,6 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     searchFacetValues(variables: SearchFacetValuesQueryVariables, options?: C): Promise<SearchFacetValuesQuery> {
       return requester<SearchFacetValuesQuery, SearchFacetValuesQueryVariables>(SearchFacetValuesDocument, variables, options) as Promise<SearchFacetValuesQuery>;
-    },
-    HighestSellingProducts(variables: HighestSellingProductsQueryVariables, options?: C): Promise<HighestSellingProductsQuery> {
-      return requester<HighestSellingProductsQuery, HighestSellingProductsQueryVariables>(HighestSellingProductsDocument, variables, options) as Promise<HighestSellingProductsQuery>;
     },
     Products(variables?: ProductsQueryVariables, options?: C): Promise<ProductsQuery> {
       return requester<ProductsQuery, ProductsQueryVariables>(ProductsDocument, variables, options) as Promise<ProductsQuery>;

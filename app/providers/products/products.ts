@@ -17,10 +17,6 @@ export function getProductBySlug(slug: string, options: QueryOptions) {
   return sdk.product({ slug }, options);
 }
 
-export function getHighestSellingProducts(take: number, options: QueryOptions) {
-  return sdk.HighestSellingProducts({ take }, options);
-}
-
 export function getProducts(
   productOptions: ProductListOptions,
   options: QueryOptions,
@@ -221,45 +217,6 @@ gql`
 `;
 
 gql`
-  query HighestSellingProducts($take: Int!) {
-    highestSellingProduct(take: $take) {
-      totalItems
-      items {
-        id
-        name
-        slug
-        variants {
-          id
-          isInWishlist
-          productId
-          price
-          currencyCode
-          stockLevel
-          customFields {
-            audPrice
-            nprPrice
-            usdPrice
-          }
-          prices {
-            price
-            discountPrice
-            currencyCode
-            customFields {
-              discountPrice
-              discountPercentage
-            }
-          }
-        }
-        featuredAsset {
-          preview
-        }
-      }
-      totalItems
-    }
-  }
-`;
-
-gql`
   query Products($options: ProductListOptions) {
     products(options: $options) {
       items {
@@ -271,6 +228,7 @@ gql`
           isInWishlist
           productId
           price
+          priceWithTax
           currencyCode
           stockLevel
           customFields {
