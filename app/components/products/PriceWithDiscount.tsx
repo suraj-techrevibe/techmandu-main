@@ -1,53 +1,80 @@
-import { CurrencyCode } from '~/generated/graphql';
-import { Price } from './Price';
+import { PriceRange, SinglePrice } from '~/generated/graphql';
 import { DynamicPrice } from './DynamicPrice';
 
 interface Props {
-  currencyCode?: String;
-  priceWithTax?: number;
+  priceWithTax?: number | SinglePrice | PriceRange;
   discountPrice?: number;
   discountPercentage?: number;
 }
 
 export default function PriceWithDiscount({
-  currencyCode,
   priceWithTax,
   discountPrice,
   discountPercentage,
 }: Props) {
-  if (!priceWithTax || !currencyCode) {
+  if (!priceWithTax) {
     return null;
   }
 
-  const typedCurrencyCode =
-    currencyCode === CurrencyCode.Aud
-      ? CurrencyCode.Aud
-      : currencyCode === CurrencyCode.Usd
-      ? CurrencyCode.Usd
-      : CurrencyCode.Npr;
+  const isPriceInRange = (() => {
+    if (typeof priceWithTax === 'number') {
+      return false;
+    }
+
+    if (typeof priceWithTax === 'object' && 'value' in priceWithTax) {
+      return false;
+    }
+
+    if (
+      typeof priceWithTax === 'object' &&
+      'min' in priceWithTax &&
+      'max' in priceWithTax
+    ) {
+      return true;
+    }
+
+    return false;
+  })();
+
+  // Early return if the price is in range
+  if (isPriceInRange) {
+    return <DynamicPrice priceWithTax={priceWithTax} />;
+  }
+
+  const priceWithTaxValue = (() => {
+    if (typeof priceWithTax === 'number') {
+      return priceWithTax;
+    }
+
+    if (typeof priceWithTax === 'object' && 'value' in priceWithTax) {
+      return priceWithTax.value;
+    }
+
+    return priceWithTax.min;
+  })();
 
   const resultPrice = (() => {
     if (discountPrice) {
-      return priceWithTax - discountPrice;
+      return priceWithTaxValue - discountPrice;
     }
     if (discountPercentage) {
-      return priceWithTax - (discountPercentage / 100) * priceWithTax;
+      return priceWithTaxValue - (discountPercentage / 100) * priceWithTaxValue;
     }
-    return priceWithTax;
+    return priceWithTaxValue;
   })();
 
-  const isDiscountApplied = resultPrice < priceWithTax;
+  const isDiscountApplied = resultPrice < priceWithTaxValue;
 
   if (isDiscountApplied) {
     return (
-      <div className="flex items-center gap-2 font-medium text-[24px] leading-6">
+      <div className="flex items-center gap-2 md:gap-3 text-base leading-6">
         <DynamicPrice priceWithTax={resultPrice} />
-        <span className="text-[#81818180] font-medium text-[18px] leading-6 line-through">
-          <DynamicPrice priceWithTax={priceWithTax} />
+        <span className="text-gray-400 font-medium text-base leading-6 line-through">
+          <DynamicPrice priceWithTax={priceWithTaxValue} />
         </span>
       </div>
     );
   }
 
-  return <Price currencyCode={typedCurrencyCode} priceWithTax={resultPrice} />;
+  return <DynamicPrice priceWithTax={resultPrice} />;
 }

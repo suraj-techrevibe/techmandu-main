@@ -13,6 +13,7 @@ import placeholderImage from '~/assets/images/placeholder.png';
 import heartIcon from '~/assets/svgs/heart.svg';
 import filledHeartIcon from '~/assets/svgs/filledHeart.svg';
 import { CartIcon } from './products/CartIcon';
+import PriceWithDiscount from './products/PriceWithDiscount';
 
 export interface ProductCardProps {
   name: string;
@@ -78,6 +79,10 @@ const ProductCard = ({
   const discountPercent =
     productVariant?.prices[0].customFields?.discountPercentage;
 
+  if (name.includes('Ultima Active Smartwatch (Silver)')) {
+    console.log(productVariant);
+  }
+
   return (
     <article className="bg-white rounded-lg border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden flex flex-col h-full">
       {/* image / media */}
@@ -121,18 +126,17 @@ const ProductCard = ({
 
           {/* Price */}
           <div className="font-semibold text-gray-900 mb-3 text-base">
-            {productVariant?.prices?.[0].discountPrice ? (
-              <div className="flex items-end gap-2 font-semibold flex-wrap">
-                <DynamicPrice
-                  priceWithTax={productVariant?.prices?.[0]?.discountPrice}
-                />
-                <span className="font-normal text-gray-600 line-through">
-                  <DynamicPrice priceWithTax={priceWithTax} />
-                </span>
-              </div>
-            ) : (
-              <DynamicPrice priceWithTax={priceWithTax} />
-            )}
+            <PriceWithDiscount
+              discountPercentage={
+                productVariant?.prices[0].customFields?.discountPercentage ??
+                undefined
+              }
+              priceWithTax={priceWithTax}
+              discountPrice={
+                productVariant?.prices[0].customFields?.discountPrice ??
+                undefined
+              }
+            />
           </div>
         </Link>
 
