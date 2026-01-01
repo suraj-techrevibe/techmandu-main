@@ -1,9 +1,5 @@
 import { useLoaderData } from '@remix-run/react';
-import {
-  ActionFunctionArgs,
-  json,
-  LoaderFunctionArgs,
-} from '@remix-run/server-runtime';
+import { LoaderFunctionArgs } from '@remix-run/server-runtime';
 import Collections from '~/components/collections/collections';
 import Banners from '~/components/HomePage/Banners';
 import FeaturedProducts from '~/components/HomePage/FeaturedProducts';
@@ -14,38 +10,8 @@ import ProductsOnSale from '~/components/HomePage/ProductsOnSale';
 import SubContainer from '~/components/HomePage/SubContainer';
 import TrackOrder from '~/components/TrackOrder/TrackOrder';
 import { SortOrder } from '~/generated/graphql';
-import { getBanner, subscribeToNewsLetter } from '~/providers/channel/channel';
-import {
-  getHighestSellingProducts,
-  getProducts,
-} from '~/providers/products/products';
-
-export async function action({ request }: ActionFunctionArgs) {
-  const formData = await request.formData();
-  const email = formData.get('email') as string;
-
-  if (!email) {
-    return json(
-      { success: false, error: 'Email is required' },
-      { status: 400 },
-    );
-  }
-
-  try {
-    const result = await subscribeToNewsLetter({ email }, { request });
-
-    if (result.success) {
-      return json({ success: true, message: 'Successfully subscribed!' });
-    } else {
-      return json(
-        { success: false, error: 'Subscription failed' },
-        { status: 400 },
-      );
-    }
-  } catch (error) {
-    return json({ success: false, error: 'Server error' }, { status: 500 });
-  }
-}
+import { getBanner } from '~/providers/channel/channel';
+import { getProducts } from '~/providers/products/products';
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const bannersPromise = getBanner({ request });
@@ -62,25 +28,31 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const newArrivalPromise = getProducts(
     {
       sort: {
-        updatedAt: SortOrder.Desc,
+        createdAt: SortOrder.Desc,
       },
       take: 8,
     },
     { request },
   );
-  const highestSellingProductsPromise = getHighestSellingProducts(8, {
-    request,
-  });
+  const featuredProductsPromise = getProducts(
+    {
+      take: 8,
+      filter: {
+        isFeatured: { eq: true },
+      },
+    },
+    { request },
+  );
 
   const [
     banners,
-    highestSellingProducts,
+    featuredProducts,
     popularProducts,
     newArrivalProducts,
     productsOnSale,
   ] = await Promise.all([
     bannersPromise,
-    highestSellingProductsPromise,
+    featuredProductsPromise,
     popularProductsPromise,
     newArrivalPromise,
     productOnSalePromise,
@@ -88,7 +60,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   return {
     banners,
-    highestSellingProducts: highestSellingProducts.highestSellingProduct,
+    featuredProducts: featuredProducts.products,
     popularProducts: popularProducts.products,
     newArrivalProducts: newArrivalProducts.products,
     productsOnSale: productsOnSale.products,
@@ -98,7 +70,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 export default function Index() {
   const {
     banners,
-    highestSellingProducts,
+    featuredProducts,
     popularProducts,
     newArrivalProducts,
     productsOnSale,
@@ -115,7 +87,7 @@ export default function Index() {
       </section>
 
       <section>
-        <FeaturedProducts products={highestSellingProducts?.items ?? []} />
+        <FeaturedProducts products={featuredProducts?.items ?? []} />
       </section>
 
       {/* Banner Remaining */}
@@ -145,7 +117,6 @@ export default function Index() {
       <section className="container">
         <ProductsOnSale products={productsOnSale.items} />
       </section>
-
     </div>
   );
 }

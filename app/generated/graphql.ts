@@ -302,6 +302,7 @@ export type CollectionBreadcrumb = {
 export type CollectionCustomFields = {
   __typename?: 'CollectionCustomFields';
   popularityScore?: Maybe<Scalars['Int']>;
+  showInNavBar?: Maybe<Scalars['Boolean']>;
 };
 
 export type CollectionFilterParameter = {
@@ -315,6 +316,7 @@ export type CollectionFilterParameter = {
   parentId?: InputMaybe<IdOperators>;
   popularityScore?: InputMaybe<NumberOperators>;
   position?: InputMaybe<NumberOperators>;
+  showInNavBar?: InputMaybe<BooleanOperators>;
   slug?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
 };
@@ -357,6 +359,7 @@ export type CollectionSortParameter = {
   parentId?: InputMaybe<SortOrder>;
   popularityScore?: InputMaybe<SortOrder>;
   position?: InputMaybe<SortOrder>;
+  showInNavBar?: InputMaybe<SortOrder>;
   slug?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
 };
@@ -3337,6 +3340,7 @@ export type ProductCustomFields = {
   featuredReview?: Maybe<ProductReview>;
   height?: Maybe<Scalars['String']>;
   isBusinessExclusive?: Maybe<Scalars['Boolean']>;
+  isFeatured?: Maybe<Scalars['Boolean']>;
   length?: Maybe<Scalars['String']>;
   popularityScore?: Maybe<Scalars['Int']>;
   reviewCount?: Maybe<Scalars['Float']>;
@@ -3359,6 +3363,7 @@ export type ProductFilterParameter = {
   height?: InputMaybe<StringOperators>;
   id?: InputMaybe<IdOperators>;
   isBusinessExclusive?: InputMaybe<BooleanOperators>;
+  isFeatured?: InputMaybe<BooleanOperators>;
   languageCode?: InputMaybe<StringOperators>;
   length?: InputMaybe<StringOperators>;
   name?: InputMaybe<StringOperators>;
@@ -3525,6 +3530,7 @@ export type ProductSortParameter = {
   height?: InputMaybe<SortOrder>;
   id?: InputMaybe<SortOrder>;
   isBusinessExclusive?: InputMaybe<SortOrder>;
+  isFeatured?: InputMaybe<SortOrder>;
   length?: InputMaybe<SortOrder>;
   name?: InputMaybe<SortOrder>;
   popularityScore?: InputMaybe<SortOrder>;
@@ -3797,6 +3803,7 @@ export type Query = {
   loyaltyCouponCodes?: Maybe<Array<Maybe<Scalars['String']>>>;
   /** Returns information about the current authenticated User */
   me?: Maybe<CurrentUser>;
+  navBarCollections: Array<Collection>;
   /** Returns the possible next states that the activeOrder can transition to */
   nextOrderStates: Array<Scalars['String']>;
   /**
