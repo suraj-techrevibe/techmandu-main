@@ -11,38 +11,22 @@ import CustomShoppingCartIcon from '~/assets/svgs/CustomShoppingCartIcon';
 import filledHeartIcon from '~/assets/svgs/filledHeart.svg';
 import heartIcon from '~/assets/svgs/heart.svg';
 import { PLACEHOLDER_IMAGE } from '~/constants';
+import { ProductQuery } from '~/generated/graphql';
 import { CartLoaderData } from '~/routes/api.active-order';
 import { Button } from '../Button';
 import { QuantityAdjuster } from '../cart/QuantityAdjuster';
 import PriceWithDiscount from './PriceWithDiscount';
 
-interface VariantPrice {
-  customFields?: {
-    discountPrice?: number | null;
-    discountPercentage?: number | null;
-  } | null;
-}
-
-interface Variant {
-  id: string;
-  name: string;
-  priceWithTax: number;
-  sku: string;
-  currencyCode: string;
-  stockLevel: string;
-  prices?: VariantPrice[];
-}
-
 interface ProductDetailProps {
   name: string;
   description: string;
   images: string[];
-  variants: Variant[];
+  variants: NonNullable<ProductQuery['product']>['variants'];
   collections: string[];
   facetValues: string[];
   selectedVariantId: string;
   setSelectedVariantId: (id: string) => void;
-  selectedVariant: Variant;
+  selectedVariant: NonNullable<ProductQuery['product']>['variants'][number];
 }
 
 const ProductDetail = ({
