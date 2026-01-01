@@ -1,5 +1,5 @@
 import { Link } from '@remix-run/react';
-import { ChevronDown, Mail, Phone } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import navLogo from '~/assets/images/navLogo.png';
@@ -120,7 +120,7 @@ const TopNav = ({ onCartIconClick, cartQuantity, isSignedIn }: TopNavProps) => {
 
               {/* Track Package */}
               <Link
-                to="/#track-order"
+                to="/track-order"
                 className="hidden sm:flex flex-col items-center text-center p-2 rounded-md hover:bg-gray-50 transition-colors"
                 aria-label="Track your package"
               >
