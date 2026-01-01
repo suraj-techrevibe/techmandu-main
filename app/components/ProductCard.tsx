@@ -79,10 +79,6 @@ const ProductCard = ({
   const discountPercent =
     productVariant?.prices[0].customFields?.discountPercentage;
 
-  if (name.includes('Ultima Active Smartwatch (Silver)')) {
-    console.log(productVariant);
-  }
-
   return (
     <article className="bg-white rounded-lg border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden flex flex-col h-full">
       {/* image / media */}
