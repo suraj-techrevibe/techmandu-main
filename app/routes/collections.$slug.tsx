@@ -93,10 +93,12 @@ export default function CollectionSlug() {
       </div>
 
       <CustomBreadCrumb
-        items={collection.breadcrumbs.map((b) => ({
-          name: b.name,
-          href: '/collections/' + b.slug,
-        }))}
+        items={collection.breadcrumbs
+          ?.filter((c) => c.name !== '__root_collection__')
+          .map((b) => ({
+            name: b.name,
+            href: '/collections/' + b.slug,
+          }))}
       />
       {collection.children?.length ? (
         <div className="max-w-2xl mx-auto py-16 sm:py-16 lg:max-w-none border-b mb-16">

@@ -98,3 +98,28 @@ html {
 .container {
   @apply mx-auto px-2 sm:px-4 md:px-5 lg:px-6 max-w-[1440px];
 }
+
+.rich-text {
+  all: unset;
+}
+
+.rich-text h1 {
+  @apply text-4xl font-bold mb-6;
+}
+.rich-text h2 {
+  @apply text-3xl font-bold mb-6;
+}
+.rich-text h3 {
+  @apply text-2xl font-bold mb-6;
+}
+.rich-text p {
+  @apply mb-6;
+}
+.rich-text a {
+  @apply text-primary;
+}
+
+.small-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #ccc #f1f1f1;
+}

@@ -1,3 +1,4 @@
+import { Link } from '@remix-run/react';
 import {
   FacebookIcon,
   InstagramIcon,
@@ -140,6 +141,7 @@ const NewFooter = ({ staticPages, socialLinks }: FooterProps) => {
                     href={social.href}
                     className="text-white hover:text-white/80 transition-colors"
                     aria-label={social.name}
+                    target="_blank"
                   >
                     <IconComponent size={20} />
                   </a>
@@ -246,12 +248,12 @@ function LinksGroup({ links }: { links: { name: string; href: string }[] }) {
     <ul className="space-y-2">
       {links?.map((link) => (
         <li key={link.name}>
-          <a
-            href={link.href}
+          <Link
+            to={link.href}
             className="text-white/80 hover:text-white text-xs transition-colors block"
           >
             {link.name}
-          </a>
+          </Link>
         </li>
       ))}
     </ul>
