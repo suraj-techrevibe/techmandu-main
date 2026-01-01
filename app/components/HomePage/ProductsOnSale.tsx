@@ -1,4 +1,7 @@
-import React from 'react';
+import { Link } from '@remix-run/react';
+import { ChevronRight } from 'lucide-react';
+import { GetProductsOnSaleQuery } from '~/generated/graphql';
+import ProductCard from '../ProductCard';
 import {
   Carousel,
   CarouselContent,
@@ -6,16 +9,12 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '../ui/carousel';
-import { ProductsQuery } from '~/generated/graphql';
-import ProductCard from '../ProductCard';
-import { Link } from '@remix-run/react';
-import { ChevronRight } from 'lucide-react';
 
 interface Props {
-  products: ProductsQuery['products']['items'];
+  productVariants: GetProductsOnSaleQuery['getAllProductsOnSale'];
 }
 
-const ProductsOnSale = ({ products }: Props) => {
+const ProductsOnSale = ({ productVariants }: Props) => {
   return (
     <div className="relative bg-primary flex md:items-center gap-2 md:gap-4 pt-12 pb-1 rounded-lg md:px-6 lg:px-8">
       <div className="md:hidden block absolute bottom-14 left-8">
@@ -46,22 +45,22 @@ const ProductsOnSale = ({ products }: Props) => {
           className="w-full"
         >
           <CarouselContent className="pl-2">
-            {products?.length > 0 ? (
-              products.map((product) => (
+            {productVariants && productVariants?.length > 0 ? (
+              productVariants.map((productVariant) => (
                 <CarouselItem
-                  key={product.id}
+                  key={productVariant.id}
                   className="basis-2/3 sm:basis-1/2 lg:basis-1/3 2xl:basis-1/4 pl-1"
                 >
                   <div className="h-full p-1">
                     <ProductCard
-                      name={product.name}
-                      slug={product.slug}
-                      img={product.featuredAsset?.preview}
-                      priceWithTax={product.variants[0]?.price}
-                      productId={product.id}
-                      productVariant={product.variants[0]}
-                      productVariantId={product.variants[0]?.id || ''}
-                      stock={product.variants[0]?.stockLevel || '0'}
+                      name={productVariant.name}
+                      slug={productVariant.product.slug}
+                      img={productVariant.featuredAsset?.preview}
+                      priceWithTax={productVariant.priceWithTax}
+                      productId={productVariant.id}
+                      productVariant={productVariant}
+                      productVariantId={productVariant.id || ''}
+                      stock={productVariant.stockLevel || '0'}
                       shouldShowStock={false}
                       shouldShowWishlistButton={false}
                     />
@@ -73,7 +72,7 @@ const ProductsOnSale = ({ products }: Props) => {
                 <div className="text-gray-400 text-lg mb-2">
                   No products found
                 </div>
-                <p className="text-gray-500 text-sm">
+                <p className="text-gray-500 text-sm pl-3">
                   Check back later for new products!
                 </p>
               </div>

@@ -11,11 +11,11 @@ import SubContainer from '~/components/HomePage/SubContainer';
 import TrackOrder from '~/components/TrackOrder/TrackOrder';
 import { SortOrder } from '~/generated/graphql';
 import { getBanner } from '~/providers/channel/channel';
-import { getProducts } from '~/providers/products/products';
+import { getProducts, getProductsOnSale } from '~/providers/products/products';
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const bannersPromise = getBanner({ request });
-  const productOnSalePromise = getProducts({ take: 8 }, { request });
+  const productOnSalePromise = getProductsOnSale({ request });
   const popularProductsPromise = getProducts(
     {
       sort: {
@@ -63,7 +63,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     featuredProducts: featuredProducts.products,
     popularProducts: popularProducts.products,
     newArrivalProducts: newArrivalProducts.products,
-    productsOnSale: productsOnSale.products,
+    productsOnSale: productsOnSale.getAllProductsOnSale,
   };
 }
 
@@ -115,7 +115,7 @@ export default function Index() {
       </section>
 
       <section className="container">
-        <ProductsOnSale products={productsOnSale.items} />
+        <ProductsOnSale productVariants={productsOnSale} />
       </section>
     </div>
   );

@@ -39,6 +39,10 @@ export function getRelatedProducts(productSlug: string, options: QueryOptions) {
   return sdk.RelatedProducts({ productSlug }, options);
 }
 
+export function getProductsOnSale(options: QueryOptions) {
+  return sdk.GetProductsOnSale(undefined, options);
+}
+
 export const detailedProductFragment = gql`
   fragment DetailedProduct on Product {
     id
@@ -339,6 +343,34 @@ gql`
       }
       featuredAsset {
         preview
+      }
+    }
+  }
+`;
+
+gql`
+  query GetProductsOnSale {
+    getAllProductsOnSale {
+      id
+      name
+      product {
+        slug
+      }
+      featuredAsset {
+        preview
+      }
+      priceWithTax
+      currencyCode
+      stockLevel
+      isInWishlist
+      prices {
+        price
+        discountPrice
+        currencyCode
+        customFields {
+          discountPrice
+          discountPercentage
+        }
       }
     }
   }

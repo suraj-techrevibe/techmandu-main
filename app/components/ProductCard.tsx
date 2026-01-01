@@ -1,6 +1,7 @@
 import { Link, useFetcher, useOutletContext } from '@remix-run/react';
 import { Loader2Icon } from 'lucide-react';
 import {
+  GetProductsOnSaleQuery,
   HighestSellingProductsQuery,
   PriceRange,
   Product,
@@ -24,7 +25,8 @@ export interface ProductCardProps {
     | Product['variants'][0]
     | NonNullable<
         HighestSellingProductsQuery['highestSellingProduct']
-      >['items'][0]['variants'][0];
+      >['items'][0]['variants'][0]
+    | NonNullable<GetProductsOnSaleQuery['getAllProductsOnSale']>[number];
   stock?: string;
   shouldShowStock?: boolean;
   shouldShowWishlistButton?: boolean;
