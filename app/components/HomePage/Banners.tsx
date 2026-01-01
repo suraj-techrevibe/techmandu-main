@@ -1,7 +1,4 @@
 import { Link } from '@remix-run/react';
-import React from 'react';
-import banner1 from '~/assets/images/bannerImage/banner1.png';
-import banner2 from '~/assets/images/bannerImage/banner2.png';
 import { GetBannerQuery } from '~/generated/graphql';
 import { cn } from '~/lib/utils';
 
@@ -12,7 +9,7 @@ interface BannersProps {
 const Banners = ({ banners }: BannersProps) => {
   return (
     <div className="container py-8">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-2 gap-2 lg:gap-6">
         {banners.map((banner, index) => (
           <div
             key={banner.id}
@@ -27,7 +24,7 @@ const Banners = ({ banners }: BannersProps) => {
 
             {/* Content Overlay */}
             <div
-              className={cn('relative h-full flex items-center p-6', {
+              className={cn('relative h-full flex items-center p-3 md:p-6', {
                 'justify-end': index === 0,
               })}
             >
@@ -39,7 +36,7 @@ const Banners = ({ banners }: BannersProps) => {
                 {/* Main Header */}
                 <h2
                   className={cn(
-                    'text-2xl md:text-3xl lg:text-6xl mb-4 leading-[6]',
+                    'text-sm sm:text-2xl md:text-3xl lg:text-6xl mb-1 md:mb-4',
                     {
                       'text-end': index === 0,
                     },
@@ -51,10 +48,14 @@ const Banners = ({ banners }: BannersProps) => {
                 {/* Description for banner 2 */}
                 {
                   <p
-                    className={cn('text-base mb-4 max-w-md', {
-                      'text-end': index === 0,
-                      'text-5xl mt-6': banner?.description?.length < 15,
-                    })}
+                    className={cn(
+                      'text-[10px] sm:text-base mb-1 md:mb-4 max-w-md',
+                      {
+                        'text-end': index === 0,
+                        'text-sm sm:text-5xl mt-1 md:mt-6':
+                          banner?.description?.length < 15,
+                      },
+                    )}
                   >
                     {banner.description}
                   </p>
@@ -63,7 +64,7 @@ const Banners = ({ banners }: BannersProps) => {
                 {/* CTA Button */}
                 <Link
                   to={banner.ctaLink}
-                  className="inline-block bg-[#F15A27] text-white font-semibold px-8 py-2 rounded-lg transition-colors duration-300 shadow-md"
+                  className="inline-block bg-[#F15A27] text-white font-semibold px-3 py-1 md:px-8 md:py-2 rounded-md md:rounded-lg text-[10px] md:text-base transition-colors duration-300 shadow-md"
                 >
                   {banner.ctaText || 'Shop Now'}
                 </Link>
