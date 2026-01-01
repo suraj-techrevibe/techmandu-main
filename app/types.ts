@@ -7,6 +7,7 @@ export type ShippingFormData = CreateAddressInput;
 
 export const CHECKOUT_STEPS = {
   CUSTOMER: 'customer',
+  BILLING: 'billing',
   ADDRESS: 'address',
   SHIPPING: 'shipping',
 } as const;

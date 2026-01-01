@@ -1,4 +1,5 @@
 import { Link } from '@remix-run/react';
+import { PLACEHOLDER_IMAGE } from '~/constants';
 import { CollectionsQuery } from '~/generated/graphql';
 
 export function CollectionCard({
@@ -15,7 +16,7 @@ export function CollectionCard({
     >
       <span aria-hidden="true" className="">
         <div className="w-full h-full object-center object-cover">
-          <img src={collection.featuredAsset?.preview + '?w=300&h=300'} />
+          <img src={collection.featuredAsset?.preview ? collection.featuredAsset?.preview + '?w=300&h=300' : PLACEHOLDER_IMAGE} />
         </div>
       </span>
       <span

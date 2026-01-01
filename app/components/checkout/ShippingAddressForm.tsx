@@ -133,11 +133,11 @@ export function ShippingAddressForm({
           selectedAddressIndex={selectedAddressIndex}
         />
         <Button
-          className="my-3 col-span-2"
+          className="my-3 col-span-2 w-5/6"
           disabled={isSubmitting}
           onClick={handleSubmitSelectedAddress}
         >
-          Proceed To Shipping
+          Proceed To Payment
           {isSubmitting && <ArrowPathIcon className="w-5 h-5 animate-spin" />}
         </Button>
         <Button

@@ -4,11 +4,12 @@ import { withZod } from '@remix-validated-form/with-zod';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ValidatedForm } from 'remix-validated-form';
-import { CollectionCard } from '~/components/collections/CollectionCard';
+import NewCollectionCard from '~/components/collections/NewCollectionCard';
 import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
 import { FacetFilterTracker } from '~/components/facet-filter/facet-filter-tracker';
 import { FiltersButton } from '~/components/FiltersButton';
 import { FilterableProductGrid } from '~/components/products/FilterableProductGrid';
+import { Carousel, CarouselContent, CarouselItem } from '~/components/ui/carousel';
 import { APP_META_TITLE } from '~/constants';
 import { filteredSearchLoaderFromPagination } from '~/utils/filtered-search-loader';
 import { sdk } from '../graphqlWrapper';
@@ -101,17 +102,35 @@ export default function CollectionSlug() {
           }))}
       />
       {collection.children?.length ? (
-        <div className="max-w-2xl mx-auto py-16 sm:py-16 lg:max-w-none border-b mb-16">
-          <h2 className="text-2xl font-light text-gray-900">
+        <div className="max-w-2xl mx-auto py-16 sm:py-16 lg:max-w-none border-b">
+          <h2 className="text-2xl font-light text-gray-900 my-5">
             {t('product.collections')}
           </h2>
-          <div className="mt-6 grid max-w-xs sm:max-w-none mx-auto sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
-            {collection.children.map((child) => (
-              <CollectionCard
-                key={child.id}
-                collection={child}
-              ></CollectionCard>
-            ))}
+          <div className="container flex justify-center mx-auto">
+            <Carousel
+              opts={{
+                align: 'start',
+              }}
+              className="w-full"
+            >
+              <CarouselContent className="flex gap-3">
+                {
+                  collection.children.map((collection) => (
+                    <CarouselItem
+                      key={collection.id}
+                      className="basis-1/3 md:basis-1/4 lg:basis-1/6"
+                    >
+                      <div className="h-full p-1">
+                        <NewCollectionCard
+                          slug={collection.slug}
+                          title={collection.name}
+                          imageURL={collection.featuredAsset?.preview as string}
+                        />
+                      </div>
+                    </CarouselItem>
+                  ))}
+              </CarouselContent>
+            </Carousel>
           </div>
         </div>
       ) : (

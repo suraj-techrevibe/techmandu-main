@@ -53,7 +53,7 @@ const BecomeSeller = () => {
             </h2>
 
             <p className="text-blue-100 text-lg lg:text-xl mb-8 max-w-lg mx-auto lg:mx-0">
-              Join thousands of successful sellers on TechMandu and grow your
+              Join thousands of successful vendor on TechMandu and grow your
               business with our powerful e-commerce platform.
             </p>
 
