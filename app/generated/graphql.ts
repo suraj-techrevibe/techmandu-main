@@ -5049,6 +5049,11 @@ export type RelatedProductsQueryVariables = Exact<{
 
 export type RelatedProductsQuery = { __typename?: 'Query', relatedProducts: Array<{ __typename?: 'Product', id: string, slug: string, name: string, variants: Array<{ __typename?: 'ProductVariant', id: string, priceWithTax: number, isInWishlist: boolean, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string, prices: Array<{ __typename?: 'ProductVariantPrice', price: number, discountPrice: number, currencyCode: string, customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> };
 
+export type GetProductsOnSaleQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetProductsOnSaleQuery = { __typename?: 'Query', getAllProductsOnSale?: Array<{ __typename?: 'ProductVariant', id: string, name: string, priceWithTax: number, currencyCode: CurrencyCode, stockLevel: string, isInWishlist: boolean, product: { __typename?: 'Product', slug: string }, featuredAsset?: { __typename?: 'Asset', preview: string } | null, prices: Array<{ __typename?: 'ProductVariantPrice', price: number, discountPrice: number, currencyCode: string, customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }> | null };
+
 export type GetExchangeRatesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -6091,6 +6096,33 @@ export const RelatedProductsDocument = gql`
   }
 }
     `;
+export const GetProductsOnSaleDocument = gql`
+    query GetProductsOnSale {
+  getAllProductsOnSale {
+    id
+    name
+    product {
+      slug
+    }
+    featuredAsset {
+      preview
+    }
+    priceWithTax
+    currencyCode
+    stockLevel
+    isInWishlist
+    prices {
+      price
+      discountPrice
+      currencyCode
+      customFields {
+        discountPrice
+        discountPercentage
+      }
+    }
+  }
+}
+    `;
 export const GetExchangeRatesDocument = gql`
     query GetExchangeRates {
   currencyExchangeRate {
@@ -6321,6 +6353,9 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     RelatedProducts(variables: RelatedProductsQueryVariables, options?: C): Promise<RelatedProductsQuery> {
       return requester<RelatedProductsQuery, RelatedProductsQueryVariables>(RelatedProductsDocument, variables, options) as Promise<RelatedProductsQuery>;
+    },
+    GetProductsOnSale(variables?: GetProductsOnSaleQueryVariables, options?: C): Promise<GetProductsOnSaleQuery> {
+      return requester<GetProductsOnSaleQuery, GetProductsOnSaleQueryVariables>(GetProductsOnSaleDocument, variables, options) as Promise<GetProductsOnSaleQuery>;
     },
     GetExchangeRates(variables?: GetExchangeRatesQueryVariables, options?: C): Promise<GetExchangeRatesQuery> {
       return requester<GetExchangeRatesQuery, GetExchangeRatesQueryVariables>(GetExchangeRatesDocument, variables, options) as Promise<GetExchangeRatesQuery>;
