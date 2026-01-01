@@ -4,6 +4,7 @@ import {
   getActiveOrder,
   removeOrderLine,
   setCustomerForOrder,
+  setOrderBillingAddress,
   setOrderShippingAddress,
   setOrderShippingMethod,
 } from '~/providers/orders/order';
@@ -61,6 +62,33 @@ export async function action({ request, params }: DataFunctionArgs) {
           activeOrder = result.setOrderShippingAddress;
         } else {
           error = result.setOrderShippingAddress;
+        }
+      }
+      break;
+    case 'setOrderBillingAddress':
+      if (shippingFormDataIsValid(body)) {
+        const billingFormData = Object.fromEntries<any>(
+          body.entries(),
+        ) as CreateAddressInput;
+        const result = await setOrderBillingAddress(
+          {
+            city: billingFormData.city,
+            company: billingFormData.company,
+            countryCode: billingFormData.countryCode,
+            customFields: billingFormData.customFields,
+            fullName: billingFormData.fullName,
+            phoneNumber: billingFormData.phoneNumber,
+            postalCode: billingFormData.postalCode,
+            province: billingFormData.province,
+            streetLine1: billingFormData.streetLine1,
+            streetLine2: billingFormData.streetLine2,
+          },
+          { request },
+        );
+        if (result.setOrderBillingAddress.__typename === 'Order') {
+          activeOrder = result.setOrderBillingAddress;
+        } else {
+          error = result.setOrderBillingAddress;
         }
       }
       break;
