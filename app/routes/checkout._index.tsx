@@ -86,7 +86,7 @@ export default function CheckoutShipping() {
       return step;
     }
     if (isSignedIn) {
-      return CHECKOUT_STEPS.ADDRESS;
+      return CHECKOUT_STEPS.BILLING;
     }
     return CHECKOUT_STEPS.CUSTOMER;
   }

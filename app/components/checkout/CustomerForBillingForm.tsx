@@ -136,11 +136,11 @@ export function CustomerForBillingForm({
                     selectedAddressIndex={selectedAddressIndex}
                 />
                 <Button
-                    className="my-3 col-span-2"
+                    className="my-3 col-span-2 w-5/6"
                     disabled={isSubmitting}
                     onClick={handleSubmitSelectedAddress}
                 >
-                    Proceed To Shipping
+                    Proceed To Delivary Method
                     {isSubmitting && <ArrowPathIcon className="w-5 h-5 animate-spin" />}
                 </Button>
                 <Button
@@ -164,7 +164,7 @@ export function CustomerForBillingForm({
         >
             {addresses && addresses?.length > 0 ? (
                 <Button
-                    className="col-span-2 w-fit bg-white border border-primary-500 hover:!bg-primary-100"
+                    className="col-span-2 w-fit bg-primary border border-primary-500 hover:!bg-primary-100"
                     onClick={() => setWillAddSeparateShippingAddress(false)}
                 >
                     <ArrowLeftIcon className="size-4 text-primary-500" />
