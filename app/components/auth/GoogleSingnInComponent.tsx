@@ -29,6 +29,7 @@ export function GoogleSignInComponent({
       onSuccessCallback={handleGoogleSignIn}
       buttonOptions={{
         shape: 'rectangular',
+        size: 'large',
       }}
       className={className}
     />
