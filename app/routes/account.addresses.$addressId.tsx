@@ -117,7 +117,7 @@ export default function EditAddress() {
             type="submit"
             onClick={submitForm}
           >
-            {t('common.save')}
+            Save Changes
           </HighlightedButton>
         </Modal.Footer>
       </Modal>

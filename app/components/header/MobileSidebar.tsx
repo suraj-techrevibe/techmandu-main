@@ -23,7 +23,8 @@ interface MobileSidebarProps {
 const NavAccordionItem: React.FC<{
   collection: Collection;
   onClose: () => void;
-}> = ({ collection, onClose }) => {
+  level?: number;
+}> = ({ collection, onClose, level = 0 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const hasChildren = collection.children && collection.children.length > 0;
 
@@ -33,7 +34,11 @@ const NavAccordionItem: React.FC<{
         <Link
           to={`/collections/${collection.slug}`}
           onClick={onClose}
-          className="flex-1 block px-4 py-3 text-[15px] font-medium text-gray-600 hover:text-primary hover:bg-primary/5 rounded-xl transition-all"
+          className={`flex-1 block py-3 transition-all rounded-xl ${
+            level === 0
+              ? 'px-4 text-[15px] font-medium text-gray-700 hover:text-primary hover:bg-primary/5'
+              : 'px-4 text-sm text-gray-600 hover:text-primary'
+          }`}
         >
           {collection.name}
         </Link>
@@ -56,16 +61,18 @@ const NavAccordionItem: React.FC<{
       </div>
 
       {hasChildren && isOpen && (
-        <div className="pl-6 space-y-1 animate-in slide-in-from-top-2 duration-200">
+        <div
+          className={`space-y-1 animate-in slide-in-from-top-2 duration-200 ${
+            level === 0 ? 'pl-4 ml-2 border-l border-gray-100' : 'pl-4'
+          }`}
+        >
           {collection.children?.map((child) => (
-            <Link
+            <NavAccordionItem
               key={child.id}
-              to={`/collections/${child.slug}`}
-              onClick={onClose}
-              className="block px-4 py-2 text-sm font-medium text-gray-500 hover:text-primary hover:bg-primary/5 rounded-lg transition-all"
-            >
-              {child.name}
-            </Link>
+              collection={child}
+              onClose={onClose}
+              level={level + 1}
+            />
           ))}
         </div>
       )}

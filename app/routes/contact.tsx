@@ -1,6 +1,5 @@
-import { ActionFunctionArgs, json } from '@remix-run/server-runtime'
-import { Mail, Map, MapPin, Phone } from 'lucide-react'
-import React from 'react'
+import { ActionFunctionArgs, json } from '@remix-run/server-runtime';
+import { Mail, MapPin, Phone } from 'lucide-react';
 import { createContact } from '~/providers/channel/channel';
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -42,9 +41,12 @@ export async function action({ request }: ActionFunctionArgs) {
 
 }
 
+import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
+
 const contact = () => {
     return (
-        <div className='max-w-7xl mx-auto px-4 py-12 md:py-16'>
+        <div className='max-w-7xl mx-auto px-4 py-6 md:py-8'>
+            <CustomBreadCrumb items={[{ name: 'Contact Us', href: '/contact' }]} />
             <div className='grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12'>
                 {/* Left Side - Contact Form */}
                 <div className='bg-white'>

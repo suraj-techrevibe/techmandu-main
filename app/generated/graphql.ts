@@ -4863,7 +4863,7 @@ export type CollectionsQueryVariables = Exact<{
 }>;
 
 
-export type CollectionsQuery = { __typename?: 'Query', collections: { __typename?: 'CollectionList', items: Array<{ __typename?: 'Collection', id: string, name: string, slug: string, parent?: { __typename?: 'Collection', name: string } | null, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, children?: Array<{ __typename?: 'Collection', name: string, id: string, slug: string }> | null }> } };
+export type CollectionsQuery = { __typename?: 'Query', collections: { __typename?: 'CollectionList', items: Array<{ __typename?: 'Collection', id: string, name: string, slug: string, parent?: { __typename?: 'Collection', name: string } | null, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, children?: Array<{ __typename?: 'Collection', name: string, id: string, slug: string, children?: Array<{ __typename?: 'Collection', name: string, id: string, slug: string }> | null }> | null }> } };
 
 export type CollectionQueryVariables = Exact<{
   slug?: InputMaybe<Scalars['String']>;
@@ -4881,7 +4881,7 @@ export type ActiveCustomerQuery = { __typename?: 'Query', activeCustomer?: { __t
 export type ActiveCustomerDetailsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ActiveCustomerDetailsQuery = { __typename?: 'Query', activeCustomer?: { __typename?: 'Customer', id: string, title?: string | null, firstName: string, lastName: string, phoneNumber?: string | null, emailAddress: string } | null };
+export type ActiveCustomerDetailsQuery = { __typename?: 'Query', activeCustomer?: { __typename?: 'Customer', id: string, title?: string | null, firstName: string, lastName: string, phoneNumber?: string | null, emailAddress: string, customFields?: { __typename?: 'CustomerCustomFields', avatarUrl?: { __typename?: 'Asset', preview: string } | null } | null } | null };
 
 export type ActiveCustomerAddressesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -5588,6 +5588,11 @@ export const CollectionsDocument = gql`
         name
         id
         slug
+        children {
+          name
+          id
+          slug
+        }
       }
     }
   }
@@ -5635,6 +5640,11 @@ export const ActiveCustomerDetailsDocument = gql`
     lastName
     phoneNumber
     emailAddress
+    customFields {
+      avatarUrl {
+        preview
+      }
+    }
   }
 }
     `;

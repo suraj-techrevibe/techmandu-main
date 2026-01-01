@@ -1,13 +1,14 @@
 import { useLoaderData, useSubmit } from '@remix-run/react';
-import { useRef, useState } from 'react';
-import { FacetFilterTracker } from '~/components/facet-filter/facet-filter-tracker';
-import { filteredSearchLoaderFromPagination } from '~/utils/filtered-search-loader';
-import { FiltersButton } from '~/components/FiltersButton';
-import { ValidatedForm } from 'remix-validated-form';
 import { withZod } from '@remix-validated-form/with-zod';
-import { paginationValidationSchema } from '~/utils/pagination';
-import { FilterableProductGrid } from '~/components/products/FilterableProductGrid';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ValidatedForm } from 'remix-validated-form';
+import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
+import { FacetFilterTracker } from '~/components/facet-filter/facet-filter-tracker';
+import { FiltersButton } from '~/components/FiltersButton';
+import { FilterableProductGrid } from '~/components/products/FilterableProductGrid';
+import { filteredSearchLoaderFromPagination } from '~/utils/filtered-search-loader';
+import { paginationValidationSchema } from '~/utils/pagination';
 
 const paginationLimitMinimumDefault = 25;
 const allowedPaginationLimits = new Set<number>([
@@ -39,6 +40,7 @@ export default function Search() {
 
   return (
     <div className="container mx-auto px-4">
+      <CustomBreadCrumb items={[{ name: 'Search', href: '/search' }]} />
       <div className="flex justify-between items-center">
         <h2 className="text-3xl sm:text-5xl font-light tracking-tight text-gray-900 my-8">
           {term

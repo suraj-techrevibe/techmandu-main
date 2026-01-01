@@ -1,7 +1,7 @@
 import { Link } from '@remix-run/react';
 import { ChevronRight } from 'lucide-react';
 import { ProductsQuery } from '~/generated/graphql';
-import ProductCard from '../ProductCard';
+import ProductsGrid from '../products/ProductsGrid';
 
 interface Props {
   products: ProductsQuery['products']['items'];
@@ -20,31 +20,7 @@ const PopularProducts = ({ products }: Props) => {
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-6 items-stretch">
-        {products?.length > 0 ? (
-          products.map((product) => (
-            <div key={product.id} className="h-full">
-              <ProductCard
-                name={product.name}
-                slug={product.slug}
-                img={product.featuredAsset?.preview}
-                priceWithTax={product.variants[0]?.price}
-                productId={product.id}
-                productVariant={product.variants[0]}
-                productVariantId={product.variants[0]?.id || ''}
-                stock={product.variants[0]?.stockLevel || '0'}
-              />
-            </div>
-          ))
-        ) : (
-          <div className="col-span-full text-center py-12">
-            <div className="text-gray-400 text-lg mb-2">No products found</div>
-            <p className="text-gray-500 text-sm">
-              Check back later for new products!
-            </p>
-          </div>
-        )}
-      </div>
+      <ProductsGrid products={products} />
     </div>
   );
 };
