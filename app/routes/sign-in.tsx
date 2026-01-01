@@ -72,10 +72,11 @@ export default function SignInPage() {
             <div className="flex bg-white">
               <button
                 onClick={() => navigate('/sign-in')}
-                className={`flex-1 text-sm font-medium py-3 ${isSignInPage
+                className={`flex-1 text-sm font-medium py-3 ${
+                  isSignInPage
                     ? 'text-primary border-b-2 border-primary'
                     : 'text-gray-600 hover:text-primary'
-                  }`}
+                }`}
               >
                 Log in
               </button>
@@ -210,7 +211,7 @@ export default function SignInPage() {
                   <div className="flex-1 border-t border-gray-200" />
                 </div>
 
-                <div className="w-full">
+                <div className="w-full flex items-center justify-center">
                   <GoogleSignInComponent
                     googleClientId={googleClientId || ''}
                   />
