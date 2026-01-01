@@ -69,6 +69,9 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
   ) {
     return true;
   }
+  if (formAction == '/api/logout') {
+    return true;
+  }
   return false;
 };
 
@@ -167,10 +170,7 @@ export default function App() {
         <ScrollRestoration />
         <Scripts />
         <NewsLetter />
-        <NewFooter
-          staticPages={staticPages}
-          socialLinks={socialLinks}
-        />
+        <NewFooter staticPages={staticPages} socialLinks={socialLinks} />
 
         <LiveReload />
         {/* </CurrencyProvider> */}

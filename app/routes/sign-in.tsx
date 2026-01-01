@@ -211,9 +211,10 @@ export default function SignInPage() {
                   <div className="flex-1 border-t border-gray-200" />
                 </div>
 
-                <div className="w-full flex items-center justify-center">
+                <div className="w-full">
                   <GoogleSignInComponent
                     googleClientId={googleClientId || ''}
+                    className="w-full"
                   />
                 </div>
 

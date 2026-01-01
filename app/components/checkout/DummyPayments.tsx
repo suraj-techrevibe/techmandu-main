@@ -40,11 +40,17 @@ export function DummyPayments({
         />
         <button
           type="submit"
-          className="flex px-6 bg-primary2 hover:bg-orange-500 items-center justify-center space-x-2 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+          className="group relative bg-white flex items-center justify-start w-full min-w-[280px] px-6 py-4  text-primary font-semibold shadow-lg transition-all duration-300 transform border border-purple-500/20"
         >
-          <CreditCardIcon className="w-5 h-5"></CreditCardIcon>
-          <span>
-            {t('checkout.payWith')} {paymentMethod.name}
+
+
+          <div className="flex items-center justify-center w-12 h-12 bg-white rounded-lg mr-3 p-1.5 shadow-sm">
+            <CreditCardIcon  className="w-full h-full object-contain"></CreditCardIcon>
+          </div>
+
+          {/* Payment Text */}
+          <span className="text-2xl font-medium transition-colors">
+            {paymentMethod.name}
           </span>
         </button>
       </Form>
