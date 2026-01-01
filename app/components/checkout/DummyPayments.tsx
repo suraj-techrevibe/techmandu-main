@@ -42,7 +42,6 @@ export function DummyPayments({
           type="submit"
           className="flex px-6 bg-primary2 hover:bg-orange-500 items-center justify-center space-x-2 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
         >
-           <input type="checkbox" className='rounded-md border-2 mr-5 h-8 w-8' />
           <CreditCardIcon className="w-5 h-5"></CreditCardIcon>
           <span>
             {t('checkout.payWith')} {paymentMethod.name}

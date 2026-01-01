@@ -101,7 +101,7 @@ const TopNav = ({ onCartIconClick, cartQuantity, isSignedIn }: TopNavProps) => {
             <div className="flex items-center gap-3 md:gap-5">
               {/* Cart */}
               <button
-                className="relative flex flex-col items-center text-center p-2 rounded-full hover:bg-gray-50 transition-colors"
+                className="relative flex flex-col items-center text-center p-2 rounded-md hover:bg-gray-50 transition-colors"
                 onClick={onCartIconClick}
                 aria-label={`Open cart with ${cartQuantity} items`}
               >

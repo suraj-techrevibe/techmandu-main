@@ -45,7 +45,6 @@ export function KhaltiPayments({ paymentMethod, paymentError }: Props) {
                     className="group relative bg-white flex items-center justify-start w-full min-w-[280px] px-6 py-4  text-primary font-semibold shadow-lg transition-all duration-300 transform border border-purple-500/20"
                 >
 
-                    <input type="checkbox" className='rounded-md border-2 mr-5 h-8 w-8' />
                     {/* Khalti Logo Container */}
                     <div className="flex items-center justify-center w-12 h-12 bg-white rounded-lg mr-3 p-1.5 shadow-sm">
                         <img
