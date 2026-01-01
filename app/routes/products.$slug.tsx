@@ -16,7 +16,7 @@ import { APP_META_TITLE } from '~/constants';
 import { ErrorCode, ErrorResult } from '~/generated/graphql';
 import {
   getProductBySlug,
-  getRelatedProducts
+  getRelatedProducts,
 } from '~/providers/products/products';
 import { getSessionStorage } from '~/sessions';
 
@@ -36,7 +36,7 @@ export async function loader({ params, request }: DataFunctionArgs) {
 
   const [{ product }, relatedProducts] = await Promise.all([
     productPromise,
-    relatedProductsPromise
+    relatedProductsPromise,
   ]);
 
   if (!product) {
@@ -74,14 +74,15 @@ export default function ProductSlug() {
   );
 
   const selectedVariant =
-    product.variants.find((v) => v.id === selectedVariantId) || product.variants[0];
+    product.variants.find((v) => v.id === selectedVariantId) ||
+    product.variants[0];
 
   return (
     <div className="container mt-2">
       <Breadcrumbs
         items={[
-          ...(product.collections[product.collections.length - 1]?.breadcrumbs ??
-            []),
+          ...(product.collections[product.collections.length - 1]
+            ?.breadcrumbs ?? []),
           { name: product.name, id: product.id },
         ]}
       ></Breadcrumbs>
@@ -101,7 +102,11 @@ export default function ProductSlug() {
       </section>
 
       <section>
-        <DetailsTabsComponent description={product.description} specifications={selectedVariant.customFields?.specification} return={selectedVariant.customFields?.return} />
+        <DetailsTabsComponent
+          description={product.description}
+          specifications={selectedVariant.customFields?.specification}
+          return={selectedVariant.customFields?.return}
+        />
       </section>
 
       <section>
