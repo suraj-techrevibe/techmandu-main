@@ -91,9 +91,9 @@ const SecondNav = () => {
       {activeCollection &&
         activeCollection.children &&
         activeCollection.children.length > 0 && (
-          <div className="absolute top-[calc(100%+8px)] left-1/2 -translate-x-1/2 w-[calc(100vw-48px)] max-w-7xl z-50">
+          <div className="absolute top-[calc(100%+2px)] left-1/2 -translate-x-1/2 w-[calc(100vw-48px)] max-w-7xl z-50">
             <div className="bg-white border border-gray-200 shadow-2xl animate-in fade-in duration-300 rounded-2xl overflow-hidden">
-              <div className="max-w-7xl mx-auto px-4 md:px-8 py-10 overflow-y-auto max-h-[calc(100vh-500px)]">
+              <div className="max-w-7xl mx-auto px-4 md:px-8 py-10 overflow-y-auto min-h-[400px] h-[calc(100vh-250px)] small-scrollbar">
                 <div className="columns-1 md:columns-2 lg:columns-4 gap-12">
                   {activeCollection.children.map((child: any) => (
                     <div key={child.id} className="break-inside-avoid mb-10">

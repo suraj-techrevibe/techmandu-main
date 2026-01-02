@@ -8,7 +8,6 @@ import { DataFunctionArgs, json } from '@remix-run/server-runtime';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Breadcrumbs } from '~/components/Breadcrumbs';
-import NewsLetter from '~/components/NewsLetter/NewsLetter';
 import DetailsTabsComponent from '~/components/products/DetailsTabsComponent';
 import ProductDetail from '~/components/products/ProductDetail';
 import RelatedProducts from '~/components/products/RelatedProducts';
@@ -77,6 +76,8 @@ export default function ProductSlug() {
     product.variants.find((v) => v.id === selectedVariantId) ||
     product.variants[0];
 
+  console.log(selectedVariant);
+
   return (
     <div className="container mt-2">
       <Breadcrumbs
@@ -105,7 +106,7 @@ export default function ProductSlug() {
         <DetailsTabsComponent
           description={product.description}
           specifications={selectedVariant.customFields?.specification}
-          return={selectedVariant.customFields?.return}
+          returns={selectedVariant.customFields?.return}
         />
       </section>
 
@@ -114,7 +115,6 @@ export default function ProductSlug() {
           <RelatedProducts products={relatedProducts} />
         )}
       </section>
-      <NewsLetter />
     </div>
   );
 }
