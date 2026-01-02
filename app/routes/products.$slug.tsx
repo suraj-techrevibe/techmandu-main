@@ -76,6 +76,8 @@ export default function ProductSlug() {
     product.variants.find((v) => v.id === selectedVariantId) ||
     product.variants[0];
 
+  console.log(selectedVariant);
+
   return (
     <div className="container mt-2">
       <Breadcrumbs
@@ -104,7 +106,7 @@ export default function ProductSlug() {
         <DetailsTabsComponent
           description={product.description}
           specifications={selectedVariant.customFields?.specification}
-          return={selectedVariant.customFields?.return}
+          returns={selectedVariant.customFields?.return}
         />
       </section>
 
