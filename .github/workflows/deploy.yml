@@ -21,9 +21,9 @@ jobs:
       - name: Install Dependencies
         run: yarn install --frozen-lockfile
 
-      - name: Create .env from .env.staging
+      - name: Create environments (constants)
         run: |
-          cp .env.staging .env
+          cp /app/constants.staging.ts /app/constants.ts
 
       - name: Build Project
         run: yarn run build
