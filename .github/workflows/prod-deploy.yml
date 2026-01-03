@@ -23,7 +23,7 @@ jobs:
 
       - name: Create environments (constants)
         run: |
-          cp app/constants.staging.ts app/constants.ts
+          cp app/constants.prod.ts app/constants.ts
 
       - name: Build Project
         run: yarn run build
