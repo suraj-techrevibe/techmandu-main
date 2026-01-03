@@ -8,52 +8,50 @@ on:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
-    env:
-      VENDURE_API_URL: ${{ vars.DEV_VENDURE_API_URL }}
 
     steps:
-    - name: Checkout Code
-      uses: actions/checkout@v5
+      - name: Checkout Code
+        uses: actions/checkout@v5
 
-    - name: Install Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: 22
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
-    - name: Install Dependencies
-      run: yarn install --frozen-lockfile
+      - name: Install Dependencies
+        run: yarn install --frozen-lockfile
 
-    - name: Build Project
-      env:
-        VENDURE_API_URL: ${{ vars.DEV_VENDURE_API_URL }}
-        GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
-      run: yarn run build
+      - name: Create environments (constants)
+        run: |
+          cp app/constants.staging.ts app/constants.ts
 
-    - name: Archive Build Artifacts
-      run: |
-        tar -czf build.tar.gz \
-          build \
-          public \
-          package.json \
-          yarn.lock
+      - name: Build Project
+        run: yarn run build
 
-    - name: Copy Artifact to VM
-      uses: appleboy/scp-action@v1
-      with:
-        host: ${{ secrets.SERVER_HOST }}
-        username: ${{ secrets.SERVER_USER }}
-        key: ${{ secrets.SERVER_KEY }}
-        port: ${{ secrets.SERVER_PORT }}
-        source: build.tar.gz
-        target: /home/${{ secrets.SERVER_USER }}/techmandu/
+      - name: Archive Build Artifacts
+        run: |
+          tar -czf build.tar.gz \
+            build \
+            public \
+            package.json \
+            yarn.lock
 
-    - name: Deploy on VM
-      uses: appleboy/ssh-action@v1
-      with:
-        host: ${{ secrets.SERVER_HOST }}
-        username: ${{ secrets.SERVER_USER }}
-        key: ${{ secrets.SERVER_KEY }}
-        port: ${{ secrets.SERVER_PORT }}
-        script: |
-          deployfrontend
+      - name: Copy Artifact to VM
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_KEY }}
+          port: ${{ secrets.SERVER_PORT }}
+          source: build.tar.gz
+          target: /home/${{ secrets.SERVER_USER }}/techmandu/
 
+      - name: Deploy on VM
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_KEY }}
+          port: ${{ secrets.SERVER_PORT }}
+          script: |
+            deployfrontend
