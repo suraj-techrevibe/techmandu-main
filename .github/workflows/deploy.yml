@@ -8,8 +8,6 @@ on:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
-    env:
-      VENDURE_API_URL: ${{ vars.DEV_VENDURE_API_URL }}
 
     steps:
       - name: Checkout Code
@@ -28,9 +26,6 @@ jobs:
           cp .env.staging .env
 
       - name: Build Project
-        env:
-          VENDURE_API_URL: ${{ vars.DEV_VENDURE_API_URL }}
-          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
         run: yarn run build
 
       - name: Archive Build Artifacts
