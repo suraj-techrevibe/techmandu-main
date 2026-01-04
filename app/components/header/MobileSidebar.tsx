@@ -1,7 +1,7 @@
 import { Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline';
 import { Link } from '@remix-run/react';
-import { Mail, Phone, ChevronDown, ChevronUp } from 'lucide-react';
-import React, { useEffect, useState, useCallback } from 'react';
+import { ChevronDown, ChevronUp, Mail, Phone } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface Collection {
@@ -34,11 +34,10 @@ const NavAccordionItem: React.FC<{
         <Link
           to={`/collections/${collection.slug}`}
           onClick={onClose}
-          className={`flex-1 block py-3 transition-all rounded-xl ${
-            level === 0
+          className={`flex-1 block py-3 transition-all rounded-xl ${level === 0
               ? 'px-4 text-[15px] font-medium text-gray-700 hover:text-primary hover:bg-primary/5'
               : 'px-4 text-sm text-gray-600 hover:text-primary'
-          }`}
+            }`}
         >
           {collection.name}
         </Link>
@@ -62,9 +61,8 @@ const NavAccordionItem: React.FC<{
 
       {hasChildren && isOpen && (
         <div
-          className={`space-y-1 animate-in slide-in-from-top-2 duration-200 ${
-            level === 0 ? 'pl-4 ml-2 border-l border-gray-100' : 'pl-4'
-          }`}
+          className={`space-y-1 animate-in slide-in-from-top-2 duration-200 ${level === 0 ? 'pl-4 ml-2 border-l border-gray-100' : 'pl-4'
+            }`}
         >
           {collection.children?.map((child) => (
             <NavAccordionItem
@@ -140,9 +138,8 @@ const MobileSidebar: React.FC<MobileSidebarProps> = ({
 
       {/* Sidebar Menu */}
       <div
-        className={`fixed top-0 left-0 h-full w-80 max-w-[85vw] bg-white z-[101] lg:hidden transform transition-transform duration-300 ease-in-out shadow-2xl ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        className={`fixed top-0 left-0 h-full w-80 max-w-[85vw] bg-white z-[101] lg:hidden transform transition-transform duration-300 ease-in-out shadow-2xl ${isOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
       >
         <div className="flex flex-col h-full">
           {/* Sidebar Header */}
@@ -174,7 +171,7 @@ const MobileSidebar: React.FC<MobileSidebarProps> = ({
               </p>
               <div className="space-y-1">
                 <Link
-                  to="/#track-order"
+                  to="/track-order"
                   onClick={closeSidebar}
                   className="flex items-center gap-3 px-4 py-3 text-[15px] font-medium text-gray-600 hover:text-primary hover:bg-primary/5 rounded-xl transition-all"
                 >

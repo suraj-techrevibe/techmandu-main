@@ -1,7 +1,6 @@
 import { DocumentTextIcon, HandRaisedIcon } from '@heroicons/react/24/outline';
 import { useLoaderData } from '@remix-run/react';
 import { DataFunctionArgs } from '@remix-run/server-runtime';
-import { t } from 'i18next';
 import {
   CheckCircleIcon,
   PackageIcon,
@@ -16,12 +15,9 @@ export async function loader({ params, request }: DataFunctionArgs) {
 
   let orderCode = (url.searchParams.get('ordercode') || '').trim();
 
-  // if missing required values, return error
+  // if missing required values, return null order (will show form)
   if (!orderCode) {
-    console.log('track-order loader: missing orderCode or email', {
-      orderCode,
-    });
-    return { order: null, error: true };
+    return { order: null, error: false };
   }
 
   try {
@@ -34,19 +30,20 @@ export async function loader({ params, request }: DataFunctionArgs) {
 }
 
 import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
+import TrackOrderComponent from '~/components/TrackOrder/TrackOrder';
 
-const TrackOrder = () => {
+const TrackOrderRoute = () => {
   const { order, error } = useLoaderData<typeof loader>();
   const orderNotFound = !order && !error;
   const orderErrored = !order && error;
 
   if (orderNotFound) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <CustomBreadCrumb items={[{ name: 'Track Order', href: '/track-order' }]} />
-        <h2 className="text-3xl sm:text-5xl font-light tracking-tight text-gray-900 my-8">
-          {t('checkout.orderNotFound')}
-        </h2>
+      <div className="container mx-auto px-4 py-8 max-w-2xl">
+        <div className="mb-8">
+          <CustomBreadCrumb items={[{ name: 'Track Order', href: '/track-order' }]} />
+        </div>
+        <TrackOrderComponent />
       </div>
     );
   }
@@ -109,8 +106,8 @@ const TrackOrder = () => {
             <div className="flex items-center sm:flex-col gap-3 sm:gap-0">
               <div
                 className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center flex-shrink-0 ${getOrderProgress(selectedOrder.state) >= 1
-                    ? 'bg-[#2D1B69]'
-                    : 'bg-gray-200'
+                  ? 'bg-[#2D1B69]'
+                  : 'bg-gray-200'
                   }`}
               >
                 {getOrderProgress(selectedOrder.state) >= 1 ? (
@@ -121,8 +118,8 @@ const TrackOrder = () => {
               </div>
               <span
                 className={`text-sm font-medium sm:mt-3 ${getOrderProgress(selectedOrder.state) >= 1
-                    ? 'text-gray-900'
-                    : 'text-gray-400'
+                  ? 'text-gray-900'
+                  : 'text-gray-400'
                   }`}
               >
                 Order Placed
@@ -133,21 +130,21 @@ const TrackOrder = () => {
             <div className="flex items-center sm:flex-col gap-3 sm:gap-0">
               <div
                 className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center flex-shrink-0 ${getOrderProgress(selectedOrder.state) >= 2
-                    ? 'bg-[#2D1B69]'
-                    : 'bg-gray-200'
+                  ? 'bg-[#2D1B69]'
+                  : 'bg-gray-200'
                   }`}
               >
                 <PackageIcon
                   className={`w-5 h-5 sm:w-6 sm:h-6 ${getOrderProgress(selectedOrder.state) >= 2
-                      ? 'text-white'
-                      : 'text-gray-400'
+                    ? 'text-white'
+                    : 'text-gray-400'
                     }`}
                 />
               </div>
               <span
                 className={`text-sm font-medium sm:mt-3 ${getOrderProgress(selectedOrder.state) >= 2
-                    ? 'text-gray-900'
-                    : 'text-gray-400'
+                  ? 'text-gray-900'
+                  : 'text-gray-400'
                   }`}
               >
                 Packaging
@@ -158,21 +155,21 @@ const TrackOrder = () => {
             <div className="flex items-center sm:flex-col gap-3 sm:gap-0">
               <div
                 className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center flex-shrink-0 ${getOrderProgress(selectedOrder.state) >= 3
-                    ? 'bg-[#2D1B69]'
-                    : 'bg-gray-200'
+                  ? 'bg-[#2D1B69]'
+                  : 'bg-gray-200'
                   }`}
               >
                 <TruckIcon
                   className={`w-5 h-5 sm:w-6 sm:h-6 ${getOrderProgress(selectedOrder.state) >= 3
-                      ? 'text-white'
-                      : 'text-gray-400'
+                    ? 'text-white'
+                    : 'text-gray-400'
                     }`}
                 />
               </div>
               <span
                 className={`text-sm font-medium sm:mt-3 ${getOrderProgress(selectedOrder.state) >= 3
-                    ? 'text-gray-900'
-                    : 'text-gray-400'
+                  ? 'text-gray-900'
+                  : 'text-gray-400'
                   }`}
               >
                 On The Road
@@ -183,21 +180,21 @@ const TrackOrder = () => {
             <div className="flex items-center sm:flex-col gap-3 sm:gap-0">
               <div
                 className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center flex-shrink-0 ${getOrderProgress(selectedOrder.state) >= 4
-                    ? 'bg-[#2D1B69]'
-                    : 'bg-gray-200'
+                  ? 'bg-[#2D1B69]'
+                  : 'bg-gray-200'
                   }`}
               >
                 <HandRaisedIcon
                   className={`w-5 h-5 sm:w-6 sm:h-6 ${getOrderProgress(selectedOrder.state) >= 4
-                      ? 'text-white'
-                      : 'text-gray-400'
+                    ? 'text-white'
+                    : 'text-gray-400'
                     }`}
                 />
               </div>
               <span
                 className={`text-sm font-medium sm:mt-3 ${getOrderProgress(selectedOrder.state) >= 4
-                    ? 'text-gray-900'
-                    : 'text-gray-400'
+                  ? 'text-gray-900'
+                  : 'text-gray-400'
                   }`}
               >
                 Delivered
@@ -340,4 +337,4 @@ const TrackOrder = () => {
   );
 };
 
-export default TrackOrder;
+export default TrackOrderRoute;

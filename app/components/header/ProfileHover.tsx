@@ -1,13 +1,13 @@
+import { Form, Link } from '@remix-run/react';
 import React, { useEffect, useRef } from 'react';
-import Settings from '~/assets/svgs/Navbar/profileHover/settings.svg';
-import OrderHistory from '~/assets/svgs/Navbar/profileHover/orderHistory.svg';
-import TrackOrder from '~/assets/svgs/Navbar/profileHover/trackOrder.svg';
 import Cart from '~/assets/svgs/Navbar/cart.svg';
-import WishList from '~/assets/svgs/Navbar/profileHover/wishlist.svg';
 import Address from '~/assets/svgs/Navbar/profileHover/address.svg';
 import Logout from '~/assets/svgs/Navbar/profileHover/logout.svg';
+import OrderHistory from '~/assets/svgs/Navbar/profileHover/orderHistory.svg';
+import Settings from '~/assets/svgs/Navbar/profileHover/settings.svg';
+import TrackOrder from '~/assets/svgs/Navbar/profileHover/trackOrder.svg';
+import WishList from '~/assets/svgs/Navbar/profileHover/wishlist.svg';
 import { useRootLoader } from '~/utils/use-root-loader';
-import { Form, Link } from '@remix-run/react';
 
 interface ProfileHoverProps {
   setIsMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -26,14 +26,14 @@ const ProfileHover = ({ setIsMenuOpen }: ProfileHoverProps) => {
     label: string;
     link?: string;
   }[] = [
-    { icon: Settings, label: 'Profile Settings', link: '/account' },
-    { icon: OrderHistory, label: 'Order History', link: '/account/history' },
-    { icon: TrackOrder, label: 'Track Order', link: '/account/track-order' },
-    { icon: Cart, label: 'Shopping Cart', link: '/checkout' },
-    { icon: WishList, label: 'Wishlist', link: '/account/wishlist' },
-    { icon: Address, label: 'Address', link: '/account/addresses' },
-    { icon: Logout, label: 'Logout' },
-  ];
+      { icon: Settings, label: 'Profile Settings', link: '/account' },
+      { icon: OrderHistory, label: 'Order History', link: '/account/history' },
+      { icon: TrackOrder, label: 'Track Order', link: '/track-order' },
+      { icon: Cart, label: 'Shopping Cart', link: '/checkout' },
+      { icon: WishList, label: 'Wishlist', link: '/account/wishlist' },
+      { icon: Address, label: 'Address', link: '/account/addresses' },
+      { icon: Logout, label: 'Logout' },
+    ];
 
   const wrapperRef = useRef<HTMLDivElement | null>(null);
 
