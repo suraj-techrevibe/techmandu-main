@@ -22,6 +22,7 @@ interface ProductDetailProps {
   description: string;
   images: string[];
   variants: NonNullable<ProductQuery['product']>['variants'];
+  brand: string;
   collections: string[];
   facetValues: string[];
   selectedVariantId: string;
@@ -34,6 +35,7 @@ const ProductDetail = ({
   description,
   images,
   variants,
+  brand,
   collections,
   facetValues,
   selectedVariantId,
@@ -47,8 +49,10 @@ const ProductDetail = ({
   const discountPercent =
     selectedVariant?.prices?.[0]?.customFields?.discountPercentage ?? 0;
 
-  // Prices
+  const size = selectedVariant?.customFields?.specification?.find(spec => spec.key?.toLowerCase() === 'size')?.value || '';
+  const weight = selectedVariant?.customFields?.specification?.find(spec => spec.key?.toLowerCase() === 'weight')?.value || '';
 
+  // Prices
   const originalPrice = selectedVariant?.priceWithTax || 0;
   const discountedPrice =
     selectedVariant?.prices?.[0]?.customFields?.discountPrice ?? originalPrice;
@@ -160,9 +164,8 @@ const ProductDetail = ({
               <button
                 key={index}
                 onClick={() => setSelectedImage(index)}
-                className={`flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 border-2 rounded-lg overflow-hidden ${
-                  selectedImage === index ? 'border-primary' : 'border-gray-200'
-                }`}
+                className={`flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 border-2 rounded-lg overflow-hidden ${selectedImage === index ? 'border-primary' : 'border-gray-200'
+                  }`}
               >
                 <img
                   src={image || PLACEHOLDER_IMAGE}
@@ -213,42 +216,44 @@ const ProductDetail = ({
                 {selectedVariant?.stockLevel === 'OUT_OF_STOCK'
                   ? 'Out of Stock'
                   : selectedVariant?.stockLevel === 'LOW_STOCK'
-                  ? 'Low Stock'
-                  : 'In Stock'}
+                    ? 'Low Stock'
+                    : 'In Stock'}
               </p>
             </div>
-            <div className="flex items-center gap-[30px]">
-              <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
-                Brand
-              </p>
-              <p className="font-bold text-[#818181] text-[12px] leading-4">
-                Sample Brand Name
-              </p>
-            </div>
-            <div className="flex items-center gap-[30px]">
-              <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
-                Size
-              </p>
-              <p className="font-bold text-[#818181] text-[12px] leading-4">
-                sample size
-              </p>
-            </div>
-            <div className="flex items-center gap-[30px]">
-              <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
-                Weight
-              </p>
-              <p className="font-bold text-[#818181] text-[12px] leading-4">
-                sample weight
-              </p>
-            </div>
-            <div className="flex items-center gap-[30px]">
-              <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
-                Delivery
-              </p>
-              <p className="font-bold text-[#818181] text-[12px] leading-4">
-                sample delivery
-              </p>
-            </div>
+
+            {
+              brand && brand != "" &&
+              <div className="flex items-center gap-[30px]">
+                <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
+                  Brand
+                </p>
+                <p className="font-bold text-[#818181] text-[12px] leading-4">
+                  {brand}
+                </p>
+              </div>
+            }
+            {
+              size && size != "" &&
+              <div className="flex items-center gap-[30px]">
+                <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
+                  Size
+                </p>
+                <p className="font-bold text-[#818181] text-[12px] leading-4">
+                  {size}
+                </p>
+              </div>
+            }
+            {
+              weight && weight != "" &&
+              <div className="flex items-center gap-[30px]">
+                <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
+                  Weight
+                </p>
+                <p className="font-bold text-[#818181] text-[12px] leading-4">
+                  {weight}
+                </p>
+              </div>
+            }
           </div>
 
           <div>
@@ -281,11 +286,10 @@ const ProductDetail = ({
                       type="button"
                       key={item.id}
                       onClick={() => setSelectedVariantId(item.id)}
-                      className={`rounded-[4px] border  px-[70px] py-3 text-primary ${
-                        selectedVariantId === item.id
-                          ? 'border-primary'
-                          : 'border-[#81818140]'
-                      }`}
+                      className={`rounded-[4px] border  px-[70px] py-3 text-primary ${selectedVariantId === item.id
+                        ? 'border-primary'
+                        : 'border-[#81818140]'
+                        }`}
                     >
                       {item.name}
                     </button>
@@ -301,14 +305,13 @@ const ProductDetail = ({
                 {/* Add to Cart */}
                 <Button
                   type="submit"
-                  className={`w-full py-4 px-6 text-base font-semibold rounded-lg transition-all duration-200 shadow-sm ${
-                    activeOrderFetcher.state !== 'idle' ||
+                  className={`w-full py-4 px-6 text-base font-semibold rounded-lg transition-all duration-200 shadow-sm ${activeOrderFetcher.state !== 'idle' ||
                     selectedVariant?.stockLevel === 'OUT_OF_STOCK'
-                      ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                      : qtyInCart > 0
+                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    : qtyInCart > 0
                       ? 'bg-green-600 hover:bg-green-700 text-white shadow-md hover:shadow-lg'
                       : 'bg-primary hover:bg-primary-dark text-white shadow-md hover:shadow-lg'
-                  }`}
+                    }`}
                   disabled={
                     activeOrderFetcher.state !== 'idle' ||
                     selectedVariant?.stockLevel === 'OUT_OF_STOCK'
