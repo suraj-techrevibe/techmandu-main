@@ -274,15 +274,8 @@ gql`
       amount
       metadata
     }
-  }
-`;
-
-gql`
-  query activeOrder {
-    activeOrder {
-      ...OrderDetail
-       billingAddress {
-       fullName
+    billingAddress {
+      fullName
       streetLine1
       streetLine2
       company
@@ -292,6 +285,13 @@ gql`
       countryCode
       phoneNumber
     }
+  }
+`;
+
+gql`
+  query activeOrder {
+    activeOrder {
+      ...OrderDetail
     }
   }
 `;
