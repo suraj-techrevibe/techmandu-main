@@ -3,7 +3,7 @@ import {
   ArrowPathIcon,
   PencilIcon,
 } from '@heroicons/react/24/outline';
-import { useFetcher, useNavigate, useSearchParams } from '@remix-run/react';
+import { useFetcher, useNavigate } from '@remix-run/react';
 import { withZod } from '@remix-validated-form/with-zod';
 import { useEffect, useMemo, useState } from 'react';
 import { ValidatedForm } from 'remix-validated-form';
@@ -17,12 +17,10 @@ import {
   REQUIRED_SHIPPING_ADDRESS_FIELDS,
   ShippingAdressFormSchema,
 } from '~/utils/validation';
-import { ValidatedInput as Input } from '../Input';
-import { Select } from '../Select';
-import { ShippingAddressSelector } from './ShippingAddressSelector';
-import { Button } from '../ui/button';
 import { FieldsetInput } from '../account/FieldsetInput';
 import { FieldsetSelect } from '../account/FieldSetSelect';
+import { Button } from '../ui/button';
+import { ShippingAddressSelector } from './ShippingAddressSelector';
 
 interface Props {
   addresses: NonNullable<
@@ -38,34 +36,40 @@ export function ShippingAddressForm({
   activeOrder,
   deliveryAreas,
 }: Props) {
-  const address = activeOrder?.shippingAddress;
+  const shippingAddress = activeOrder?.shippingAddress;
+
+  const billingAddress = activeOrder?.billingAddress;
 
   const navigate = useNavigate();
 
   const [selectedAddressIndex, setSelectedAddressIndex] = useState(() => {
-    if (address && addresses) {
+    if (shippingAddress && addresses) {
       const matchedIndex = addresses.findIndex(
         (a) =>
-          a.fullName === address.fullName &&
-          a.country.code === address.countryCode &&
-          a.city === address.city &&
+          a.fullName === shippingAddress.fullName &&
+          a.country.code === shippingAddress.countryCode &&
+          a.city === shippingAddress.city &&
           a.streetLine1 &&
-          address.streetLine1,
+          shippingAddress.streetLine1,
       );
       return Math.max(matchedIndex, 0);
     }
     return 0;
   });
 
+  const [sameAsBilling, setSameAsBilling] = useState(false);
+
   const [willAddSeparateShippingAddress, setWillAddSeparateShippingAddress] =
     useState(false);
 
   const [province, setProvince] = useState<string | undefined>(
-    address?.province ?? '',
+    shippingAddress?.province ?? '',
   );
-  const [city, setCity] = useState<string | undefined>(address?.city ?? '');
+  const [city, setCity] = useState<string | undefined>(
+    shippingAddress?.city ?? '',
+  );
   const [area, setArea] = useState<string | undefined>(
-    address?.streetLine1 ?? '',
+    shippingAddress?.streetLine1 ?? '',
   );
 
   const cities = useMemo(() => {
@@ -83,18 +87,16 @@ export function ShippingAddressForm({
   }, [city]);
 
   useEffect(() => {
-    if (address?.province) {
-      setProvince(address?.province ?? '');
+    if (shippingAddress?.province) {
+      setProvince(shippingAddress?.province ?? '');
     }
-    if (address?.city) {
-      setCity(address?.city ?? '');
+    if (shippingAddress?.city) {
+      setCity(shippingAddress?.city ?? '');
     }
-    if (address?.streetLine1) {
-      setArea(address?.streetLine1 ?? '');
+    if (shippingAddress?.streetLine1) {
+      setArea(shippingAddress?.streetLine1 ?? '');
     }
-  }, [address]);
-
-  const [_, setSearchParams] = useSearchParams();
+  }, [shippingAddress]);
 
   const fetcher = useFetcher<ActiveOrderFetcherReturnType>();
   const isSubmitting = fetcher.state === 'submitting';
@@ -124,34 +126,49 @@ export function ShippingAddressForm({
     }
   };
 
-  if (addresses && addresses?.length > 0 && !willAddSeparateShippingAddress) {
-    return (
-      <div className="relative">
-        <ShippingAddressSelector
-          addresses={addresses}
-          onChange={setSelectedAddressIndex}
-          selectedAddressIndex={selectedAddressIndex}
-        />
-        <Button
-          className="my-3 col-span-2 w-5/6"
-          disabled={isSubmitting}
-          onClick={handleSubmitSelectedAddress}
-        >
-          Proceed To Payment
-          {isSubmitting && <ArrowPathIcon className="w-5 h-5 animate-spin" />}
-        </Button>
-        <Button
-          className="absolute right-0 bottom-0 !rounded-full aspect-square w-8 !p-0"
-          title="Enter address manually"
-          onClick={() => setWillAddSeparateShippingAddress(true)}
-        >
-          <PencilIcon className="size-4" />
-        </Button>
-      </div>
-    );
-  }
+  const submitSameShippingAsBilling = () => {
+    if (!billingAddress) return;
+    const formData = new FormData();
+    formData.append('action', 'setCheckoutShipping');
+    Object.keys(billingAddress).forEach((key) => {
+      formData.append(key, (billingAddress as any)[key]);
+    });
 
-  return (
+    fetcher.submit(formData, {
+      method: 'post',
+      action: '/api/active-order',
+    });
+  };
+
+  const shouldShowAdressSelector =
+    addresses && addresses?.length > 0 && !willAddSeparateShippingAddress;
+
+  const SelectorUi = (
+    <div className="relative">
+      <ShippingAddressSelector
+        addresses={addresses!}
+        onChange={setSelectedAddressIndex}
+        selectedAddressIndex={selectedAddressIndex}
+      />
+      <Button
+        className="my-3 col-span-2 w-5/6"
+        disabled={isSubmitting}
+        onClick={handleSubmitSelectedAddress}
+      >
+        Proceed To Payment
+        {isSubmitting && <ArrowPathIcon className="w-5 h-5 animate-spin" />}
+      </Button>
+      <Button
+        className="absolute right-0 bottom-2.5 !rounded-full aspect-square w-fit !p-0"
+        title="Enter address manually"
+        onClick={() => setWillAddSeparateShippingAddress(true)}
+      >
+        <PencilIcon className="size-4" />
+      </Button>
+    </div>
+  );
+
+  const ShippingForm = (
     <ValidatedForm
       validator={withZod(ShippingAdressFormSchema)}
       className="relative sm:grid sm:grid-cols-2 gap-3"
@@ -161,7 +178,7 @@ export function ShippingAddressForm({
     >
       {addresses && addresses?.length > 0 ? (
         <Button
-          className="col-span-2 w-fit bg-white border border-primary-500 hover:!bg-primary-100"
+          className="col-span-2 w-fit bg-primary border border-primary-500 hover:!bg-primary-100"
           onClick={() => setWillAddSeparateShippingAddress(false)}
         >
           <ArrowLeftIcon className="size-4 text-primary-500" />
@@ -174,7 +191,7 @@ export function ShippingAddressForm({
         label="Full Name"
         autoComplete="shipping name"
         defaultValue={
-          address?.fullName ||
+          shippingAddress?.fullName ||
           `${activeOrder?.customer?.firstName} ${activeOrder?.customer?.lastName}` ||
           ''
         }
@@ -185,7 +202,7 @@ export function ShippingAddressForm({
         className="bg-transparent"
         name="company"
         label="Company"
-        defaultValue={address?.company ?? ''}
+        defaultValue={shippingAddress?.company ?? ''}
         autoComplete="organization"
         required={REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('company')}
       />
@@ -193,7 +210,9 @@ export function ShippingAddressForm({
       <FieldsetSelect
         name="countryCode"
         label="Country"
-        defaultValue={address?.countryCode ?? availableCountries[0].code}
+        defaultValue={
+          shippingAddress?.countryCode ?? availableCountries[0].code
+        }
         required={REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('countryCode')}
       >
         {availableCountries?.map((c) => (
@@ -262,7 +281,7 @@ export function ShippingAddressForm({
         name="phoneNumber"
         label="Phone Number"
         autoComplete="tel"
-        defaultValue={address?.phoneNumber ?? ''}
+        defaultValue={shippingAddress?.phoneNumber ?? ''}
         required={REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('phoneNumber')}
       />
 
@@ -275,5 +294,44 @@ export function ShippingAddressForm({
         {isSubmitting && <ArrowPathIcon className="w-5 h-5 animate-spin" />}
       </Button>
     </ValidatedForm>
+  );
+
+  const uiForSameAsBilling = (
+    <Button
+      className="my-3 col-span-2 w-full"
+      disabled={isSubmitting}
+      type="button"
+      onClick={submitSameShippingAsBilling}
+    >
+      Proceed To Payment
+      {isSubmitting && <ArrowPathIcon className="w-5 h-5 animate-spin" />}
+    </Button>
+  );
+
+  const finalUiToDisplay = sameAsBilling
+    ? uiForSameAsBilling
+    : shouldShowAdressSelector
+    ? SelectorUi
+    : ShippingForm;
+
+  return (
+    <div>
+      <div className="flex items-center gap-3 p-3 rounded-lg border border-primary hover:bg-primary/5 mb-3">
+        <input
+          id="sameAsBilling"
+          type="checkbox"
+          checked={sameAsBilling}
+          onChange={(e) => setSameAsBilling(e.target.checked)}
+          className="rounded-full accent-primar text-primary"
+        />
+        <label
+          htmlFor="sameAsBilling"
+          className="w-full cursor-pointer text-primary"
+        >
+          Same as billing address
+        </label>
+      </div>
+      {finalUiToDisplay}
+    </div>
   );
 }

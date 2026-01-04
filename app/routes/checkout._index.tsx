@@ -261,7 +261,7 @@ export default function CheckoutShipping() {
         }}
         complete={Boolean(selectedShippingMethod)}
         disabled={
-          !isShippingAddressFormComplete ||
+          !isBillingAddressFormComplete ||
           currentStep === CHECKOUT_STEPS.SHIPPING
         }
       >
@@ -315,7 +315,8 @@ export default function CheckoutShipping() {
         }}
         complete={isShippingAddressFormComplete}
         disabled={
-          !isCustomerFormComplete || currentStep === CHECKOUT_STEPS.ADDRESS
+          !Boolean(selectedShippingMethod) ||
+          currentStep === CHECKOUT_STEPS.ADDRESS
         }
         hidden={isPickupSelected}
       >

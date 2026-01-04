@@ -31,7 +31,7 @@ export function CheckoutStepWrapper({
     <div
       role="button"
       tabIndex={index}
-      onClick={onClick}
+      onClick={disabled ? undefined : onClick}
       className={clsx(
         'relative border p-2 md:p-4 rounded border-primary-300',
         { 'hover:bg-primary2/10': !disabled },
