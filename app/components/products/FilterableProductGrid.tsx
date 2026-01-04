@@ -70,8 +70,8 @@ export function FilterableProductGrid({
               facetValuesTracker.current.facetsWithValues?.length === 0,
           })}
         >
-          {selectedValues.length > 0 && (
-            <div className="flex flex-col md:flex-row items-start md:justify-between gap-3">
+          <div className="flex flex-col md:flex-row items-start md:justify-between gap-3">
+            {selectedValues.length > 0 ? (
               <ul className="flex flex-wrap gap-3 w-full">
                 {selectedValues.map((value) => (
                   <li key={value.id} className="list-none">
@@ -92,18 +92,20 @@ export function FilterableProductGrid({
                   </li>
                 ))}
               </ul>
-              <Select
-                name="sortprice"
-                required
-                noPlaceholder
-                className="w-fit text-xs"
-              >
-                <option value="">Sort by: Best Match</option>
-                <option value="asc">Price: ascending</option>
-                <option value="desc">Price: descending</option>
-              </Select>
-            </div>
-          )}
+            ) : (
+              <div></div>
+            )}
+            <Select
+              name="sortprice"
+              required
+              noPlaceholder
+              className="w-fit text-xs"
+            >
+              <option value="">Sort by: Best Match</option>
+              <option value="asc">Price: ascending</option>
+              <option value="desc">Price: descending</option>
+            </Select>
+          </div>
 
           <div className="grid gap-2 md:gap-4 lg:gap-6 grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
             {result.items.map((item) => (
