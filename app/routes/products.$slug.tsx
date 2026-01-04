@@ -94,6 +94,8 @@ export default function ProductSlug() {
           description={product.description}
           images={assets}
           variants={product.variants}
+          brand={product.facetValues.find((fv) => fv.facet.name === 'brand')
+            ?.name as string}
           collections={product.collections.map((c) => c.name)}
           facetValues={product.facetValues.map((fv) => fv.name)}
           selectedVariantId={selectedVariantId}
