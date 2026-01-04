@@ -191,10 +191,10 @@ type ChannelCustomFields {
   ncmCreationBranch: String
   orderBonus: [ChannelOrderBonusStruct!]
   pickupLocation: String
-  sellerBusinessName: String
-  sellerName: String
   signupBonus: Int
   socialLinks: ChannelSocialLinksStruct
+  vendorBusinessName: String
+  vendorName: String
 }
 
 type ChannelHeroSectionStruct {
@@ -3560,8 +3560,8 @@ type ProductCustomFields {
   popularityScore: Int
   reviewCount: Float
   reviewRating: Float
-  sellerBusinessName: String
-  sellerName: String
+  vendorBusinessName: String
+  vendorName: String
   weight: String
   width: String
   youtubeVideoLink: String
@@ -3585,10 +3585,10 @@ input ProductFilterParameter {
   popularityScore: NumberOperators
   reviewCount: NumberOperators
   reviewRating: NumberOperators
-  sellerBusinessName: StringOperators
-  sellerName: StringOperators
   slug: StringOperators
   updatedAt: DateOperators
+  vendorBusinessName: StringOperators
+  vendorName: StringOperators
   weight: StringOperators
   width: StringOperators
   youtubeVideoLink: StringOperators
@@ -3755,10 +3755,10 @@ input ProductSortParameter {
   popularityScore: SortOrder
   reviewCount: SortOrder
   reviewRating: SortOrder
-  sellerBusinessName: SortOrder
-  sellerName: SortOrder
   slug: SortOrder
   updatedAt: SortOrder
+  vendorBusinessName: SortOrder
+  vendorName: SortOrder
   weight: SortOrder
   width: SortOrder
   youtubeVideoLink: SortOrder
