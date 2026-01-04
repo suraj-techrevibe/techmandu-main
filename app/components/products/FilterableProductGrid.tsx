@@ -11,6 +11,8 @@ import { FacetFilterTracker } from '~/components/facet-filter/facet-filter-track
 import { filteredSearchLoaderFromPagination } from '~/utils/filtered-search-loader';
 import { useTranslation } from 'react-i18next';
 import CrossIcon from '~/assets/svgs/crossIcon.svg';
+import { cn } from '~/lib/utils';
+import { Select } from '../Select';
 
 export function FilterableProductGrid({
   result,
@@ -62,9 +64,14 @@ export function FilterableProductGrid({
         setMobileFiltersOpen={setMobileFiltersOpen}
       />
       {result.items.length > 0 ? (
-        <div className="sm:col-span-5 lg:col-span-4 space-y-6">
+        <div
+          className={cn('sm:col-span-5 lg:col-span-4 space-y-6', {
+            'lg:col-span-5':
+              facetValuesTracker.current.facetsWithValues?.length === 0,
+          })}
+        >
           {selectedValues.length > 0 && (
-            <div className="md:flex md:col-span-5 lg:col-span-4 items-center">
+            <div className="flex flex-col md:flex-row items-start md:justify-between gap-3">
               <ul className="flex flex-wrap gap-3 w-full">
                 {selectedValues.map((value) => (
                   <li key={value.id} className="list-none">
@@ -85,6 +92,16 @@ export function FilterableProductGrid({
                   </li>
                 ))}
               </ul>
+              <Select
+                name="sortprice"
+                required
+                noPlaceholder
+                className="w-fit text-xs"
+              >
+                <option value="">Sort by: Best Match</option>
+                <option value="asc">Price: ascending</option>
+                <option value="desc">Price: descending</option>
+              </Select>
             </div>
           )}
 
