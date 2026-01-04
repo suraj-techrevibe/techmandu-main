@@ -80,11 +80,11 @@ export default function Checkout() {
                 state === 'shipping'
                   ? [{ name: 'Checkout', href: '/checkout' }]
                   : state === 'payment'
-                    ? [
+                  ? [
                       { name: 'Checkout', href: '/checkout' },
                       { name: 'Payment', href: '/checkout/payment' },
                     ]
-                    : [
+                  : [
                       { name: 'Checkout', href: '/checkout' },
                       { name: 'Payment', href: '/checkout/payment' },
                       { name: 'Confirmation', href: '#' },
@@ -166,9 +166,6 @@ export default function Checkout() {
             )}
           </div>
         </div>
-      </div>
-      <div className="container">
-        <NewsLetter />
       </div>
     </>
   );
