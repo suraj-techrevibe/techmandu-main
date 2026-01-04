@@ -38,7 +38,9 @@ export default function AccountDashboard() {
     } else if (pathname === '/account' || pathname === '/account/') {
       items[0].name = 'Profile Settings'; // Current page is profile
     }
-
+    else if (pathname.includes('/cart')) {
+      items.push({ name: 'Cart', href: '/account/cart' });
+    }
     return items;
   };
 

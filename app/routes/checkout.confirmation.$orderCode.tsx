@@ -121,7 +121,7 @@ export default function CheckoutConfirmation() {
   const deliveryDateRange = getDeliveryDateRange(order!.orderPlacedAt);
 
   return (
-    <div className="min-h-screen bg-[#ececec] py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto flex flex-col items-center">
 
         {/* Success Hero Section */}
@@ -161,13 +161,13 @@ export default function CheckoutConfirmation() {
           <div className="mt-10 flex flex-col items-center space-y-6 w-full max-w-sm mx-auto">
             <Link
               to="/"
-              className="w-full bg-[#2b0e6e] text-white font-medium py-3 rounded-md shadow hover:bg-opacity-90 transition-all text-center"
+              className="w-full bg-[#253574] text-white font-medium py-3 rounded-md shadow hover:bg-opacity-90 transition-all text-center"
             >
               Continue Shopping
             </Link>
             <Link
               to="/account/orders"
-              className="text-[#2b0e6e] font-medium hover:underline text-lg"
+              className="w-full text-[#253574] font-medium py-3 rounded-md shadow hover:bg-opacity-90 transition-all text-center border border-[#253574] border-2"
             >
               Track My Order
             </Link>

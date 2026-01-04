@@ -16,7 +16,6 @@ import { CartContents } from '~/components/cart/CartContents';
 import { CartTotals } from '~/components/cart/CartTotals';
 import { CouponCodeSection } from '~/components/CouponCodeSection';
 import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
-import NewsLetter from '~/components/NewsLetter/NewsLetter';
 import { OrderDetailFragment } from '~/generated/graphql';
 import { getActiveCustomer } from '~/providers/customer/customer';
 import { getLoaylityCouponCodes } from '~/providers/orders/order';
@@ -72,19 +71,19 @@ export default function Checkout() {
 
   return (
     <>
-      <div className="bg-gray-50">
-        <div className={classNames('container pb-24')}>
+      <div className="bg-white">
+        <div className={classNames('container pb-4')}>
           <div className="mt-4">
             <CustomBreadCrumb
               items={
                 state === 'shipping'
                   ? [{ name: 'Checkout', href: '/checkout' }]
                   : state === 'payment'
-                  ? [
+                    ? [
                       { name: 'Checkout', href: '/checkout' },
                       { name: 'Payment', href: '/checkout/payment' },
                     ]
-                  : [
+                    : [
                       { name: 'Checkout', href: '/checkout' },
                       { name: 'Payment', href: '/checkout/payment' },
                       { name: 'Confirmation', href: '#' },
