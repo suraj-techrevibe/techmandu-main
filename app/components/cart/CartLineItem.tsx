@@ -47,23 +47,6 @@ export function CartLineItem({
                         >
                             {line.productVariant.name}
                         </Link>
-
-                        <div className="space-y-0.5 mb-2">
-                            <div className="text-sm text-gray-600">Black</div>
-                            <div className="text-sm text-gray-600">×{line.quantity}</div>
-                        </div>
-
-                        {/* Badges */}
-                        <div className="flex flex-col gap-1">
-                            <div className="flex items-center gap-1.5 text-sm text-orange-600">
-                                <Truck className="w-4 h-4" />
-                                <span>Free Delivery</span>
-                            </div>
-                            <div className="flex items-center gap-1.5 text-sm text-orange-600">
-                                <ShieldCheck className="w-4 h-4" />
-                                <span>Guaranteed</span>
-                            </div>
-                        </div>
                     </div>
 
                     {/* Price */}
@@ -73,13 +56,13 @@ export function CartLineItem({
                 </div>
 
                 {/* Quantity Controls & Delete */}
-                <div className="flex flex-col items-end justify-between self-stretch">
+                <div className="flex items-end justify-between self-stretch gap-1">
                     <button
                         onClick={() => removeItem(line.id)}
                         className="text-red-500 hover:text-red-700 p-1"
                         aria-label="Remove item"
                     >
-                        <Trash2 className="w-5 h-5" />
+                        <Trash2 className="w-6 h-6" />
                     </button>
 
                     <QuantityControl

@@ -16,7 +16,7 @@ const TABS: { id: TabKey; label: string }[] = [
   { id: 'description', label: 'Description' },
   { id: 'specifications', label: 'Specifications' },
   { id: 'return', label: 'Return' },
-  { id: 'reviews', label: 'Reviews' },
+  // { id: 'reviews', label: 'Reviews' },
 ];
 
 const DetailsTabsComponent = ({

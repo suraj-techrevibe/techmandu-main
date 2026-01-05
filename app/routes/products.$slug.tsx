@@ -112,7 +112,7 @@ export default function ProductSlug() {
         />
       </section>
 
-      <section>
+      <section className='my-12'>
         {relatedProducts.length > 0 && (
           <RelatedProducts products={relatedProducts} />
         )}

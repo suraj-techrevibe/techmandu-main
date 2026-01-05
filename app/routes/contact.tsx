@@ -2,6 +2,11 @@ import { ActionFunctionArgs, json } from '@remix-run/server-runtime';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { createContact } from '~/providers/channel/channel';
 
+import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
+import { useFetcher } from '@remix-run/react';
+import { useEffect, useRef } from 'react';
+import { CreateContactInput } from '~/generated/graphql';
+
 export async function action({ request }: ActionFunctionArgs) {
     const formData = await request.formData();
     const name = formData.get('name') as string;
@@ -41,9 +46,21 @@ export async function action({ request }: ActionFunctionArgs) {
 
 }
 
-import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
-
 const contact = () => {
+    const fetcher = useFetcher<CreateContactInput>();
+    const formRef = useRef<HTMLFormElement | null>(null);
+
+    useEffect(() => {
+        if (!fetcher.data) return;
+        if (fetcher.data.success) {
+            alert('Message sent successfully.');
+            formRef.current?.reset();
+        } else if (!fetcher.data) {
+            alert('Error: ' + (fetcher.data as any).error);
+        }
+    }, [fetcher.data]);
+
+
     return (
         <div className='max-w-7xl mx-auto px-4 py-6 md:py-8'>
             <CustomBreadCrumb items={[{ name: 'Contact Us', href: '/contact' }]} />
@@ -53,7 +70,7 @@ const contact = () => {
                     <h2 className='text-3xl md:text-4xl font-bold text-gray-900 mb-3'>Contact Us</h2>
                     <p className='text-gray-600 mb-8'>Have any questions for us? Don't hesitate to contact us.</p>
 
-                    <form action="" method='post' className='space-y-6'>
+                    <fetcher.Form ref={formRef} method='post' className='space-y-6'>
                         {/* Name Field */}
                         <div>
                             <label htmlFor="name" className='block text-sm font-medium text-gray-700 mb-2'>
@@ -131,12 +148,13 @@ const contact = () => {
                         <div>
                             <button
                                 type='submit'
-                                className='w-full md:w-auto px-8 py-3 bg-primary text-white font-medium rounded-lg hover:bg-blue-800 transition duration-200 shadow-sm'
+                                disabled={fetcher.state === 'submitting' || fetcher.state === 'loading'}
+                                className='w-full md:w-auto px-8 py-3 bg-primary text-white font-medium rounded-lg hover:bg-blue-800 transition duration-200 shadow-sm disabled:opacity-60'
                             >
-                                Submit
+                                {fetcher.state === 'submitting' || fetcher.state === 'loading' ? 'Sending...' : 'Submit'}
                             </button>
                         </div>
-                    </form>
+                    </fetcher.Form>
                 </div>
 
                 {/* Right Side - Contact Info */}
@@ -151,24 +169,24 @@ const contact = () => {
                             <div className='flex-shrink-0 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm'>
                                 <Phone className='w-5 h-5 text-primary' />
                             </div>
-                            <p className='text-gray-900 pt-2 font-medium'>+977 9812345678</p>
+                            <p className='text-gray-900 pt-2 font-medium'>+977 982-5284717</p>
                         </li>
                         <li className='flex items-start gap-4'>
                             <div className='flex-shrink-0 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm'>
                                 <Mail className='w-5 h-5 text-primary' />
                             </div>
-                            <p className='text-gray-900 pt-2 font-medium'>infotechmandu@gmail.com</p>
+                            <p className='text-gray-900 pt-2 font-medium'>inquiry@techmandu.com.np</p>
                         </li>
                         <li className='flex items-start gap-4'>
                             <div className='flex-shrink-0 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm'>
                                 <MapPin className='w-5 h-5 text-primary' />
                             </div>
-                            <p className='text-gray-900 pt-2 font-medium'>123 main street, golfutar, kathmandu</p>
+                            <p className='text-gray-900 pt-2 font-medium'>Maharajgunj, Kathmandu, Nepal</p>
                         </li>
                     </ul>
                 </div>
-            </div>
-        </div>
+            </div >
+        </div >
     )
 }
 
