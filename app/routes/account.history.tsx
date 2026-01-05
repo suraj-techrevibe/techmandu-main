@@ -3,10 +3,7 @@ import {
   CheckCircleIcon,
   DocumentTextIcon,
   HandRaisedIcon,
-  MapIcon,
-  MapPinIcon,
-  TruckIcon,
-  UserIcon,
+  TruckIcon
 } from '@heroicons/react/24/solid';
 import { useLoaderData, useNavigation, useSubmit } from '@remix-run/react';
 import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
@@ -324,17 +321,19 @@ export default function AccountHistory() {
                         minute: '2-digit',
                       })}
                     </p>
-                    <p className="text-sm text-gray-600">
-                      Order expected arrival{' '}
-                      {new Date(new Date(selectedOrder.orderPlacedAt).getTime() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString(
-                        undefined,
-                        {
-                          day: 'numeric',
-                          month: 'short',
-                          year: 'numeric',
-                        }
-                      )}
-                    </p>
+                    {selectedOrder.customFields?.estimatedDeliveryDate && (
+                      <p className="text-sm text-gray-600">
+                        Order expected arrival{' '}
+                        {new Date(selectedOrder.customFields.estimatedDeliveryDate).toLocaleDateString(
+                          undefined,
+                          {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                          }
+                        )}
+                      </p>
+                    )}
                   </div>
                   <div className="text-right">
                     <div className="text-3xl font-bold text-[#2D1B69]">
@@ -407,16 +406,30 @@ export default function AccountHistory() {
               <div className="bg-white rounded-lg border border-gray-200 p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Billing Address</h3>
                 <div className="space-y-2 text-sm">
-                  <p className="font-semibold text-gray-900">{selectedOrder.billingAddress.fullName}</p>
+                  {selectedOrder.billingAddress.fullName && (
+                    <p className="font-semibold text-gray-900">{selectedOrder.billingAddress.fullName}</p>
+                  )}
                   <p className="text-gray-600">
                     {selectedOrder.billingAddress.streetLine1}
                     {selectedOrder.billingAddress.streetLine2 && `, ${selectedOrder.billingAddress.streetLine2}`}
                   </p>
-                  <p className="text-gray-600">
-                    {selectedOrder.billingAddress.city}, {selectedOrder.billingAddress.province}, {selectedOrder.billingAddress.postalCode}
-                  </p>
-                  <p className="text-gray-600">Phone Number: {selectedOrder.billingAddress.phoneNumber}</p>
-                  {selectedOrder.customer && (
+                  {(selectedOrder.billingAddress.city ||
+                    selectedOrder.billingAddress.province ||
+                    selectedOrder.billingAddress.postalCode) && (
+                      <p className="text-gray-600">
+                        {[
+                          selectedOrder.billingAddress.city,
+                          selectedOrder.billingAddress.province,
+                          selectedOrder.billingAddress.postalCode,
+                        ]
+                          .filter(Boolean)
+                          .join(', ')}
+                      </p>
+                    )}
+                  {selectedOrder.billingAddress.phoneNumber && (
+                    <p className="text-gray-600">Phone Number: {selectedOrder.billingAddress.phoneNumber}</p>
+                  )}
+                  {selectedOrder.customer?.emailAddress && (
                     <p className="text-gray-600">Email: {selectedOrder.customer.emailAddress}</p>
                   )}
                 </div>
@@ -428,16 +441,30 @@ export default function AccountHistory() {
               <div className="bg-white rounded-lg border border-gray-200 p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Shipping Address</h3>
                 <div className="space-y-2 text-sm">
-                  <p className="font-semibold text-gray-900">{selectedOrder.shippingAddress.fullName}</p>
+                  {selectedOrder.shippingAddress.fullName && (
+                    <p className="font-semibold text-gray-900">{selectedOrder.shippingAddress.fullName}</p>
+                  )}
                   <p className="text-gray-600">
                     {selectedOrder.shippingAddress.streetLine1}
                     {selectedOrder.shippingAddress.streetLine2 && `, ${selectedOrder.shippingAddress.streetLine2}`}
                   </p>
-                  <p className="text-gray-600">
-                    {selectedOrder.shippingAddress.city}, {selectedOrder.shippingAddress.province}, {selectedOrder.shippingAddress.postalCode}
-                  </p>
-                  <p className="text-gray-600">Phone Number: {selectedOrder.shippingAddress.phoneNumber}</p>
-                  {selectedOrder.customer && (
+                  {(selectedOrder.shippingAddress.city ||
+                    selectedOrder.shippingAddress.province ||
+                    selectedOrder.shippingAddress.postalCode) && (
+                      <p className="text-gray-600">
+                        {[
+                          selectedOrder.shippingAddress.city,
+                          selectedOrder.shippingAddress.province,
+                          selectedOrder.shippingAddress.postalCode,
+                        ]
+                          .filter(Boolean)
+                          .join(', ')}
+                      </p>
+                    )}
+                  {selectedOrder.shippingAddress.phoneNumber && (
+                    <p className="text-gray-600">Phone Number: {selectedOrder.shippingAddress.phoneNumber}</p>
+                  )}
+                  {selectedOrder.customer?.emailAddress && (
                     <p className="text-gray-600">Email: {selectedOrder.customer.emailAddress}</p>
                   )}
                 </div>
@@ -445,81 +472,6 @@ export default function AccountHistory() {
             )}
           </div>
 
-          {/* Order Activity */}
-          <div className="bg-white rounded-lg border border-gray-200 p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-6">Order Activity</h3>
-
-            <div className="space-y-4">
-              {[
-                {
-                  icon: CheckCircleIcon,
-                  iconBg: 'bg-green-100',
-                  iconColor: 'text-green-600',
-                  message: 'Your order has been delivered. Thank you for shopping!',
-                  timestamp: selectedOrder.orderPlacedAt,
-                  isDelivered: selectedOrder.state === 'Delivered',
-                },
-                {
-                  icon: UserIcon,
-                  iconBg: 'bg-blue-100',
-                  iconColor: 'text-blue-600',
-                  message: 'Our delivery personnel has picked-up your order for delivery.',
-                  timestamp: selectedOrder.orderPlacedAt,
-                },
-                {
-                  icon: MapPinIcon,
-                  iconBg: 'bg-blue-100',
-                  iconColor: 'text-blue-600',
-                  message: 'Your order has reached at last mile hub.',
-                  timestamp: selectedOrder.orderPlacedAt,
-                },
-                {
-                  icon: MapIcon,
-                  iconBg: 'bg-blue-100',
-                  iconColor: 'text-blue-600',
-                  message: 'Your order on the way to (last mile) hub.',
-                  timestamp: selectedOrder.orderPlacedAt,
-                },
-                {
-                  icon: CheckCircleIcon,
-                  iconBg: 'bg-green-100',
-                  iconColor: 'text-green-600',
-                  message: 'Your order is successfully verified.',
-                  timestamp: selectedOrder.orderPlacedAt,
-                },
-              ].map((activity, index) => {
-                const Icon = activity.icon;
-                return (
-                  <div
-                    key={index}
-                    className={`flex gap-4 p-4 rounded-lg ${activity.isDelivered ? 'bg-green-50' : ''
-                      }`}
-                  >
-                    <div className={`flex-shrink-0 w-10 h-10 rounded-lg ${activity.iconBg} flex items-center justify-center`}>
-                      <Icon className={`w-5 h-5 ${activity.iconColor}`} />
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm text-gray-900 font-medium">
-                        {activity.message}
-                      </p>
-                      <p className="text-xs text-gray-500 mt-1">
-                        {new Date(activity.timestamp).toLocaleDateString(undefined, {
-                          day: 'numeric',
-                          month: 'short',
-                          year: 'numeric',
-                        })}{' '}
-                        at{' '}
-                        {new Date(activity.timestamp).toLocaleTimeString(undefined, {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
         </div>
       ) : null}
     </div>

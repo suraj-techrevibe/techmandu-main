@@ -233,17 +233,18 @@ const TrackOrderRoute = () => {
                   },
                 )}
               </p>
-              <p className="text-xs sm:text-sm text-gray-600">
-                Order expected arrival{' '}
-                {new Date(
-                  new Date(selectedOrder.orderPlacedAt).getTime() +
-                  7 * 24 * 60 * 60 * 1000,
-                ).toLocaleDateString(undefined, {
-                  day: 'numeric',
-                  month: 'short',
-                  year: 'numeric',
-                })}
-              </p>
+              {selectedOrder.customFields?.estimatedDeliveryDate && (
+                <p className="text-xs sm:text-sm text-gray-600">
+                  Order expected arrival{' '}
+                  {new Date(
+                    selectedOrder.customFields.estimatedDeliveryDate,
+                  ).toLocaleDateString(undefined, {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                  })}
+                </p>
+              )}
             </div>
             <div className="text-left sm:text-right">
               <div className="text-2xl sm:text-3xl font-bold text-[#2D1B69]">
