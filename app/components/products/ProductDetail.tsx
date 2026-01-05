@@ -180,19 +180,11 @@ const ProductDetail = ({
         {/* Right - Info */}
         <div className="space-y-6 w-full">
           {/* Product Name */}
-          <h1 className="text-[24px] leading-[24px] py-3 border-b border-[#81818140]  font-medium text-gray-900">
+          <h1 className="text-[24px] leading-[24px] py-3 border-b border-[#81818140] font-medium text-gray-900">
             {name}
           </h1>
-          <div className="my-6 flex items-center gap-4">
-            <p className="flex items-center gap-[6px] bg-primary py-[3px] px-3 rounded-[4px]">
-              <StarIcon className="w-[18px] h-[18px] text-white fill-white" />
-              <span className="text-white text-[12px] leading-4">4.9</span>
-            </p>
-            <div className="self-stretch w-px bg-[#D9D9D9]" />
-            <p className="text-[14px] leading-5 text-[#717171]">sold 125</p>
-          </div>
           {/* Price */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 text-[24px] font-medium text-gray-900">
             <PriceWithDiscount
               priceWithTax={originalPrice}
               discountPrice={discountedPrice}
@@ -257,7 +249,9 @@ const ProductDetail = ({
           </div>
 
           <div>
-            <h4 className="font-medium text-[18px] leading-7">Varient</h4>
+            {variants.length > 1 && (
+              <h4 className="font-medium text-[18px] leading-7">Variant</h4>
+            )}
             <activeOrderFetcher.Form
               method="post"
               action="/api/active-order"

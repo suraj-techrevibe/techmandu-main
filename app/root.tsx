@@ -35,6 +35,7 @@ import { OrderDetailFragment } from './generated/graphql';
 import { getStaticPages } from './providers/pages/pages';
 import { getExchangeRate } from './providers/rates/rate';
 import stylesheet from './tailwind.css';
+import { Toaster } from './components/ui/sonner';
 
 export const meta: MetaFunction = () => {
   return [{ title: APP_META_TITLE }, { description: APP_META_DESCRIPTION }];
@@ -171,7 +172,7 @@ export default function App() {
         <Scripts />
         <NewsLetter />
         <NewFooter staticPages={staticPages} socialLinks={socialLinks} />
-
+        <Toaster />
         <LiveReload />
         {/* </CurrencyProvider> */}
       </body>
