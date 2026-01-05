@@ -2,10 +2,10 @@ import { ActionFunctionArgs, json } from '@remix-run/server-runtime';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { createContact } from '~/providers/channel/channel';
 
-import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
 import { useFetcher } from '@remix-run/react';
 import { useEffect, useRef } from 'react';
-import { CreateContactInput } from '~/generated/graphql';
+import { toast } from 'sonner';
+import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
 
 export async function action({ request }: ActionFunctionArgs) {
     const formData = await request.formData();
@@ -47,16 +47,39 @@ export async function action({ request }: ActionFunctionArgs) {
 }
 
 const contact = () => {
-    const fetcher = useFetcher<CreateContactInput>();
+    const fetcher = useFetcher<typeof action>();
     const formRef = useRef<HTMLFormElement | null>(null);
 
     useEffect(() => {
-        if (!fetcher.data) return;
-        if (fetcher.data.success) {
-            alert('Message sent successfully.');
+        const d = fetcher.data;
+        if (!d) return;
+
+        // success with returned contact object
+        if ('success' in d && d.success && 'data' in d && d.data) {
+            toast('Your Message has been submitted. We will get back to you soon.');
             formRef.current?.reset();
-        } else if (!fetcher.data) {
-            alert('Error: ' + (fetcher.data as any).error);
+            return;
+        }
+
+        // server returned structured error payload: { success: false, error: string }
+        if ('success' in d && !d.success && 'error' in d && d.error) {
+            toast.error('Error: ' + d.error);
+            return;
+        }
+
+        // legacy / other error shape: { error: string }
+        if ('error' in d && d.error) {
+            toast.error('Error: ' + d.error);
+            return;
+        }
+
+        // fallback to fetcher.errors if present (non-JSON validation errors)
+        // fetcher.errors is not part of the action return type but may exist from Remix
+        // keep it as a last-resort diagnostic
+        // @ts-ignore
+        if (fetcher.errors && Array.isArray(fetcher.errors) && fetcher.errors.length > 0) {
+            // @ts-ignore
+            toast.error('Error: ' + (fetcher.errors[0]?.message || 'Failed to submit the form.'));
         }
     }, [fetcher.data]);
 
