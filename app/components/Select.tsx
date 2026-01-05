@@ -2,6 +2,7 @@ import React, { SelectHTMLAttributes } from 'react';
 import { useField } from 'remix-validated-form';
 import FormElement from './FormElement';
 import { useTranslation } from 'react-i18next';
+import { cn } from '~/lib/utils';
 
 export type SelectProps = {
   placeholder?: string;
@@ -33,7 +34,10 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           ref={ref}
           {...props}
           defaultValue={defaultValue}
-          className="block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+          className={cn(
+            'block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm',
+            props.className,
+          )}
           {...getInputProps({ onChange: props.onChange })}
         >
           {!noPlaceholder && (

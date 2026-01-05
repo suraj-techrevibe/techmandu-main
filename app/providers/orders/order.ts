@@ -274,6 +274,18 @@ gql`
       amount
       metadata
     }
+
+    billingAddress {
+      fullName
+      streetLine1
+      streetLine2
+      company
+      city
+      province
+      postalCode
+      countryCode
+      phoneNumber
+    }
     customFields {
       estimatedDeliveryDate
     }
@@ -284,17 +296,6 @@ gql`
   query activeOrder {
     activeOrder {
       ...OrderDetail
-       billingAddress {
-       fullName
-      streetLine1
-      streetLine2
-      company
-      city
-      province
-      postalCode
-      countryCode
-      phoneNumber
-    }
     }
   }
 `;

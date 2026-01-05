@@ -1,17 +1,16 @@
 import { Link, useFetcher, useOutletContext } from '@remix-run/react';
 import { Loader2Icon } from 'lucide-react';
+import placeholderImage from '~/assets/images/placeholder.png';
+import filledHeartIcon from '~/assets/svgs/filledHeart.svg';
+import heartIcon from '~/assets/svgs/heart.svg';
 import {
   GetProductsOnSaleQuery,
-  HighestSellingProductsQuery,
   PriceRange,
   Product,
+  ProductsQuery,
   SinglePrice,
 } from '~/generated/graphql';
 import { OutletContext } from '~/types';
-import { DynamicPrice } from './products/DynamicPrice';
-import placeholderImage from '~/assets/images/placeholder.png';
-import heartIcon from '~/assets/svgs/heart.svg';
-import filledHeartIcon from '~/assets/svgs/filledHeart.svg';
 import { CartIcon } from './products/CartIcon';
 import PriceWithDiscount from './products/PriceWithDiscount';
 
@@ -23,10 +22,7 @@ export interface ProductCardProps {
   productId: string;
   productVariantId: string;
   productVariant?:
-    | Product['variants'][0]
-    | NonNullable<
-        HighestSellingProductsQuery['highestSellingProduct']
-      >['items'][0]['variants'][0]
+    | ProductsQuery['products']['items'][number]['variants'][number]
     | NonNullable<GetProductsOnSaleQuery['getAllProductsOnSale']>[number];
   stock?: string;
   shouldShowStock?: boolean;

@@ -2,54 +2,32 @@ import { ArrowPathIcon, CheckIcon } from '@heroicons/react/24/outline';
 import {
   FetcherWithComponents,
   useFetcher,
-  useNavigate,
   useOutletContext,
 } from '@remix-run/react';
-import {
-  StarIcon
-} from 'lucide-react';
+import { StarIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import {
-  FaFacebookF,
-  FaInstagram,
-  FaTwitter
-} from 'react-icons/fa';
+import { FaFacebookF, FaInstagram, FaTwitter } from 'react-icons/fa';
 import CustomShoppingCartIcon from '~/assets/svgs/CustomShoppingCartIcon';
 import filledHeartIcon from '~/assets/svgs/filledHeart.svg';
 import heartIcon from '~/assets/svgs/heart.svg';
+import { PLACEHOLDER_IMAGE } from '~/constants';
+import { ProductQuery } from '~/generated/graphql';
 import { CartLoaderData } from '~/routes/api.active-order';
 import { Button } from '../Button';
 import { QuantityAdjuster } from '../cart/QuantityAdjuster';
 import PriceWithDiscount from './PriceWithDiscount';
-import { PLACEHOLDER_IMAGE } from '~/constants';
-
-interface VariantPrice {
-  customFields?: {
-    discountPrice?: number | null;
-    discountPercentage?: number | null;
-  } | null;
-}
-
-interface Variant {
-  id: string;
-  name: string;
-  priceWithTax: number;
-  sku: string;
-  currencyCode: string;
-  stockLevel: string;
-  prices?: VariantPrice[];
-}
 
 interface ProductDetailProps {
   name: string;
   description: string;
   images: string[];
-  variants: Variant[];
+  variants: NonNullable<ProductQuery['product']>['variants'];
+  brand: string;
   collections: string[];
   facetValues: string[];
   selectedVariantId: string;
   setSelectedVariantId: (id: string) => void;
-  selectedVariant: Variant;
+  selectedVariant: NonNullable<ProductQuery['product']>['variants'][number];
 }
 
 const ProductDetail = ({
@@ -57,6 +35,7 @@ const ProductDetail = ({
   description,
   images,
   variants,
+  brand,
   collections,
   facetValues,
   selectedVariantId,
@@ -65,14 +44,15 @@ const ProductDetail = ({
 }: ProductDetailProps) => {
   const [selectedImage, setSelectedImage] = useState(0);
   const [qty, setQty] = useState(1);
-  
-  
+
   // Get discount percent from backend
   const discountPercent =
     selectedVariant?.prices?.[0]?.customFields?.discountPercentage ?? 0;
 
+  const size = selectedVariant?.customFields?.specification?.find(spec => spec.key?.toLowerCase() === 'size')?.value || '';
+  const weight = selectedVariant?.customFields?.specification?.find(spec => spec.key?.toLowerCase() === 'weight')?.value || '';
+
   // Prices
-  const currencyCode = selectedVariant?.currencyCode;
   const originalPrice = selectedVariant?.priceWithTax || 0;
   const discountedPrice =
     selectedVariant?.prices?.[0]?.customFields?.discountPrice ?? originalPrice;
@@ -158,7 +138,7 @@ const ProductDetail = ({
         action: '/api/wishlist',
       },
     );
-  }
+  };
 
   const socialIcons = [
     { name: 'Facebook', icon: FaFacebookF },
@@ -200,22 +180,13 @@ const ProductDetail = ({
         {/* Right - Info */}
         <div className="space-y-6 w-full">
           {/* Product Name */}
-          <h1 className="text-[24px] leading-[24px] py-3 border-b border-[#81818140]  font-medium text-gray-900">
+          <h1 className="text-[24px] leading-[24px] py-3 border-b border-[#81818140] font-medium text-gray-900">
             {name}
           </h1>
-          <div className="my-6 flex items-center gap-4">
-            <p className="flex items-center gap-[6px] bg-primary py-[3px] px-3 rounded-[4px]">
-              <StarIcon className="w-[18px] h-[18px] text-white fill-white" />
-              <span className="text-white text-[12px] leading-4">4.9</span>
-            </p>
-            <div className="self-stretch w-px bg-[#D9D9D9]" />
-            <p className="text-[14px] leading-5 text-[#717171]">sold 125</p>
-          </div>
           {/* Price */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 text-[24px] font-medium text-gray-900">
             <PriceWithDiscount
               priceWithTax={originalPrice}
-              currencyCode={currencyCode}
               discountPrice={discountedPrice}
               discountPercentage={discountPercent}
             />
@@ -241,42 +212,46 @@ const ProductDetail = ({
                     : 'In Stock'}
               </p>
             </div>
-            <div className="flex items-center gap-[30px]">
-              <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
-                Brand
-              </p>
-              <p className="font-bold text-[#818181] text-[12px] leading-4">
-                Sample Brand Name
-              </p>
-            </div>
-            <div className="flex items-center gap-[30px]">
-              <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
-                Size
-              </p>
-              <p className="font-bold text-[#818181] text-[12px] leading-4">
-                sample size
-              </p>
-            </div>
-            <div className="flex items-center gap-[30px]">
-              <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
-                Weight
-              </p>
-              <p className="font-bold text-[#818181] text-[12px] leading-4">
-                sample weight
-              </p>
-            </div>
-            <div className="flex items-center gap-[30px]">
-              <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
-                Delivery
-              </p>
-              <p className="font-bold text-[#818181] text-[12px] leading-4">
-                sample delivery
-              </p>
-            </div>
+
+            {
+              brand && brand != "" &&
+              <div className="flex items-center gap-[30px]">
+                <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
+                  Brand
+                </p>
+                <p className="font-bold text-[#818181] text-[12px] leading-4">
+                  {brand}
+                </p>
+              </div>
+            }
+            {
+              size && size != "" &&
+              <div className="flex items-center gap-[30px]">
+                <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
+                  Size
+                </p>
+                <p className="font-bold text-[#818181] text-[12px] leading-4">
+                  {size}
+                </p>
+              </div>
+            }
+            {
+              weight && weight != "" &&
+              <div className="flex items-center gap-[30px]">
+                <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
+                  Weight
+                </p>
+                <p className="font-bold text-[#818181] text-[12px] leading-4">
+                  {weight}
+                </p>
+              </div>
+            }
           </div>
 
           <div>
-            <h4 className="font-medium text-[18px] leading-7">Varient</h4>
+            {variants.length > 1 && (
+              <h4 className="font-medium text-[18px] leading-7">Variant</h4>
+            )}
             <activeOrderFetcher.Form
               method="post"
               action="/api/active-order"
@@ -362,18 +337,30 @@ const ProductDetail = ({
           <div className="mt-6 flex lg:flex-row flex-col lg:items-center gap-6 justify-between">
             <div className="flex items-center gap-6">
               {/* TODO : make this isFavourate dynamic when extended by backend */}
-              <button onClick={() => handleWishList(selectedVariantId, selectedVariant.isInWishlist || false)} className="flex items-center gap-[6px] text-[14px] leading-5 text-[#475156]" >
-                {
-                  selectedVariant.isInWishlist ?
-                    <span className='flex gap-2'>
-                      <img src={filledHeartIcon} alt="wishlist" className="w-5 h-5" />
-                      In WishList
-                    </span>
-                    : <span className='flex gap-2'>
-                      <img src={heartIcon} alt="wishlist" className="w-5 h-5" />
-                      Add to Wishlist
-                    </span>
+              <button
+                onClick={() =>
+                  handleWishList(
+                    selectedVariantId,
+                    selectedVariant.isInWishlist || false,
+                  )
                 }
+                className="flex items-center gap-[6px] text-[14px] leading-5 text-[#475156]"
+              >
+                {selectedVariant.isInWishlist ? (
+                  <span className="flex gap-2">
+                    <img
+                      src={filledHeartIcon}
+                      alt="wishlist"
+                      className="w-5 h-5"
+                    />
+                    In WishList
+                  </span>
+                ) : (
+                  <span className="flex gap-2">
+                    <img src={heartIcon} alt="wishlist" className="w-5 h-5" />
+                    Add to Wishlist
+                  </span>
+                )}
               </button>
             </div>
             <div className="flex items-center gap-3 text-[14px] leading-5 text-[#475156]">

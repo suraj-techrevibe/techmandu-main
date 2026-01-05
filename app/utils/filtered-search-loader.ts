@@ -3,6 +3,7 @@ import { redirect } from '@remix-run/server-runtime';
 
 import { paginationValidationSchema } from '~/utils/pagination';
 import { LoaderFunctionArgs } from '@remix-run/router';
+import { SortOrder } from '~/generated/graphql';
 
 /**
  * This loader deals with loading product searches, which is used in both the search page and the
@@ -26,6 +27,10 @@ export function filteredSearchLoaderFromPagination(
         url.searchParams.get('limit') ?? paginationLimitMinimumDefault;
       const page = url.searchParams.get('page') ?? 1;
 
+      const sortPrice = url.searchParams.get('sortprice');
+
+      const sortOrder = sortPrice === 'asc' ? SortOrder.Asc : SortOrder.Desc;
+
       const zodResult = searchPaginationSchema.safeParse({ limit, page });
       if (!zodResult.success) {
         url.search = '';
@@ -45,6 +50,7 @@ export function filteredSearchLoaderFromPagination(
             collectionSlug: params.slug,
             take: zodResult.data.limit,
             skip: (zodResult.data.page - 1) * zodResult.data.limit,
+            ...(sortPrice ? { sort: { price: sortOrder } } : {}),
           },
         },
         { request },

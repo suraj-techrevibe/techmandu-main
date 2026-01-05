@@ -78,7 +78,7 @@ export function CartTray({
                       </div>
                     </div>
                   </div>
-                  <div className="flex-1 px-4 sm:px-6 overflow-y-scroll">
+                  <div className="flex-1 px-4 sm:px-6 overflow-y-scroll overflow-x-hidden">
                     {activeOrder?.totalQuantity ? (
                       <CartContents
                         orderLines={activeOrder?.lines ?? []}

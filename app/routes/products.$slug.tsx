@@ -8,7 +8,6 @@ import { DataFunctionArgs, json } from '@remix-run/server-runtime';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Breadcrumbs } from '~/components/Breadcrumbs';
-import NewsLetter from '~/components/NewsLetter/NewsLetter';
 import DetailsTabsComponent from '~/components/products/DetailsTabsComponent';
 import ProductDetail from '~/components/products/ProductDetail';
 import RelatedProducts from '~/components/products/RelatedProducts';
@@ -16,7 +15,7 @@ import { APP_META_TITLE } from '~/constants';
 import { ErrorCode, ErrorResult } from '~/generated/graphql';
 import {
   getProductBySlug,
-  getRelatedProducts
+  getRelatedProducts,
 } from '~/providers/products/products';
 import { getSessionStorage } from '~/sessions';
 
@@ -36,7 +35,7 @@ export async function loader({ params, request }: DataFunctionArgs) {
 
   const [{ product }, relatedProducts] = await Promise.all([
     productPromise,
-    relatedProductsPromise
+    relatedProductsPromise,
   ]);
 
   if (!product) {
@@ -74,14 +73,17 @@ export default function ProductSlug() {
   );
 
   const selectedVariant =
-    product.variants.find((v) => v.id === selectedVariantId) || product.variants[0];
+    product.variants.find((v) => v.id === selectedVariantId) ||
+    product.variants[0];
+
+  console.log(selectedVariant);
 
   return (
     <div className="container mt-2">
       <Breadcrumbs
         items={[
-          ...(product.collections[product.collections.length - 1]?.breadcrumbs ??
-            []),
+          ...(product.collections[product.collections.length - 1]
+            ?.breadcrumbs ?? []),
           { name: product.name, id: product.id },
         ]}
       ></Breadcrumbs>
@@ -92,6 +94,8 @@ export default function ProductSlug() {
           description={product.description}
           images={assets}
           variants={product.variants}
+          brand={product.facetValues.find((fv) => fv.facet.name === 'brand')
+            ?.name as string}
           collections={product.collections.map((c) => c.name)}
           facetValues={product.facetValues.map((fv) => fv.name)}
           selectedVariantId={selectedVariantId}
@@ -101,15 +105,18 @@ export default function ProductSlug() {
       </section>
 
       <section>
-        <DetailsTabsComponent description={product.description} specifications={selectedVariant.customFields?.specification} return={selectedVariant.customFields?.return} />
+        <DetailsTabsComponent
+          description={product.description}
+          specifications={selectedVariant.customFields?.specification}
+          returns={selectedVariant.customFields?.return}
+        />
       </section>
 
-      <section>
+      <section className='my-12'>
         {relatedProducts.length > 0 && (
           <RelatedProducts products={relatedProducts} />
         )}
       </section>
-      <NewsLetter />
     </div>
   );
 }
