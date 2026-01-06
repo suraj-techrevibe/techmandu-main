@@ -21,6 +21,8 @@ import {
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useChangeLanguage } from 'remix-i18next';
+import { toast, Toaster } from 'sonner';
+import 'sonner/dist/styles.css';
 import { CartTray } from '~/components/cart/CartTray';
 import { APP_META_DESCRIPTION, APP_META_TITLE } from '~/constants';
 import { getI18NextServer } from '~/i18next.server';
@@ -35,7 +37,6 @@ import { OrderDetailFragment } from './generated/graphql';
 import { getStaticPages } from './providers/pages/pages';
 import { getExchangeRate } from './providers/rates/rate';
 import stylesheet from './tailwind.css';
-import { Toaster } from './components/ui/sonner';
 
 export const meta: MetaFunction = () => {
   return [{ title: APP_META_TITLE }, { description: APP_META_DESCRIPTION }];
@@ -116,6 +117,11 @@ export async function loader({ request }: DataFunctionArgs) {
 
 export default function App() {
   const [open, setOpen] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
   const loaderData = useLoaderData<RootLoaderData>();
   const { topLevelCollections, allCollections, staticPages, socialLinks } =
     loaderData;
@@ -133,8 +139,35 @@ export default function App() {
   useEffect(() => {
     // When the loader has run, this implies we should refresh the contents
     // of the activeOrder as the user may have signed in or out.
-    refresh();
+    // We only refresh if the activeOrderFetcher is idle and doesn't have action data
+    if (activeOrderFetcher.state === 'idle' && !(activeOrderFetcher.data as any)?.success) {
+      refresh();
+    }
   }, [loaderData]);
+
+
+
+  // Toast notification when product is added to cart
+  useEffect(() => {
+    const data = activeOrderFetcher.data as any;
+    const state = activeOrderFetcher.state;
+
+    if (data && data.success) {
+      const toastId = data.toastTriggered;
+
+      if ((window as any)._lastToastId === toastId) return;
+      (window as any)._lastToastId = toastId;
+
+      const { addedProductInfo } = data;
+
+      if (addedProductInfo) {
+        toast.success(`${addedProductInfo.name} added to cart!`, {
+          description: `Quantity: ${addedProductInfo.quantity}`,
+          duration: 5000,
+        });
+      }
+    }
+  }, [activeOrderFetcher.state, activeOrderFetcher.data]);
 
   return (
     <html lang={locale} dir={i18n.dir()} id="app">
@@ -146,6 +179,7 @@ export default function App() {
         <Links />
       </head>
       <body>
+        <Toaster position="top-left" richColors closeButton />
         {/* <CurrencyProvider> */}
         <Header
           onCartIconClick={() => setOpen(!open)}
@@ -172,7 +206,6 @@ export default function App() {
         <Scripts />
         <NewsLetter />
         <NewFooter staticPages={staticPages} socialLinks={socialLinks} />
-        <Toaster />
         <LiveReload />
         {/* </CurrencyProvider> */}
       </body>
