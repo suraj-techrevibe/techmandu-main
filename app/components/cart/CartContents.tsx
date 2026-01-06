@@ -38,7 +38,7 @@ export function CartContents({
               />
             </div>
 
-            <div className="ml-4 flex-1 flex flex-col">
+            <div className="ml-4 flex-1 flex flex-col gap-1">
               <div>
                 <div className="flex justify-between text-base font-medium text-gray-900">
                   <h3>
@@ -47,6 +47,9 @@ export function CartContents({
                     </Link>
                   </h3>
                 </div>
+              </div>
+              <div>
+                x{line.quantity}
               </div>
               <div className="flex-1 flex items-center text-sm gap-2">
                 <p className="font-semibold text-md">

@@ -109,7 +109,7 @@ export default function AccountCart() {
                     </p>
                     <Link
                         to="/"
-                        className="inline-flex items-center gap-2 px-6 py-3 bg-[#2E1065] text-white font-medium rounded-xl hover:bg-[#1a093b] transition-colors"
+                        className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-white font-medium rounded-xl hover:bg-[#1a2654] transition-colors"
                     >
                         <ChevronLeft className="w-5 h-5" />
                         Return to Shop
@@ -133,7 +133,7 @@ export default function AccountCart() {
                     <div className="grid">
                         <Link
                             to="/"
-                            className="flex items-center justify-center gap-2 py-3 px-4 bg-white border-2 border-[#2E1065] text-[#2E1065] font-medium rounded-xl hover:bg-gray-50 transition-colors"
+                            className="flex items-center justify-center gap-2 py-3 px-4 bg-white border-2 border-primary text-primary font-medium rounded-xl hover:bg-gray-50 transition-colors"
                         >
                             <ChevronLeft className="w-5 h-5" />
                             Return to Shop
@@ -195,7 +195,7 @@ export default function AccountCart() {
 
                             <Link
                                 to="/checkout"
-                                className="mt-6 block w-full py-3 px-4 bg-[#2E1065] text-white text-center font-semibold rounded-xl hover:bg-[#1a093b] transition-colors"
+                                className="mt-6 block w-full py-3 px-4 bg-primary text-white text-center font-semibold rounded-xl hover:bg-[#1a2654] transition-colors"
                             >
                                 Proceed to Check Out
                             </Link>
@@ -212,13 +212,13 @@ export default function AccountCart() {
                                 value={couponCode}
                                 onChange={(e) => setCouponCode(e.target.value)}
                                 placeholder="Enter a Coupon Code"
-                                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2E1065] focus:border-transparent text-sm"
+                                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                             />
 
                             <button
                                 type="button"
                                 onClick={applyCoupon}
-                                className="mt-3 w-full py-3 px-4 bg-[#2E1065] text-white font-semibold rounded-xl hover:bg-[#1a093b] transition-colors"
+                                className="mt-3 w-full py-3 px-4 bg-primary text-white font-semibold rounded-xl hover:bg-[#1a2654] transition-colors"
                             >
                                 Apply Coupon
                             </button>
