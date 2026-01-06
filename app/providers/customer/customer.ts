@@ -1,6 +1,6 @@
 import gql from 'graphql-tag';
+import { OrderListOptions } from '~/generated/graphql';
 import { QueryOptions, sdk } from '~/graphqlWrapper';
-import { OrderListOptions, CustomerOrdersArgs } from '~/generated/graphql';
 
 export function getActiveCustomer(options: QueryOptions) {
   return sdk.activeCustomer(undefined, options);
@@ -105,6 +105,9 @@ gql`
             trackingCode
           }
           lines {
+            id
+            unitPriceWithTax
+            linePriceWithTax
             quantity
             discountedLinePriceWithTax
             discountedUnitPriceWithTax
@@ -129,6 +132,37 @@ gql`
                 slug
               }
             }
+          }
+          billingAddress {
+            fullName
+            streetLine1
+            streetLine2
+            company
+            city
+            province
+            postalCode
+            countryCode
+            phoneNumber
+          }
+          shippingAddress {
+            fullName
+            streetLine1
+            streetLine2
+            company
+            city
+            province
+            postalCode
+            countryCode
+            phoneNumber
+          }
+          customer {
+            id
+            firstName
+            lastName
+            emailAddress
+          }
+          customFields {
+            estimatedDeliveryDate
           }
         }
       }

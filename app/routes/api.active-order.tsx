@@ -1,3 +1,12 @@
+import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
+import {
+  CreateAddressInput,
+  CreateCustomerInput,
+  ErrorCode,
+  ErrorResult,
+  OrderDetailFragment,
+} from '~/generated/graphql';
+import { getAvailableCountries } from '~/providers/checkout/checkout';
 import {
   addItemToOrder,
   adjustOrderLine,
@@ -8,17 +17,8 @@ import {
   setOrderShippingAddress,
   setOrderShippingMethod,
 } from '~/providers/orders/order';
-import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
-import {
-  CreateAddressInput,
-  CreateCustomerInput,
-  ErrorCode,
-  ErrorResult,
-  OrderDetailFragment,
-} from '~/generated/graphql';
 import { getSessionStorage } from '~/sessions';
 import { shippingFormDataIsValid } from '~/utils/validation';
-import { getAvailableCountries } from '~/providers/checkout/checkout';
 
 export type CartLoaderData = Awaited<ReturnType<typeof loader>>;
 
@@ -32,11 +32,9 @@ export async function action({ request, params }: DataFunctionArgs) {
   const body = await request.formData();
   let shouldRedirect = false;
   const formAction = body.get('action');
+  let addedProductInfo: any = undefined;
   let activeOrder: OrderDetailFragment | undefined = undefined;
-  let error: ErrorResult = {
-    errorCode: ErrorCode.NoActiveOrderError,
-    message: '',
-  };
+  let error: ErrorResult | undefined = undefined;
   switch (formAction) {
     case 'setCheckoutShipping':
       if (shippingFormDataIsValid(body)) {
@@ -155,6 +153,7 @@ export async function action({ request, params }: DataFunctionArgs) {
     case 'addItemToOrder': {
       const variantId = body.get('variantId')?.toString();
       const quantity = Number(body.get('quantity')?.toString() ?? 1);
+
       if (!variantId || !(quantity > 0)) {
         throw new Error(
           `Invalid input: variantId ${variantId}, quantity ${quantity}`,
@@ -163,8 +162,21 @@ export async function action({ request, params }: DataFunctionArgs) {
       const result = await addItemToOrder(variantId, quantity, {
         request,
       });
+
       if (result.addItemToOrder.__typename === 'Order') {
         activeOrder = result.addItemToOrder;
+
+        const addedLine = activeOrder.lines.find(
+          (line) => line.productVariant.id === variantId,
+        );
+
+        if (addedLine) {
+          addedProductInfo = {
+            name: addedLine.productVariant.name,
+            image: addedLine.featuredAsset?.preview || '',
+            quantity: addedLine.quantity,
+          };
+        }
       } else {
         error = result.addItemToOrder;
       }
@@ -251,14 +263,23 @@ export async function action({ request, params }: DataFunctionArgs) {
   const session = await sessionStorage.getSession(
     request?.headers.get('Cookie'),
   );
-  session.flash('activeOrderError', error);
+  if (error) {
+    session.flash('activeOrderError', error);
+  }
   headers = {
     'Set-Cookie': await sessionStorage.commitSession(session),
   };
+
+  // Prepare product info for toast if addItemToOrder was successful
+
+
   return json(
     {
       activeOrder: activeOrder || (await getActiveOrder({ request })),
       errorMessage: error?.message,
+      addedProductInfo,
+      success: formAction === 'addItemToOrder' && !!activeOrder && !error?.message,
+      toastTriggered: Date.now(), // Unique ID for each action result
     },
     {
       headers,

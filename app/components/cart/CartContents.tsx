@@ -38,7 +38,7 @@ export function CartContents({
               />
             </div>
 
-            <div className="ml-4 flex-1 flex flex-col">
+            <div className="ml-4 flex-1 flex flex-col gap-1">
               <div>
                 <div className="flex justify-between text-base font-medium text-gray-900">
                   <h3>
@@ -46,12 +46,28 @@ export function CartContents({
                       {line.productVariant.name}
                     </Link>
                   </h3>
-                  <p className="ml-4">
-                    <DynamicPrice priceWithTax={line.linePriceWithTax} />
-                  </p>
                 </div>
               </div>
-              <div className="flex-1 flex items-center text-sm">
+              <div>
+                x{line.quantity}
+              </div>
+              <div className="flex-1 flex items-center text-sm gap-2">
+                <p className="font-semibold text-md">
+                  <DynamicPrice priceWithTax={line.linePriceWithTax} />
+                </p>
+                <div className="flex">
+                  {isEditable && (
+                    <button
+                      type="button"
+                      name="removeItem"
+                      value={line.id}
+                      className="font-medium text-primary-600 hover:text-primary-500"
+                      onClick={() => removeItem && removeItem(line.id)}
+                    >
+                      <Trash2 className="w-5 h-5 text-red-500" />
+                    </button>
+                  )}
+                </div>
                 {isEditable ? (
                   <div className="flex items-center space-x-3">
                     <label htmlFor={`quantity-${line.id}`} className="sr-only">
@@ -72,20 +88,7 @@ export function CartContents({
                     <span className="font-medium">{line.quantity}</span>
                   </div>
                 )}
-                <div className="flex-1"></div>
-                <div className="flex">
-                  {isEditable && (
-                    <button
-                      type="button"
-                      name="removeItem"
-                      value={line.id}
-                      className="font-medium text-primary-600 hover:text-primary-500"
-                      onClick={() => removeItem && removeItem(line.id)}
-                    >
-                      <Trash2 className="w-5 h-5 text-red-500" />
-                    </button>
-                  )}
-                </div>
+
               </div>
             </div>
           </li>

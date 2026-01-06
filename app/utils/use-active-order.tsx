@@ -1,9 +1,9 @@
 import { useFetcher } from '@remix-run/react';
-import { CartLoaderData } from '~/routes/api.active-order';
 import { useEffect } from 'react';
+import { CartLoaderData } from '~/routes/api.active-order';
 
 export function useActiveOrder() {
-  const activeOrderFetcher = useFetcher<CartLoaderData>();
+  const activeOrderFetcher = useFetcher<CartLoaderData>({ key: 'active-order' });
   useEffect(() => {
     if (activeOrderFetcher.state === 'idle' && !activeOrderFetcher.data) {
       activeOrderFetcher.load('/api/active-order');

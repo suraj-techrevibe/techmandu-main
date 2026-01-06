@@ -1,12 +1,13 @@
 import { ArrowPathIcon } from '@heroicons/react/24/outline';
 import {
+  Link,
   useLoaderData,
-  useNavigate,
   useNavigation,
   useOutletContext,
   useSearchParams,
 } from '@remix-run/react';
 import { LoaderFunctionArgs, redirect } from '@remix-run/server-runtime';
+import { ChevronLeft } from 'lucide-react';
 import { CheckoutStepWrapper } from '~/components/checkout/CheckoutStepsWrapper';
 import { CustomerForBillingForm } from '~/components/checkout/CustomerForBillingForm';
 import { CustomerForOrderForm } from '~/components/checkout/CustomerForOrderForm';
@@ -73,8 +74,6 @@ export default function CheckoutShipping() {
     deliveryAreas,
   } = useLoaderData<typeof loader>();
   const [searchParams, setSearchParams] = useSearchParams();
-
-  const navigate = useNavigate();
 
   const shippingAddress = activeOrder?.shippingAddress;
   const billingAddress = activeOrder?.billingAddress;
@@ -198,6 +197,39 @@ export default function CheckoutShipping() {
       },
     );
   };
+
+  if (activeOrder?.lines.length === 0) {
+    return <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
+      <div className="w-24 h-24 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">
+        <svg
+          className="w-12 h-12 text-gray-400"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
+          />
+        </svg>
+      </div>
+      <h3 className="text-xl font-semibold text-gray-900 mb-2">
+        Your cart is empty
+      </h3>
+      <p className="text-gray-600 mb-6">
+        Add items to your cart to see them here
+      </p>
+      <Link
+        to="/"
+        className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-white font-medium rounded-xl hover:bg-[#1a2654] transition-colors"
+      >
+        <ChevronLeft className="w-5 h-5" />
+        Return to Shop
+      </Link>
+    </div>
+  }
 
   return (
     <div className="space-y-3">

@@ -1,8 +1,8 @@
 import gql from 'graphql-tag';
-import { QueryOptions, sdk } from '../../graphqlWrapper';
+import { DELIVERY_ADDRESSES_ENDPOINT } from '~/constants';
 import { CreateAddressInput, CreateCustomerInput } from '~/generated/graphql';
 import { Province } from '~/types';
-import { DELIVERY_ADDRESSES_ENDPOINT } from '~/constants';
+import { QueryOptions, sdk } from '../../graphqlWrapper';
 
 export function getActiveOrder(options: QueryOptions) {
   return sdk
@@ -274,6 +274,7 @@ gql`
       amount
       metadata
     }
+
     billingAddress {
       fullName
       streetLine1
@@ -284,6 +285,9 @@ gql`
       postalCode
       countryCode
       phoneNumber
+    }
+    customFields {
+      estimatedDeliveryDate
     }
   }
 `;
@@ -359,6 +363,9 @@ gql`
         linePriceWithTax
       }
       subTotal
+      customFields {
+        estimatedDeliveryDate
+      }
     }
   }
 `;
