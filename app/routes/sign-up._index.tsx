@@ -282,16 +282,16 @@ export default function SignUp() {
                 {!isAccountTypePersonal && (
                   <div className='flex flex-col gap-4'>
                     <Input
-                      label="VATPAN Number"
+                      label="VAT/PAN Number"
                       error={formErrors?.vatpanNumber}
                       id="vatpanNumber"
                       name="vatpanNumber"
                       type="text"
-                      placeholder="VATPAN Number"
+                      placeholder="VAT/PAN Number"
                       required={!isAccountTypePersonal}
                     />
                     <Input
-                      label="bussinessName"
+                      label="BussinessName"
                       error={formErrors?.bussinessName}
                       id="bussinessName"
                       name="bussinessName"

@@ -229,7 +229,7 @@ const NewFooter = ({ staticPages, socialLinks }: FooterProps) => {
 
         {/* Bottom Copyright */}
         <div className="border-t border-white/20 mt-6 pt-6">
-          <div className="text-center text-[10px] text-white/60">
+          <div className="text-center text-white/60">
             © 2025 Techmandu — All Rights Reserved
           </div>
         </div>
