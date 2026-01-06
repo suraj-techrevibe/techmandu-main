@@ -3,10 +3,7 @@ import {
     CheckCircleIcon,
     DocumentTextIcon,
     HandRaisedIcon,
-    MapIcon,
-    MapPinIcon,
-    TruckIcon,
-    UserIcon
+    TruckIcon
 } from '@heroicons/react/24/solid';
 import { Link, useLoaderData } from '@remix-run/react';
 import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
@@ -49,45 +46,6 @@ export default function OrderDetails() {
 
     const progress = getOrderProgress(order.state);
     const totalProducts = order.lines.reduce((sum: number, line) => sum + line.quantity, 0);
-
-    const orderActivities = [
-        {
-            icon: CheckCircleIcon,
-            iconBg: 'bg-green-100',
-            iconColor: 'text-green-600',
-            message: 'Your order has been delivered. Thank you for shopping!',
-            timestamp: order.createdAt,
-            isDelivered: order.state === 'Delivered',
-        },
-        {
-            icon: UserIcon,
-            iconBg: 'bg-blue-100',
-            iconColor: 'text-blue-600',
-            message: 'Our delivery personnel has picked-up your order for delivery.',
-            timestamp: order.createdAt,
-        },
-        {
-            icon: MapPinIcon,
-            iconBg: 'bg-blue-100',
-            iconColor: 'text-blue-600',
-            message: 'Your order has reached at last mile hub.',
-            timestamp: order.createdAt,
-        },
-        {
-            icon: MapIcon,
-            iconBg: 'bg-blue-100',
-            iconColor: 'text-blue-600',
-            message: 'Your order on the way to (last mile) hub.',
-            timestamp: order.createdAt,
-        },
-        {
-            icon: CheckCircleIcon,
-            iconBg: 'bg-green-100',
-            iconColor: 'text-green-600',
-            message: 'Your order is successfully verified.',
-            timestamp: order.createdAt,
-        },
-    ];
 
     return (
         <div className="space-y-6">
@@ -188,17 +146,19 @@ export default function OrderDetails() {
                                         minute: '2-digit',
                                     })}
                                 </p>
-                                <p className="text-sm text-gray-600">
-                                    Order expected arrival{' '}
-                                    {new Date(new Date(order.createdAt).getTime() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString(
-                                        undefined,
-                                        {
-                                            day: 'numeric',
-                                            month: 'short',
-                                            year: 'numeric',
-                                        }
-                                    )}
-                                </p>
+                                {order.customFields?.estimatedDeliveryDate && (
+                                    <p className="text-sm text-gray-600">
+                                        Order expected arrival{' '}
+                                        {new Date(order.customFields.estimatedDeliveryDate).toLocaleDateString(
+                                            undefined,
+                                            {
+                                                day: 'numeric',
+                                                month: 'short',
+                                                year: 'numeric',
+                                            }
+                                        )}
+                                    </p>
+                                )}
                             </div>
                             <div className="text-right">
                                 <div className="text-3xl font-bold text-[#2D1B69]">
@@ -273,16 +233,30 @@ export default function OrderDetails() {
                     <div className="bg-white rounded-lg border border-gray-200 p-6">
                         <h3 className="text-lg font-semibold text-gray-900 mb-4">Billing Address</h3>
                         <div className="space-y-2 text-sm">
-                            <p className="font-semibold text-gray-900">{order.billingAddress.fullName}</p>
+                            {order.billingAddress.fullName && (
+                                <p className="font-semibold text-gray-900">{order.billingAddress.fullName}</p>
+                            )}
                             <p className="text-gray-600">
                                 {order.billingAddress.streetLine1}
                                 {order.billingAddress.streetLine2 && `, ${order.billingAddress.streetLine2}`}
                             </p>
-                            <p className="text-gray-600">
-                                {order.billingAddress.city}, {order.billingAddress.province}, {order.billingAddress.postalCode}
-                            </p>
-                            <p className="text-gray-600">Phone Number: {order.billingAddress.phoneNumber}</p>
-                            {order.customer && (
+                            {(order.billingAddress.city ||
+                                order.billingAddress.province ||
+                                order.billingAddress.postalCode) && (
+                                    <p className="text-gray-600">
+                                        {[
+                                            order.billingAddress.city,
+                                            order.billingAddress.province,
+                                            order.billingAddress.postalCode,
+                                        ]
+                                            .filter(Boolean)
+                                            .join(', ')}
+                                    </p>
+                                )}
+                            {order.billingAddress.phoneNumber && (
+                                <p className="text-gray-600">Phone Number: {order.billingAddress.phoneNumber}</p>
+                            )}
+                            {order.customer?.emailAddress && (
                                 <p className="text-gray-600">Email: {order.customer.emailAddress}</p>
                             )}
                         </div>
@@ -294,16 +268,30 @@ export default function OrderDetails() {
                     <div className="bg-white rounded-lg border border-gray-200 p-6">
                         <h3 className="text-lg font-semibold text-gray-900 mb-4">Shipping Address</h3>
                         <div className="space-y-2 text-sm">
-                            <p className="font-semibold text-gray-900">{order.shippingAddress.fullName}</p>
+                            {order.shippingAddress.fullName && (
+                                <p className="font-semibold text-gray-900">{order.shippingAddress.fullName}</p>
+                            )}
                             <p className="text-gray-600">
                                 {order.shippingAddress.streetLine1}
                                 {order.shippingAddress.streetLine2 && `, ${order.shippingAddress.streetLine2}`}
                             </p>
-                            <p className="text-gray-600">
-                                {order.shippingAddress.city}, {order.shippingAddress.province}, {order.shippingAddress.postalCode}
-                            </p>
-                            <p className="text-gray-600">Phone Number: {order.shippingAddress.phoneNumber}</p>
-                            {order.customer && (
+                            {(order.shippingAddress.city ||
+                                order.shippingAddress.province ||
+                                order.shippingAddress.postalCode) && (
+                                    <p className="text-gray-600">
+                                        {[
+                                            order.shippingAddress.city,
+                                            order.shippingAddress.province,
+                                            order.shippingAddress.postalCode,
+                                        ]
+                                            .filter(Boolean)
+                                            .join(', ')}
+                                    </p>
+                                )}
+                            {order.shippingAddress.phoneNumber && (
+                                <p className="text-gray-600">Phone Number: {order.shippingAddress.phoneNumber}</p>
+                            )}
+                            {order.customer?.emailAddress && (
                                 <p className="text-gray-600">Email: {order.customer.emailAddress}</p>
                             )}
                         </div>
@@ -311,44 +299,6 @@ export default function OrderDetails() {
                 )}
             </div>
 
-            {/* Order Activity */}
-            <div className="bg-white rounded-lg border border-gray-200 p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-6">Order Activity</h3>
-
-                <div className="space-y-4">
-                    {orderActivities.map((activity, index) => {
-                        const Icon = activity.icon;
-                        return (
-                            <div
-                                key={index}
-                                className={`flex gap-4 p-4 rounded-lg ${activity.isDelivered ? 'bg-green-50' : ''
-                                    }`}
-                            >
-                                <div className={`flex-shrink-0 w-10 h-10 rounded-lg ${activity.iconBg} flex items-center justify-center`}>
-                                    <Icon className={`w-5 h-5 ${activity.iconColor}`} />
-                                </div>
-                                <div className="flex-1">
-                                    <p className="text-sm text-gray-900 font-medium">
-                                        {activity.message}
-                                    </p>
-                                    <p className="text-xs text-gray-500 mt-1">
-                                        {new Date(activity.timestamp).toLocaleDateString(undefined, {
-                                            day: 'numeric',
-                                            month: 'short',
-                                            year: 'numeric',
-                                        })}{' '}
-                                        at{' '}
-                                        {new Date(activity.timestamp).toLocaleTimeString(undefined, {
-                                            hour: '2-digit',
-                                            minute: '2-digit',
-                                        })}
-                                    </p>
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
-            </div>
         </div>
     );
 }
