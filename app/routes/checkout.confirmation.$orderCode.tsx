@@ -166,7 +166,7 @@ export default function CheckoutConfirmation() {
               Continue Shopping
             </Link>
             <Link
-              to="/account/orders"
+              to="/track-order"
               className="w-full text-[#253574] font-medium py-3 rounded-md shadow hover:bg-opacity-90 transition-all text-center border border-[#253574] border-2"
             >
               Track My Order
