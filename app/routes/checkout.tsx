@@ -1,11 +1,11 @@
 import {
   Outlet,
   ShouldRevalidateFunction,
-  useLoaderData,
   useLocation,
-  useOutletContext,
+  useOutletContext
 } from '@remix-run/react';
 import { json, LoaderFunctionArgs } from '@remix-run/server-runtime';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import CheckOutCartSelectedIcon from '~/assets/icons/Checkout/CheckOutCartSelectedIcon';
 import CheckOutPaymentDisabled from '~/assets/icons/Checkout/CheckOutPaymentDisabled';
@@ -14,7 +14,6 @@ import CheckOutTruckNotSelectedIcon from '~/assets/icons/Checkout/CheckOutTruckN
 import CheckOutTruckSelectedIcon from '~/assets/icons/Checkout/CheckOutTruckSelectedIcon';
 import { CartContents } from '~/components/cart/CartContents';
 import { CartTotals } from '~/components/cart/CartTotals';
-import { CouponCodeSection } from '~/components/CouponCodeSection';
 import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
 import { OrderDetailFragment } from '~/generated/graphql';
 import { getActiveCustomer } from '~/providers/customer/customer';
@@ -55,11 +54,42 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export default function Checkout() {
-  const { loyaltyCouponCodes } = useLoaderData<typeof loader>();
   const outletContext = useOutletContext<OutletContext>();
-  const { activeOrder, adjustOrderLine, removeItem } = outletContext;
+  const { activeOrderFetcher, activeOrder, adjustOrderLine, removeItem } = outletContext;
   const location = useLocation();
   const { t } = useTranslation();
+  const [couponCode, setCouponCode] = useState('');
+
+  const applyCoupon = () => {
+    if (couponCode.trim() && activeOrderFetcher) {
+      activeOrderFetcher.submit(
+        {
+          action: 'applyCouponCode',
+          couponCode: couponCode.trim(),
+        },
+        {
+          method: 'post',
+          action: '/api/coupon-code',
+        },
+      );
+    }
+    setCouponCode('')
+  };
+
+  const removeCoupon = (code: string) => {
+    if (code.trim() && activeOrderFetcher) {
+      activeOrderFetcher.submit(
+        {
+          action: 'removeCouponCode',
+          couponCode: code.trim(),
+        },
+        {
+          method: 'post',
+          action: '/api/coupon-code',
+        },
+      );
+    }
+  };
 
   let state = 'shipping';
   if (location.pathname === '/checkout/payment') {
@@ -160,7 +190,56 @@ export default function Checkout() {
 
                 <CartTotals order={activeOrder as OrderDetailFragment} />
 
-                <CouponCodeSection loyaltyCouponCodes={loyaltyCouponCodes} />
+                {/* Coupon Code */}
+                <div className="bg-white rounded-lg border border-gray-200 p-6">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                    Coupon Code
+                  </h3>
+
+                  <input
+                    type="text"
+                    value={couponCode}
+                    onChange={(e) => setCouponCode(e.target.value)}
+                    placeholder="Enter a Coupon Code"
+                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={applyCoupon}
+                    className="mt-3 w-full py-3 px-4 bg-primary text-white font-semibold rounded-xl hover:bg-[#1a2654] transition-colors"
+                  >
+                    Apply Coupon
+                  </button>
+
+                  <div>
+                    {activeOrder?.couponCodes && activeOrder.couponCodes.length > 0 && (
+                      <div className="mt-4">
+                        <h4 className="text-md font-medium text-gray-900 mb-2">
+                          Applied Coupons:
+                        </h4>
+                        <ul className="space-y-2">
+                          {activeOrder.couponCodes.map((code) => (
+                            <li
+                              key={code}
+                              className="flex items-center justify-between bg-gray-100 px-4 py-2 rounded-lg"
+                            >
+                              <span className="text-gray-900">{code}</span>
+                              <button
+                                type="button"
+                                onClick={() => removeCoupon(code)}
+                                className="text-sm text-red-600 hover:underline"
+                              >
+                                Remove
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
               </div>
             )}
           </div>

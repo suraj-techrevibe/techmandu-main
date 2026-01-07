@@ -22,8 +22,8 @@ export interface ProductCardProps {
   productId: string;
   productVariantId: string;
   productVariant?:
-    | ProductsQuery['products']['items'][number]['variants'][number]
-    | NonNullable<GetProductsOnSaleQuery['getAllProductsOnSale']>[number];
+  | ProductsQuery['products']['items'][number]['variants'][number]
+  | NonNullable<GetProductsOnSaleQuery['getAllProductsOnSale']>[number];
   stock?: string;
   shouldShowStock?: boolean;
   shouldShowWishlistButton?: boolean;
@@ -59,6 +59,9 @@ const ProductCard = ({
   };
 
   const fetcher = useFetcher();
+  const isBeingWishListed =
+    fetcher.formData?.get('productId') === productVariantId &&
+    fetcher.state !== 'idle';
   const handleWishList = (varientId: string, isFavourite: boolean) => {
     fetcher.submit(
       {
@@ -145,10 +148,9 @@ const ProductCard = ({
               !productVariantId
             }
             className={`flex-1 flex items-center justify-center gap-3 py-3 rounded-lg font-medium transition-all duration-150
-              ${
-                stock === 'OUT_OF_STOCK' || !productVariantId
-                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                  : 'bg-white text-primary border-2 border-primary hover:shadow-sm'
+              ${stock === 'OUT_OF_STOCK' || !productVariantId
+                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                : 'bg-white text-primary border-2 border-primary hover:shadow-sm'
               }
               disabled:opacity-60 disabled:cursor-not-allowed`}
             aria-disabled={
@@ -165,8 +167,8 @@ const ProductCard = ({
                   {stock === 'OUT_OF_STOCK'
                     ? 'Out of stock'
                     : !productVariantId
-                    ? 'Unavailable'
-                    : 'Add to cart'}
+                      ? 'Unavailable'
+                      : 'Add to cart'}
                   <CartIcon />
                 </span>
               </>
@@ -192,7 +194,11 @@ const ProductCard = ({
                   className="w-full h-full"
                 />
               ) : (
-                <img src={heartIcon} alt="wishlist" className="w-5 h-5" />
+                isBeingWishListed ? (
+                  <Loader2Icon size={16} className="animate-spin" />
+                ) : (
+                  <img src={heartIcon} alt="wishlist" className="w-5 h-5" />
+                )
               )}
             </button>
           ) : null}

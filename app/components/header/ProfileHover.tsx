@@ -20,6 +20,7 @@ const ProfileHover = ({ setIsMenuOpen }: ProfileHoverProps) => {
   const firstName = user?.firstName || '';
   const lastName = user?.lastName || '';
   const fullName = [firstName, lastName].filter(Boolean).join(' ');
+  const avatarUrl = data?.activeCustomer?.activeCustomer?.customFields?.avatarUrl;
 
   const items: {
     icon?: string;
@@ -60,7 +61,15 @@ const ProfileHover = ({ setIsMenuOpen }: ProfileHoverProps) => {
       {/* user header */}
       <div className="p-3 flex items-center gap-3 border-b border-gray-100">
         <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-xs font-medium text-gray-700">
-          {firstName ? firstName.charAt(0).toUpperCase() : 'G'}
+          {avatarUrl ?
+            <img
+              src={avatarUrl.preview as string}
+              alt={user?.firstName || 'User'}
+              className="w-full h-full object-cover rounded-full"
+            />
+            :
+            user?.firstName ? user.firstName.charAt(0).toUpperCase() : 'G'
+          }
         </div>
         <div className="flex-1 min-w-0">
           <div className="text-primary font-semibold truncate">{fullName}</div>
