@@ -28,6 +28,11 @@ gql`
       firstName
       lastName
       emailAddress
+      customFields {
+        avatarUrl {
+          preview
+        }
+      }
     }
   }
 `;

@@ -1,15 +1,16 @@
 import { Link } from '@remix-run/react';
-import { UserIcon } from 'lucide-react';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import ProfileHover from './ProfileHover';
-import { useRootLoader } from '~/utils/use-root-loader';
 import LoginSignUp from '~/assets/svgs/Navbar/login_signup.svg';
+import { useRootLoader } from '~/utils/use-root-loader';
+import ProfileHover from './ProfileHover';
 
 const Profile = () => {
   const data = useRootLoader();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { t } = useTranslation();
+
+  const avatarUrl = data?.activeCustomer?.activeCustomer?.customFields?.avatarUrl;
   const user = data?.activeCustomer?.activeCustomer;
   const isSignedIn = Boolean(user);
 
@@ -26,7 +27,15 @@ const Profile = () => {
           className="flex flex-col items-center text-center p-2 rounded-md hover:bg-gray-50 transition-colors"
         >
           <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-xs font-medium text-gray-700">
-            {user?.firstName ? user.firstName.charAt(0).toUpperCase() : 'G'}
+            {avatarUrl ?
+              <img
+                src={avatarUrl.preview as string}
+                alt={user?.firstName || 'User'}
+                className="w-full h-full object-cover rounded-full"
+              />
+              :
+              user?.firstName ? user.firstName.charAt(0).toUpperCase() : 'G'
+            }
           </div>
           <span className="hidden md:block text-xs mt-1 text-gray-700">
             {isSignedIn ? t('account.myAccount') : t('account.signIn')}
