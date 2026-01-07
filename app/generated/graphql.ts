@@ -4879,7 +4879,7 @@ export type CollectionQuery = { __typename?: 'Query', collection?: { __typename?
 export type ActiveCustomerQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ActiveCustomerQuery = { __typename?: 'Query', activeCustomer?: { __typename?: 'Customer', id: string, firstName: string, lastName: string, emailAddress: string } | null };
+export type ActiveCustomerQuery = { __typename?: 'Query', activeCustomer?: { __typename?: 'Customer', id: string, firstName: string, lastName: string, emailAddress: string, customFields?: { __typename?: 'CustomerCustomFields', avatarUrl?: { __typename?: 'Asset', preview: string } | null } | null } | null };
 
 export type ActiveCustomerDetailsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -5643,6 +5643,11 @@ export const ActiveCustomerDocument = gql`
     firstName
     lastName
     emailAddress
+    customFields {
+      avatarUrl {
+        preview
+      }
+    }
   }
 }
     `;

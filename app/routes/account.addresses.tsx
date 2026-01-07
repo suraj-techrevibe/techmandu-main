@@ -72,20 +72,12 @@ export default function AccountAddresses() {
             to="/account/addresses/new"
             className="flex items-center gap-2 px-6 py-2.5 rounded-lg border-2 border-[#544E93] text-[#544E93] font-semibold text-sm hover:bg-[#544E93] hover:text-white transition-colors"
           >
-            Add New Shipping Address{' '}
+            Add New Address{' '}
             <span className="text-xl leading-none font-light block pb-0.5">
               +
             </span>
           </Link>
-          <Link
-            to="/account/addresses/new"
-            className="flex items-center gap-2 px-6 py-2.5 rounded-lg border-2 border-[#544E93] text-[#544E93] font-semibold text-sm hover:bg-[#544E93] hover:text-white transition-colors"
-          >
-            Add New Billing Address{' '}
-            <span className="text-xl leading-none font-light block pb-0.5">
-              +
-            </span>
-          </Link>
+          
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

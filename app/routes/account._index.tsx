@@ -225,8 +225,6 @@ export default function AccountDetails() {
   const [showEmailUpdateModal, setShowEmailUpdateModal] = useState(false);
   const [pendingEmail, setPendingEmail] = useState<string | undefined>();
 
-  console.log({ customFields });
-
   useEffect(() => {
     if (!actionDataHook) {
       return;
