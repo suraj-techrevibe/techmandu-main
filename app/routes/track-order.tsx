@@ -22,7 +22,6 @@ export async function loader({ params, request }: DataFunctionArgs) {
 
   try {
     const order = await getOrderByCode(orderCode, { request });
-    console.log(order);
     return { order, error: false };
   } catch (ex) {
     return { order: null, error: true };
