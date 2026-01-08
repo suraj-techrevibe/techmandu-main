@@ -38,6 +38,7 @@ const SecondNav = () => {
   return (
     <div
       ref={navRef}
+      onMouseLeave={() => setOpenCollectionId(null)} // close when leaving whole nav area (including dropdown)
       className="relative hidden lg:block bg-white border-b border-gray-200 z-30"
     >
       <div className="container">
@@ -51,13 +52,13 @@ const SecondNav = () => {
               return (
                 <div
                   key={collection.id}
+                  onMouseEnter={() => setOpenCollectionId(collection.id)} // open on hover
                   className="flex items-center text-gray-700 group h-full"
                 >
                   <Link
                     to={`/collections/${collection.slug}`}
-                    className={`px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap hover:bg-gray-50 rounded-md ${
-                      isOpen ? 'text-black bg-gray-50' : 'hover:text-black'
-                    }`}
+                    className={`px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap hover:bg-gray-50 rounded-md ${isOpen ? 'text-black bg-gray-50' : 'hover:text-black'
+                      }`}
                   >
                     {collection.name}
                   </Link>
@@ -65,18 +66,16 @@ const SecondNav = () => {
                   {hasChildren && (
                     <button
                       onClick={() => toggleDropdown(collection.id)}
-                      className={`p-2 hover:bg-gray-50 rounded-md transition-colors focus:outline-none ml-0.5 ${
-                        isOpen
+                      className={`p-2 hover:bg-gray-50 rounded-md transition-colors focus:outline-none ml-0.5 ${isOpen
                           ? 'text-primary bg-gray-50'
                           : 'text-gray-400 hover:text-primary'
-                      }`}
+                        }`}
                       aria-label={`Toggle ${collection.name} dropdown`}
                       aria-expanded={isOpen}
                     >
                       <ChevronDown
-                        className={`w-4 h-4 transition-transform duration-200 ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
+                        className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''
+                          }`}
                       />
                     </button>
                   )}

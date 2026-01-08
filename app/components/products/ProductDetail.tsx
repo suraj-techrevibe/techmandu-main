@@ -61,6 +61,12 @@ const ProductDetail = ({
   const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
   const shareText = `Check out this amazing product: ${name}`;
 
+  // Get images from product variants if images are available
+  const variantImages = selectedVariant?.assets?.map((asset) => asset.preview) || [];
+  if(variantImages.length > 0){
+    images = variantImages;
+  }
+
   const handleSocialShare = (platform: string) => {
     let url = '';
     switch (platform) {

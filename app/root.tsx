@@ -33,7 +33,7 @@ import { useActiveOrder } from '~/utils/use-active-order';
 import NewFooter from './components/footer/NewFooter';
 import { Header } from './components/header/Header';
 import NewsLetter from './components/NewsLetter/NewsLetter';
-import { OrderDetailFragment } from './generated/graphql';
+import { OrderDetailFragment, SortOrder } from './generated/graphql';
 import { getStaticPages } from './providers/pages/pages';
 import { getExchangeRate } from './providers/rates/rate';
 import stylesheet from './tailwind.css';
@@ -89,7 +89,12 @@ export type RootLoaderData = {
 };
 
 export async function loader({ request }: DataFunctionArgs) {
-  const collections = await getCollections(request, { take: 20 });
+  const collections = await getCollections(request, {
+    take: 20,
+    sort: {
+      popularityScore: SortOrder.Desc,
+    }
+  });
   const staticPages = await getStaticPages();
   const rates = await getExchangeRate({ request });
   const socialLinks = await getSocialLinks({ request });
