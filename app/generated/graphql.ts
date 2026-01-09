@@ -4870,7 +4870,7 @@ export type CollectionsQueryVariables = Exact<{
 }>;
 
 
-export type CollectionsQuery = { __typename?: 'Query', collections: { __typename?: 'CollectionList', items: Array<{ __typename?: 'Collection', id: string, name: string, slug: string, parent?: { __typename?: 'Collection', name: string } | null, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, children?: Array<{ __typename?: 'Collection', name: string, id: string, slug: string, children?: Array<{ __typename?: 'Collection', name: string, id: string, slug: string }> | null }> | null }> } };
+export type CollectionsQuery = { __typename?: 'Query', collections: { __typename?: 'CollectionList', items: Array<{ __typename?: 'Collection', id: string, name: string, slug: string, parent?: { __typename?: 'Collection', name: string } | null, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, children?: Array<{ __typename?: 'Collection', name: string, id: string, slug: string, customFields?: { __typename?: 'CollectionCustomFields', showInNavBar?: boolean | null } | null, children?: Array<{ __typename?: 'Collection', name: string, id: string, slug: string, customFields?: { __typename?: 'CollectionCustomFields', showInNavBar?: boolean | null } | null }> | null }> | null }> } };
 
 export type CollectionQueryVariables = Exact<{
   slug?: InputMaybe<Scalars['String']>;
@@ -5617,10 +5617,16 @@ export const CollectionsDocument = gql`
         name
         id
         slug
+        customFields {
+          showInNavBar
+        }
         children {
           name
           id
           slug
+          customFields {
+            showInNavBar
+          }
         }
       }
     }

@@ -95,10 +95,17 @@ export async function loader({ request }: DataFunctionArgs) {
       popularityScore: SortOrder.Desc,
     }
   });
+  const navCollections = await getCollections(request, {
+    filter: {
+      showInNavBar: {
+        eq: true
+      }
+    }
+  });
   const staticPages = await getStaticPages();
   const rates = await getExchangeRate({ request });
   const socialLinks = await getSocialLinks({ request });
-  const topLevelCollections = collections.filter(
+  const topLevelCollections = navCollections.filter(
     (collection) => collection.parent?.name === '__root_collection__',
   );
   const activeCustomer = await getActiveCustomer({ request });

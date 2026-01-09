@@ -30,10 +30,16 @@ gql`
           name
           id
           slug
+          customFields {
+            showInNavBar
+          }
           children {
             name
             id
             slug
+            customFields {
+            showInNavBar
+          }
           }
         }
       }
