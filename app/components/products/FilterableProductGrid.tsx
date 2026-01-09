@@ -108,17 +108,24 @@ export function FilterableProductGrid({
           </div>
 
           <div className="grid gap-2 md:gap-4 lg:gap-6 grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-            {result.items.map((item) => (
-              <ProductCard
-                key={item.productId}
-                name={item.productName}
-                slug={item.slug}
-                img={item.productAsset?.preview}
-                priceWithTax={item.priceWithTax}
-                productId={item.productId}
-                productVariantId={item.productVariantId}
-              />
-            ))}
+            {result.items.map((item) => {
+              const priceWithTax = (item.priceWithTax.__typename === 'SinglePrice') ? item.priceWithTax.value :
+                (item.priceWithTax.__typename === 'PriceRange') ? item.priceWithTax.min :
+                  0;
+              return (
+                <ProductCard
+                  key={item.productId}
+                  name={item.productName}
+                  slug={item.slug}
+                  img={item.productAsset?.preview}
+                  priceWithTax={priceWithTax}
+                  productId={item.productId}
+                  discountPercentage={item.prices[0]?.customFields?.discountPercentage}
+                  discountPrice={item.prices[0]?.customFields?.discountPrice}
+                  productVariantId={item.productVariantId}
+                />
+              )
+            })}
           </div>
 
           <div className="flex flex-row justify-between items-center gap-4">

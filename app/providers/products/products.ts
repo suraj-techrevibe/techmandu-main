@@ -163,6 +163,12 @@ export const listedProductFragment = gql`
       id
       preview
     }
+    prices {
+        customFields {
+          discountPercentage
+          discountPrice
+        }
+      }
     currencyCode
     priceWithTax {
       __typename

@@ -24,6 +24,8 @@ export interface ProductCardProps {
   productVariant?:
   | ProductsQuery['products']['items'][number]['variants'][number]
   | NonNullable<GetProductsOnSaleQuery['getAllProductsOnSale']>[number];
+  discountPercentage?: number | null;
+  discountPrice?: number | null;
   stock?: string;
   shouldShowStock?: boolean;
   shouldShowWishlistButton?: boolean;
@@ -36,6 +38,8 @@ const ProductCard = ({
   priceWithTax,
   productVariantId,
   productVariant,
+  discountPercentage,
+  discountPrice,
   stock,
   shouldShowStock = true,
   shouldShowWishlistButton = true,
@@ -75,9 +79,7 @@ const ProductCard = ({
     );
   };
 
-  const discountPercent =
-    productVariant?.prices[0].customFields?.discountPercentage;
-
+  const discountPercent = (discountPercentage) ? discountPercentage : productVariant?.prices[0].customFields?.discountPercentage;
   return (
     <article className="bg-white rounded-lg border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden flex flex-col h-full">
       {/* image / media */}
@@ -123,13 +125,13 @@ const ProductCard = ({
           <div className="font-semibold text-gray-900 mb-3 text-base">
             <PriceWithDiscount
               discountPercentage={
-                productVariant?.prices[0].customFields?.discountPercentage ??
+                discountPercent ??
                 undefined
               }
               priceWithTax={priceWithTax}
               discountPrice={
-                productVariant?.prices[0].customFields?.discountPrice ??
-                undefined
+                (discountPrice) ? discountPrice : productVariant?.prices[0].customFields?.discountPrice ??
+                  undefined
               }
             />
           </div>
