@@ -166,7 +166,6 @@ export default function CheckoutPayment() {
   const { t } = useTranslation();
 
   const paymentError = getPaymentError(error);
-  console.log(eligiblePaymentMethods);
   
   return (
     <div className="flex flex-col items-center">

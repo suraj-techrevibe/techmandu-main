@@ -35,8 +35,8 @@ const NavAccordionItem: React.FC<{
           to={`/collections/${collection.slug}`}
           onClick={onClose}
           className={`flex-1 block py-3 transition-all rounded-xl ${level === 0
-              ? 'px-4 text-[15px] font-medium text-gray-700 hover:text-primary hover:bg-primary/5'
-              : 'px-4 text-sm text-gray-600 hover:text-primary'
+            ? 'px-4 text-[15px] font-medium text-gray-700 hover:text-primary hover:bg-primary/5'
+            : 'px-4 text-sm text-gray-600 hover:text-primary'
             }`}
         >
           {collection.name}
@@ -65,12 +65,14 @@ const NavAccordionItem: React.FC<{
             }`}
         >
           {collection.children?.map((child) => (
-            <NavAccordionItem
-              key={child.id}
-              collection={child}
-              onClose={onClose}
-              level={level + 1}
-            />
+            child.customFields?.showInNavBar && (
+              <NavAccordionItem
+                key={child.id}
+                collection={child}
+                onClose={onClose}
+                level={level + 1}
+              />
+            )
           ))}
         </div>
       )}

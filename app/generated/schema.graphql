@@ -3791,6 +3791,7 @@ type ProductVariant implements Node {
   prices: [ProductVariantPrice!]!
   product: Product!
   productId: ID!
+  quantitySold: Int!
   sku: String!
   stockLevel: String!
   taxCategory: TaxCategory!
@@ -3824,6 +3825,7 @@ input ProductVariantFilterParameter {
   price: NumberOperators
   priceWithTax: NumberOperators
   productId: IDOperators
+  quantitySold: NumberOperators
   return: StringOperators
   sku: StringOperators
   stockLevel: StringOperators
@@ -3880,6 +3882,7 @@ input ProductVariantSortParameter {
   price: SortOrder
   priceWithTax: SortOrder
   productId: SortOrder
+  quantitySold: SortOrder
   return: SortOrder
   sku: SortOrder
   stockLevel: SortOrder
@@ -3888,6 +3891,7 @@ input ProductVariantSortParameter {
 }
 
 type ProductVariantSpecificationStruct {
+  isPinned: Boolean
   key: String
   value: String
 }

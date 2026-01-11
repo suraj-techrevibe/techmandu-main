@@ -40,6 +40,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
       filter: {
         isFeatured: { eq: true },
       },
+      sort: {
+        popularityScore: SortOrder.Desc,
+      }
     },
     { request },
   );

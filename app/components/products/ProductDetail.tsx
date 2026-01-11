@@ -49,8 +49,14 @@ const ProductDetail = ({
   const discountPercent =
     selectedVariant?.prices?.[0]?.customFields?.discountPercentage ?? 0;
 
-  const size = selectedVariant?.customFields?.specification?.find(spec => spec.key?.toLowerCase() === 'size')?.value || '';
-  const weight = selectedVariant?.customFields?.specification?.find(spec => spec.key?.toLowerCase() === 'weight')?.value || '';
+  const size =
+    selectedVariant?.customFields?.specification?.find(
+      (spec) => spec.key?.toLowerCase() === 'size',
+    )?.value || '';
+  const weight =
+    selectedVariant?.customFields?.specification?.find(
+      (spec) => spec.key?.toLowerCase() === 'weight',
+    )?.value || '';
 
   // Prices
   const originalPrice = selectedVariant?.priceWithTax || 0;
@@ -60,6 +66,13 @@ const ProductDetail = ({
   // Current page URL for sharing
   const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
   const shareText = `Check out this amazing product: ${name}`;
+
+  // Get images from product variants if images are available
+  const variantImages =
+    selectedVariant?.assets?.map((asset) => asset.preview) || [];
+  if (variantImages.length > 0) {
+    images = variantImages;
+  }
 
   const handleSocialShare = (platform: string) => {
     let url = '';
@@ -155,7 +168,7 @@ const ProductDetail = ({
             <img
               src={images[selectedImage] || images[0] || PLACEHOLDER_IMAGE}
               alt={name}
-              className="w-full h-96 sm:h-[500px] object-cover aspect-square"
+              className="w-full aspect-auto sm:h-[500px] object-contain"
             />
           </div>
 
@@ -164,8 +177,9 @@ const ProductDetail = ({
               <button
                 key={index}
                 onClick={() => setSelectedImage(index)}
-                className={`flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 border-2 rounded-lg overflow-hidden ${selectedImage === index ? 'border-primary' : 'border-gray-200'
-                  }`}
+                className={`flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 border-2 rounded-lg overflow-hidden ${
+                  selectedImage === index ? 'border-primary' : 'border-gray-200'
+                }`}
               >
                 <img
                   src={image || PLACEHOLDER_IMAGE}
@@ -208,13 +222,12 @@ const ProductDetail = ({
                 {selectedVariant?.stockLevel === 'OUT_OF_STOCK'
                   ? 'Out of Stock'
                   : selectedVariant?.stockLevel === 'LOW_STOCK'
-                    ? 'Low Stock'
-                    : 'In Stock'}
+                  ? 'Low Stock'
+                  : 'In Stock'}
               </p>
             </div>
 
-            {
-              brand && brand != "" &&
+            {brand && brand != '' && (
               <div className="flex items-center gap-[30px]">
                 <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
                   Brand
@@ -223,9 +236,8 @@ const ProductDetail = ({
                   {brand}
                 </p>
               </div>
-            }
-            {
-              size && size != "" &&
+            )}
+            {size && size != '' && (
               <div className="flex items-center gap-[30px]">
                 <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
                   Size
@@ -234,9 +246,8 @@ const ProductDetail = ({
                   {size}
                 </p>
               </div>
-            }
-            {
-              weight && weight != "" &&
+            )}
+            {weight && weight != '' && (
               <div className="flex items-center gap-[30px]">
                 <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
                   Weight
@@ -245,7 +256,7 @@ const ProductDetail = ({
                   {weight}
                 </p>
               </div>
-            }
+            )}
           </div>
 
           <div>
@@ -280,10 +291,11 @@ const ProductDetail = ({
                       type="button"
                       key={item.id}
                       onClick={() => setSelectedVariantId(item.id)}
-                      className={`rounded-[4px] border  px-[70px] py-3 text-primary ${selectedVariantId === item.id
-                        ? 'border-primary'
-                        : 'border-[#81818140]'
-                        }`}
+                      className={`rounded-[4px] border  px-[70px] py-3 text-primary ${
+                        selectedVariantId === item.id
+                          ? 'border-primary'
+                          : 'border-[#81818140]'
+                      }`}
                     >
                       {item.name}
                     </button>
@@ -299,13 +311,14 @@ const ProductDetail = ({
                 {/* Add to Cart */}
                 <Button
                   type="submit"
-                  className={`w-full py-4 px-6 text-base font-semibold rounded-lg transition-all duration-200 shadow-sm ${activeOrderFetcher.state !== 'idle' ||
+                  className={`w-full py-4 px-6 text-base font-semibold rounded-lg transition-all duration-200 shadow-sm ${
+                    activeOrderFetcher.state !== 'idle' ||
                     selectedVariant?.stockLevel === 'OUT_OF_STOCK'
-                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                    : qtyInCart > 0
+                      ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                      : qtyInCart > 0
                       ? 'bg-green-600 hover:bg-green-700 text-white shadow-md hover:shadow-lg'
                       : 'bg-primary hover:bg-primary-dark text-white shadow-md hover:shadow-lg'
-                    }`}
+                  }`}
                   disabled={
                     activeOrderFetcher.state !== 'idle' ||
                     selectedVariant?.stockLevel === 'OUT_OF_STOCK'

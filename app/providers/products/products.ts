@@ -84,6 +84,10 @@ export const detailedProductFragment = gql`
         id
         preview
       }
+      assets {
+      id
+      preview
+    }
       customFields {
         audPrice
         nprPrice
@@ -159,6 +163,12 @@ export const listedProductFragment = gql`
       id
       preview
     }
+    prices {
+        customFields {
+          discountPercentage
+          discountPrice
+        }
+      }
     currencyCode
     priceWithTax {
       __typename
