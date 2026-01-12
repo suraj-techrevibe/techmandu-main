@@ -116,19 +116,6 @@ const ProductDetail = ({
   );
   const qtyInCart = orderLine?.quantity ?? 0;
 
-  const handleAddToCartAndCheckout = async (variantId: string) => {
-    activeOrderFetcher.submit(
-      {
-        action: 'addItemToOrderAndCheckout',
-        variantId: variantId,
-      },
-      {
-        method: 'post',
-        action: '/api/active-order',
-      },
-    );
-  };
-
   useEffect(() => {
     if (activeOrderFetcher.data?.shouldRedirect) {
       window.location.href = '/checkout';
@@ -153,6 +140,27 @@ const ProductDetail = ({
     );
   };
 
+  const [isHovered, setIsHovered] = useState(false);
+
+  // Auto-advance images every 4 seconds
+  useEffect(() => {
+    if (images.length <= 1 || isHovered) return;
+
+    const interval = setInterval(() => {
+      setSelectedImage((prev) => (prev + 1) % images.length);
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, [images.length, isHovered]);
+
+  // Reset auto-advance when user manually selects image
+  const handleImageSelect = (index: number) => {
+    setSelectedImage(index);
+    // Brief pause in auto-advance after manual selection
+    setIsHovered(true);
+    setTimeout(() => setIsHovered(false), 8000);
+  };
+
   const socialIcons = [
     { name: 'Facebook', icon: FaFacebookF },
     { name: 'Instagram', icon: FaInstagram },
@@ -164,22 +172,26 @@ const ProductDetail = ({
         {/* Left - Images */}
         <div className="flex flex-col gap-4 w-full max-w-[496px]">
           {/* Main Image */}
-          <div className="flex-1 rounded-lg overflow-hidden">
-            <img
-              src={images[selectedImage] || images[0] || PLACEHOLDER_IMAGE}
-              alt={name}
-              className="w-full aspect-auto sm:h-[500px] object-contain"
-            />
+          <div className="flex-1 rounded-lg overflow-hidden"
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}>
+            <div className="relative w-full sm:h-[500px] aspect-auto overflow-hidden">
+              <img
+                key={selectedImage}
+                src={images[selectedImage] || images[0] || PLACEHOLDER_IMAGE}
+                alt={name}
+                className="w-full h-full object-contain animate-in slide-in-from-right-8 duration-700 ease-in-out"
+              />
+            </div>
           </div>
 
           <div className="flex flex-row gap-2 overflow-auto">
             {images.map((image, index) => (
               <button
                 key={index}
-                onClick={() => setSelectedImage(index)}
-                className={`flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 border-2 rounded-lg overflow-hidden ${
-                  selectedImage === index ? 'border-primary' : 'border-gray-200'
-                }`}
+                onClick={() => handleImageSelect(index)}
+                className={`flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 border-2 rounded-lg overflow-hidden ${selectedImage === index ? 'border-primary' : 'border-gray-200'
+                  }`}
               >
                 <img
                   src={image || PLACEHOLDER_IMAGE}
@@ -222,8 +234,8 @@ const ProductDetail = ({
                 {selectedVariant?.stockLevel === 'OUT_OF_STOCK'
                   ? 'Out of Stock'
                   : selectedVariant?.stockLevel === 'LOW_STOCK'
-                  ? 'Low Stock'
-                  : 'In Stock'}
+                    ? 'Low Stock'
+                    : 'In Stock'}
               </p>
             </div>
 
@@ -291,11 +303,10 @@ const ProductDetail = ({
                       type="button"
                       key={item.id}
                       onClick={() => setSelectedVariantId(item.id)}
-                      className={`rounded-[4px] border  px-[70px] py-3 text-primary ${
-                        selectedVariantId === item.id
-                          ? 'border-primary'
-                          : 'border-[#81818140]'
-                      }`}
+                      className={`rounded-[4px] border  px-[70px] py-3 text-primary ${selectedVariantId === item.id
+                        ? 'border-primary'
+                        : 'border-[#81818140]'
+                        }`}
                     >
                       {item.name}
                     </button>
@@ -311,14 +322,13 @@ const ProductDetail = ({
                 {/* Add to Cart */}
                 <Button
                   type="submit"
-                  className={`w-full py-4 px-6 text-base font-semibold rounded-lg transition-all duration-200 shadow-sm ${
-                    activeOrderFetcher.state !== 'idle' ||
+                  className={`w-full py-4 px-6 text-base font-semibold rounded-lg transition-all duration-200 shadow-sm ${activeOrderFetcher.state !== 'idle' ||
                     selectedVariant?.stockLevel === 'OUT_OF_STOCK'
-                      ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                      : qtyInCart > 0
+                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    : qtyInCart > 0
                       ? 'bg-green-600 hover:bg-green-700 text-white shadow-md hover:shadow-lg'
                       : 'bg-primary hover:bg-primary-dark text-white shadow-md hover:shadow-lg'
-                  }`}
+                    }`}
                   disabled={
                     activeOrderFetcher.state !== 'idle' ||
                     selectedVariant?.stockLevel === 'OUT_OF_STOCK'
@@ -397,7 +407,7 @@ const ProductDetail = ({
           </div>
         </div>
       </div>
-    </div>
+    </div >
   );
 };
 
