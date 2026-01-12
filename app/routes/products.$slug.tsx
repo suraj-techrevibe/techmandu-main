@@ -88,17 +88,12 @@ export default function ProductSlug() {
 
       <section className="mt-[58px]">
         <ProductDetail
-          name={product.name}
-          description={product.description}
           images={assets}
           variants={product.variants}
-          brand={product.facetValues.find((fv) => fv.facet.name === 'brand')
-            ?.name as string}
-          collections={product.collections.map((c) => c.name)}
-          facetValues={product.facetValues.map((fv) => fv.name)}
           selectedVariantId={selectedVariantId}
           setSelectedVariantId={setSelectedVariantId}
           selectedVariant={selectedVariant}
+          product={product}
         />
       </section>
 
@@ -110,7 +105,7 @@ export default function ProductSlug() {
         />
       </section>
 
-      <section className='my-12'>
+      <section className="my-12">
         {relatedProducts.length > 0 && (
           <RelatedProducts products={relatedProducts} />
         )}

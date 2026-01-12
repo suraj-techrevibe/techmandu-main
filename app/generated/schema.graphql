@@ -56,6 +56,12 @@ type AlreadyLoggedInError implements ErrorResult {
   message: String!
 }
 
+type Answer implements Node {
+  id: ID!
+  question: Question!
+  text: String!
+}
+
 union ApplyCouponCodeResult = CouponCodeExpiredError | CouponCodeInvalidError | CouponCodeLimitError | Order
 
 type AreasListResponse {
@@ -526,6 +532,7 @@ input CreateCustomerCustomFieldsInput {
   isBusiness: Boolean
   isVerified: Boolean
   loyaltyPoints: Int
+  scheduleDeleteAt: DateTime
   vatPan: String
 }
 
@@ -1096,6 +1103,7 @@ type CustomerCustomFields {
   isBusiness: Boolean
   isVerified: Boolean
   loyaltyPoints: Int
+  scheduleDeleteAt: DateTime
   vatPan: String
 }
 
@@ -1112,6 +1120,7 @@ input CustomerFilterParameter {
   lastName: StringOperators
   loyaltyPoints: NumberOperators
   phoneNumber: StringOperators
+  scheduleDeleteAt: DateOperators
   title: StringOperators
   updatedAt: DateOperators
   vatPan: StringOperators
@@ -1163,6 +1172,7 @@ input CustomerSortParameter {
   lastName: SortOrder
   loyaltyPoints: SortOrder
   phoneNumber: SortOrder
+  scheduleDeleteAt: SortOrder
   title: SortOrder
   updatedAt: SortOrder
   vatPan: SortOrder
@@ -2302,6 +2312,7 @@ type Mutation {
 
   """Create a new Customer Address"""
   createCustomerAddress(input: CreateAddressInput!): Address!
+  createQuestion(input: QuestionCreateInput): Question!
   createSellerRegistration(input: CreateSellerRegistrationInput!): SellerRegistration!
   createStripePaymentIntent: String!
   createTestBanner(ctaLink: String!, ctaText: String!, description: String!, imageId: ID!, price: Int, title: String!): Banner!
@@ -2309,6 +2320,7 @@ type Mutation {
 
   """Delete an existing Address"""
   deleteCustomerAddress(id: ID!): Success!
+  deleteQuestion(id: ID!): QuestionResponse!
 
   """
   Authenticates the user using the native authentication strategy. This mutation is an alias for authenticate({ native: { ... }})
@@ -2357,6 +2369,7 @@ type Mutation {
 
   """Remove an OrderLine from the Order"""
   removeOrderLine(orderLineId: ID!): RemoveOrderItemsResult!
+  requestAccountDeletion: Success!
 
   """Requests a password reset email to be sent"""
   requestPasswordReset(emailAddress: String!): RequestPasswordResetResult
@@ -2427,6 +2440,7 @@ type Mutation {
 
   """Update the password of the active Customer"""
   updateCustomerPassword(currentPassword: String!, newPassword: String!): UpdateCustomerPasswordResult!
+  updateQuestion(input: QuestionEditInput): Question!
   valleyStatus(orderId: ID!, outOfValley: Boolean!): MessageResponse!
 
   """
@@ -4067,15 +4081,46 @@ type Query {
   Get a Product either by id or slug. If neither 'id' nor 'slug' is specified, an error will result.
   """
   product(id: ID, slug: String): Product
+  productReview(id: ID!): ProductReview
+  productReviews(options: ProductReviewListOptions): ProductReviewList!
 
   """Get a list of Products"""
   products(options: ProductListOptions): ProductList!
+  questionForProduct(id: ID!): [Question!]!
+  questionForVariant(id: ID!): [Question!]!
   relatedProducts(productSlug: String!): [Product!]!
 
   """Search Products based on the criteria set by the `SearchInput`"""
   search(input: SearchInput!): SearchResponse!
   trackOrder(email: String!, orderCode: String!): Order
   wishlists(options: WishlistItemListOptions): WishlistItemList!
+}
+
+type Question implements Node {
+  answer: Answer
+  askedBy: Customer!
+  id: ID!
+  product: Product
+  productVariant: ProductVariant
+  question: String!
+}
+
+input QuestionCreateInput {
+  product: ID
+  productVariant: ID
+  question: String!
+}
+
+input QuestionEditInput {
+  id: ID!
+  product: ID
+  productVariant: ID
+  question: String
+}
+
+type QuestionResponse {
+  message: String!
+  success: Boolean!
 }
 
 union RefreshCustomerVerificationResult = NativeAuthStrategyError | Success
@@ -4137,6 +4182,7 @@ input RegisterCustomerCustomFieldsInput {
   isBusiness: Boolean
   isVerified: Boolean
   loyaltyPoints: Int
+  scheduleDeleteAt: DateTime
   vatPan: String
 }
 
@@ -4575,6 +4621,7 @@ input UpdateCustomerCustomFieldsInput {
   isBusiness: Boolean
   isVerified: Boolean
   loyaltyPoints: Int
+  scheduleDeleteAt: DateTime
   vatPan: String
 }
 

@@ -16,31 +16,24 @@ import { CartLoaderData } from '~/routes/api.active-order';
 import { Button } from '../Button';
 import { QuantityAdjuster } from '../cart/QuantityAdjuster';
 import PriceWithDiscount from './PriceWithDiscount';
+import { ProductOptionsSelector } from './ProductOptionsSelector';
 
 interface ProductDetailProps {
-  name: string;
-  description: string;
   images: string[];
   variants: NonNullable<ProductQuery['product']>['variants'];
-  brand: string;
-  collections: string[];
-  facetValues: string[];
   selectedVariantId: string;
   setSelectedVariantId: (id: string) => void;
   selectedVariant: NonNullable<ProductQuery['product']>['variants'][number];
+  product: ProductQuery['product'];
 }
 
 const ProductDetail = ({
-  name,
-  description,
   images,
   variants,
-  brand,
-  collections,
-  facetValues,
   selectedVariantId,
   setSelectedVariantId,
   selectedVariant,
+  product,
 }: ProductDetailProps) => {
   const [selectedImage, setSelectedImage] = useState(0);
   const [qty, setQty] = useState(1);
@@ -73,6 +66,9 @@ const ProductDetail = ({
   if (variantImages.length > 0) {
     images = variantImages;
   }
+
+  const brand = product?.facetValues.find((fv) => fv.facet.name === 'brand')
+    ?.name as string;
 
   const handleSocialShare = (platform: string) => {
     let url = '';
@@ -172,14 +168,16 @@ const ProductDetail = ({
         {/* Left - Images */}
         <div className="flex flex-col gap-4 w-full max-w-[496px]">
           {/* Main Image */}
-          <div className="flex-1 rounded-lg overflow-hidden"
+          <div
+            className="flex-1 rounded-lg overflow-hidden"
             onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}>
+            onMouseLeave={() => setIsHovered(false)}
+          >
             <div className="relative w-full sm:h-[500px] aspect-auto overflow-hidden">
               <img
                 key={selectedImage}
                 src={images[selectedImage] || images[0] || PLACEHOLDER_IMAGE}
-                alt={name}
+                alt={product?.name}
                 className="w-full h-full object-contain animate-in slide-in-from-right-8 duration-700 ease-in-out"
               />
             </div>
@@ -190,8 +188,9 @@ const ProductDetail = ({
               <button
                 key={index}
                 onClick={() => handleImageSelect(index)}
-                className={`flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 border-2 rounded-lg overflow-hidden ${selectedImage === index ? 'border-primary' : 'border-gray-200'
-                  }`}
+                className={`flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 border-2 rounded-lg overflow-hidden ${
+                  selectedImage === index ? 'border-primary' : 'border-gray-200'
+                }`}
               >
                 <img
                   src={image || PLACEHOLDER_IMAGE}
@@ -207,7 +206,7 @@ const ProductDetail = ({
         <div className="space-y-6 w-full">
           {/* Product Name */}
           <h1 className="text-[24px] leading-[24px] py-3 border-b border-[#81818140] font-medium text-gray-900">
-            {name}
+            {product?.name}
           </h1>
           {/* Price */}
           <div className="flex items-center gap-3 text-[24px] font-medium text-gray-900">
@@ -234,8 +233,8 @@ const ProductDetail = ({
                 {selectedVariant?.stockLevel === 'OUT_OF_STOCK'
                   ? 'Out of Stock'
                   : selectedVariant?.stockLevel === 'LOW_STOCK'
-                    ? 'Low Stock'
-                    : 'In Stock'}
+                  ? 'Low Stock'
+                  : 'In Stock'}
               </p>
             </div>
 
@@ -272,9 +271,6 @@ const ProductDetail = ({
           </div>
 
           <div>
-            {variants.length > 1 && (
-              <h4 className="font-medium text-[18px] leading-7">Variant</h4>
-            )}
             <activeOrderFetcher.Form
               method="post"
               action="/api/active-order"
@@ -295,24 +291,12 @@ const ProductDetail = ({
               <input type="hidden" name="variantId" value={selectedVariantId} />
               <input type="hidden" name="quantity" value={qty} />
 
-              {/* Variant Select */}
-              {variants.length > 1 && (
-                <div className="flex lg:flex-row flex-col lg:items-center gap-6">
-                  {variants.map((item) => (
-                    <button
-                      type="button"
-                      key={item.id}
-                      onClick={() => setSelectedVariantId(item.id)}
-                      className={`rounded-[4px] border  px-[70px] py-3 text-primary ${selectedVariantId === item.id
-                        ? 'border-primary'
-                        : 'border-[#81818140]'
-                        }`}
-                    >
-                      {item.name}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <ProductOptionsSelector
+                product={product!}
+                selectedVariant={selectedVariant}
+                selectedVariantId={selectedVariantId}
+                setSelectedVariantId={setSelectedVariantId}
+              />
 
               <div className="flex lg:flex-row flex-col lg:items-center gap-8">
                 {/* Quantity Adjuster */}
@@ -322,13 +306,14 @@ const ProductDetail = ({
                 {/* Add to Cart */}
                 <Button
                   type="submit"
-                  className={`w-full py-4 px-6 text-base font-semibold rounded-lg transition-all duration-200 shadow-sm ${activeOrderFetcher.state !== 'idle' ||
+                  className={`w-full py-4 px-6 text-base font-semibold rounded-lg transition-all duration-200 shadow-sm ${
+                    activeOrderFetcher.state !== 'idle' ||
                     selectedVariant?.stockLevel === 'OUT_OF_STOCK'
-                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                    : qtyInCart > 0
+                      ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                      : qtyInCart > 0
                       ? 'bg-green-600 hover:bg-green-700 text-white shadow-md hover:shadow-lg'
                       : 'bg-primary hover:bg-primary-dark text-white shadow-md hover:shadow-lg'
-                    }`}
+                  }`}
                   disabled={
                     activeOrderFetcher.state !== 'idle' ||
                     selectedVariant?.stockLevel === 'OUT_OF_STOCK'
@@ -407,7 +392,7 @@ const ProductDetail = ({
           </div>
         </div>
       </div>
-    </div >
+    </div>
   );
 };
 
