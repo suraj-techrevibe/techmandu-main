@@ -72,6 +72,16 @@ export const detailedProductFragment = gql`
       id
       preview
     }
+    optionGroups {
+      id
+      code
+      name
+      options {
+        id
+        code
+        name
+      }
+    }
     variants {
       id
       name
@@ -85,14 +95,15 @@ export const detailedProductFragment = gql`
         preview
       }
       assets {
-      id
-      preview
-    }
+        id
+        preview
+      }
       customFields {
         audPrice
         nprPrice
         usdPrice
         specification {
+          isPinned
           key
           value
         }
@@ -102,6 +113,17 @@ export const detailedProductFragment = gql`
         customFields {
           discountPrice
           discountPercentage
+        }
+      }
+      options {
+        id
+        code
+        name
+        groupId
+        group {
+          id
+          code
+          name
         }
       }
     }
@@ -164,11 +186,11 @@ export const listedProductFragment = gql`
       preview
     }
     prices {
-        customFields {
-          discountPercentage
-          discountPrice
-        }
+      customFields {
+        discountPercentage
+        discountPrice
       }
+    }
     currencyCode
     priceWithTax {
       __typename
