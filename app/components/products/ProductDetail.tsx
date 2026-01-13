@@ -42,14 +42,7 @@ const ProductDetail = ({
   const discountPercent =
     selectedVariant?.prices?.[0]?.customFields?.discountPercentage ?? 0;
 
-  const size =
-    selectedVariant?.customFields?.specification?.find(
-      (spec) => spec.key?.toLowerCase() === 'size',
-    )?.value || '';
-  const weight =
-    selectedVariant?.customFields?.specification?.find(
-      (spec) => spec.key?.toLowerCase() === 'weight',
-    )?.value || '';
+  const PinnedSpecs = selectedVariant?.customFields?.specification?.filter(spec => spec.isPinned);
 
   // Prices
   const originalPrice = selectedVariant?.priceWithTax || 0;
@@ -58,7 +51,7 @@ const ProductDetail = ({
 
   // Current page URL for sharing
   const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
-  const shareText = `Check out this amazing product: ${name}`;
+  const shareText = `Check out this amazing product`;
 
   // Get images from product variants if images are available
   const variantImages =
@@ -188,13 +181,12 @@ const ProductDetail = ({
               <button
                 key={index}
                 onClick={() => handleImageSelect(index)}
-                className={`flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 border-2 rounded-lg overflow-hidden ${
-                  selectedImage === index ? 'border-primary' : 'border-gray-200'
-                }`}
+                className={`flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 border-2 rounded-lg overflow-hidden ${selectedImage === index ? 'border-primary' : 'border-gray-200'
+                  }`}
               >
                 <img
                   src={image || PLACEHOLDER_IMAGE}
-                  alt={`${name} view ${index + 1}`}
+                  alt={`view ${index + 1}`}
                   className="w-full h-full object-cover"
                 />
               </button>
@@ -233,8 +225,8 @@ const ProductDetail = ({
                 {selectedVariant?.stockLevel === 'OUT_OF_STOCK'
                   ? 'Out of Stock'
                   : selectedVariant?.stockLevel === 'LOW_STOCK'
-                  ? 'Low Stock'
-                  : 'In Stock'}
+                    ? 'Low Stock'
+                    : 'In Stock'}
               </p>
             </div>
 
@@ -248,26 +240,21 @@ const ProductDetail = ({
                 </p>
               </div>
             )}
-            {size && size != '' && (
-              <div className="flex items-center gap-[30px]">
-                <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
-                  Size
-                </p>
-                <p className="font-bold text-[#818181] text-[12px] leading-4">
-                  {size}
-                </p>
-              </div>
-            )}
-            {weight && weight != '' && (
-              <div className="flex items-center gap-[30px]">
-                <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
-                  Weight
-                </p>
-                <p className="font-bold text-[#818181] text-[12px] leading-4">
-                  {weight}
-                </p>
-              </div>
-            )}
+
+            {
+              PinnedSpecs && PinnedSpecs.length > 0 &&
+              PinnedSpecs.map((spec) => (
+                <div className="flex items-center gap-[30px]">
+                  <p className="font-medium text-[12px] leading-4 max-w-[50px] w-full">
+                    {spec.key}
+                  </p>
+                  <p className="font-bold text-[#818181] text-[12px] leading-4">
+                    {spec.value}
+                  </p>
+                </div>
+              ))
+            }
+
           </div>
 
           <div>
@@ -306,14 +293,13 @@ const ProductDetail = ({
                 {/* Add to Cart */}
                 <Button
                   type="submit"
-                  className={`w-full py-4 px-6 text-base font-semibold rounded-lg transition-all duration-200 shadow-sm ${
-                    activeOrderFetcher.state !== 'idle' ||
+                  className={`w-full py-4 px-6 text-base font-semibold rounded-lg transition-all duration-200 shadow-sm ${activeOrderFetcher.state !== 'idle' ||
                     selectedVariant?.stockLevel === 'OUT_OF_STOCK'
-                      ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                      : qtyInCart > 0
+                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    : qtyInCart > 0
                       ? 'bg-green-600 hover:bg-green-700 text-white shadow-md hover:shadow-lg'
                       : 'bg-primary hover:bg-primary-dark text-white shadow-md hover:shadow-lg'
-                  }`}
+                    }`}
                   disabled={
                     activeOrderFetcher.state !== 'idle' ||
                     selectedVariant?.stockLevel === 'OUT_OF_STOCK'

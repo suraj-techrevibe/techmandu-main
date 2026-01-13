@@ -103,6 +103,7 @@ export const detailedProductFragment = gql`
         nprPrice
         usdPrice
         specification {
+          isPinned
           key
           value
         }
