@@ -1,6 +1,6 @@
 import { Link } from '@remix-run/react';
 import { ChevronRight } from 'lucide-react';
-import { GetProductsOnSaleQuery } from '~/generated/graphql';
+import { SearchQuery } from '~/generated/graphql';
 import ProductCard from '../ProductCard';
 import {
   Carousel,
@@ -11,10 +11,10 @@ import {
 } from '../ui/carousel';
 
 interface Props {
-  productVariants: GetProductsOnSaleQuery['getAllProductsOnSale'];
+  productsOnSale: SearchQuery['search']['items'];
 }
 
-const ProductsOnSale = ({ productVariants }: Props) => {
+const ProductsOnSale = ({ productsOnSale }: Props) => {
   return (
     <div className="relative bg-primary flex md:items-center gap-2 md:gap-4 pt-12 pb-1 rounded-lg md:px-6 lg:px-8">
       <div className="md:hidden block absolute bottom-14 left-8">
@@ -45,24 +45,26 @@ const ProductsOnSale = ({ productVariants }: Props) => {
           className="w-full"
         >
           <CarouselContent className="pl-2">
-            {productVariants && productVariants?.length > 0 ? (
-              productVariants.map((productVariant) => (
+            {productsOnSale && productsOnSale?.length > 0 ? (
+              productsOnSale.map((item) => (
                 <CarouselItem
-                  key={productVariant.id}
+                  key={item.productVariantId}
                   className="basis-2/3 sm:basis-1/2 lg:basis-1/3 2xl:basis-1/4 pl-1"
                 >
                   <div className="h-full p-1">
                     <ProductCard
-                      name={productVariant.name}
-                      slug={productVariant.product.slug}
-                      img={productVariant.featuredAsset?.preview}
-                      priceWithTax={productVariant.priceWithTax}
-                      productId={productVariant.id}
-                      productVariant={productVariant}
-                      productVariantId={productVariant.id || ''}
-                      stock={productVariant.stockLevel || '0'}
-                      shouldShowStock={false}
-                      shouldShowWishlistButton={false}
+                      name={item.productName}
+                      slug={item.slug}
+                      img={item.productAsset?.preview}
+                      priceWithTax={item.priceWithTax}
+                      productId={item.productId}
+                      discountPercentage={
+                        item.prices[0]?.customFields?.discountPercentage
+                      }
+                      discountPrice={
+                        item.prices[0]?.customFields?.discountPrice
+                      }
+                      productVariantId={item.productVariantId}
                     />
                   </div>
                 </CarouselItem>

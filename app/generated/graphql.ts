@@ -4987,6 +4987,13 @@ export type ActiveCustomerOrderListQueryVariables = Exact<{
 
 export type ActiveCustomerOrderListQuery = { __typename?: 'Query', activeCustomer?: { __typename?: 'Customer', orders: { __typename?: 'OrderList', totalItems: number, items: Array<{ __typename?: 'Order', code: string, state: string, orderPlacedAt?: any | null, currencyCode: CurrencyCode, subTotal: number, subTotalWithTax: number, total: number, totalWithTax: number, shippingWithTax: number, shippingLines: Array<{ __typename?: 'ShippingLine', priceWithTax: number }>, taxSummary: Array<{ __typename?: 'OrderTaxSummary', taxBase: number, taxTotal: number }>, discounts: Array<{ __typename?: 'Discount', amountWithTax: number }>, fulfillments?: Array<{ __typename?: 'Fulfillment', trackingCode?: string | null }> | null, lines: Array<{ __typename?: 'OrderLine', id: string, unitPriceWithTax: number, linePriceWithTax: number, quantity: number, discountedLinePriceWithTax: number, discountedUnitPriceWithTax: number, fulfillmentLines?: Array<{ __typename?: 'FulfillmentLine', quantity: number, fulfillment: { __typename?: 'Fulfillment', state: string, updatedAt: any } }> | null, featuredAsset?: { __typename?: 'Asset', name: string, source: string, preview: string } | null, productVariant: { __typename?: 'ProductVariant', name: string, sku: string, currencyCode: CurrencyCode, priceWithTax: number, product: { __typename?: 'Product', slug: string } } }>, billingAddress?: { __typename?: 'OrderAddress', fullName?: string | null, streetLine1?: string | null, streetLine2?: string | null, company?: string | null, city?: string | null, province?: string | null, postalCode?: string | null, countryCode?: string | null, phoneNumber?: string | null } | null, shippingAddress?: { __typename?: 'OrderAddress', fullName?: string | null, streetLine1?: string | null, streetLine2?: string | null, company?: string | null, city?: string | null, province?: string | null, postalCode?: string | null, countryCode?: string | null, phoneNumber?: string | null } | null, customer?: { __typename?: 'Customer', id: string, firstName: string, lastName: string, emailAddress: string } | null, customFields?: { __typename?: 'OrderCustomFields', estimatedDeliveryDate?: any | null } | null }> } } | null };
 
+export type FacetsQueryVariables = Exact<{
+  options?: InputMaybe<FacetListOptions>;
+}>;
+
+
+export type FacetsQuery = { __typename?: 'Query', facets: { __typename?: 'FacetList', items: Array<{ __typename?: 'Facet', id: string, name: string, code: string, values: Array<{ __typename?: 'FacetValue', id: string, name: string, code: string }> }> } };
+
 export type SetCustomerForOrderMutationVariables = Exact<{
   input: CreateCustomerInput;
 }>;
@@ -5137,11 +5144,6 @@ export type RelatedProductsQueryVariables = Exact<{
 
 
 export type RelatedProductsQuery = { __typename?: 'Query', relatedProducts: Array<{ __typename?: 'Product', id: string, slug: string, name: string, variants: Array<{ __typename?: 'ProductVariant', id: string, priceWithTax: number, isInWishlist: boolean, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string, prices: Array<{ __typename?: 'ProductVariantPrice', price: number, discountPrice: number, currencyCode: string, customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> };
-
-export type GetProductsOnSaleQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type GetProductsOnSaleQuery = { __typename?: 'Query', getAllProductsOnSale?: Array<{ __typename?: 'ProductVariant', id: string, name: string, priceWithTax: number, currencyCode: CurrencyCode, stockLevel: string, isInWishlist: boolean, product: { __typename?: 'Product', slug: string }, featuredAsset?: { __typename?: 'Asset', preview: string } | null, prices: Array<{ __typename?: 'ProductVariantPrice', price: number, discountPrice: number, currencyCode: string, customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }> | null };
 
 export type GetExchangeRatesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -5913,6 +5915,22 @@ export const ActiveCustomerOrderListDocument = gql`
   }
 }
     `;
+export const FacetsDocument = gql`
+    query facets($options: FacetListOptions) {
+  facets(options: $options) {
+    items {
+      id
+      name
+      code
+      values {
+        id
+        name
+        code
+      }
+    }
+  }
+}
+    `;
 export const SetCustomerForOrderDocument = gql`
     mutation setCustomerForOrder($input: CreateCustomerInput!) {
   setCustomerForOrder(input: $input) {
@@ -6253,33 +6271,6 @@ export const RelatedProductsDocument = gql`
   }
 }
     `;
-export const GetProductsOnSaleDocument = gql`
-    query GetProductsOnSale {
-  getAllProductsOnSale {
-    id
-    name
-    product {
-      slug
-    }
-    featuredAsset {
-      preview
-    }
-    priceWithTax
-    currencyCode
-    stockLevel
-    isInWishlist
-    prices {
-      price
-      discountPrice
-      currencyCode
-      customFields {
-        discountPrice
-        discountPercentage
-      }
-    }
-  }
-}
-    `;
 export const GetExchangeRatesDocument = gql`
     query GetExchangeRates {
   currencyExchangeRate {
@@ -6448,6 +6439,9 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     activeCustomerOrderList(variables?: ActiveCustomerOrderListQueryVariables, options?: C): Promise<ActiveCustomerOrderListQuery> {
       return requester<ActiveCustomerOrderListQuery, ActiveCustomerOrderListQueryVariables>(ActiveCustomerOrderListDocument, variables, options) as Promise<ActiveCustomerOrderListQuery>;
     },
+    facets(variables?: FacetsQueryVariables, options?: C): Promise<FacetsQuery> {
+      return requester<FacetsQuery, FacetsQueryVariables>(FacetsDocument, variables, options) as Promise<FacetsQuery>;
+    },
     setCustomerForOrder(variables: SetCustomerForOrderMutationVariables, options?: C): Promise<SetCustomerForOrderMutation> {
       return requester<SetCustomerForOrderMutation, SetCustomerForOrderMutationVariables>(SetCustomerForOrderDocument, variables, options) as Promise<SetCustomerForOrderMutation>;
     },
@@ -6510,9 +6504,6 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     RelatedProducts(variables: RelatedProductsQueryVariables, options?: C): Promise<RelatedProductsQuery> {
       return requester<RelatedProductsQuery, RelatedProductsQueryVariables>(RelatedProductsDocument, variables, options) as Promise<RelatedProductsQuery>;
-    },
-    GetProductsOnSale(variables?: GetProductsOnSaleQueryVariables, options?: C): Promise<GetProductsOnSaleQuery> {
-      return requester<GetProductsOnSaleQuery, GetProductsOnSaleQueryVariables>(GetProductsOnSaleDocument, variables, options) as Promise<GetProductsOnSaleQuery>;
     },
     GetExchangeRates(variables?: GetExchangeRatesQueryVariables, options?: C): Promise<GetExchangeRatesQuery> {
       return requester<GetExchangeRatesQuery, GetExchangeRatesQueryVariables>(GetExchangeRatesDocument, variables, options) as Promise<GetExchangeRatesQuery>;

@@ -9,13 +9,42 @@ import PopularProducts from '~/components/HomePage/PopularProducts';
 import ProductsOnSale from '~/components/HomePage/ProductsOnSale';
 import SubContainer from '~/components/HomePage/SubContainer';
 import TrackOrder from '~/components/TrackOrder/TrackOrder';
-import { SortOrder } from '~/generated/graphql';
+import { SearchQuery, SortOrder } from '~/generated/graphql';
 import { getBanner } from '~/providers/channel/channel';
-import { getProducts, getProductsOnSale } from '~/providers/products/products';
+import { getFacets } from '~/providers/facets/facets';
+import { getProducts, search } from '~/providers/products/products';
 
 export async function loader({ request }: LoaderFunctionArgs) {
+  const facets = await getFacets(
+    {
+      filter: {
+        code: { contains: 'category' },
+      },
+    },
+    { request },
+  );
+
+  const onSaleFacetId = facets?.facets?.items?.[0]?.values?.find((value) =>
+    value?.code?.includes('on-sale'),
+  )?.id;
+
   const bannersPromise = getBanner({ request });
-  const productOnSalePromise = getProductsOnSale({ request });
+
+  let productOnSalePromise: Promise<SearchQuery> = Promise.resolve({
+    search: { facetValues: [], items: [], totalItems: 0 },
+  });
+
+  if (onSaleFacetId) {
+    productOnSalePromise = search(
+      {
+        input: {
+          facetValueFilters: [{ or: [onSaleFacetId] }],
+        },
+      },
+      { request },
+    );
+  }
+
   const popularProductsPromise = getProducts(
     {
       sort: {
@@ -42,7 +71,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       },
       sort: {
         popularityScore: SortOrder.Desc,
-      }
+      },
     },
     { request },
   );
@@ -66,7 +95,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     featuredProducts: featuredProducts.products,
     popularProducts: popularProducts.products,
     newArrivalProducts: newArrivalProducts.products,
-    productsOnSale: productsOnSale.getAllProductsOnSale,
+    productsOnSale: productsOnSale?.search?.items,
   };
 }
 
@@ -118,7 +147,7 @@ export default function Index() {
       </section>
 
       <section className="container">
-        <ProductsOnSale productVariants={productsOnSale} />
+        <ProductsOnSale productsOnSale={productsOnSale} />
       </section>
     </div>
   );
