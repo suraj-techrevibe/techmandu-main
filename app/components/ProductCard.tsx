@@ -4,10 +4,9 @@ import placeholderImage from '~/assets/images/placeholder.png';
 import filledHeartIcon from '~/assets/svgs/filledHeart.svg';
 import heartIcon from '~/assets/svgs/heart.svg';
 import {
-  GetProductsOnSaleQuery,
   PriceRange,
-  Product,
   ProductsQuery,
+  SearchQuery,
   SinglePrice,
 } from '~/generated/graphql';
 import { OutletContext } from '~/types';
@@ -21,9 +20,7 @@ export interface ProductCardProps {
   priceWithTax?: number | PriceRange | SinglePrice;
   productId: string;
   productVariantId: string;
-  productVariant?:
-  | ProductsQuery['products']['items'][number]['variants'][number]
-  | NonNullable<GetProductsOnSaleQuery['getAllProductsOnSale']>[number];
+  productVariant?: ProductsQuery['products']['items'][number]['variants'][number];
   discountPercentage?: number | null;
   discountPrice?: number | null;
   stock?: string;
@@ -79,7 +76,9 @@ const ProductCard = ({
     );
   };
 
-  const discountPercent = (discountPercentage) ? discountPercentage : productVariant?.prices[0].customFields?.discountPercentage;
+  const discountPercent = discountPercentage
+    ? discountPercentage
+    : productVariant?.prices[0].customFields?.discountPercentage;
   return (
     <article className="bg-white rounded-lg border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden flex flex-col h-full">
       {/* image / media */}
@@ -124,14 +123,13 @@ const ProductCard = ({
           {/* Price */}
           <div className="font-semibold text-gray-900 mb-3 text-base">
             <PriceWithDiscount
-              discountPercentage={
-                discountPercent ??
-                undefined
-              }
+              discountPercentage={discountPercent ?? undefined}
               priceWithTax={priceWithTax}
               discountPrice={
-                (discountPrice) ? discountPrice : productVariant?.prices[0].customFields?.discountPrice ??
-                  undefined
+                discountPrice
+                  ? discountPrice
+                  : productVariant?.prices[0].customFields?.discountPrice ??
+                    undefined
               }
             />
           </div>
@@ -150,9 +148,10 @@ const ProductCard = ({
               !productVariantId
             }
             className={`flex-1 flex items-center justify-center gap-3 py-3 rounded-lg font-medium transition-all duration-150
-              ${stock === 'OUT_OF_STOCK' || !productVariantId
-                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                : 'bg-white text-primary border-2 border-primary hover:shadow-sm'
+              ${
+                stock === 'OUT_OF_STOCK' || !productVariantId
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-white text-primary border-2 border-primary hover:shadow-sm'
               }
               disabled:opacity-60 disabled:cursor-not-allowed`}
             aria-disabled={
@@ -169,8 +168,8 @@ const ProductCard = ({
                   {stock === 'OUT_OF_STOCK'
                     ? 'Out of stock'
                     : !productVariantId
-                      ? 'Unavailable'
-                      : 'Add to cart'}
+                    ? 'Unavailable'
+                    : 'Add to cart'}
                   <CartIcon />
                 </span>
               </>
@@ -195,12 +194,10 @@ const ProductCard = ({
                   alt="wishlist"
                   className="w-full h-full"
                 />
+              ) : isBeingWishListed ? (
+                <Loader2Icon size={16} className="animate-spin" />
               ) : (
-                isBeingWishListed ? (
-                  <Loader2Icon size={16} className="animate-spin" />
-                ) : (
-                  <img src={heartIcon} alt="wishlist" className="w-5 h-5" />
-                )
+                <img src={heartIcon} alt="wishlist" className="w-5 h-5" />
               )}
             </button>
           ) : null}
