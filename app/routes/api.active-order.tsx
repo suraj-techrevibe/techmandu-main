@@ -16,6 +16,7 @@ import {
   setOrderBillingAddress,
   setOrderShippingAddress,
   setOrderShippingMethod,
+  setPickUpDateTime,
 } from '~/providers/orders/order';
 import { getSessionStorage } from '~/sessions';
 import { shippingFormDataIsValid } from '~/utils/validation';
@@ -222,6 +223,14 @@ export async function action({ request, params }: DataFunctionArgs) {
           break;
         }
       }
+      const pickUpDateTime = body.get('pickUpDateTime');
+      console.log(pickUpDateTime);
+      console.log(typeof pickUpDateTime);
+
+      if (pickUpDateTime) {
+        setPickUpDateTime(String(pickUpDateTime), { request });
+      }
+
       const { availableCountries } = await getAvailableCountries({ request });
       if (availableCountries?.length === 0) {
         error = {
@@ -255,6 +264,14 @@ export async function action({ request, params }: DataFunctionArgs) {
       }
       break;
     }
+    // case 'setPickUpDateTime': {
+    //   const pickUpDateTime = body.get('pickUpDateTime');
+    //   console.log("this is the date time");
+    //   console.log(pickUpDateTime);
+    //   console.log(typeof pickUpDateTime);
+
+    //   // setPickUpDateTime(pickUpDateTime, { request });
+    // }
     default:
     // Don't do anything
   }

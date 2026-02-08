@@ -8,11 +8,13 @@ import {
 } from '@remix-run/react';
 import { LoaderFunctionArgs, redirect } from '@remix-run/server-runtime';
 import { ChevronLeft } from 'lucide-react';
+import React, { useEffect } from 'react';
 import { CheckoutStepWrapper } from '~/components/checkout/CheckoutStepsWrapper';
 import { CustomerForBillingForm } from '~/components/checkout/CustomerForBillingForm';
 import { CustomerForOrderForm } from '~/components/checkout/CustomerForOrderForm';
 import { ShippingAddressForm } from '~/components/checkout/ShippingAddressForm';
 import { ShippingMethodSelector } from '~/components/checkout/ShippingMethodSelector';
+import { DateTimeSelector } from '~/components/DateTimeSelector';
 import { Button } from '~/components/ui/button';
 import {
   EligibleShippingMethodsQuery,
@@ -23,7 +25,11 @@ import {
   getEligibleShippingMethods,
 } from '~/providers/checkout/checkout';
 import { getActiveCustomerAddresses } from '~/providers/customer/customer';
-import { getActiveOrder, getDeliveryAreas } from '~/providers/orders/order';
+import {
+  getActiveOrder,
+  getDeliveryAreas,
+  setPickUpDateTime,
+} from '~/providers/orders/order';
 import { CHECKOUT_STEPS, OutletContext, StepTypes } from '~/types';
 import { REQUIRED_SHIPPING_ADDRESS_FIELDS } from '~/utils/validation';
 
@@ -74,10 +80,16 @@ export default function CheckoutShipping() {
     deliveryAreas,
   } = useLoaderData<typeof loader>();
   const [searchParams, setSearchParams] = useSearchParams();
-
+  const [date, setDate] = React.useState<Date | undefined>(undefined);
   const shippingAddress = activeOrder?.shippingAddress;
   const billingAddress = activeOrder?.billingAddress;
   const isSignedIn = Boolean(activeCustomer?.id);
+
+  useEffect(() => {
+    if (activeOrder.customFields?.pickupTime) {
+      setDate(new Date(activeOrder.customFields?.pickupTime));
+    }
+  }, [activeOrder.customFields?.pickupTime]);
 
   function getCurrentStep() {
     const step = searchParams.get('step') as StepTypes;
@@ -127,7 +139,9 @@ export default function CheckoutShipping() {
 
   const selectedShippingMethod = activeOrder?.shippingLines[0]?.shippingMethod;
 
-  const isPickupSelected = selectedShippingMethod?.name?.includes('pickup');
+  const isPickupSelected = selectedShippingMethod?.name
+    ?.toLocaleLowerCase()
+    .includes('pickup');
 
   const customerInfoSummary = (() => {
     if (activeOrder?.customer) {
@@ -186,10 +200,13 @@ export default function CheckoutShipping() {
     shippingMethod: EligibleShippingMethodsQuery['eligibleShippingMethods'][0],
     action?: string,
   ) => {
+    console.log(shippingMethod + 'is the shipping method in FE');
+    console.log(action);
     activeOrderFetcher.submit(
       {
         action: action || 'setShippingMethod',
         shippingMethodId: shippingMethod?.id,
+        pickUpDateTime: date?.toString() ?? '',
       },
       {
         method: 'post',
@@ -199,36 +216,38 @@ export default function CheckoutShipping() {
   };
 
   if (activeOrder?.lines.length === 0) {
-    return <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-      <div className="w-24 h-24 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">
-        <svg
-          className="w-12 h-12 text-gray-400"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
+    return (
+      <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
+        <div className="w-24 h-24 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">
+          <svg
+            className="w-12 h-12 text-gray-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
+            />
+          </svg>
+        </div>
+        <h3 className="text-xl font-semibold text-gray-900 mb-2">
+          Your cart is empty
+        </h3>
+        <p className="text-gray-600 mb-6">
+          Add items to your cart to see them here
+        </p>
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-white font-medium rounded-xl hover:bg-[#1a2654] transition-colors"
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
-          />
-        </svg>
+          <ChevronLeft className="w-5 h-5" />
+          Return to Shop
+        </Link>
       </div>
-      <h3 className="text-xl font-semibold text-gray-900 mb-2">
-        Your cart is empty
-      </h3>
-      <p className="text-gray-600 mb-6">
-        Add items to your cart to see them here
-      </p>
-      <Link
-        to="/"
-        className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-white font-medium rounded-xl hover:bg-[#1a2654] transition-colors"
-      >
-        <ChevronLeft className="w-5 h-5" />
-        Return to Shop
-      </Link>
-    </div>
+    );
   }
 
   return (
@@ -307,6 +326,11 @@ export default function CheckoutShipping() {
               }
               onChange={submitSelectedShippingMethod}
             />
+
+            {isPickupSelected && (
+              <DateTimeSelector date={date} setDate={setDate} />
+            )}
+
             <Button
               className="mt-3 w-full"
               disabled={!selectedShippingMethod}
@@ -315,6 +339,7 @@ export default function CheckoutShipping() {
                   return;
                 }
                 if (isPickupSelected && selectedShippingMethod) {
+                  // submitPickUpDateTime();
                   submitSelectedShippingMethod(
                     selectedShippingMethod as EligibleShippingMethodsQuery['eligibleShippingMethods'][0],
                     'setShippingMethodAndCheckout',
