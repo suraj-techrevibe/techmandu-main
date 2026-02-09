@@ -224,9 +224,6 @@ export async function action({ request, params }: DataFunctionArgs) {
         }
       }
       const pickUpDateTime = body.get('pickUpDateTime');
-      console.log(pickUpDateTime);
-      console.log(typeof pickUpDateTime);
-
       if (pickUpDateTime) {
         setPickUpDateTime(String(pickUpDateTime), { request });
       }
@@ -264,14 +261,6 @@ export async function action({ request, params }: DataFunctionArgs) {
       }
       break;
     }
-    // case 'setPickUpDateTime': {
-    //   const pickUpDateTime = body.get('pickUpDateTime');
-    //   console.log("this is the date time");
-    //   console.log(pickUpDateTime);
-    //   console.log(typeof pickUpDateTime);
-
-    //   // setPickUpDateTime(pickUpDateTime, { request });
-    // }
     default:
     // Don't do anything
   }

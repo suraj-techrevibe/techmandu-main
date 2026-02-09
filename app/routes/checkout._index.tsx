@@ -200,8 +200,6 @@ export default function CheckoutShipping() {
     shippingMethod: EligibleShippingMethodsQuery['eligibleShippingMethods'][0],
     action?: string,
   ) => {
-    console.log(shippingMethod + 'is the shipping method in FE');
-    console.log(action);
     activeOrderFetcher.submit(
       {
         action: action || 'setShippingMethod',
@@ -339,7 +337,6 @@ export default function CheckoutShipping() {
                   return;
                 }
                 if (isPickupSelected && selectedShippingMethod) {
-                  // submitPickUpDateTime();
                   submitSelectedShippingMethod(
                     selectedShippingMethod as EligibleShippingMethodsQuery['eligibleShippingMethods'][0],
                     'setShippingMethodAndCheckout',
