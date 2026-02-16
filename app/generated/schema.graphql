@@ -1500,7 +1500,7 @@ type FloatStructFieldConfig implements StructField {
 
 type Fulfillment implements Node {
   createdAt: DateTime!
-  customFields: JSON
+  customFields: FulfillmentCustomFields
   id: ID!
   lines: [FulfillmentLine!]!
   method: String!
@@ -1508,6 +1508,10 @@ type Fulfillment implements Node {
   summary: [FulfillmentLine!]! @deprecated(reason: "Use the `lines` field instead")
   trackingCode: String
   updatedAt: DateTime!
+}
+
+type FulfillmentCustomFields {
+  pickupTime: String
 }
 
 type FulfillmentLine {
@@ -2614,6 +2618,7 @@ type OrderCustomFields {
   orderNotes: String
   outOfValley: Boolean
   paymentId: String
+  pickupTime: String
   qrPaymentProof: Asset
   scanDetails: [OrderScanDetailsStruct!]
 }
@@ -2635,6 +2640,7 @@ input OrderFilterParameter {
   orderPlacedAt: DateOperators
   outOfValley: BooleanOperators
   paymentId: StringOperators
+  pickupTime: StringOperators
   shipping: NumberOperators
   shippingWithTax: NumberOperators
   state: StringOperators
@@ -2818,6 +2824,7 @@ input OrderSortParameter {
   orderPlacedAt: SortOrder
   outOfValley: SortOrder
   paymentId: SortOrder
+  pickupTime: SortOrder
   qrPaymentProof: SortOrder
   shipping: SortOrder
   shippingWithTax: SortOrder
@@ -4646,6 +4653,7 @@ input UpdateOrderCustomFieldsInput {
   orderNotes: String
   outOfValley: Boolean
   paymentId: String
+  pickupTime: String
   qrPaymentProofId: ID
   scanDetails: [OrderScanDetailsStructInput!]
 }
