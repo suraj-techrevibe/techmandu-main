@@ -962,6 +962,11 @@ export type CustomField = {
 
 export type CustomFieldConfig = BooleanCustomFieldConfig | DateTimeCustomFieldConfig | FloatCustomFieldConfig | IntCustomFieldConfig | LocaleStringCustomFieldConfig | LocaleTextCustomFieldConfig | RelationCustomFieldConfig | StringCustomFieldConfig | StructCustomFieldConfig | TextCustomFieldConfig;
 
+export type CustomProductVariantMappings = {
+  __typename?: 'CustomProductVariantMappings';
+  discount?: Maybe<Scalars['Int']>;
+};
+
 export type Customer = Node & {
   __typename?: 'Customer';
   addresses?: Maybe<Array<Address>>;
@@ -3336,6 +3341,17 @@ export type PriceRange = {
   min: Scalars['Money'];
 };
 
+export type PriceRangeBucket = {
+  __typename?: 'PriceRangeBucket';
+  count: Scalars['Int'];
+  to: Scalars['Int'];
+};
+
+export type PriceRangeInput = {
+  max: Scalars['Int'];
+  min: Scalars['Int'];
+};
+
 export type Product = Node & {
   __typename?: 'Product';
   assets: Array<Asset>;
@@ -4182,7 +4198,10 @@ export type SearchInput = {
   collectionSlug?: InputMaybe<Scalars['String']>;
   facetValueFilters?: InputMaybe<Array<FacetValueFilterInput>>;
   groupByProduct?: InputMaybe<Scalars['Boolean']>;
+  groupBySKU?: InputMaybe<Scalars['Boolean']>;
   inStock?: InputMaybe<Scalars['Boolean']>;
+  priceRange?: InputMaybe<PriceRangeInput>;
+  priceRangeWithTax?: InputMaybe<PriceRangeInput>;
   skip?: InputMaybe<Scalars['Int']>;
   sort?: InputMaybe<SearchResultSortParameter>;
   take?: InputMaybe<Scalars['Int']>;
@@ -4199,7 +4218,16 @@ export type SearchResponse = {
   collections: Array<CollectionResult>;
   facetValues: Array<FacetValueResult>;
   items: Array<SearchResult>;
+  prices: SearchResponsePriceData;
   totalItems: Scalars['Int'];
+};
+
+export type SearchResponsePriceData = {
+  __typename?: 'SearchResponsePriceData';
+  buckets: Array<PriceRangeBucket>;
+  bucketsWithTax: Array<PriceRangeBucket>;
+  range: PriceRange;
+  rangeWithTax: PriceRange;
 };
 
 export type SearchResult = {
@@ -4207,10 +4235,13 @@ export type SearchResult = {
   /** An array of ids of the Collections in which this result appears */
   collectionIds: Array<Scalars['ID']>;
   currencyCode: CurrencyCode;
+  /** @deprecated Use customProductMappings or customProductVariantMappings */
+  customMappings: CustomProductVariantMappings;
+  customProductVariantMappings: CustomProductVariantMappings;
   description: Scalars['String'];
   facetIds: Array<Scalars['ID']>;
   facetValueIds: Array<Scalars['ID']>;
-  inStock: Scalars['Boolean'];
+  inStock?: Maybe<Scalars['Boolean']>;
   price: SearchResultPrice;
   priceWithTax: SearchResultPrice;
   prices: Array<ProductVariantPrice>;

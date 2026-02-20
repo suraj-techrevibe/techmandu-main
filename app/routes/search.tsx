@@ -57,7 +57,12 @@ export default function Search() {
       <ValidatedForm
         validator={validator}
         method="get"
-        onChange={(e) => submit(e.currentTarget, { preventScrollReset: true })}
+        onChange={(e) => {
+          const ignoreForm = (e.target as HTMLElement)?.dataset?.ignoreForm;
+          if (!ignoreForm) {
+            submit(e.currentTarget, { preventScrollReset: true });
+          }
+        }}
       >
         <FilterableProductGrid
           allowedPaginationLimits={allowedPaginationLimits}

@@ -1068,6 +1068,10 @@ interface CustomField {
 
 union CustomFieldConfig = BooleanCustomFieldConfig | DateTimeCustomFieldConfig | FloatCustomFieldConfig | IntCustomFieldConfig | LocaleStringCustomFieldConfig | LocaleTextCustomFieldConfig | RelationCustomFieldConfig | StringCustomFieldConfig | StructCustomFieldConfig | TextCustomFieldConfig
 
+type CustomProductVariantMappings {
+  discount: Int
+}
+
 type Customer implements Node {
   addresses: [Address!]
   createdAt: DateTime!
@@ -3544,6 +3548,16 @@ type PriceRange {
   min: Money!
 }
 
+type PriceRangeBucket {
+  count: Int!
+  to: Int!
+}
+
+input PriceRangeInput {
+  max: Int!
+  min: Int!
+}
+
 type Product implements Node {
   assets: [Asset!]!
   collections: [Collection!]!
@@ -4250,7 +4264,10 @@ input SearchInput {
   collectionSlug: String
   facetValueFilters: [FacetValueFilterInput!]
   groupByProduct: Boolean
+  groupBySKU: Boolean
   inStock: Boolean
+  priceRange: PriceRangeInput
+  priceRangeWithTax: PriceRangeInput
   skip: Int
   sort: SearchResultSortParameter
   take: Int
@@ -4265,17 +4282,27 @@ type SearchResponse {
   collections: [CollectionResult!]!
   facetValues: [FacetValueResult!]!
   items: [SearchResult!]!
+  prices: SearchResponsePriceData!
   totalItems: Int!
+}
+
+type SearchResponsePriceData {
+  buckets: [PriceRangeBucket!]!
+  bucketsWithTax: [PriceRangeBucket!]!
+  range: PriceRange!
+  rangeWithTax: PriceRange!
 }
 
 type SearchResult {
   """An array of ids of the Collections in which this result appears"""
   collectionIds: [ID!]!
   currencyCode: CurrencyCode!
+  customMappings: CustomProductVariantMappings! @deprecated(reason: "Use customProductMappings or customProductVariantMappings")
+  customProductVariantMappings: CustomProductVariantMappings!
   description: String!
   facetIds: [ID!]!
   facetValueIds: [ID!]!
-  inStock: Boolean!
+  inStock: Boolean
   price: SearchResultPrice!
   priceWithTax: SearchResultPrice!
   prices: [ProductVariantPrice!]!
