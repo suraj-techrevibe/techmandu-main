@@ -31,6 +31,9 @@ export function filteredSearchLoaderFromPagination(
 
       const sortOrder = sortPrice === 'asc' ? SortOrder.Asc : SortOrder.Desc;
 
+      const minPrice = url.searchParams.get('minPrice');
+      const maxPrice = url.searchParams.get('maxPrice');
+
       const zodResult = searchPaginationSchema.safeParse({ limit, page });
       if (!zodResult.success) {
         url.search = '';
@@ -51,6 +54,14 @@ export function filteredSearchLoaderFromPagination(
             take: zodResult.data.limit,
             skip: (zodResult.data.page - 1) * zodResult.data.limit,
             ...(sortPrice ? { sort: { price: sortOrder } } : {}),
+            ...(minPrice && maxPrice
+              ? {
+                  priceRangeWithTax: {
+                    min: Number(minPrice) * 100,
+                    max: Number(maxPrice) * 100,
+                  },
+                }
+              : {}),
           },
         },
         { request },

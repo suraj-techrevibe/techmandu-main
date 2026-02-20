@@ -6,6 +6,7 @@ import { useLocation, useNavigate, useSearchParams } from '@remix-run/react';
 import { FacetFilterTracker } from '~/components/facet-filter/facet-filter-tracker';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp } from 'lucide-react';
+import { PriceSlider } from './PriceSlider';
 
 export default function FacetFilterControls({
   facetFilterTracker,
@@ -74,6 +75,11 @@ export default function FacetFilterControls({
                 </div>
                 <div className="mt-4 border-t border-gray-200">
                   <input type="hidden" name="q" value={q} />
+
+                  <div className="px-4">
+                    <PriceSlider />
+                  </div>
+
                   {facetFilterTracker.facetsWithValues.map((facet) => (
                     <Disclosure
                       as="div"
@@ -159,6 +165,8 @@ export default function FacetFilterControls({
             </button>
           </div>
 
+          <PriceSlider />
+
           {facetFilterTracker.facetsWithValues.map((facet) => (
             <Disclosure
               as="div"
@@ -198,7 +206,6 @@ export default function FacetFilterControls({
                             defaultValue={value.id}
                             type="checkbox"
                             checked={value.selected}
-                            onChange={() => {}}
                             className="h-4 w-4 rounded outline-none text-primary-600 focus:ring-primary-500"
                           />
                           <label

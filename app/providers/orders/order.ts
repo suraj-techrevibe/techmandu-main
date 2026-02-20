@@ -100,6 +100,19 @@ export function getTrackMyOrder(
   return sdk.TrackMyOrder({ orderCode, email }, options);
 }
 
+export function setPickUpDateTime(input: string, options: QueryOptions) {
+  return sdk.setPickUpDateTime(
+    {
+      input: {
+        customFields: {
+          pickupTime: input,
+        },
+      },
+    },
+    options,
+  );
+}
+
 gql`
   mutation setCustomerForOrder($input: CreateCustomerInput!) {
     setCustomerForOrder(input: $input) {
@@ -288,6 +301,7 @@ gql`
     }
     customFields {
       estimatedDeliveryDate
+      pickupTime
     }
   }
 `;
@@ -365,6 +379,21 @@ gql`
       subTotal
       customFields {
         estimatedDeliveryDate
+      }
+    }
+  }
+`;
+
+gql`
+  mutation setPickUpDateTime($input: UpdateOrderInput!) {
+    setOrderCustomFields(input: $input) {
+      __typename
+      ... on Order {
+        ...OrderDetail
+      }
+      ... on ErrorResult {
+        errorCode
+        message
       }
     }
   }
