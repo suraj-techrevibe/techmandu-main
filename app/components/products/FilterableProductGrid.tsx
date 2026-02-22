@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import CrossIcon from '~/assets/svgs/crossIcon.svg';
 import { cn } from '~/lib/utils';
 import { Select } from '../Select';
+import { useSearchParams } from '@remix-run/react';
 
 export function FilterableProductGrid({
   result,
@@ -42,6 +43,12 @@ export function FilterableProductGrid({
     facetValueIds,
   );
   const selectedValues = facetValuesTracker.current.selectedValues();
+
+  const [searchParams] = useSearchParams();
+
+  const shouldShowDiscountedProducts = Boolean(
+    searchParams.get('discount') === 'on',
+  );
 
   const removeFacet = (id: string) => () => {
     const params = new URLSearchParams(window.location.search);
@@ -109,9 +116,20 @@ export function FilterableProductGrid({
 
           <div className="grid gap-2 md:gap-4 lg:gap-6 grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
             {result.items.map((item) => {
-              const priceWithTax = (item.priceWithTax.__typename === 'SinglePrice') ? item.priceWithTax.value :
-                (item.priceWithTax.__typename === 'PriceRange') ? item.priceWithTax.min :
-                  0;
+              const priceWithTax =
+                item.priceWithTax.__typename === 'SinglePrice'
+                  ? item.priceWithTax.value
+                  : item.priceWithTax.__typename === 'PriceRange'
+                  ? item.priceWithTax.min
+                  : 0;
+
+              if (
+                shouldShowDiscountedProducts &&
+                !item.customProductVariantMappings?.discount
+              ) {
+                return null;
+              }
+
               return (
                 <ProductCard
                   key={item.productId}
@@ -120,11 +138,13 @@ export function FilterableProductGrid({
                   img={item.productAsset?.preview}
                   priceWithTax={priceWithTax}
                   productId={item.productId}
-                  discountPercentage={item.prices[0]?.customFields?.discountPercentage}
+                  discountPercentage={
+                    item.prices[0]?.customFields?.discountPercentage
+                  }
                   discountPrice={item.prices[0]?.customFields?.discountPrice}
                   productVariantId={item.productVariantId}
                 />
-              )
+              );
             })}
           </div>
 

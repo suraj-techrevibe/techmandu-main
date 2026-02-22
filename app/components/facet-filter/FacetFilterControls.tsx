@@ -7,6 +7,7 @@ import { FacetFilterTracker } from '~/components/facet-filter/facet-filter-track
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { PriceSlider } from './PriceSlider';
+import { DiscountToggle } from './DiscountToggle';
 
 export default function FacetFilterControls({
   facetFilterTracker,
@@ -78,6 +79,9 @@ export default function FacetFilterControls({
 
                   <div className="px-4">
                     <PriceSlider />
+                  </div>
+                  <div className="px-4">
+                    <DiscountToggle />
                   </div>
 
                   {facetFilterTracker.facetsWithValues.map((facet) => (
@@ -166,6 +170,7 @@ export default function FacetFilterControls({
           </div>
 
           <PriceSlider />
+          <DiscountToggle />
 
           {facetFilterTracker.facetsWithValues.map((facet) => (
             <Disclosure

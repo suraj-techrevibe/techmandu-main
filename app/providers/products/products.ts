@@ -165,6 +165,9 @@ export const listedProductFragment = gql`
         value
       }
     }
+    customProductVariantMappings {
+      discount
+    }
   }
 `;
 
@@ -174,17 +177,6 @@ gql`
       totalItems
       items {
         ...ListedProduct
-      }
-      facetValues {
-        count
-        facetValue {
-          id
-          name
-          facet {
-            id
-            name
-          }
-        }
       }
     }
   }

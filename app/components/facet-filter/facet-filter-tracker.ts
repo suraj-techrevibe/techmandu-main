@@ -24,7 +24,7 @@ export class FacetFilterTracker {
   ) {
     this._facetsWithValues = this.groupFacetValues(
       resultWithoutFacetValueFilters,
-      searchResult.facetValues,
+      resultWithoutFacetValueFilters.facetValues,
       activeFacetValueIds,
     );
   }
@@ -48,7 +48,7 @@ export class FacetFilterTracker {
 
   private groupFacetValues(
     withoutFilters: SearchFacetValuesQuery['search'],
-    current: SearchQuery['search']['facetValues'] | null,
+    current: SearchFacetValuesQuery['search']['facetValues'] | null,
     activeFacetValueIds: string[],
   ): FacetWithValues[] {
     if (!current) {
