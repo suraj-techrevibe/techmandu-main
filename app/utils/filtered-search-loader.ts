@@ -66,23 +66,21 @@ export function filteredSearchLoaderFromPagination(
         },
         { request },
       );
-      if (facetValueIds.length) {
-        resultPromises = [
-          searchResultPromise,
-          searchFacetValues(
-            {
-              input: {
-                groupByProduct: true,
-                term,
-                collectionSlug: params.slug,
-              },
+
+      resultPromises = [
+        searchResultPromise,
+        searchFacetValues(
+          {
+            input: {
+              groupByProduct: true,
+              term,
+              collectionSlug: params.slug,
             },
-            { request },
-          ),
-        ];
-      } else {
-        resultPromises = [searchResultPromise, searchResultPromise];
-      }
+          },
+          { request },
+        ),
+      ];
+
       const [result, resultWithoutFacetValueFilters] = await Promise.all(
         resultPromises,
       );

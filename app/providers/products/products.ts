@@ -175,17 +175,6 @@ gql`
       items {
         ...ListedProduct
       }
-      facetValues {
-        count
-        facetValue {
-          id
-          name
-          facet {
-            id
-            name
-          }
-        }
-      }
     }
   }
   ${listedProductFragment}

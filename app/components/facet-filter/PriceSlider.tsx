@@ -1,7 +1,7 @@
 import { Disclosure } from '@headlessui/react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Slider } from '../ui/slider';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '../ui/button';
 import { useSearchParams } from '@remix-run/react';
 
@@ -10,6 +10,15 @@ const MIN_MAX = [0, 500000];
 export function PriceSlider() {
   const [range, setRange] = useState(MIN_MAX);
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const minPrice = searchParams.get('minPrice');
+  const maxPrice = searchParams.get('maxPrice');
+
+  useEffect(() => {
+    if (minPrice && maxPrice) {
+      setRange([Number(minPrice), Number(maxPrice)]);
+    }
+  }, [minPrice, maxPrice]);
 
   function handleApply() {
     const newSearchParams = new URLSearchParams(searchParams);
