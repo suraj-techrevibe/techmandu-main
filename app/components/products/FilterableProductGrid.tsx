@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import CrossIcon from '~/assets/svgs/crossIcon.svg';
 import { cn } from '~/lib/utils';
 import { Select } from '../Select';
+import { useSearchParams } from '@remix-run/react';
 
 export function FilterableProductGrid({
   result,
@@ -43,6 +44,12 @@ export function FilterableProductGrid({
   );
   const selectedValues = facetValuesTracker.current.selectedValues();
 
+  const [searchParams] = useSearchParams();
+
+  const shouldShowDiscountedProducts = Boolean(
+    searchParams.get('discount') === 'on',
+  );
+
   const removeFacet = (id: string) => () => {
     const params = new URLSearchParams(window.location.search);
     const existing = params.getAll('fvid');
@@ -55,8 +62,6 @@ export function FilterableProductGrid({
     window.history.replaceState({}, '', newUrl);
     window.dispatchEvent(new PopStateEvent('popstate'));
   };
-
-  console.log(facetValuesTracker);
 
   return (
     <div className="mt-6 grid sm:grid-cols-5 gap-x-4">
@@ -117,6 +122,14 @@ export function FilterableProductGrid({
                   : item.priceWithTax.__typename === 'PriceRange'
                   ? item.priceWithTax.min
                   : 0;
+
+              if (
+                shouldShowDiscountedProducts &&
+                !item.customProductVariantMappings?.discount
+              ) {
+                return null;
+              }
+
               return (
                 <ProductCard
                   key={item.productId}

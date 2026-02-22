@@ -22,6 +22,7 @@ function Slider({
     [value, defaultValue, min, max],
   );
 
+  // remix specific workaround to know if the change should be ignored when inside a form
   const refCallback: React.RefCallback<HTMLSpanElement> = (node) => {
     if (!node) {
       return;
