@@ -57,11 +57,11 @@ const FAQ_ITEMS = [
 
 export default function ITSolutionsPage() {
   return (
-    <div className="bg-[#eeeeee] min-h-screen">
-      <section className="relative flex flex-col lg:flex-row min-h-[500px] lg:min-h-[600px] bg-[#eeeeee] overflow-hidden">
+    <div className="bg-white min-h-screen">
+      <section className="relative flex flex-col lg:flex-row min-h-[500px] lg:min-h-[600px] bg-[#001049] overflow-hidden">
         <div className="lg:w-[55%] flex items-center justify-center p-8 md:p-16 lg:p-24 relative z-20">
           <div className="max-w-xl w-full">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-[#F15A27] leading-tight mb-8">
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white leading-tight mb-8">
               ...YOUR ONE STOP SHOP FOR <br />
               <span className="text-[#F15A27]">DIGITAL IDENTITY,</span> <br />
               VERIFICATION & CUTTING <br />
@@ -84,13 +84,13 @@ export default function ITSolutionsPage() {
         </div>
 
         <div className="lg:w-[45%] relative min-h-[300px] lg:min-h-full">
-          <div className="absolute inset-0 z-10 bg-gradient-to-r from-white via-white/40 to-transparent hidden lg:block" />
+          <div className="absolute inset-0 z-10 bg-gradient-to-r from-[#001049] via-[#001049]/40 to-transparent hidden lg:block" />
           <img
             src="/heroService.jpg"
             alt="IT Solutions Hero"
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-white to-transparent lg:hidden" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#001049] to-transparent lg:hidden" />
         </div>
       </section>
 
