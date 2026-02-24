@@ -83,6 +83,14 @@ const SecondNav = () => {
               );
             })}
           </nav>
+
+          {/* IT Solutions Link */}
+          <Link
+            to="/itsolutions"
+            className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-primary transition-colors whitespace-nowrap rounded-md hover:bg-gray-50"
+          >
+            IT Solutions
+          </Link>
         </div>
       </div>
 
