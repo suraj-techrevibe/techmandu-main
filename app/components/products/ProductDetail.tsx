@@ -17,6 +17,8 @@ import { Button } from '../Button';
 import { QuantityAdjuster } from '../cart/QuantityAdjuster';
 import PriceWithDiscount from './PriceWithDiscount';
 import { ProductOptionsSelector } from './ProductOptionsSelector';
+import { useCompare } from '~/utils/use-compare';
+import { ArrowsRightLeftIcon } from '@heroicons/react/24/outline';
 
 interface ProductDetailProps {
   images: string[];
@@ -37,6 +39,20 @@ const ProductDetail = ({
 }: ProductDetailProps) => {
   const [selectedImage, setSelectedImage] = useState(0);
   const [qty, setQty] = useState(1);
+  const { addItem, removeItem, isInCompare } = useCompare();
+
+  const isCurrentInCompare = isInCompare(selectedVariantId);
+
+  const toggleCompare = () => {
+    if (isCurrentInCompare) {
+      removeItem(selectedVariantId);
+    } else {
+      addItem({
+        productSlug: product?.slug || '',
+        productVariantId: selectedVariantId,
+      });
+    }
+  };
 
   // Get discount percent from backend
   const discountPercent =
@@ -355,6 +371,16 @@ const ProductDetail = ({
                     Add to Wishlist
                   </span>
                 )}
+              </button>
+
+              <button
+                onClick={toggleCompare}
+                className="flex items-center gap-[6px] text-[14px] leading-5 text-[#475156]"
+              >
+                <ArrowsRightLeftIcon className="w-5 h-5" />
+                <span>
+                  {isCurrentInCompare ? 'Remove from Compare' : 'Add to Compare'}
+                </span>
               </button>
             </div>
             <div className="flex items-center gap-3 text-[14px] leading-5 text-[#475156]">

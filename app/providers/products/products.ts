@@ -39,6 +39,7 @@ export const detailedProductFragment = gql`
   fragment DetailedProduct on Product {
     id
     name
+    slug
     description
     collections {
       id

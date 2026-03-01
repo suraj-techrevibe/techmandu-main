@@ -77,7 +77,7 @@ export default function ProductSlug() {
     product.variants[0];
 
   return (
-    <div className="container mt-2">
+    <div key={product.id} className="container mt-2">
       <Breadcrumbs
         items={[
           ...(product.collections[product.collections.length - 1]
