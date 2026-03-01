@@ -37,8 +37,7 @@ import { OrderDetailFragment, SortOrder } from './generated/graphql';
 import { getStaticPages } from './providers/pages/pages';
 import { getExchangeRate } from './providers/rates/rate';
 import stylesheet from './tailwind.css';
-import { useCompare } from '~/utils/use-compare';
-import { ArrowsRightLeftIcon } from '@heroicons/react/24/outline';
+import { CompareFloatingButton } from '~/components/compare/CompareFloatingButton';
 
 export const meta: MetaFunction = () => {
   return [{ title: APP_META_TITLE }, { description: APP_META_DESCRIPTION }];
@@ -148,8 +147,6 @@ export default function App() {
     removeItem,
     refresh,
   } = useActiveOrder();
-  const { items: compareItems } = useCompare();
-
   useChangeLanguage(locale);
   useEffect(() => {
     // When the loader has run, this implies we should refresh the contents
@@ -222,27 +219,7 @@ export default function App() {
         <NewsLetter />
         <NewFooter staticPages={staticPages} socialLinks={socialLinks} />
         <LiveReload />
-        {(() => {
-          const validCompareItems = compareItems.filter(item => item && item.productSlug && item.productVariantId);
-          if (validCompareItems.length < 2) return null;
-
-          return (
-            <div className="fixed bottom-6 right-6 z-50">
-              <Link
-                to={`/compare?${validCompareItems
-                  .map((item, index) => `slug${index + 1}=${item.productSlug}&vid${index + 1}=${item.productVariantId}`)
-                  .join('&')}`}
-                className="flex items-center gap-2 bg-primary hover:bg-primary-dark text-white px-6 py-3 rounded-full shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95 font-semibold"
-              >
-                <ArrowsRightLeftIcon className="w-5 h-5" />
-                <span>View Compared List</span>
-                <span className="bg-white text-primary rounded-full w-6 h-6 flex items-center justify-center text-xs">
-                  {validCompareItems.length}
-                </span>
-              </Link>
-            </div>
-          );
-        })()}
+        <CompareFloatingButton />
         {/* </CurrencyProvider> */}
       </body>
     </html>

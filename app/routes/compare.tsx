@@ -162,7 +162,7 @@ export default function ComparePage() {
       <div className="overflow-x-auto shadow-sm border border-gray-100 rounded-xl">
         <table className="w-full text-left border-collapse bg-white">
           <thead>
-            <tr className="border-b border-gray-100">
+            <tr className="border-b border-gray-200">
               <th className="p-4 bg-gray-50/50 w-64 font-semibold text-gray-900 align-middle">Features</th>
               {comparisons.map((item, index) => (
                 <th key={index} className="p-0 min-w-[230px] border-r border-gray-200 bg-white align-top">
@@ -203,11 +203,11 @@ export default function ComparePage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {/* Customer feedback Row */}
-            <tr className="bg-[#F2F4F5] transition-colors">
-              <td className="p-4 font-medium text-[#475156] border-r border-gray-100 align-middle">Customer feedback:</td>
+{/* Customer feedback Row - commented out until data is available */}
+            {/* <tr className="bg-[#F2F4F5] transition-colors">
+              <td className="p-4 font-medium text-[#475156] border-r border-gray-300 align-middle">Customer feedback:</td>
               {comparisons.map((item, index) => (
-                <td key={index} className="p-4 border-r border-gray-100 align-middle">
+                <td key={index} className="p-4 border-r border-gray-300 align-middle">
                   <div className="flex items-center gap-1">
                     {[...Array(5)].map((_, i) => (
                       <StarIcon key={i} className="w-4 h-4 fill-[#FA8232] text-[#FA8232]" />
@@ -216,13 +216,13 @@ export default function ComparePage() {
                   </div>
                 </td>
               ))}
-            </tr>
+            </tr> */}
 
             {/* Price Row */}
             <tr className="bg-white transition-colors">
-              <td className="p-4 font-medium text-[#475156] border-r border-gray-100 align-middle">Price:</td>
+              <td className="p-4 font-medium text-[#475156] border-r border-gray-200 align-middle">Price:</td>
               {comparisons.map((item, index) => (
-                <td key={index} className="p-4 border-r border-gray-100 align-middle">
+                <td key={index} className="p-4 border-r border-gray-200 align-middle">
                   <div className="text-xl font-normal text-[#253574]">
                     <PriceWithDiscount
                       priceWithTax={item.variant.priceWithTax}
@@ -236,9 +236,9 @@ export default function ComparePage() {
 
             {/* Brand Row */}
             <tr className="bg-[#F2F4F5] transition-colors">
-              <td className="p-4 font-medium text-[#475156] border-r border-gray-100 align-middle">Brand:</td>
+              <td className="p-4 font-medium text-[#475156] border-r border-gray-200 align-middle">Brand:</td>
               {comparisons.map((item, index) => (
-                <td key={index} className="p-4 text-[#253574] font-semibold border-r border-gray-100 align-middle">
+                <td key={index} className="p-4 text-[#253574] font-semibold border-r border-gray-200 align-middle">
                   {item.brand}
                 </td>
               ))}
@@ -246,9 +246,9 @@ export default function ComparePage() {
 
             {/* Stock Status Row */}
             <tr className="bg-white transition-colors">
-              <td className="p-4 font-medium text-[#475156] border-r border-gray-100 align-middle">Stock Status:</td>
+              <td className="p-4 font-medium text-[#475156] border-r border-gray-200 align-middle">Stock Status:</td>
               {comparisons.map((item, index) => (
-                <td key={index} className="p-4 border-r border-gray-100 align-middle">
+                <td key={index} className="p-4 border-r border-gray-200 align-middle">
                   <span className={`font-bold text-[14px] ${item.variant.stockLevel === 'OUT_OF_STOCK' ? 'text-[#FF383C]' : 'text-[#10B981]'}`}>
                     {item.variant.stockLevel === 'OUT_OF_STOCK'
                       ? 'Out of Stock'
@@ -265,11 +265,11 @@ export default function ComparePage() {
               const isEven = rowIndex % 2 === 0;
               return (
                 <tr key={key} className={`${isEven ? 'bg-[#F2F4F5]' : 'bg-white'} transition-colors`}>
-                  <td className="p-4 font-medium text-[#475156] border-r border-gray-100 align-middle capitalize">{key}:</td>
+                  <td className="p-4 font-medium text-[#475156] align-middle capitalize border-r border-gray-200">{key}:</td>
                   {comparisons.map((item, index) => {
                     const spec = item.variant.customFields?.specification?.find((s) => s.key === key);
                     return (
-                      <td key={index} className="p-4 text-[#253574] border-r border-gray-100 align-middle">
+                      <td key={index} className="p-4 text-[#253574] align-middle border-r border-gray-200">
                         {spec?.value || '-'}
                       </td>
                     );
