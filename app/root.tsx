@@ -37,6 +37,7 @@ import { OrderDetailFragment, SortOrder } from './generated/graphql';
 import { getStaticPages } from './providers/pages/pages';
 import { getExchangeRate } from './providers/rates/rate';
 import stylesheet from './tailwind.css';
+import { CompareFloatingButton } from '~/components/compare/CompareFloatingButton';
 
 export const meta: MetaFunction = () => {
   return [{ title: APP_META_TITLE }, { description: APP_META_DESCRIPTION }];
@@ -146,7 +147,6 @@ export default function App() {
     removeItem,
     refresh,
   } = useActiveOrder();
-
   useChangeLanguage(locale);
   useEffect(() => {
     // When the loader has run, this implies we should refresh the contents
@@ -219,6 +219,7 @@ export default function App() {
         <NewsLetter />
         <NewFooter staticPages={staticPages} socialLinks={socialLinks} />
         <LiveReload />
+        <CompareFloatingButton />
         {/* </CurrencyProvider> */}
       </body>
     </html>
