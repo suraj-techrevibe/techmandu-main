@@ -27,20 +27,20 @@ const UserLoggedIn = ({
   techcoinTrasnsactions,
 }: UserLoggedInProps) => {
   return (
-    <div>
+    <div className="px-3 sm:px-4 lg:px-5">
       <div className="flex items-center justify-center flex-col">
-        <p className="my-4 sm:my-5 text-center font-outfit text-[16px] leading-[27px] text-[#555555] max-w-[450px] px-1">
+        <p className="my-4 sm:my-5 text-center font-outfit text-sm sm:text-[16px] sm:leading-[27px] text-[#555555] max-w-[450px] px-1">
           You have {loyaltyPoints} points
         </p>
 
-        <div className="flex items-center justify-center border-b border-[#533C511A]">
+        <div className="flex items-center justify-center border-b border-[#533C511A] flex-wrap">
           {data1.map((item) => (
             <div
               key={item.text}
-              className="flex items-center gap-2 py-[17px] px-[21px]"
+              className="flex items-center gap-1.5 sm:gap-2 py-3 px-3 sm:py-4 sm:px-4 lg:py-[17px] lg:px-[21px]"
             >
               <item.icon />
-              <span className="text-base font-outfit text-[#555555]">
+              <span className="text-sm sm:text-base font-outfit text-[#555555]">
                 {item.text}
               </span>
             </div>
