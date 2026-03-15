@@ -166,9 +166,6 @@ export const listedProductFragment = gql`
         value
       }
     }
-    customProductVariantMappings {
-      discount
-    }
   }
 `;
 
