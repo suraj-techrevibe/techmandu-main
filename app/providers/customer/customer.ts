@@ -29,6 +29,7 @@ gql`
       lastName
       emailAddress
       customFields {
+        loyaltyPoints
         avatarUrl {
           preview
         }
