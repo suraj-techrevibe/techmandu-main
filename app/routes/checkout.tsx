@@ -43,7 +43,6 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
 export async function loader({ request }: LoaderFunctionArgs) {
   const { activeCustomer } = await getActiveCustomer({ request });
   let loyaltyCouponCodes: string[] = [];
-  let totalTechCoins = 0;
   if (activeCustomer) {
     try {
       const couponCodes = await getLoaylityCouponCodes({ request });
@@ -53,35 +52,16 @@ export async function loader({ request }: LoaderFunctionArgs) {
     } catch (error) {
       console.error('Loader error (loyalty coupons):', error);
     }
-
-    try {
-      const txResult = await getTechcoinTrasnsactions(activeCustomer.id, {
-        request,
-      });
-      const transactions = Array.isArray(txResult) ? txResult : [];
-      totalTechCoins = transactions.reduce((sum, tx) => {
-        if (tx.type === 'EARNED' || tx.type === 'REVERTED') {
-          return sum + tx.points;
-        }
-        if (tx.type === 'REDEEMED') {
-          return sum - tx.points;
-        }
-        return sum;
-      }, 0);
-    } catch (error) {
-      console.error('Loader error (tech coins):', error);
-    }
   }
 
   return json({
     loyaltyCouponCodes,
     activeCustomer,
-    totalTechCoins,
   });
 }
 
 export default function Checkout() {
-  const { activeCustomer, totalTechCoins } = useLoaderData<typeof loader>();
+  const { activeCustomer } = useLoaderData<typeof loader>();
   const outletContext = useOutletContext<OutletContext>();
   const { activeOrderFetcher, activeOrder, adjustOrderLine, removeItem } =
     outletContext;
@@ -385,7 +365,9 @@ export default function Checkout() {
                     <>
                       <p className="text-sm text-gray-700 mb-3">
                         You have{' '}
-                        <span className="font-semibold">{totalTechCoins}</span>{' '}
+                        <span className="font-semibold">
+                          {activeCustomer.availableLoyaltyPoints}
+                        </span>{' '}
                         Tech Coins available. You can redeem them in multiples
                         of 50.
                       </p>
@@ -420,7 +402,8 @@ export default function Checkout() {
 
                       {isLoyaltyApplied && !hasCouponApplied && (
                         <p className="mt-2 text-xs text-emerald-700">
-                          Tech Coins have been applied to this order.
+                          Tech Coins have been applied to this order. To add or
+                          remove Items please remove the Tech Coins.
                         </p>
                       )}
 

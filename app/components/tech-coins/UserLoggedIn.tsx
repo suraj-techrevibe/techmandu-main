@@ -34,7 +34,7 @@ const UserLoggedIn = ({
         </p>
 
         <div className="flex items-center justify-center border-b border-[#533C511A] flex-wrap">
-          {data1.slice(0, 2).map((item) => (
+          {data1.map((item) => (
             <div
               key={item.text}
               className="flex items-center gap-1.5 sm:gap-2 py-3 px-3 sm:py-4 sm:px-4 lg:py-[17px] lg:px-[21px]"
@@ -57,7 +57,7 @@ const UserLoggedIn = ({
       </div>
       {techcoinTrasnsactions.length > 0 ? (
         <div className="mt-5 sm:mt-6 lg:mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-5">
-          {techcoinTrasnsactions.map((item) => (
+          {techcoinTrasnsactions.slice(0, 3).map((item) => (
             <div
               key={item.id}
               className="flex flex-col items-center justify-center gap-2 sm:gap-[10px] border border-[#2535744D] rounded-[6px] py-5 px-4 sm:py-6 sm:px-5 lg:py-[30px] lg:px-[20px]"
