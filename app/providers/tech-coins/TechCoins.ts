@@ -16,20 +16,14 @@ export async function reedemTechCoins(
   coins: number,
   options: QueryOptions,
 ) {
-  return sdk
-    .ReedemTechCoins({ orderId, coins }, options)
-    .then((res) => res.reedemTechCoins)
-    .catch(() => ({}));
+  return sdk.ReedemTechCoins({ orderId, coins }, options);
 }
 
 export async function revertTechCoinRedemption(
   orderId: string,
   options: QueryOptions,
 ) {
-  return sdk
-    .RevertTechCoinRedemption({ orderId }, options)
-    .then((res) => res.revertTechCoinRedemption)
-    .catch(() => ({}));
+  return sdk.RevertTechCoinRedemption({ orderId }, options);
 }
 
 gql`
@@ -41,6 +35,8 @@ gql`
       loyaltyPointsType
       type
       order {
+        id
+        code
         createdAt
         updatedAt
       }

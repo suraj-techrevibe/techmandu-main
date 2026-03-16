@@ -225,6 +225,11 @@ gql`
       description
       amountWithTax
     }
+    surcharges {
+      id
+      description
+      priceWithTax
+    }
     taxSummary {
       description
       taxRate

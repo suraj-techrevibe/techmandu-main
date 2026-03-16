@@ -34,7 +34,7 @@ const UserLoggedIn = ({
         </p>
 
         <div className="flex items-center justify-center border-b border-[#533C511A] flex-wrap">
-          {data1.map((item) => (
+          {data1.slice(0, 2).map((item) => (
             <div
               key={item.text}
               className="flex items-center gap-1.5 sm:gap-2 py-3 px-3 sm:py-4 sm:px-4 lg:py-[17px] lg:px-[21px]"
