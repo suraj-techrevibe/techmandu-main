@@ -41,7 +41,6 @@ export async function action({ request }: ActionFunctionArgs) {
       try {
         await transitionOrderToState('ArrangingPayment', { request });
         const result = await reedemTechCoins(orderId, coins, { request });
-        console.log(result);
         if (
           result.reedemTechCoins.__typename === 'InsufficientLoyaltyPointsError'
         ) {

@@ -38,6 +38,8 @@ import { getStaticPages } from './providers/pages/pages';
 import { getExchangeRate } from './providers/rates/rate';
 import stylesheet from './tailwind.css';
 import { CompareFloatingButton } from '~/components/compare/CompareFloatingButton';
+import { getActiveOrder } from './providers/orders/order';
+import { transitionOrderToState } from './providers/checkout/checkout';
 
 export const meta: MetaFunction = () => {
   return [{ title: APP_META_TITLE }, { description: APP_META_DESCRIPTION }];
@@ -94,15 +96,30 @@ export async function loader({ request }: DataFunctionArgs) {
     take: 20,
     sort: {
       popularityScore: SortOrder.Desc,
-    }
+    },
   });
   const navCollections = await getCollections(request, {
     filter: {
       showInNavBar: {
-        eq: true
-      }
-    }
+        eq: true,
+      },
+    },
   });
+
+  // This section is to ensure that if user redeems techcoins and redirects to any other page from /checkout/payment, the order is set to AddingItems and User can still add / remove items.
+
+  const url = new URL(request.url);
+  const pathname = url.pathname;
+  const activeOrder = await getActiveOrder({ request });
+  if (
+    activeOrder &&
+    pathname !== '/checkout/payment' &&
+    activeOrder.state !== 'AddingItems'
+  ) {
+    await transitionOrderToState('AddingItems', {
+      request,
+    });
+  }
   const staticPages = await getStaticPages();
   const rates = await getExchangeRate({ request });
   const socialLinks = await getSocialLinks({ request });
@@ -152,12 +169,13 @@ export default function App() {
     // When the loader has run, this implies we should refresh the contents
     // of the activeOrder as the user may have signed in or out.
     // We only refresh if the activeOrderFetcher is idle and doesn't have action data
-    if (activeOrderFetcher.state === 'idle' && !(activeOrderFetcher.data as any)?.success) {
+    if (
+      activeOrderFetcher.state === 'idle' &&
+      !(activeOrderFetcher.data as any)?.success
+    ) {
       refresh();
     }
   }, [loaderData]);
-
-
 
   // Toast notification when product is added to cart
   useEffect(() => {
