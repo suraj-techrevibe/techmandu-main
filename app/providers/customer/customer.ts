@@ -27,6 +27,7 @@ gql`
       id
       firstName
       lastName
+      availableLoyaltyPoints
       emailAddress
       customFields {
         avatarUrl {

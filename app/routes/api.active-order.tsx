@@ -261,6 +261,7 @@ export async function action({ request, params }: DataFunctionArgs) {
       }
       break;
     }
+
     default:
     // Don't do anything
   }
@@ -278,13 +279,13 @@ export async function action({ request, params }: DataFunctionArgs) {
 
   // Prepare product info for toast if addItemToOrder was successful
 
-
   return json(
     {
       activeOrder: activeOrder || (await getActiveOrder({ request })),
       errorMessage: error?.message,
       addedProductInfo,
-      success: formAction === 'addItemToOrder' && !!activeOrder && !error?.message,
+      success:
+        formAction === 'addItemToOrder' && !!activeOrder && !error?.message,
       toastTriggered: Date.now(), // Unique ID for each action result
     },
     {

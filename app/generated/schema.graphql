@@ -1,3 +1,8 @@
+"""
+Indicates exactly one field must be supplied and this field must not be `null`.
+"""
+directive @oneOf on INPUT_OBJECT
+
 union ActiveOrderResult = NoActiveOrderError | Order
 
 union AddPaymentToOrderResult = IneligiblePaymentMethodError | NoActiveOrderError | Order | OrderPaymentStateError | OrderStateTransitionError | PaymentDeclinedError | PaymentFailedError
@@ -526,7 +531,6 @@ input CreateCustomerCustomFieldsInput {
   businessName: String
   isBusiness: Boolean
   isVerified: Boolean
-  loyaltyPoints: Int
   scheduleDeleteAt: DateTime
   vatPan: String
 }
@@ -1063,12 +1067,9 @@ interface CustomField {
 
 union CustomFieldConfig = BooleanCustomFieldConfig | DateTimeCustomFieldConfig | FloatCustomFieldConfig | IntCustomFieldConfig | LocaleStringCustomFieldConfig | LocaleTextCustomFieldConfig | RelationCustomFieldConfig | StringCustomFieldConfig | StructCustomFieldConfig | TextCustomFieldConfig
 
-type CustomProductVariantMappings {
-  discount: Int
-}
-
 type Customer implements Node {
   addresses: [Address!]
+  availableLoyaltyPoints: Int!
   createdAt: DateTime!
   customFields: CustomerCustomFields
   emailAddress: String!
@@ -1101,7 +1102,6 @@ type CustomerCustomFields {
   businessName: String
   isBusiness: Boolean
   isVerified: Boolean
-  loyaltyPoints: Int
   scheduleDeleteAt: DateTime
   vatPan: String
 }
@@ -1109,6 +1109,7 @@ type CustomerCustomFields {
 input CustomerFilterParameter {
   _and: [CustomerFilterParameter!]
   _or: [CustomerFilterParameter!]
+  availableLoyaltyPoints: NumberOperators
   businessName: StringOperators
   createdAt: DateOperators
   emailAddress: StringOperators
@@ -1117,7 +1118,6 @@ input CustomerFilterParameter {
   isBusiness: BooleanOperators
   isVerified: BooleanOperators
   lastName: StringOperators
-  loyaltyPoints: NumberOperators
   phoneNumber: StringOperators
   scheduleDeleteAt: DateOperators
   title: StringOperators
@@ -1159,6 +1159,7 @@ input CustomerListOptions {
 }
 
 input CustomerSortParameter {
+  availableLoyaltyPoints: SortOrder
   avatar: SortOrder
   avatarUrl: SortOrder
   businessName: SortOrder
@@ -1169,7 +1170,6 @@ input CustomerSortParameter {
   isBusiness: SortOrder
   isVerified: SortOrder
   lastName: SortOrder
-  loyaltyPoints: SortOrder
   phoneNumber: SortOrder
   scheduleDeleteAt: SortOrder
   title: SortOrder
@@ -1281,6 +1281,7 @@ enum ErrorCode {
   IDENTIFIER_CHANGE_TOKEN_INVALID_ERROR
   INELIGIBLE_PAYMENT_METHOD_ERROR
   INELIGIBLE_SHIPPING_METHOD_ERROR
+  INSUFFICIENT_LOYALTY_POINTS_ERROR
   INSUFFICIENT_STOCK_ERROR
   INVALID_CREDENTIALS_ERROR
   MISSING_PASSWORD_ERROR
@@ -1661,6 +1662,11 @@ type IneligiblePaymentMethodError implements ErrorResult {
 Returned when attempting to set a ShippingMethod for which the Order is not eligible
 """
 type IneligibleShippingMethodError implements ErrorResult {
+  errorCode: ErrorCode!
+  message: String!
+}
+
+type InsufficientLoyaltyPointsError implements ErrorResult {
   errorCode: ErrorCode!
   message: String!
 }
@@ -2335,6 +2341,7 @@ type Mutation {
 
   """End the current authenticated session"""
   logout: Success!
+  reedemTechCoins(coins: Int!, orderId: ID!): RedeemTechCoinResult!
 
   """
   Regenerate and send a verification token for a new Customer registration. Only applicable if `authOptions.requireVerification` is set to true.
@@ -2387,6 +2394,7 @@ type Mutation {
 
   """Resets a Customer's password based on the provided token"""
   resetPassword(password: String!, token: String!): ResetPasswordResult!
+  revertTechCoinRedemption(orderId: ID!): TechCoinsReedemResponse!
 
   """
   Set the Customer for the Order. Required only if the Customer is not currently logged in
@@ -2606,6 +2614,16 @@ type OrderAddress {
   province: String
   streetLine1: String
   streetLine2: String
+}
+
+type OrderBonus implements Node {
+  coins: Int!
+  description: String!
+  id: ID!
+  maxOrderValue: Int
+  minOrderValue: Int!
+  name: String!
+  rewardInterval: Int
 }
 
 type OrderCustomFields {
@@ -3543,16 +3561,6 @@ type PriceRange {
   min: Money!
 }
 
-type PriceRangeBucket {
-  count: Int!
-  to: Int!
-}
-
-input PriceRangeInput {
-  max: Int!
-  min: Int!
-}
-
 type Product implements Node {
   assets: [Asset!]!
   collections: [Collection!]!
@@ -4084,6 +4092,7 @@ type Query {
   general anonymous access to Order data.
   """
   orderByCode(code: String!): Order
+  orderPlacedBonus: [OrderBonus!]!
 
   """
   Get a Page either by id or slug. If neither id nor slug is specified, an error will result.
@@ -4108,6 +4117,8 @@ type Query {
 
   """Search Products based on the criteria set by the `SearchInput`"""
   search(input: SearchInput!): SearchResponse!
+  signupBonus: Int!
+  techcoinTrasnsactions(customerId: ID!): [TechCoinTransaction!]!
   trackOrder(email: String!, orderCode: String!): Order
   wishlists(options: WishlistItemListOptions): WishlistItemList!
 }
@@ -4138,6 +4149,8 @@ type QuestionResponse {
   message: String!
   success: Boolean!
 }
+
+union RedeemTechCoinResult = InsufficientLoyaltyPointsError | TechCoinsReedemResponse
 
 union RefreshCustomerVerificationResult = NativeAuthStrategyError | Success
 
@@ -4197,7 +4210,6 @@ input RegisterCustomerCustomFieldsInput {
   businessName: String
   isBusiness: Boolean
   isVerified: Boolean
-  loyaltyPoints: Int
   scheduleDeleteAt: DateTime
   vatPan: String
 }
@@ -4259,10 +4271,7 @@ input SearchInput {
   collectionSlug: String
   facetValueFilters: [FacetValueFilterInput!]
   groupByProduct: Boolean
-  groupBySKU: Boolean
   inStock: Boolean
-  priceRange: PriceRangeInput
-  priceRangeWithTax: PriceRangeInput
   skip: Int
   sort: SearchResultSortParameter
   take: Int
@@ -4277,27 +4286,17 @@ type SearchResponse {
   collections: [CollectionResult!]!
   facetValues: [FacetValueResult!]!
   items: [SearchResult!]!
-  prices: SearchResponsePriceData!
   totalItems: Int!
-}
-
-type SearchResponsePriceData {
-  buckets: [PriceRangeBucket!]!
-  bucketsWithTax: [PriceRangeBucket!]!
-  range: PriceRange!
-  rangeWithTax: PriceRange!
 }
 
 type SearchResult {
   """An array of ids of the Collections in which this result appears"""
   collectionIds: [ID!]!
   currencyCode: CurrencyCode!
-  customMappings: CustomProductVariantMappings! @deprecated(reason: "Use customProductMappings or customProductVariantMappings")
-  customProductVariantMappings: CustomProductVariantMappings!
   description: String!
   facetIds: [ID!]!
   facetValueIds: [ID!]!
-  inStock: Boolean
+  inStock: Boolean!
   price: SearchResultPrice!
   priceWithTax: SearchResultPrice!
   prices: [ProductVariantPrice!]!
@@ -4583,6 +4582,34 @@ type TaxRateList implements PaginatedList {
   totalItems: Int!
 }
 
+type TechCoinTransaction implements Node {
+  customer: Customer!
+  customerId: ID!
+  description: String
+  id: ID!
+  loyaltyPointsType: TechCoinType!
+  order: Order
+  orderCode: String
+  points: Int!
+  type: TechCoinTransactionType!
+}
+
+enum TechCoinTransactionType {
+  EARNED
+  REDEEMED
+  REVERTED
+}
+
+enum TechCoinType {
+  ORDER
+  REGISTER
+}
+
+type TechCoinsReedemResponse {
+  message: String!
+  success: Boolean!
+}
+
 type TextCustomFieldConfig implements CustomField {
   description: [LocalizedString!]
   internal: Boolean
@@ -4649,7 +4676,6 @@ input UpdateCustomerCustomFieldsInput {
   businessName: String
   isBusiness: Boolean
   isVerified: Boolean
-  loyaltyPoints: Int
   scheduleDeleteAt: DateTime
   vatPan: String
 }

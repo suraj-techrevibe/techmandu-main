@@ -8,6 +8,9 @@ export default {
 
   theme: {
     extend: {
+      fontFamily: {
+        outfit: ['Outfit', 'sans-serif'],
+      },
       colors: {
         primary: '#253574',
         primary2: '#F15A27',
