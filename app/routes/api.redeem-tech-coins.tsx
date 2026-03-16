@@ -39,7 +39,7 @@ export async function action({ request }: ActionFunctionArgs) {
       }
 
       try {
-        transitionOrderToState('ArrangingPayment', { request });
+        await transitionOrderToState('ArrangingPayment', { request });
         const result = await reedemTechCoins(orderId, coins, { request });
         if (
           result.reedemTechCoins.__typename === 'InsufficientLoyaltyPointsError'

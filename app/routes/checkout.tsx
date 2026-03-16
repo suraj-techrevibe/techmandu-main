@@ -43,7 +43,6 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
 export async function loader({ request }: LoaderFunctionArgs) {
   const { activeCustomer } = await getActiveCustomer({ request });
   let loyaltyCouponCodes: string[] = [];
-  let totalTechCoins = 0;
   if (activeCustomer) {
     try {
       const couponCodes = await getLoaylityCouponCodes({ request });
@@ -53,35 +52,16 @@ export async function loader({ request }: LoaderFunctionArgs) {
     } catch (error) {
       console.error('Loader error (loyalty coupons):', error);
     }
-
-    try {
-      const txResult = await getTechcoinTrasnsactions(activeCustomer.id, {
-        request,
-      });
-      const transactions = Array.isArray(txResult) ? txResult : [];
-      totalTechCoins = transactions.reduce((sum, tx) => {
-        if (tx.type === 'EARNED' || tx.type === 'REVERTED') {
-          return sum + tx.points;
-        }
-        if (tx.type === 'REDEEMED') {
-          return sum - tx.points;
-        }
-        return sum;
-      }, 0);
-    } catch (error) {
-      console.error('Loader error (tech coins):', error);
-    }
   }
 
   return json({
     loyaltyCouponCodes,
     activeCustomer,
-    totalTechCoins,
   });
 }
 
 export default function Checkout() {
-  const { activeCustomer, totalTechCoins } = useLoaderData<typeof loader>();
+  const { activeCustomer } = useLoaderData<typeof loader>();
   const outletContext = useOutletContext<OutletContext>();
   const { activeOrderFetcher, activeOrder, adjustOrderLine, removeItem } =
     outletContext;
@@ -307,142 +287,153 @@ export default function Checkout() {
 
                 <CartTotals order={activeOrder as OrderDetailFragment} />
 
-                {/* Coupon Code */}
-                <div className="bg-white rounded-lg border border-gray-200 p-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                    Coupon Code
-                  </h3>
+                {state === 'payment' && (
+                  <>
+                    {/* Coupon Code */}
+                    <div className="bg-white rounded-lg border border-gray-200 p-6">
+                      <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                        Coupon Code
+                      </h3>
 
-                  <input
-                    type="text"
-                    value={couponCode}
-                    onChange={(e) => setCouponCode(e.target.value)}
-                    placeholder="Enter a Coupon Code"
-                    disabled={isLoyaltyApplied}
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
-                  />
+                      <input
+                        type="text"
+                        value={couponCode}
+                        onChange={(e) => setCouponCode(e.target.value)}
+                        placeholder="Enter a Coupon Code"
+                        disabled={isLoyaltyApplied}
+                        className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
+                      />
 
-                  <button
-                    type="button"
-                    onClick={applyCoupon}
-                    disabled={isLoyaltyApplied}
-                    className="mt-3 w-full py-3 px-4 bg-primary text-white font-semibold rounded-xl hover:bg-[#1a2654] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-                  >
-                    Apply Coupon
-                  </button>
+                      <button
+                        type="button"
+                        onClick={applyCoupon}
+                        disabled={isLoyaltyApplied}
+                        className="mt-3 w-full py-3 px-4 bg-primary text-white font-semibold rounded-xl hover:bg-[#1a2654] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        Apply Coupon
+                      </button>
 
-                  <div>
-                    {activeOrder?.couponCodes &&
-                      activeOrder.couponCodes.length > 0 && (
-                        <div className="mt-4">
-                          <h4 className="text-md font-medium text-gray-900 mb-2">
-                            Applied Coupons:
-                          </h4>
-                          <ul className="space-y-2">
-                            {activeOrder.couponCodes.map((code) => (
-                              <li
-                                key={code}
-                                className="flex items-center justify-between bg-gray-100 px-4 py-2 rounded-lg"
-                              >
-                                <span className="text-gray-900">{code}</span>
-                                <button
-                                  type="button"
-                                  onClick={() => removeCoupon(code)}
-                                  className="text-sm text-red-600 hover:underline"
-                                >
-                                  Remove
-                                </button>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                  </div>
-                </div>
-
-                {/* TechCoins */}
-                <div className="mt-6 bg-white rounded-lg border border-gray-200 p-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                    <Coins className="w-5 h-5 text-primary" />
-                    Tech Coins
-                  </h3>
-
-                  {!activeCustomer ? (
-                    <div className="flex items-start gap-2 text-sm text-gray-700">
-                      <CircleAlert className="w-4 h-4 mt-0.5 text-amber-500" />
-                      <p>
-                        You need to sign in to use Tech Coins.{' '}
-                        <a
-                          href="/sign-in"
-                          className="text-primary underline underline-offset-2"
-                        >
-                          Log in
-                        </a>{' '}
-                        to earn and redeem rewards.
-                      </p>
-                    </div>
-                  ) : (
-                    <>
-                      <p className="text-sm text-gray-700 mb-3">
-                        You have{' '}
-                        <span className="font-semibold">{totalTechCoins}</span>{' '}
-                        Tech Coins available. You can redeem them in multiples
-                        of 50.
-                      </p>
-
-                      <div className="flex items-center gap-3">
-                        <input
-                          type="number"
-                          min={0}
-                          step={50}
-                          value={techCoinsInput}
-                          onChange={(e) => setTechCoinsInput(e.target.value)}
-                          placeholder="Enter Tech Coins to use"
-                          disabled={hasCouponApplied || isLoyaltyApplied}
-                          className="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
-                        />
-                        <button
-                          type="button"
-                          onClick={redeemTechCoins}
-                          disabled={hasCouponApplied || isLoyaltyApplied}
-                          className="py-2.5 px-4 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-[#1a2654] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-                        >
-                          Apply Tech Coins
-                        </button>
+                      <div>
+                        {activeOrder?.couponCodes &&
+                          activeOrder.couponCodes.length > 0 && (
+                            <div className="mt-4">
+                              <h4 className="text-md font-medium text-gray-900 mb-2">
+                                Applied Coupons:
+                              </h4>
+                              <ul className="space-y-2">
+                                {activeOrder.couponCodes.map((code) => (
+                                  <li
+                                    key={code}
+                                    className="flex items-center justify-between bg-gray-100 px-4 py-2 rounded-lg"
+                                  >
+                                    <span className="text-gray-900">
+                                      {code}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => removeCoupon(code)}
+                                      className="text-sm text-red-600 hover:underline"
+                                    >
+                                      Remove
+                                    </button>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
                       </div>
+                    </div>
 
-                      {hasCouponApplied && (
-                        <p className="mt-2 text-xs text-amber-600">
-                          Tech Coins are disabled because a coupon code is
-                          applied. Remove the coupon to use Tech Coins.
-                        </p>
-                      )}
+                    {/* TechCoins */}
+                    <div className="mt-6 bg-white rounded-lg border border-gray-200 p-6">
+                      <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                        <Coins className="w-5 h-5 text-primary" />
+                        Tech Coins
+                      </h3>
 
-                      {isLoyaltyApplied && !hasCouponApplied && (
-                        <p className="mt-2 text-xs text-emerald-700">
-                          Tech Coins have been applied to this order.
-                        </p>
-                      )}
+                      {!activeCustomer ? (
+                        <div className="flex items-start gap-2 text-sm text-gray-700">
+                          <CircleAlert className="w-4 h-4 mt-0.5 text-amber-500" />
+                          <p>
+                            You need to sign in to use Tech Coins.{' '}
+                            <a
+                              href="/sign-in"
+                              className="text-primary underline underline-offset-2"
+                            >
+                              Log in
+                            </a>{' '}
+                            to earn and redeem rewards.
+                          </p>
+                        </div>
+                      ) : (
+                        <>
+                          <p className="text-sm text-gray-700 mb-3">
+                            You have{' '}
+                            <span className="font-semibold">
+                              {activeCustomer.availableLoyaltyPoints}
+                            </span>{' '}
+                            Tech Coins available. You can redeem them in
+                            multiples of 50.
+                          </p>
 
-                      {techCoinsError && (
-                        <p className="mt-2 text-xs text-red-600">
-                          {techCoinsError}
-                        </p>
-                      )}
+                          <div className="flex items-center gap-3">
+                            <input
+                              type="number"
+                              min={0}
+                              step={50}
+                              value={techCoinsInput}
+                              onChange={(e) =>
+                                setTechCoinsInput(e.target.value)
+                              }
+                              placeholder="Enter Tech Coins to use"
+                              disabled={hasCouponApplied || isLoyaltyApplied}
+                              className="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
+                            />
+                            <button
+                              type="button"
+                              onClick={redeemTechCoins}
+                              disabled={hasCouponApplied || isLoyaltyApplied}
+                              className="py-2.5 px-4 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-[#1a2654] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                            >
+                              Apply Tech Coins
+                            </button>
+                          </div>
 
-                      {isLoyaltyApplied && (
-                        <button
-                          type="button"
-                          onClick={removeTechCoins}
-                          className="mt-3 inline-flex items-center px-3 py-1.5 text-xs font-medium text-red-600 border border-red-300 rounded-full hover:bg-red-50 transition-colors"
-                        >
-                          <span className="mr-1">×</span>
-                          Remove Tech Coins
-                        </button>
+                          {hasCouponApplied && (
+                            <p className="mt-2 text-xs text-amber-600">
+                              Tech Coins are disabled because a coupon code is
+                              applied. Remove the coupon to use Tech Coins.
+                            </p>
+                          )}
+
+                          {isLoyaltyApplied && !hasCouponApplied && (
+                            <p className="mt-2 text-xs text-emerald-700">
+                              Tech Coins have been applied to this order. To add
+                              or remove Items please remove the Tech Coins.
+                            </p>
+                          )}
+
+                          {techCoinsError && (
+                            <p className="mt-2 text-xs text-red-600">
+                              {techCoinsError}
+                            </p>
+                          )}
+
+                          {isLoyaltyApplied && (
+                            <button
+                              type="button"
+                              onClick={removeTechCoins}
+                              className="mt-3 inline-flex items-center px-3 py-1.5 text-xs font-medium text-red-600 border border-red-300 rounded-full hover:bg-red-50 transition-colors"
+                            >
+                              <span className="mr-1">×</span>
+                              Remove Tech Coins
+                            </button>
+                          )}
+                        </>
                       )}
-                    </>
-                  )}
-                </div>
+                    </div>
+                  </>
+                )}
               </div>
             )}
           </div>
