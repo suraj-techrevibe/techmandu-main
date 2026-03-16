@@ -11,6 +11,27 @@ export async function getTechcoinTrasnsactions(
     .catch(() => ({}));
 }
 
+export async function reedemTechCoins(
+  orderId: string,
+  coins: number,
+  options: QueryOptions,
+) {
+  return sdk
+    .ReedemTechCoins({ orderId, coins }, options)
+    .then((res) => res.reedemTechCoins)
+    .catch(() => ({}));
+}
+
+export async function revertTechCoinRedemption(
+  orderId: string,
+  options: QueryOptions,
+) {
+  return sdk
+    .RevertTechCoinRedemption({ orderId }, options)
+    .then((res) => res.revertTechCoinRedemption)
+    .catch(() => ({}));
+}
+
 gql`
   query TechcoinTrasnsactions($customerId: ID!) {
     techcoinTrasnsactions(customerId: $customerId) {
@@ -23,6 +44,30 @@ gql`
         createdAt
         updatedAt
       }
+    }
+  }
+`;
+
+gql`
+  mutation ReedemTechCoins($orderId: ID!, $coins: Int!) {
+    reedemTechCoins(orderId: $orderId, coins: $coins) {
+      ... on TechCoinsReedemResponse {
+        success
+        message
+      }
+      ... on InsufficientLoyaltyPointsError {
+        message
+        errorCode
+      }
+    }
+  }
+`;
+
+gql`
+  mutation RevertTechCoinRedemption($orderId: ID!) {
+    revertTechCoinRedemption(orderId: $orderId) {
+      success
+      message
     }
   }
 `;

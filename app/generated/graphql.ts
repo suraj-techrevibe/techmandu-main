@@ -5241,6 +5241,21 @@ export type TechcoinTrasnsactionsQueryVariables = Exact<{
 
 export type TechcoinTrasnsactionsQuery = { __typename?: 'Query', techcoinTrasnsactions: Array<{ __typename?: 'TechCoinTransaction', id: string, description?: string | null, points: number, loyaltyPointsType: TechCoinType, type: TechCoinTransactionType, order?: { __typename?: 'Order', createdAt: any, updatedAt: any } | null }> };
 
+export type ReedemTechCoinsMutationVariables = Exact<{
+  orderId: Scalars['ID'];
+  coins: Scalars['Int'];
+}>;
+
+
+export type ReedemTechCoinsMutation = { __typename?: 'Mutation', reedemTechCoins: { __typename?: 'InsufficientLoyaltyPointsError', message: string, errorCode: ErrorCode } | { __typename?: 'TechCoinsReedemResponse', success: boolean, message: string } };
+
+export type RevertTechCoinRedemptionMutationVariables = Exact<{
+  orderId: Scalars['ID'];
+}>;
+
+
+export type RevertTechCoinRedemptionMutation = { __typename?: 'Mutation', revertTechCoinRedemption: { __typename?: 'TechCoinsReedemResponse', success: boolean, message: string } };
+
 export type AddToWishlistMutationVariables = Exact<{
   productVariantId: Scalars['ID'];
 }>;
@@ -6359,6 +6374,28 @@ export const TechcoinTrasnsactionsDocument = gql`
   }
 }
     `;
+export const ReedemTechCoinsDocument = gql`
+    mutation ReedemTechCoins($orderId: ID!, $coins: Int!) {
+  reedemTechCoins(orderId: $orderId, coins: $coins) {
+    ... on TechCoinsReedemResponse {
+      success
+      message
+    }
+    ... on InsufficientLoyaltyPointsError {
+      message
+      errorCode
+    }
+  }
+}
+    `;
+export const RevertTechCoinRedemptionDocument = gql`
+    mutation RevertTechCoinRedemption($orderId: ID!) {
+  revertTechCoinRedemption(orderId: $orderId) {
+    success
+    message
+  }
+}
+    `;
 export const AddToWishlistDocument = gql`
     mutation AddToWishlist($productVariantId: ID!) {
   addToWishlist(productVariantId: $productVariantId) {
@@ -6592,6 +6629,12 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     TechcoinTrasnsactions(variables: TechcoinTrasnsactionsQueryVariables, options?: C): Promise<TechcoinTrasnsactionsQuery> {
       return requester<TechcoinTrasnsactionsQuery, TechcoinTrasnsactionsQueryVariables>(TechcoinTrasnsactionsDocument, variables, options) as Promise<TechcoinTrasnsactionsQuery>;
+    },
+    ReedemTechCoins(variables: ReedemTechCoinsMutationVariables, options?: C): Promise<ReedemTechCoinsMutation> {
+      return requester<ReedemTechCoinsMutation, ReedemTechCoinsMutationVariables>(ReedemTechCoinsDocument, variables, options) as Promise<ReedemTechCoinsMutation>;
+    },
+    RevertTechCoinRedemption(variables: RevertTechCoinRedemptionMutationVariables, options?: C): Promise<RevertTechCoinRedemptionMutation> {
+      return requester<RevertTechCoinRedemptionMutation, RevertTechCoinRedemptionMutationVariables>(RevertTechCoinRedemptionDocument, variables, options) as Promise<RevertTechCoinRedemptionMutation>;
     },
     AddToWishlist(variables: AddToWishlistMutationVariables, options?: C): Promise<AddToWishlistMutation> {
       return requester<AddToWishlistMutation, AddToWishlistMutationVariables>(AddToWishlistDocument, variables, options) as Promise<AddToWishlistMutation>;
