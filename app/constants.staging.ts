@@ -40,7 +40,7 @@ export function setApiUrl(apiUrl: string) {
   API_URL = apiUrl;
 }
 
-export const COMPANY_EMAIL = 'solutions.techmandu@gmail.com';
+export const COMPANY_EMAIL = 'admin@techmandu.com.np';
 export const COMPANY_PHONE = '+977 9768520433';
 export const COMPANY_ADDRESS = 'Kathmandu, Nepal';
 
