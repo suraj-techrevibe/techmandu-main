@@ -44,7 +44,7 @@ jobs:
           key: ${{ secrets.PROD_SERVER_KEY }}
           port: ${{ secrets.PROD_SERVER_PORT }}
           source: build.tar.gz
-          target: /home/${{ secrets.PROD_SERVER_USER }}/techmandu/
+          target: /home/${{ secrets.PROD_SERVER_USER }}/techmandu/frontend/
 
       - name: Deploy on VM
         uses: appleboy/ssh-action@v1
