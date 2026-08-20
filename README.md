@@ -104,6 +104,8 @@ Follow the usual procedure for setting up a project in Netlify/CF Pages and poin
 
 **Be sure to change the cookie secret in [app/sessions.ts](./app/sessions.ts) for production use!**
 
+redeploy
+
 ## License
 
 MIT
