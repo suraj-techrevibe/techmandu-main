@@ -2,6 +2,7 @@ import { ArrowPathIcon } from '@heroicons/react/24/outline';
 import {
   Link,
   useLoaderData,
+  useNavigate,
   useNavigation,
   useOutletContext,
   useSearchParams,
@@ -105,6 +106,7 @@ export default function CheckoutShipping() {
 
   const { activeOrderFetcher } = useOutletContext<OutletContext>();
 
+  const navigate = useNavigate();
   const navigation = useNavigation();
   const isNavigating = navigation.state !== 'idle';
 
@@ -299,8 +301,35 @@ export default function CheckoutShipping() {
         )}
       </CheckoutStepWrapper>
 
+      {/* Address comes before the delivery method: shipping rates (e.g. NCM)
+          are calculated from the shipping address. */}
       <CheckoutStepWrapper
         index={3}
+        title="Shipping Address"
+        subtitle={shippingAddressSummary || ''}
+        onClick={() => {
+          if (currentStep !== CHECKOUT_STEPS.ADDRESS) {
+            setSearchParams({ step: CHECKOUT_STEPS.ADDRESS });
+          }
+        }}
+        complete={isShippingAddressFormComplete}
+        disabled={
+          !isBillingAddressFormComplete ||
+          currentStep === CHECKOUT_STEPS.ADDRESS
+        }
+      >
+        {currentStep === CHECKOUT_STEPS.ADDRESS && (
+          <ShippingAddressForm
+            activeOrder={activeOrder as OrderDetailFragment}
+            availableCountries={availableCountries}
+            addresses={activeCustomer?.addresses}
+            deliveryAreas={deliveryAreas}
+          />
+        )}
+      </CheckoutStepWrapper>
+
+      <CheckoutStepWrapper
+        index={4}
         title="Delivery Method"
         subtitle={shippingMethodSummary || ''}
         onClick={() => {
@@ -310,7 +339,7 @@ export default function CheckoutShipping() {
         }}
         complete={Boolean(selectedShippingMethod)}
         disabled={
-          !isBillingAddressFormComplete ||
+          !isShippingAddressFormComplete ||
           currentStep === CHECKOUT_STEPS.SHIPPING
         }
       >
@@ -342,45 +371,16 @@ export default function CheckoutShipping() {
                     'setShippingMethodAndCheckout',
                   );
                 } else {
-                  setSearchParams(
-                    { step: CHECKOUT_STEPS.ADDRESS },
-                    { preventScrollReset: true },
-                  );
+                  navigate('/checkout/payment');
                 }
               }}
             >
-              Proceed
+              Proceed To Payment
               {isNavigating && (
                 <ArrowPathIcon className="w-5 h-5 animate-spin" />
               )}
             </Button>
           </>
-        )}
-      </CheckoutStepWrapper>
-
-      <CheckoutStepWrapper
-        index={4}
-        title="Shipping Address"
-        subtitle={shippingAddressSummary || ''}
-        onClick={() => {
-          if (currentStep !== CHECKOUT_STEPS.ADDRESS) {
-            goBackToSpecificStep(CHECKOUT_STEPS.ADDRESS);
-          }
-        }}
-        complete={isShippingAddressFormComplete}
-        disabled={
-          !Boolean(selectedShippingMethod) ||
-          currentStep === CHECKOUT_STEPS.ADDRESS
-        }
-        hidden={isPickupSelected}
-      >
-        {currentStep === CHECKOUT_STEPS.ADDRESS && (
-          <ShippingAddressForm
-            activeOrder={activeOrder as OrderDetailFragment}
-            availableCountries={availableCountries}
-            addresses={activeCustomer?.addresses}
-            deliveryAreas={deliveryAreas}
-          />
         )}
       </CheckoutStepWrapper>
     </div>

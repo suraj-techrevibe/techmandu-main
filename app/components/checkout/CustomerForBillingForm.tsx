@@ -106,7 +106,7 @@ export function CustomerForBillingForm({
   useEffect(() => {
     if (fetcher.data && !fetcher.data?.errorMessage) {
       setSearchParams(
-        { step: CHECKOUT_STEPS.SHIPPING },
+        { step: CHECKOUT_STEPS.ADDRESS },
         { preventScrollReset: true },
       );
     }
