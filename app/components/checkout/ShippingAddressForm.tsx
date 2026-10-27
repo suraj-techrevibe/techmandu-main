@@ -3,7 +3,7 @@ import {
   ArrowPathIcon,
   PencilIcon,
 } from '@heroicons/react/24/outline';
-import { useFetcher, useNavigate } from '@remix-run/react';
+import { useFetcher, useSearchParams } from '@remix-run/react';
 import { withZod } from '@remix-validated-form/with-zod';
 import { useEffect, useMemo, useState } from 'react';
 import { ValidatedForm } from 'remix-validated-form';
@@ -12,7 +12,11 @@ import {
   AvailableCountriesQuery,
   OrderDetailFragment,
 } from '~/generated/graphql';
-import { ActiveOrderFetcherReturnType, Province } from '~/types';
+import {
+  ActiveOrderFetcherReturnType,
+  CHECKOUT_STEPS,
+  Province,
+} from '~/types';
 import {
   REQUIRED_SHIPPING_ADDRESS_FIELDS,
   ShippingAdressFormSchema,
@@ -40,7 +44,7 @@ export function ShippingAddressForm({
 
   const billingAddress = activeOrder?.billingAddress;
 
-  const navigate = useNavigate();
+  const [_, setSearchParams] = useSearchParams();
 
   const [selectedAddressIndex, setSelectedAddressIndex] = useState(() => {
     if (shippingAddress && addresses) {
@@ -103,7 +107,10 @@ export function ShippingAddressForm({
 
   useEffect(() => {
     if (fetcher.data && !fetcher.data?.errorMessage) {
-      navigate('/checkout/payment');
+      setSearchParams(
+        { step: CHECKOUT_STEPS.SHIPPING },
+        { preventScrollReset: true },
+      );
     }
   }, [fetcher.data]);
 
@@ -155,7 +162,7 @@ export function ShippingAddressForm({
         disabled={isSubmitting}
         onClick={handleSubmitSelectedAddress}
       >
-        Proceed To Payment
+        Proceed
         {isSubmitting && <ArrowPathIcon className="w-5 h-5 animate-spin" />}
       </Button>
       <Button
@@ -290,7 +297,7 @@ export function ShippingAddressForm({
       ) : null}
 
       <Button className="my-3 col-span-2" disabled={isSubmitting}>
-        Proceed To Payment
+        Proceed
         {isSubmitting && <ArrowPathIcon className="w-5 h-5 animate-spin" />}
       </Button>
     </ValidatedForm>
@@ -303,7 +310,7 @@ export function ShippingAddressForm({
       type="button"
       onClick={submitSameShippingAsBilling}
     >
-      Proceed To Payment
+      Proceed
       {isSubmitting && <ArrowPathIcon className="w-5 h-5 animate-spin" />}
     </Button>
   );
