@@ -17,20 +17,45 @@ export default function KhaltiVerification() {
     const urlSearchParams = new URLSearchParams(queryString);
     if (urlSearchParams.size === 0) {
       navigate('/checkout/failure');
+      return;
     }
-    const orderCode = urlSearchParams.get('purchase_order_id');
+    // The order stays active when the customer doesn't pay, so send them back to retry
+    const backToPayment = (khaltiStatus?: string | null) =>
+      navigate(
+        `/checkout/payment?paymentStatus=${encodeURIComponent(
+          khaltiStatus || 'Failed',
+        )}`,
+        { replace: true },
+      );
+
+    // Khalti's own status in the redirect; anything but Completed means nothing was paid
+    const redirectStatus = urlSearchParams.get('status');
+    if (redirectStatus && redirectStatus !== 'Completed') {
+      backToPayment(redirectStatus);
+      return;
+    }
+
     const url = khaltiUrl + `?${urlSearchParams.toString()}`;
     async function handleCallback() {
       try {
         setIsLoading(true);
         const response = await fetch(url);
-        const data: { status: boolean } = await response.json();
+        const data: {
+          status: boolean;
+          orderCode?: string;
+          khaltiStatus?: string | null;
+        } = await response.json();
         if (data.status) {
-          setIsLoading(false);
-          return navigate(`/checkout/confirmation/${orderCode}`);
+          const orderCode =
+            data.orderCode ?? urlSearchParams.get('purchase_order_id');
+          return navigate(`/checkout/confirmation/${orderCode}`, {
+            replace: true,
+          });
         }
+        backToPayment(data.khaltiStatus);
       } catch (e) {
         console.error(e);
+        backToPayment(redirectStatus);
       } finally {
         setIsLoading(false);
       }
