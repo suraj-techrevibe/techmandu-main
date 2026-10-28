@@ -22,6 +22,10 @@ export function createStripePaymentIntent(options: QueryOptions) {
   return sdk.createStripePaymentIntent({}, options);
 }
 
+export function createKhaltiPaymentUrl(options: QueryOptions) {
+  return sdk.createKhaltiPaymentUrl({}, options);
+}
+
 export function getNextOrderStates(options: QueryOptions) {
   return sdk.nextOrderStates({}, options);
 }
@@ -107,6 +111,12 @@ gql`
 gql`
   mutation createStripePaymentIntent {
     createStripePaymentIntent
+  }
+`;
+
+gql`
+  mutation createKhaltiPaymentUrl {
+    createKhaltiPaymentUrl
   }
 `;
 

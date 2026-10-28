@@ -2057,6 +2057,7 @@ export type Mutation = {
   createContact: Contact;
   /** Create a new Customer Address */
   createCustomerAddress: Address;
+  createKhaltiPaymentUrl: Scalars['String'];
   createQuestion: Question;
   createSellerRegistration: SellerRegistration;
   createStripePaymentIntent: Scalars['String'];
@@ -5014,6 +5015,11 @@ export type CreateStripePaymentIntentMutationVariables = Exact<{ [key: string]: 
 
 export type CreateStripePaymentIntentMutation = { __typename?: 'Mutation', createStripePaymentIntent: string };
 
+export type CreateKhaltiPaymentUrlMutationVariables = Exact<{ [key: string]: never; }>;
+
+
+export type CreateKhaltiPaymentUrlMutation = { __typename?: 'Mutation', createKhaltiPaymentUrl: string };
+
 export type GenerateBraintreeClientTokenQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -5808,6 +5814,11 @@ export const CreateStripePaymentIntentDocument = gql`
   createStripePaymentIntent
 }
     `;
+export const CreateKhaltiPaymentUrlDocument = gql`
+    mutation createKhaltiPaymentUrl {
+  createKhaltiPaymentUrl
+}
+    `;
 export const GenerateBraintreeClientTokenDocument = gql`
     query generateBraintreeClientToken {
   generateBraintreeClientToken
@@ -6537,6 +6548,9 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     createStripePaymentIntent(variables?: CreateStripePaymentIntentMutationVariables, options?: C): Promise<CreateStripePaymentIntentMutation> {
       return requester<CreateStripePaymentIntentMutation, CreateStripePaymentIntentMutationVariables>(CreateStripePaymentIntentDocument, variables, options) as Promise<CreateStripePaymentIntentMutation>;
+    },
+    createKhaltiPaymentUrl(variables?: CreateKhaltiPaymentUrlMutationVariables, options?: C): Promise<CreateKhaltiPaymentUrlMutation> {
+      return requester<CreateKhaltiPaymentUrlMutation, CreateKhaltiPaymentUrlMutationVariables>(CreateKhaltiPaymentUrlDocument, variables, options) as Promise<CreateKhaltiPaymentUrlMutation>;
     },
     generateBraintreeClientToken(variables?: GenerateBraintreeClientTokenQueryVariables, options?: C): Promise<GenerateBraintreeClientTokenQuery> {
       return requester<GenerateBraintreeClientTokenQuery, GenerateBraintreeClientTokenQueryVariables>(GenerateBraintreeClientTokenDocument, variables, options) as Promise<GenerateBraintreeClientTokenQuery>;

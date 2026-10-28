@@ -1,6 +1,7 @@
 import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
 import {
   addPaymentToOrder,
+  createKhaltiPaymentUrl,
   createStripePaymentIntent,
   generateBraintreeClientToken,
   getEligiblePaymentMethods,
@@ -38,6 +39,8 @@ export async function loader({ params, request }: DataFunctionArgs) {
     request,
   });
   const error = session.get('activeOrderError');
+  // Set by /payment/callback when the customer comes back from Khalti without paying
+  const khaltiStatus = new URL(request.url).searchParams.get('paymentStatus');
   let stripePaymentIntent: string | undefined;
   let stripePublishableKey: string | undefined;
   let stripeError: string | undefined;
@@ -77,6 +80,7 @@ export async function loader({ params, request }: DataFunctionArgs) {
     brainTreeKey,
     brainTreeError,
     error,
+    khaltiStatus,
   });
 }
 
@@ -98,6 +102,23 @@ export async function action({ params, request }: DataFunctionArgs) {
           status: 400,
           statusText: transitionResult.transitionOrderToState?.message,
         });
+      }
+    }
+
+    // Khalti: send the customer to Khalti first. The payment is only added to the order
+    // by the backend callback once Khalti confirms it, so the order stays active until then.
+    if (paymentMethodCode.includes('khalti')) {
+      try {
+        const { createKhaltiPaymentUrl: paymentUrl } =
+          await createKhaltiPaymentUrl({ request });
+        return redirect(paymentUrl);
+      } catch (e: any) {
+        let message = 'Could not start Khalti payment';
+        try {
+          // graphqlWrapper throws the first GraphQL error serialized as JSON
+          message = JSON.parse(e.message).message ?? message;
+        } catch {}
+        return json({ status: false, message });
       }
     }
 
@@ -161,6 +182,7 @@ export default function CheckoutPayment() {
     brainTreeKey,
     brainTreeError,
     error,
+    khaltiStatus,
   } = useLoaderData<typeof loader>();
   const { activeOrder } = useOutletContext<OutletContext>();
   const { t } = useTranslation();
@@ -213,7 +235,7 @@ export default function CheckoutPayment() {
           <KhaltiPayments
             key={'khalti'}
             paymentMethod={paymentMethod}
-            paymentError={paymentError}
+            paymentError={paymentError ?? getKhaltiError(khaltiStatus)}
           />
         ) : (
           <div className="py-12" key={paymentMethod.id}>
@@ -226,6 +248,24 @@ export default function CheckoutPayment() {
       )}
     </div>
   );
+}
+
+function getKhaltiError(khaltiStatus: string | null): string | undefined {
+  if (!khaltiStatus) {
+    return undefined;
+  }
+  switch (khaltiStatus) {
+    case 'User canceled':
+      return 'Khalti payment was cancelled. Your order has not been placed, please try again.';
+    case 'Expired':
+      return 'Khalti payment expired. Your order has not been placed, please try again.';
+    case 'Completed':
+      return 'Your Khalti payment was received but we could not confirm your order. Please contact support before paying again.';
+    case 'Pending':
+      return 'Khalti payment is still pending. Please contact support before paying again.';
+    default:
+      return 'Khalti payment was not completed. Your order has not been placed, please try again.';
+  }
 }
 
 function getPaymentError(error?: ErrorResult): string | undefined {
