@@ -46,7 +46,9 @@ export async function loader({ params, request }: DataFunctionArgs) {
   let stripePublishableKey: string | undefined;
   let stripeError: string | undefined;
   if (eligiblePaymentMethods.find((method) => method.code.includes('stripe'))) {
-    try {
+    if (!process.env.STRIPE_PUBLISHABLE_KEY) {
+      stripeError = 'Stripe publishable key is not configured';
+    } else try {
       const stripePaymentIntentResult = await createStripePaymentIntent({
         request,
       });
