@@ -45,3 +45,6 @@ export const COMPANY_PHONE = '+977 9768520433';
 export const COMPANY_ADDRESS = 'Kathmandu, Nepal';
 
 export const PLACEHOLDER_IMAGE = placeholderImage;
+
+export const STRIPE_PUBLISHABLE_KEY =
+  'pk_live_51UWzax2et6GFgMLd5hUBab3eT8ahANAqzR6WgcvN33kQsohQUFBLWSiQQR0tRxTsnETZ9L2xQw5Q1BZ0pxLB4E3600Y7GiC5v4';

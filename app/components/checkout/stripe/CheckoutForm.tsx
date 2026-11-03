@@ -3,7 +3,7 @@ import {
   useElements,
   PaymentElement,
 } from '@stripe/react-stripe-js';
-import { FormEvent } from 'react';
+import { FormEvent, useState } from 'react';
 import { CreditCardIcon } from '@heroicons/react/24/solid';
 import { useTranslation } from 'react-i18next';
 import stripeSvg from '~/assets/svgs/payment/stripe.svg';
@@ -12,6 +12,7 @@ export const CheckoutForm = ({ orderCode }: { orderCode: string }) => {
   const stripe = useStripe();
   const elements = useElements();
   const { t } = useTranslation();
+  const [errorMessage, setErrorMessage] = useState<string>();
 
   const handleSubmit = async (event: FormEvent) => {
     // We don't want to let default form submission happen here,
@@ -33,6 +34,7 @@ export const CheckoutForm = ({ orderCode }: { orderCode: string }) => {
     });
 
     if (result.error) {
+      setErrorMessage(result.error.message);
       // Show error to your customer (for example, payment details incomplete)
     } else {
       // Your customer will be redirected to your `return_url`. For some payment
@@ -51,11 +53,14 @@ export const CheckoutForm = ({ orderCode }: { orderCode: string }) => {
                     <div className="flex items-center justify-center w-28 h-12 bg-white rounded-lg mr-3 p-1.5 shadow-sm">
                         <img
                             src={stripeSvg}
-                            alt="Khalti logo"
+                            alt="Stripe logo"
                             className="w-full h-full object-contain"
                         />
                     </div>
       </button>
+      {errorMessage && (
+        <p className="mt-4 text-sm text-red-700">{errorMessage}</p>
+      )}
     </form>
   );
 };

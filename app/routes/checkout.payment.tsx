@@ -19,6 +19,7 @@ import { getActiveOrder } from '~/providers/orders/order';
 import { getSessionStorage } from '~/sessions';
 import { useTranslation } from 'react-i18next';
 import { KhaltiPayments } from '~/components/checkout/KhaltiPayments';
+import { STRIPE_PUBLISHABLE_KEY } from '~/constants';
 
 export async function loader({ params, request }: DataFunctionArgs) {
   const session = await getSessionStorage().then((sessionStorage) =>
@@ -46,13 +47,15 @@ export async function loader({ params, request }: DataFunctionArgs) {
   let stripePublishableKey: string | undefined;
   let stripeError: string | undefined;
   if (eligiblePaymentMethods.find((method) => method.code.includes('stripe'))) {
-    try {
+    if (STRIPE_PUBLISHABLE_KEY) {
+      stripeError = 'Stripe publishable key is not configured';
+    } else try {
       const stripePaymentIntentResult = await createStripePaymentIntent({
         request,
       });
       stripePaymentIntent =
         stripePaymentIntentResult.createStripePaymentIntent ?? undefined;
-      stripePublishableKey = process.env.STRIPE_PUBLISHABLE_KEY;
+      stripePublishableKey = STRIPE_PUBLISHABLE_KEY;
     } catch (e: any) {
       stripeError = e.message;
     }
@@ -118,7 +121,7 @@ export async function action({ params, request }: DataFunctionArgs) {
         try {
           // graphqlWrapper throws the first GraphQL error serialized as JSON
           message = JSON.parse(e.message).message ?? message;
-        } catch {}
+        } catch { }
         return json({ status: false, message });
       }
     }
@@ -190,7 +193,7 @@ export default function CheckoutPayment() {
   const { t } = useTranslation();
 
   const paymentError = getPaymentError(error);
-  
+
   return (
     <div className="flex flex-col items-center">
       <h2 className='text-4xl'>Payment Method</h2>

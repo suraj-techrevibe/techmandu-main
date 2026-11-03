@@ -3,8 +3,8 @@ import placeholderImage from '~/assets/images/placeholder.png';
 export const APP_META_TITLE = 'TechMandu';
 export const APP_META_DESCRIPTION =
   'The best place to buy tech products online in Nepal';
-// export const DEMO_API_URL = 'https://techmandu-admin.hyperce.io/shop-api';
 export const DEMO_API_URL = 'https://techmandu-admin.hyperce.io/shop-api';
+// export const DEMO_API_URL = 'https://admin.techmandu.com.np/shop-api';
 export let API_URL =
   typeof process !== 'undefined'
     ? process.env.VENDURE_API_URL ?? DEMO_API_URL
@@ -45,3 +45,6 @@ export const COMPANY_PHONE = '+977 9768520433';
 export const COMPANY_ADDRESS = 'Kathmandu, Nepal';
 
 export const PLACEHOLDER_IMAGE = placeholderImage;
+
+export const STRIPE_PUBLISHABLE_KEY =
+  'pk_live_51UWzax2et6GFgMLd5hUBab3eT8ahANAqzR6WgcvN33kQsohQUFBLWSiQQR0tRxTsnETZ9L2xQw5Q1BZ0pxLB4E3600Y7GiC5v4';
