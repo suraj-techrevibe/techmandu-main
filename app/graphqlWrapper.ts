@@ -2,6 +2,7 @@ import { DocumentNode, print } from 'graphql';
 import { API_URL } from './constants';
 import { getSdk } from './generated/graphql';
 import { getSessionStorage } from './sessions';
+import { resolveCurrency } from './utils/currency.server';
 
 export interface QueryOptions {
   request: Request;
@@ -37,9 +38,15 @@ async function sendQuery<Response, Variables = {}>(options: {
     }
   }
 
-  return fetch(API_URL, {
+  // Vendure prices everything (catalog, active order, shipping, payment) in
+  // the currency passed via `?currencyCode=`.
+  const { currency } = await resolveCurrency(options.request);
+  const url = new URL(API_URL);
+  url.searchParams.set('currencyCode', currency);
+
+  return fetch(url.toString(), {
     method: 'POST',
-    body: JSON.stringify(options),
+    body: JSON.stringify({ query: options.query, variables: options.variables }),
     headers,
   }).then(async (res) => ({
     ...(await res.json()),
@@ -93,4 +100,16 @@ function requester<R, V>(
     }
     return { ...response.data, _headers: new Headers(headers) };
   });
+}
+
+/**
+ * Sends an arbitrary GraphQL document. Used for operations that aren't part of
+ * the generated SDK (e.g. custom plugin mutations).
+ */
+export async function rawQuery<R = any, V = Record<string, unknown>>(
+  query: string,
+  variables: V | undefined,
+  options: QueryOptions,
+): Promise<GraphqlResponse<R>> {
+  return sendQuery<R, V>({ query, variables, request: options.request });
 }

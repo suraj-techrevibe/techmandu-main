@@ -176,7 +176,7 @@ export default function AccountHistory() {
 
                         {/* Total */}
                         <td className="py-4 px-4 text-sm font-medium text-gray-900">
-                          <DynamicPrice priceWithTax={order.totalWithTax} />
+                          <DynamicPrice currencyCode={order.currencyCode} priceWithTax={order.totalWithTax} />
                           <span className="text-gray-500 ml-1">
                             ({order.lines.reduce((sum, line) => sum + line.quantity, 0)} Products)
                           </span>
@@ -337,7 +337,7 @@ export default function AccountHistory() {
                   </div>
                   <div className="text-right">
                     <div className="text-3xl font-bold text-[#2D1B69]">
-                      <DynamicPrice priceWithTax={selectedOrder.totalWithTax} />
+                      <DynamicPrice currencyCode={selectedOrder.currencyCode} priceWithTax={selectedOrder.totalWithTax} />
                     </div>
                   </div>
                 </div>
@@ -382,7 +382,7 @@ export default function AccountHistory() {
 
                   {/* Price */}
                   <div className="col-span-2 text-sm text-gray-900">
-                    <DynamicPrice priceWithTax={line.unitPriceWithTax} />
+                    <DynamicPrice currencyCode={selectedOrder.currencyCode} priceWithTax={line.unitPriceWithTax} />
                   </div>
 
                   {/* Quantity */}
@@ -392,7 +392,7 @@ export default function AccountHistory() {
 
                   {/* Subtotal */}
                   <div className="col-span-3 text-right text-sm font-medium text-gray-900">
-                    <DynamicPrice priceWithTax={line.linePriceWithTax} />
+                    <DynamicPrice currencyCode={selectedOrder.currencyCode} priceWithTax={line.linePriceWithTax} />
                   </div>
                 </div>
               ))}

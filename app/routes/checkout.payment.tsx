@@ -11,6 +11,7 @@ import {
 import { useLoaderData, useOutletContext } from '@remix-run/react';
 import { OutletContext } from '~/types';
 import { CurrencyCode, ErrorCode, ErrorResult } from '~/generated/graphql';
+import { useCurrency } from '~/contexts/currencyContext';
 import { StripePayments } from '~/components/checkout/stripe/StripePayments';
 import { DummyPayments } from '~/components/checkout/DummyPayments';
 import { BraintreeDropIn } from '~/components/checkout/braintree/BraintreePayments';
@@ -185,6 +186,7 @@ export default function CheckoutPayment() {
     khaltiStatus,
   } = useLoaderData<typeof loader>();
   const { activeOrder } = useOutletContext<OutletContext>();
+  const { currency } = useCurrency();
   const { t } = useTranslation();
 
   const paymentError = getPaymentError(error);
@@ -206,7 +208,7 @@ export default function CheckoutPayment() {
               <BraintreeDropIn
                 fullAmount={activeOrder?.totalWithTax ?? 0}
                 currencyCode={
-                  activeOrder?.currencyCode ?? ('USD' as CurrencyCode)
+                  activeOrder?.currencyCode ?? currency
                 }
                 show={true}
                 authorization={brainTreeKey!}

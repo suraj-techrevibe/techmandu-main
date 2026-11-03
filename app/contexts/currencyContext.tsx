@@ -1,85 +1,56 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-} from 'react';
-import { set } from 'zod';
+import { useFetcher } from '@remix-run/react';
+import { createContext, useCallback, useContext } from 'react';
 import { CurrencyCode } from '~/generated/graphql';
+import { DEFAULT_CURRENCY, SupportedCurrency } from '~/utils/currency';
 
 interface CurrencyContextType {
+  /** The visitor's active currency, resolved on the server (cookie or location). */
   currency: CurrencyCode;
+  /** True while a currency change is being applied. */
+  isChanging: boolean;
   updateCurrency: (currency: CurrencyCode) => void;
 }
 
 const CurrencyContext = createContext<CurrencyContextType>({
-  currency: CurrencyCode.Usd,
+  currency: DEFAULT_CURRENCY,
+  isChanging: false,
   updateCurrency: () => {},
 });
 
 export const CurrencyProvider = ({
+  currency,
   children,
 }: {
+  currency: SupportedCurrency;
   children: React.ReactNode;
 }) => {
-  const [currency, setCurrency] = useState(CurrencyCode.Usd);
+  const fetcher = useFetcher();
 
-  const updateCurrency = useCallback((newCurrency: CurrencyCode) => {
-    setCurrency(newCurrency);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('currency', newCurrency);
-    }
-  }, []);
+  // Show the requested currency immediately while the server applies it.
+  const pending = fetcher.formData?.get('currency') as CurrencyCode | undefined;
 
-  // fetch currency from localStorage on initial load
-
-  const fetchCurrency = async () => {
-    try {
-      const res = await fetch('https://ipapi.co/json/');
-      const data = await res.json();
-      const countryCode = data.country_code;
-
-      let currency = CurrencyCode.Npr;
-      switch (countryCode) {
-        case 'US':
-          currency = CurrencyCode.Usd;
-          break;
-        case 'AUS':
-          currency = CurrencyCode.Aud;
-          break;
-        default:
-          currency = CurrencyCode.Npr;
-      }
-      setCurrency(currency);
-      localStorage.setItem('currency', currency);
-    } catch (error) {
-      console.error('error while getting country code');
-    }
-  };
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const storedCurrency = localStorage.getItem('currency') as CurrencyCode;
-      if (storedCurrency) {
-        setCurrency(storedCurrency);
-      } else {
-        fetchCurrency();
-      }
-    }
-  }, []);
+  const updateCurrency = useCallback(
+    (newCurrency: CurrencyCode) => {
+      if (newCurrency === currency) return;
+      fetcher.submit(
+        { currency: newCurrency },
+        { method: 'post', action: '/api/set-currency' },
+      );
+    },
+    [currency, fetcher],
+  );
 
   return (
-    <CurrencyContext.Provider value={{ currency, updateCurrency }}>
+    <CurrencyContext.Provider
+      value={{
+        currency: pending ?? currency,
+        isChanging: fetcher.state !== 'idle',
+        updateCurrency,
+      }}
+    >
       {children}
     </CurrencyContext.Provider>
   );
 };
 
-export const useCurrency = () => {
-  const ctx = useContext(CurrencyContext);
-  if (ctx === undefined) {
-    throw new Error('useCurrency must be used within a CurrencyProvider');
-  }
-  return ctx;
-};
+export const useCurrency = () => useContext(CurrencyContext);

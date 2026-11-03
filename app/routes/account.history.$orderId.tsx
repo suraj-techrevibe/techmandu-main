@@ -162,7 +162,7 @@ export default function OrderDetails() {
                             </div>
                             <div className="text-right">
                                 <div className="text-3xl font-bold text-[#2D1B69]">
-                                    <DynamicPrice priceWithTax={order.totalWithTax} />
+                                    <DynamicPrice currencyCode={order.currencyCode} priceWithTax={order.totalWithTax} />
                                 </div>
                             </div>
                         </div>
@@ -206,7 +206,7 @@ export default function OrderDetails() {
 
                                 {/* Price */}
                                 <div className="col-span-2 text-sm text-gray-900 text-center font-medium">
-                                    <DynamicPrice priceWithTax={line.unitPriceWithTax} />
+                                    <DynamicPrice currencyCode={order.currencyCode} priceWithTax={line.unitPriceWithTax} />
                                 </div>
 
                                 {/* Quantity */}
@@ -216,7 +216,7 @@ export default function OrderDetails() {
 
                                 {/* Subtotal */}
                                 <div className="col-span-2 text-right text-sm font-bold text-gray-900">
-                                    <DynamicPrice priceWithTax={line.linePriceWithTax} />
+                                    <DynamicPrice currencyCode={order.currencyCode} priceWithTax={line.linePriceWithTax} />
                                 </div>
                             </div>
                             <div className="border-b border-gray-100 mt-6"></div>

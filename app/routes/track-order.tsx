@@ -247,7 +247,7 @@ const TrackOrderRoute = () => {
             </div>
             <div className="text-left sm:text-right">
               <div className="text-2xl sm:text-3xl font-bold text-[#2D1B69]">
-                <DynamicPrice priceWithTax={selectedOrder.totalWithTax} />
+                <DynamicPrice currencyCode={selectedOrder.currencyCode} priceWithTax={selectedOrder.totalWithTax} />
               </div>
             </div>
           </div>
@@ -299,7 +299,7 @@ const TrackOrderRoute = () => {
                   <div>
                     <span className="text-gray-500 text-xs">Price:</span>
                     <div className="text-gray-900 font-medium">
-                      <DynamicPrice priceWithTax={line.unitPriceWithTax} />
+                      <DynamicPrice currencyCode={selectedOrder.currencyCode} priceWithTax={line.unitPriceWithTax} />
                     </div>
                   </div>
                   <div>
@@ -312,14 +312,14 @@ const TrackOrderRoute = () => {
                 <div className="text-right">
                   <span className="text-gray-500 text-xs block">Subtotal:</span>
                   <div className="text-gray-900 font-semibold">
-                    <DynamicPrice priceWithTax={line.linePriceWithTax} />
+                    <DynamicPrice currencyCode={selectedOrder.currencyCode} priceWithTax={line.linePriceWithTax} />
                   </div>
                 </div>
               </div>
 
               {/* Desktop Layout */}
               <div className="hidden md:block md:col-span-2 text-sm text-gray-900">
-                <DynamicPrice priceWithTax={line.unitPriceWithTax} />
+                <DynamicPrice currencyCode={selectedOrder.currencyCode} priceWithTax={line.unitPriceWithTax} />
               </div>
 
               <div className="hidden md:block md:col-span-2 text-sm text-gray-900">
@@ -327,7 +327,7 @@ const TrackOrderRoute = () => {
               </div>
 
               <div className="hidden md:block md:col-span-3 text-right text-sm font-medium text-gray-900">
-                <DynamicPrice priceWithTax={line.linePriceWithTax} />
+                <DynamicPrice currencyCode={selectedOrder.currencyCode} priceWithTax={line.linePriceWithTax} />
               </div>
             </div>
           ))}

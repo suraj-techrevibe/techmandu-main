@@ -4,10 +4,19 @@ import { Slider } from '../ui/slider';
 import { useEffect, useState } from 'react';
 import { Button } from '../ui/button';
 import { useSearchParams } from '@remix-run/react';
+import { useCurrency } from '~/contexts/currencyContext';
+import { useRootLoader } from '~/utils/use-root-loader';
+import { nprPerUnit } from '~/utils/currency';
 
-const MIN_MAX = [0, 500000];
+/** Upper bound of the slider, in NPR. Scaled to the visitor's currency. */
+const MAX_PRICE_NPR = 500000;
 
 export function PriceSlider() {
+  const { currency } = useCurrency();
+  const { rates } = useRootLoader();
+  const factor = nprPerUnit(currency, rates as any) ?? 1;
+  const MIN_MAX = [0, Math.ceil(MAX_PRICE_NPR / factor)];
+  const step = Math.max(1, Math.round(50 / factor));
   const [range, setRange] = useState(MIN_MAX);
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -17,8 +26,11 @@ export function PriceSlider() {
   useEffect(() => {
     if (minPrice && maxPrice) {
       setRange([Number(minPrice), Number(maxPrice)]);
+    } else {
+      setRange(MIN_MAX);
     }
-  }, [minPrice, maxPrice]);
+    // MIN_MAX changes with the currency
+  }, [minPrice, maxPrice, MIN_MAX[1]]);
 
   function handleApply() {
     const newSearchParams = new URLSearchParams(searchParams);
@@ -81,7 +93,7 @@ export function PriceSlider() {
                 value={[range[0], range[1]]}
                 max={MIN_MAX[1]}
                 min={MIN_MAX[0]}
-                step={50}
+                step={step}
                 onValueChange={(value) => setRange(value)}
                 className="w-full"
                 data-ignore-form

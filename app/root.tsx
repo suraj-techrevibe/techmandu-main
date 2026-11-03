@@ -36,6 +36,9 @@ import NewsLetter from './components/NewsLetter/NewsLetter';
 import { OrderDetailFragment, SortOrder } from './generated/graphql';
 import { getStaticPages } from './providers/pages/pages';
 import { getExchangeRate } from './providers/rates/rate';
+import { CurrencyProvider } from './contexts/currencyContext';
+import { resolveCurrency } from './utils/currency.server';
+import { serializeCurrencyCookie, SupportedCurrency } from './utils/currency';
 import stylesheet from './tailwind.css';
 import { CompareFloatingButton } from '~/components/compare/CompareFloatingButton';
 import { getActiveOrder } from './providers/orders/order';
@@ -77,6 +80,10 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
   if (formAction == '/api/logout') {
     return true;
   }
+  if (formAction === '/api/set-currency') {
+    // currency changed: prices, rates and active order must be reloaded
+    return true;
+  }
   return false;
 };
 
@@ -86,6 +93,7 @@ export type RootLoaderData = {
   topLevelCollections: Awaited<ReturnType<typeof getCollections>>;
   allCollections: Awaited<ReturnType<typeof getCollections>>;
   rates: Awaited<ReturnType<typeof getExchangeRate>>;
+  currency: SupportedCurrency;
   staticPages: Awaited<ReturnType<typeof getStaticPages>>;
   socialLinks: Awaited<ReturnType<typeof getSocialLinks>>;
   locale: string;
@@ -131,7 +139,10 @@ export async function loader({ request }: DataFunctionArgs) {
     i18next.getLocale(request),
   );
 
+  const { currency, detected } = await resolveCurrency(request);
+
   const loaderData: RootLoaderData = {
+    currency,
     activeCustomer,
     activeChannel: await activeChannel({ request }),
     topLevelCollections: topLevelCollections,
@@ -142,7 +153,12 @@ export async function loader({ request }: DataFunctionArgs) {
     allCollections: collections,
   };
 
-  return json(loaderData, { headers: activeCustomer._headers });
+  const headers = new Headers(activeCustomer._headers);
+  if (detected) {
+    // Remember the detected currency so we only geo-locate once per visitor.
+    headers.append('Set-Cookie', serializeCurrencyCookie(currency));
+  }
+  return json(loaderData, { headers });
 }
 
 export default function App() {
@@ -210,7 +226,7 @@ export default function App() {
       </head>
       <body>
         <Toaster position="top-left" richColors closeButton />
-        {/* <CurrencyProvider> */}
+        <CurrencyProvider currency={loaderData.currency}>
         <Header
           onCartIconClick={() => setOpen(!open)}
           cartQuantity={activeOrder?.totalQuantity ?? 0}
@@ -238,7 +254,7 @@ export default function App() {
         <NewFooter staticPages={staticPages} socialLinks={socialLinks} />
         <LiveReload />
         <CompareFloatingButton />
-        {/* </CurrencyProvider> */}
+        </CurrencyProvider>
       </body>
     </html>
   );
