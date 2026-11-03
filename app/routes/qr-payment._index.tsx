@@ -8,7 +8,7 @@ import { ActionFunctionArgs, redirect } from '@remix-run/server-runtime';
 import { ReactNode, useRef, useState } from 'react';
 import { DynamicPrice } from '~/components/products/DynamicPrice';
 import { QR_PAYMENT_UPLOAD_URL } from '~/constants';
-import { Asset } from '~/generated/graphql';
+import { Asset, CurrencyCode } from '~/generated/graphql';
 import { addQrPaymentProof } from '~/providers/checkout/checkout';
 
 // Helper component for an 'X' icon (optional, but cleaner than hardcoding SVG)
@@ -204,7 +204,7 @@ export default function QRPayment() {
       </p>
 
       <div className="text-center font-bold text-3xl border border-primary p-3 rounded-lg">
-        Total: <DynamicPrice priceWithTax={total} />
+        Total: <DynamicPrice priceWithTax={total} currencyCode={CurrencyCode.Npr} />
       </div>
 
       {/* QR Image */}

@@ -2,8 +2,7 @@ import { Dialog, Transition } from '@headlessui/react';
 import { ArrowPathIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { Link, useLocation, useNavigation } from '@remix-run/react';
 import { Fragment } from 'react';
-import { Price } from '~/components/products/Price';
-import { CurrencyCode } from '~/generated/graphql';
+import { useCurrency } from '~/contexts/currencyContext';
 import { CartLoaderData } from '~/routes/api.active-order';
 import { Button } from '../ui/button';
 import { CartContents } from './CartContents';
@@ -24,7 +23,8 @@ export function CartTray({
   adjustOrderLine?: (lineId: string, quantity: number) => void;
   removeItem?: (lineId: string) => void;
 }) {
-  const currencyCode = activeOrder?.currencyCode || CurrencyCode.Usd;
+  const { currency } = useCurrency();
+  const currencyCode = activeOrder?.currencyCode || currency;
   const location = useLocation();
   const editable = !location.pathname.startsWith('/checkout');
   const navigation = useNavigation();

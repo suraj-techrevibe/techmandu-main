@@ -1,4 +1,3 @@
-import { Price } from '~/components/products/Price';
 import { OrderDetailFragment } from '~/generated/graphql';
 import { useTranslation } from 'react-i18next';
 import { DynamicPrice } from '../products/DynamicPrice';
@@ -14,6 +13,7 @@ export function CartTotals({ order }: { order?: OrderDetailFragment | null }) {
           <dt className="text-sm">Coupon Discount</dt>
           <dd className="text-sm font-medium text-gray-900">
             <DynamicPrice
+              currencyCode={order?.currencyCode}
               priceWithTax={Math.abs(order?.discounts[0]?.amountWithTax) ?? 0}
             ></DynamicPrice>
           </dd>
@@ -24,6 +24,7 @@ export function CartTotals({ order }: { order?: OrderDetailFragment | null }) {
         <dt className="text-sm">{t('common.subtotal')}</dt>
         <dd className="text-sm font-medium text-gray-900">
           <DynamicPrice
+              currencyCode={order?.currencyCode}
             priceWithTax={order?.subTotalWithTax}
           ></DynamicPrice>
         </dd>
@@ -32,6 +33,7 @@ export function CartTotals({ order }: { order?: OrderDetailFragment | null }) {
         <dt className="text-sm">{t('common.shipping')}</dt>
         <dd className="text-sm font-medium text-gray-900">
           <DynamicPrice
+              currencyCode={order?.currencyCode}
             priceWithTax={order?.shippingWithTax ?? 0}
           ></DynamicPrice>
         </dd>
@@ -40,6 +42,7 @@ export function CartTotals({ order }: { order?: OrderDetailFragment | null }) {
         <dt className="text-base font-medium">{t('common.total')}</dt>
         <dd className="text-base font-medium text-gray-900">
           <DynamicPrice
+              currencyCode={order?.currencyCode}
             priceWithTax={order?.totalWithTax}
           ></DynamicPrice>
         </dd>

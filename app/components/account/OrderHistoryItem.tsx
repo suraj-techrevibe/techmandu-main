@@ -62,7 +62,7 @@ export default function OrderHistoryItem({
           <div>
             <span className="block font-medium">{t('order.totalSum')}</span>
             <span className="text-gray-500">
-              <DynamicPrice
+              <DynamicPrice currencyCode={order?.currencyCode}
                 priceWithTax={order?.totalWithTax}
               ></DynamicPrice>
             </span>
@@ -140,7 +140,7 @@ export default function OrderHistoryItem({
                         </span>
                         <span className="text-gray-300 select-none">×</span>
                         <span title="Price per unit">
-                          <DynamicPrice
+                          <DynamicPrice currencyCode={order?.currencyCode}
                             priceWithTax={line.discountedUnitPriceWithTax}
                           ></DynamicPrice>
                         </span>
@@ -148,7 +148,7 @@ export default function OrderHistoryItem({
                       </>
                     )}
                     <span title="Subtotal">
-                      <DynamicPrice
+                      <DynamicPrice currencyCode={order?.currencyCode}
                         priceWithTax={line.discountedLinePriceWithTax}
                       ></DynamicPrice>
                     </span>
@@ -224,7 +224,7 @@ export default function OrderHistoryItem({
               </h6>
               <span>{t('order.items.subtotal')}</span>
               <span className="text-end">
-                <DynamicPrice
+                <DynamicPrice currencyCode={order?.currencyCode}
                   
                   priceWithTax={order?.subTotalWithTax}
                 ></DynamicPrice>
@@ -232,7 +232,7 @@ export default function OrderHistoryItem({
 
               <span>{t('order.shippingAndHandling')}</span>
               <span className="text-end">
-                <DynamicPrice
+                <DynamicPrice currencyCode={order?.currencyCode}
                   
                   priceWithTax={order?.shippingLines.reduce(
                     (acc, s) => acc + s.priceWithTax,
@@ -243,7 +243,7 @@ export default function OrderHistoryItem({
 
               <span>{t('order.totalWithoutTax')}</span>
               <span className="text-end">
-                <DynamicPrice
+                <DynamicPrice currencyCode={order?.currencyCode}
                   
                   priceWithTax={order?.taxSummary.reduce(
                     (acc, t) => acc + t.taxBase,
@@ -254,7 +254,7 @@ export default function OrderHistoryItem({
 
               <span>{t('order.estimatedTax')}</span>
               <span className="text-end">
-                <DynamicPrice
+                <DynamicPrice currencyCode={order?.currencyCode}
                   
                   priceWithTax={order?.taxSummary.reduce(
                     (acc, t) => acc + t.taxTotal,
@@ -266,7 +266,7 @@ export default function OrderHistoryItem({
               <span>{t('order.total')}</span>
               {order?.totalWithTax && order.discounts ? (
                 <span className="text-end">
-                  <DynamicPrice
+                  <DynamicPrice currencyCode={order?.currencyCode}
                     
                     priceWithTax={
                       order.totalWithTax -
@@ -283,7 +283,7 @@ export default function OrderHistoryItem({
 
               <span>{t('order.appliedCoupons')}</span>
               <span className="text-end">
-                <DynamicPrice
+                <DynamicPrice currencyCode={order?.currencyCode}
                   
                   priceWithTax={order?.discounts.reduce(
                     (acc, curr) => acc + curr.amountWithTax,
@@ -294,7 +294,7 @@ export default function OrderHistoryItem({
 
               <span className="font-medium">{t('order.grandTotal')}</span>
               <span className="font-medium text-end">
-                <DynamicPrice
+                <DynamicPrice currencyCode={order?.currencyCode}
                   
                   priceWithTax={order?.totalWithTax}
                 ></DynamicPrice>

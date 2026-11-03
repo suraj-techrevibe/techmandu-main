@@ -1,77 +1,51 @@
 import { CurrencyCode } from '~/generated/graphql';
 import { useCurrency } from '~/contexts/currencyContext';
-import { useRootLoader } from '~/utils/use-root-loader';
+import { formatMoney } from '~/utils/currency';
 import { ProductCardProps } from '../ProductCard';
-import { convertCurrency } from '~/utils/converted-currency';
 
+/**
+ * Renders a price. Amounts from the Vendure API are already in the visitor's
+ * currency (the storefront sends `?currencyCode=`), so no conversion happens
+ * here. Pass `currencyCode` for amounts in a fixed currency, e.g. a past
+ * order's totals (`order.currencyCode`).
+ */
 export function DynamicPrice({
   priceWithTax,
+  currencyCode,
 }: {
   priceWithTax?: number | ProductCardProps['priceWithTax'];
+  currencyCode?: CurrencyCode | string | null;
 }) {
-  const rootData = useRootLoader();
-  const rates = rootData.rates;
-
   const { currency: activeCurrency } = useCurrency();
+  const currency = currencyCode || activeCurrency;
 
-  if (priceWithTax == null || !activeCurrency) {
+  if (priceWithTax == null || !currency) {
     return <></>;
   }
 
-  // Handle different price types
   if (typeof priceWithTax === 'number') {
-    const convertedPrice = convertCurrency(priceWithTax, activeCurrency, rates);
-    return <>{formatPrice(convertedPrice, activeCurrency)}</>;
+    return <>{formatMoney(priceWithTax, currency)}</>;
+  }
+
+  if (typeof priceWithTax === 'object' && 'value' in priceWithTax) {
+    return <>{formatMoney(priceWithTax.value, currency)}</>;
   }
 
   if (
-    priceWithTax &&
-    typeof priceWithTax === 'object' &&
-    'value' in priceWithTax
-  ) {
-    const convertedPrice = convertCurrency(
-      priceWithTax.value,
-      activeCurrency,
-      rates,
-    );
-    return <>{formatPrice(convertedPrice, activeCurrency)}</>;
-  }
-
-  if (
-    priceWithTax &&
     typeof priceWithTax === 'object' &&
     'min' in priceWithTax &&
     'max' in priceWithTax
   ) {
-    const convertedMin = convertCurrency(
-      priceWithTax.min,
-      activeCurrency,
-      rates,
-    );
-    const convertedMax = convertCurrency(
-      priceWithTax.max,
-      activeCurrency,
-      rates,
-    );
-
-    if (convertedMin === convertedMax) {
-      return <>{formatPrice(convertedMin, activeCurrency)}</>;
+    if (priceWithTax.min === priceWithTax.max) {
+      return <>{formatMoney(priceWithTax.min, currency)}</>;
     }
-
     return (
       <>
-        {formatPrice(convertedMin, activeCurrency)} -{' '}
-        {formatPrice(convertedMax, activeCurrency)}
+        {formatMoney(priceWithTax.min, currency)} -{' '}
+        {formatMoney(priceWithTax.max, currency)}
       </>
     );
   }
 
   return <></>;
-}
-
-export function formatPrice(value: number, currency: CurrencyCode) {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency,
-  }).format(value / 100);
 }

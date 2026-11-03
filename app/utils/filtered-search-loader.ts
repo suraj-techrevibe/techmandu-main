@@ -4,6 +4,9 @@ import { redirect } from '@remix-run/server-runtime';
 import { paginationValidationSchema } from '~/utils/pagination';
 import { LoaderFunctionArgs } from '@remix-run/router';
 import { SortOrder } from '~/generated/graphql';
+import { getExchangeRate } from '~/providers/rates/rate';
+import { nprPerUnit } from '~/utils/currency';
+import { resolveCurrency } from '~/utils/currency.server';
 
 /**
  * This loader deals with loading product searches, which is used in both the search page and the
@@ -34,6 +37,19 @@ export function filteredSearchLoaderFromPagination(
       const minPrice = url.searchParams.get('minPrice');
       const maxPrice = url.searchParams.get('maxPrice');
 
+      // The slider is in the visitor's currency, but the search index stores
+      // NPR prices, so convert the bounds to NPR minor units.
+      let priceRangeWithTax: { min: number; max: number } | undefined;
+      if (minPrice && maxPrice) {
+        const { currency } = await resolveCurrency(request);
+        const rates = await getExchangeRate({ request });
+        const factor = nprPerUnit(currency, rates as any) ?? 1;
+        priceRangeWithTax = {
+          min: Math.floor(Number(minPrice) * factor * 100),
+          max: Math.ceil(Number(maxPrice) * factor * 100),
+        };
+      }
+
       const zodResult = searchPaginationSchema.safeParse({ limit, page });
       if (!zodResult.success) {
         url.search = '';
@@ -54,14 +70,7 @@ export function filteredSearchLoaderFromPagination(
             take: zodResult.data.limit,
             skip: (zodResult.data.page - 1) * zodResult.data.limit,
             ...(sortPrice ? { sort: { price: sortOrder } } : {}),
-            ...(minPrice && maxPrice
-              ? {
-                  priceRangeWithTax: {
-                    min: Number(minPrice) * 100,
-                    max: Number(maxPrice) * 100,
-                  },
-                }
-              : {}),
+            ...(priceRangeWithTax ? { priceRangeWithTax } : {}),
           },
         },
         { request },
