@@ -41,6 +41,15 @@ import { CompareFloatingButton } from '~/components/compare/CompareFloatingButto
 import { getActiveOrder } from './providers/orders/order';
 import { transitionOrderToState } from './providers/checkout/checkout';
 
+// Cart actions whose errors (e.g. out of stock) are shown as a toast. Checkout
+// and coupon actions display their errors inline, so they're not listed here.
+const CART_TOAST_ERROR_ACTIONS = [
+  'addItemToOrder',
+  'addItemToOrderAndCheckout',
+  'adjustItem',
+  'removeItem',
+];
+
 export const meta: MetaFunction = () => {
   return [{ title: APP_META_TITLE }, { description: APP_META_DESCRIPTION }];
 };
@@ -177,7 +186,8 @@ export default function App() {
     }
   }, [loaderData]);
 
-  // Toast notification when product is added to cart
+  // Toast notification when product is added to cart, or when a cart action
+  // fails (e.g. the product went out of stock)
   useEffect(() => {
     const data = activeOrderFetcher.data as any;
     const state = activeOrderFetcher.state;
@@ -196,6 +206,16 @@ export default function App() {
           duration: 5000,
         });
       }
+    } else if (
+      data?.errorMessage &&
+      CART_TOAST_ERROR_ACTIONS.includes(data.formAction)
+    ) {
+      const toastId = data.toastTriggered;
+
+      if ((window as any)._lastToastId === toastId) return;
+      (window as any)._lastToastId = toastId;
+
+      toast.error(data.errorMessage, { duration: 5000 });
     }
   }, [activeOrderFetcher.state, activeOrderFetcher.data]);
 
