@@ -109,8 +109,8 @@ export function FilterableProductGrid({
               className="w-fit text-xs"
             >
               <option value="">Sort by: Best Match</option>
-              <option value="asc">Price: ascending</option>
-              <option value="desc">Price: descending</option>
+              <option value="asc">Price: Low to High</option>
+              <option value="desc">Price: High to Low</option>
             </Select>
           </div>
 
