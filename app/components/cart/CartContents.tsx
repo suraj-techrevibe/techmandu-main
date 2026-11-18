@@ -38,10 +38,10 @@ export function CartContents({
               />
             </div>
 
-            <div className="ml-4 flex-1 flex flex-col gap-1">
+            <div className="ml-4 flex-1 min-w-0 flex flex-col gap-1">
               <div>
                 <div className="flex justify-between text-base font-medium text-gray-900">
-                  <h3>
+                  <h3 className="min-w-0 break-words">
                     <Link to={`/products/${line.productVariant.product.slug}`}>
                       {line.productVariant.name}
                     </Link>
@@ -51,7 +51,7 @@ export function CartContents({
               <div>
                 x{line.quantity}
               </div>
-              <div className="flex-1 flex items-center text-sm gap-2">
+              <div className="flex-1 flex flex-wrap items-center text-sm gap-2">
                 <p className="font-semibold text-md">
                   <DynamicPrice priceWithTax={line.linePriceWithTax} />
                 </p>
