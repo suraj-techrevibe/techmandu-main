@@ -17,7 +17,7 @@ const Collections = () => {
         }}
         className="w-full"
       >
-        <CarouselContent className="flex gap-3">
+        <CarouselContent>
           {nonRootCollections &&
             nonRootCollections?.length > 0 &&
             nonRootCollections.map((collection) => (
