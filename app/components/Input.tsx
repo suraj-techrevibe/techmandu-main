@@ -54,6 +54,9 @@ interface FieldsetInputProps {
   defaultValue?: string;
   readOnly?: boolean;
   icon?: React.ReactNode;
+  // Rendered after the input inside the field row (e.g. a show/hide password
+  // toggle), so it stays vertically centred with the input text.
+  endAdornment?: React.ReactNode;
   className?: string;
   error?: string;
 }
@@ -66,6 +69,7 @@ export function Input({
   defaultValue,
   readOnly = false,
   icon,
+  endAdornment,
   className,
   error,
   ...rest
@@ -99,6 +103,11 @@ export function Input({
               readOnly ? 'bg-transparent' : ''
             } ${className || ''}`}
           />
+          {endAdornment && (
+            <div className="flex flex-shrink-0 items-center">
+              {endAdornment}
+            </div>
+          )}
         </div>
       </fieldset>
       {error && <div className="text-xs text-red-700 mt-1">{error}</div>}
