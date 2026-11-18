@@ -113,7 +113,7 @@ export default function CollectionSlug() {
               }}
               className="w-full"
             >
-              <CarouselContent className="flex gap-3">
+              <CarouselContent>
                 {
                   collection.children.map((collection) => (
                     <CarouselItem

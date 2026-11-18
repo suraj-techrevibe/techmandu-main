@@ -22,6 +22,21 @@ export function replaceEmptyString(input: string | undefined | null) {
   return input;
 }
 
+/**
+ * Accepts Nepali phone numbers: 10-digit mobiles (98XXXXXXXX) or 9-digit
+ * landlines with area code (01XXXXXXX), optionally prefixed with +977/977.
+ * Spaces, dashes and brackets are ignored.
+ */
+const PHONE_NUMBER_REGEX = /^(\+?977)?\d{9,10}$/;
+
+export const phoneNumberSchema = z
+  .string()
+  .trim()
+  .min(1, { message: 'Phone number is required' })
+  .refine((value) => PHONE_NUMBER_REGEX.test(value.replace(/[\s\-()]/g, '')), {
+    message: 'Please enter a valid phone number',
+  });
+
 export const CustomerForOrderSchema = z.object({
   emailAddress: z.string().email({ message: 'Email is invalid' }),
   firstName: z.string().min(1, { message: 'First name is required' }),
@@ -61,7 +76,7 @@ export const ShippingAdressFormSchema = z.object({
     : z.string().optional(),
 
   phoneNumber: REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('phoneNumber')
-    ? z.string().min(9, { message: 'Invalid Phone Number' })
+    ? phoneNumberSchema
     : z.string().optional(),
 
   postalCode: REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('postalCode')

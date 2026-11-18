@@ -1,5 +1,6 @@
 import { RadioGroup } from '@headlessui/react';
 import { classNames } from '~/utils/class-names';
+import { hasAddressValue } from '~/utils/address';
 import { Price } from '~/components/products/Price';
 import { CheckCircleIcon } from '@heroicons/react/24/solid';
 import {
@@ -44,19 +45,27 @@ export function ShippingAddressSelector({
                       as="span"
                       className="block text-sm font-medium text-gray-900"
                     >
-                      {address.streetLine1}, {address.postalCode}
+                      {[address.streetLine1, address.postalCode]
+                        .filter(hasAddressValue)
+                        .join(', ')}
                     </RadioGroup.Label>
                     <RadioGroup.Description
                       as="span"
                       className="mt-6 text-sm text-gray-800"
                     >
                       <ul>
-                        <li>{address.streetLine1}</li>
-                        <li>{address.streetLine2}</li>
-                        <li>{address.city}</li>
-                        <li>{address.province}</li>
-                        <li>{address.postalCode}</li>
-                        <li>{address.country.name}</li>
+                        {[
+                          address.streetLine1,
+                          address.streetLine2,
+                          address.city,
+                          address.province,
+                          address.postalCode,
+                          address.country.name,
+                        ]
+                          .filter(hasAddressValue)
+                          .map((line, lineIndex) => (
+                            <li key={lineIndex}>{line}</li>
+                          ))}
                       </ul>
                     </RadioGroup.Description>
                   </span>

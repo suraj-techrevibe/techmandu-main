@@ -180,6 +180,9 @@ gql`
         errorCode
         message
       }
+      ... on InsufficientStockError {
+        quantityAvailable
+      }
     }
   }
 `;

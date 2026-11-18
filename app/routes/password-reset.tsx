@@ -85,61 +85,61 @@ export default function passwordResetPage() {
               onSubmit={() => showSpinner()}
             >
               <div className="space-y-4">
-                <div className="relative">
-                  <Input
-                    label="Password"
-                    error={formErrors?.password}
-                    id="password"
-                    name="password"
-                    autoComplete="current-password"
-                    type={isPasswordVisible ? 'text' : 'password'}
-                    placeholder="Create your password"
-                  />
-                  <button
-                    type="button"
-                    aria-label={
-                      isPasswordVisible ? 'Hide password' : 'Show password'
-                    }
-                    className="absolute top-11 right-4"
-                    onClick={() => setIsPasswordVisible(!isPasswordVisible)}
-                  >
-                    {isPasswordVisible ? (
-                      <PasswordShowIcon />
-                    ) : (
-                      <PasswordHideIcon />
-                    )}
-                  </button>
-                </div>
+                <Input
+                  label="Password"
+                  error={formErrors?.password}
+                  id="password"
+                  name="password"
+                  autoComplete="current-password"
+                  type={isPasswordVisible ? 'text' : 'password'}
+                  placeholder="Create your password"
+                  endAdornment={
+                    <button
+                      type="button"
+                      aria-label={
+                        isPasswordVisible ? 'Hide password' : 'Show password'
+                      }
+                      className="flex items-center"
+                      onClick={() => setIsPasswordVisible(!isPasswordVisible)}
+                    >
+                      {isPasswordVisible ? (
+                        <PasswordShowIcon size={20} />
+                      ) : (
+                        <PasswordHideIcon size={20} />
+                      )}
+                    </button>
+                  }
+                />
 
-                <div className="relative">
-                  <Input
-                    label="Repeat password"
-                    error={formErrors?.repeatPassword}
-                    id="repeatPassword"
-                    name="repeatPassword"
-                    type={isPasswordRepeatVisible ? 'text' : 'password'}
-                    autoComplete="current-password"
-                    placeholder="Confirm your password"
-                  />
-                  <button
-                    type="button"
-                    aria-label={
-                      isPasswordRepeatVisible
-                        ? 'Hide password'
-                        : 'Show password'
-                    }
-                    className="absolute right-4 top-11"
-                    onClick={() =>
-                      setIsPasswordRepeatVisible(!isPasswordRepeatVisible)
-                    }
-                  >
-                    {isPasswordRepeatVisible ? (
-                      <PasswordShowIcon />
-                    ) : (
-                      <PasswordHideIcon />
-                    )}
-                  </button>
-                </div>
+                <Input
+                  label="Repeat password"
+                  error={formErrors?.repeatPassword}
+                  id="repeatPassword"
+                  name="repeatPassword"
+                  type={isPasswordRepeatVisible ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  placeholder="Confirm your password"
+                  endAdornment={
+                    <button
+                      type="button"
+                      aria-label={
+                        isPasswordRepeatVisible
+                          ? 'Hide password'
+                          : 'Show password'
+                      }
+                      className="flex items-center"
+                      onClick={() =>
+                        setIsPasswordRepeatVisible(!isPasswordRepeatVisible)
+                      }
+                    >
+                      {isPasswordRepeatVisible ? (
+                        <PasswordShowIcon size={20} />
+                      ) : (
+                        <PasswordHideIcon size={20} />
+                      )}
+                    </button>
+                  }
+                />
               </div>
 
               {actionData?.message && (

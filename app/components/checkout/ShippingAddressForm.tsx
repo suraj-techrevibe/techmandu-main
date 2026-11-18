@@ -17,6 +17,7 @@ import {
   CHECKOUT_STEPS,
   Province,
 } from '~/types';
+import { appendAddressFields } from '~/utils/address';
 import {
   REQUIRED_SHIPPING_ADDRESS_FIELDS,
   ShippingAdressFormSchema,
@@ -121,9 +122,7 @@ export function ShippingAddressForm({
         const formData = new FormData();
         formData.append('action', 'setCheckoutShipping');
         formData.append('countryCode', selectedAddress.country.code);
-        Object.keys(selectedAddress).forEach((key) => {
-          formData.append(key, (selectedAddress as any)[key]);
-        });
+        appendAddressFields(formData, selectedAddress);
 
         fetcher.submit(formData, {
           method: 'post',
@@ -137,9 +136,7 @@ export function ShippingAddressForm({
     if (!billingAddress) return;
     const formData = new FormData();
     formData.append('action', 'setCheckoutShipping');
-    Object.keys(billingAddress).forEach((key) => {
-      formData.append(key, (billingAddress as any)[key]);
-    });
+    appendAddressFields(formData, billingAddress);
 
     fetcher.submit(formData, {
       method: 'post',
@@ -287,6 +284,7 @@ export function ShippingAddressForm({
         className="bg-transparent"
         name="phoneNumber"
         label="Phone Number"
+        type="tel"
         autoComplete="tel"
         defaultValue={shippingAddress?.phoneNumber ?? ''}
         required={REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('phoneNumber')}

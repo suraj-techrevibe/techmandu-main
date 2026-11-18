@@ -7,6 +7,7 @@ import { Select } from '~/components/Select';
 import { useTranslation } from 'react-i18next';
 import { Province } from '~/types';
 import { classNames } from '~/utils/class-names';
+import { phoneNumberSchema } from '~/utils/validation';
 import { FieldsetInput } from './FieldsetInput';
 import { FieldsetSelect } from './FieldSetSelect';
 
@@ -19,7 +20,7 @@ export const validator = withZod(
     province: z.string().min(1, { message: 'Province is required' }),
     streetLine1: z.string().min(1, { message: 'Area is required' }),
     streetLine2: z.string().optional(),
-    phone: z.string().min(1, { message: 'Phone number is required' }),
+    phone: phoneNumberSchema,
     company: z.string().optional(),
     vat: z.string().optional(),
   }),
@@ -202,6 +203,7 @@ export default function CustomerAddressForm({
         <FieldsetInput
           label={t('address.phoneNumber')}
           name="phone"
+          type="tel"
           required
           autoComplete="phone"
           defaultValue={address?.phoneNumber || ''}

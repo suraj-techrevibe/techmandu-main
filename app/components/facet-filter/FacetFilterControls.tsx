@@ -84,7 +84,7 @@ export default function FacetFilterControls({
                     <DiscountToggle />
                   </div>
 
-                  {facetFilterTracker.facetsWithValues.map((facet) => (
+                  {facetFilterTracker.visibleFacets.map((facet) => (
                     <Disclosure
                       as="div"
                       key={facet.id}
@@ -172,7 +172,7 @@ export default function FacetFilterControls({
           <PriceSlider />
           <DiscountToggle />
 
-          {facetFilterTracker.facetsWithValues.map((facet) => (
+          {facetFilterTracker.visibleFacets.map((facet) => (
             <Disclosure
               as="div"
               key={facet.id}

@@ -8,6 +8,7 @@ import {
   updateCustomerAddress,
 } from '~/providers/account/account';
 import { getActiveCustomerAddresses } from '~/providers/customer/customer';
+import { hasAddressValue } from '~/utils/address';
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const res = await getActiveCustomerAddresses({ request });
@@ -120,7 +121,7 @@ export default function AccountAddresses() {
                       address.province,
                       address.country?.name,
                     ]
-                      .filter(Boolean)
+                      .filter(hasAddressValue)
                       .join(', ')}
                   </p>
                   {address.phoneNumber && (

@@ -6,7 +6,10 @@ import {
   ErrorResult,
   OrderDetailFragment,
 } from '~/generated/graphql';
-import { getAvailableCountries } from '~/providers/checkout/checkout';
+import {
+  getAvailableCountries,
+  transitionOrderToState,
+} from '~/providers/checkout/checkout';
 import {
   addItemToOrder,
   adjustOrderLine,
@@ -23,6 +26,64 @@ import { shippingFormDataIsValid } from '~/utils/validation';
 
 export type CartLoaderData = Awaited<ReturnType<typeof loader>>;
 
+/**
+ * Vendure's default stock message ("Only 0 items were added to the order due
+ * to insufficient stock") isn't shopper-friendly, so replace it.
+ */
+function toAddItemError(error: {
+  errorCode: ErrorCode;
+  message: string;
+  quantityAvailable?: number;
+}): ErrorResult {
+  if (error.errorCode !== ErrorCode.InsufficientStockError) {
+    return { errorCode: error.errorCode, message: error.message };
+  }
+  return {
+    errorCode: error.errorCode,
+    message: error.quantityAvailable
+      ? `Only ${error.quantityAvailable} of this product could be added to your cart due to limited stock.`
+      : 'Sorry, this product is out of stock and cannot be added to your cart.',
+  };
+}
+
+// Actions that change the order lines. Vendure only allows these while the
+// order is in the "AddingItems" state.
+const CART_MODIFYING_ACTIONS = [
+  'addItemToOrder',
+  'addItemToOrderAndCheckout',
+  'adjustItem',
+  'removeItem',
+];
+
+/**
+ * If checkout was left part-way (e.g. the order already moved to
+ * "ArrangingPayment"), the order is locked and the cart can't be changed.
+ * Move it back to "AddingItems" so the shopper can keep editing their cart.
+ * Returns an error only if the order can't be moved back.
+ */
+async function ensureOrderIsModifiable(
+  request: Request,
+): Promise<ErrorResult | undefined> {
+  const activeOrder = await getActiveOrder({ request });
+  if (!activeOrder || activeOrder.state === 'AddingItems') {
+    return undefined;
+  }
+
+  const notModifiableError: ErrorResult = {
+    errorCode: ErrorCode.OrderStateTransitionError,
+    message:
+      "Your cart can't be changed right now because payment for this order is already in progress.",
+  };
+  try {
+    const result = await transitionOrderToState('AddingItems', { request });
+    return result.transitionOrderToState?.__typename === 'Order'
+      ? undefined
+      : notModifiableError;
+  } catch (e) {
+    return notModifiableError;
+  }
+}
+
 export async function loader({ request }: DataFunctionArgs) {
   return {
     activeOrder: await getActiveOrder({ request }),
@@ -36,7 +97,17 @@ export async function action({ request, params }: DataFunctionArgs) {
   let addedProductInfo: any = undefined;
   let activeOrder: OrderDetailFragment | undefined = undefined;
   let error: ErrorResult | undefined = undefined;
-  switch (formAction) {
+
+  if (
+    typeof formAction === 'string' &&
+    CART_MODIFYING_ACTIONS.includes(formAction)
+  ) {
+    error = await ensureOrderIsModifiable(request);
+  }
+
+  // If the order couldn't be made modifiable, skip the cart change entirely
+  // (falls through to `default`) and respond with the error.
+  switch (error ? null : formAction) {
     case 'setCheckoutShipping':
       if (shippingFormDataIsValid(body)) {
         const shippingFormData = Object.fromEntries<any>(
@@ -179,7 +250,7 @@ export async function action({ request, params }: DataFunctionArgs) {
           };
         }
       } else {
-        error = result.addItemToOrder;
+        error = toAddItemError(result.addItemToOrder);
       }
       break;
     }
@@ -199,7 +270,7 @@ export async function action({ request, params }: DataFunctionArgs) {
         activeOrder = result.addItemToOrder;
         return redirect('/checkout');
       } else {
-        error = result.addItemToOrder;
+        error = toAddItemError(result.addItemToOrder);
       }
       break;
     }
@@ -283,6 +354,7 @@ export async function action({ request, params }: DataFunctionArgs) {
     {
       activeOrder: activeOrder || (await getActiveOrder({ request })),
       errorMessage: error?.message,
+      formAction: typeof formAction === 'string' ? formAction : undefined,
       addedProductInfo,
       success:
         formAction === 'addItemToOrder' && !!activeOrder && !error?.message,

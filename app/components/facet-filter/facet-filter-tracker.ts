@@ -17,6 +17,19 @@ export class FacetFilterTracker {
     return this._facetsWithValues;
   }
 
+  /**
+   * Facets worth rendering as a filter group. A facet with a single option
+   * (e.g. Brand: "Apple" on the iPhone collection) can't narrow anything down,
+   * so it is hidden — unless that option is currently selected, in which case
+   * it stays visible so the user can still uncheck it.
+   */
+  get visibleFacets() {
+    return this._facetsWithValues.filter(
+      (facet) =>
+        facet.values.length > 1 || facet.values.some((value) => value.selected),
+    );
+  }
+
   update(
     searchResult: SearchQuery['search'],
     resultWithoutFacetValueFilters: SearchFacetValuesQuery['search'],
