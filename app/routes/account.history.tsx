@@ -15,6 +15,7 @@ import { ValidatedForm } from 'remix-validated-form';
 import { OrderPagination } from '~/components/account/OrderPagination';
 import { OrderStateBadge } from '~/components/account/OrderStateBadge';
 import { DynamicPrice } from '~/components/products/DynamicPrice';
+import { hasAddressValue } from '~/utils/address';
 import { OrderListOptions, SortOrder } from '~/generated/graphql';
 import { getActiveCustomerOrderList } from '~/providers/customer/customer';
 import {
@@ -411,7 +412,7 @@ export default function AccountHistory() {
                   )}
                   <p className="text-gray-600">
                     {selectedOrder.billingAddress.streetLine1}
-                    {selectedOrder.billingAddress.streetLine2 && `, ${selectedOrder.billingAddress.streetLine2}`}
+                    {hasAddressValue(selectedOrder.billingAddress.streetLine2) && `, ${selectedOrder.billingAddress.streetLine2}`}
                   </p>
                   {(selectedOrder.billingAddress.city ||
                     selectedOrder.billingAddress.province ||
@@ -422,7 +423,7 @@ export default function AccountHistory() {
                           selectedOrder.billingAddress.province,
                           selectedOrder.billingAddress.postalCode,
                         ]
-                          .filter(Boolean)
+                          .filter(hasAddressValue)
                           .join(', ')}
                       </p>
                     )}
@@ -446,7 +447,7 @@ export default function AccountHistory() {
                   )}
                   <p className="text-gray-600">
                     {selectedOrder.shippingAddress.streetLine1}
-                    {selectedOrder.shippingAddress.streetLine2 && `, ${selectedOrder.shippingAddress.streetLine2}`}
+                    {hasAddressValue(selectedOrder.shippingAddress.streetLine2) && `, ${selectedOrder.shippingAddress.streetLine2}`}
                   </p>
                   {(selectedOrder.shippingAddress.city ||
                     selectedOrder.shippingAddress.province ||
@@ -457,7 +458,7 @@ export default function AccountHistory() {
                           selectedOrder.shippingAddress.province,
                           selectedOrder.shippingAddress.postalCode,
                         ]
-                          .filter(Boolean)
+                          .filter(hasAddressValue)
                           .join(', ')}
                       </p>
                     )}

@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { DynamicPrice } from '~/components/products/DynamicPrice';
 import { OrderAddress } from '~/generated/graphql';
 import { getOrderByCode } from '~/providers/orders/order';
+import { hasAddressValue } from '~/utils/address';
 
 export async function loader({ request, params }: DataFunctionArgs) {
     const { orderId } = params;
@@ -238,7 +239,7 @@ export default function OrderDetails() {
                             )}
                             <p className="text-gray-600">
                                 {order.billingAddress.streetLine1}
-                                {order.billingAddress.streetLine2 && `, ${order.billingAddress.streetLine2}`}
+                                {hasAddressValue(order.billingAddress.streetLine2) && `, ${order.billingAddress.streetLine2}`}
                             </p>
                             {(order.billingAddress.city ||
                                 order.billingAddress.province ||
@@ -249,7 +250,7 @@ export default function OrderDetails() {
                                             order.billingAddress.province,
                                             order.billingAddress.postalCode,
                                         ]
-                                            .filter(Boolean)
+                                            .filter(hasAddressValue)
                                             .join(', ')}
                                     </p>
                                 )}
@@ -273,7 +274,7 @@ export default function OrderDetails() {
                             )}
                             <p className="text-gray-600">
                                 {order.shippingAddress.streetLine1}
-                                {order.shippingAddress.streetLine2 && `, ${order.shippingAddress.streetLine2}`}
+                                {hasAddressValue(order.shippingAddress.streetLine2) && `, ${order.shippingAddress.streetLine2}`}
                             </p>
                             {(order.shippingAddress.city ||
                                 order.shippingAddress.province ||
@@ -284,7 +285,7 @@ export default function OrderDetails() {
                                             order.shippingAddress.province,
                                             order.shippingAddress.postalCode,
                                         ]
-                                            .filter(Boolean)
+                                            .filter(hasAddressValue)
                                             .join(', ')}
                                     </p>
                                 )}
