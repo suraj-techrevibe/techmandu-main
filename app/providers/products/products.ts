@@ -96,9 +96,6 @@ export const detailedProductFragment = gql`
         preview
       }
       customFields {
-        audPrice
-        nprPrice
-        usdPrice
         specification {
           isPinned
           key
@@ -216,11 +213,6 @@ gql`
           priceWithTax
           currencyCode
           stockLevel
-          customFields {
-            audPrice
-            nprPrice
-            usdPrice
-          }
           prices {
             price
             discountPrice

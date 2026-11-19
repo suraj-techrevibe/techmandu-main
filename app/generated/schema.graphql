@@ -5,6 +5,12 @@ directive @oneOf on INPUT_OBJECT
 
 union ActiveOrderResult = NoActiveOrderError | Order
 
+input AddItemInput {
+  customFields: OrderLineCustomFieldsInput
+  productVariantId: ID!
+  quantity: Int!
+}
+
 union AddPaymentToOrderResult = IneligiblePaymentMethodError | NoActiveOrderError | Order | OrderPaymentStateError | OrderStateTransitionError | PaymentDeclinedError | PaymentFailedError
 
 type AddQrPaymentProofResponse {
@@ -101,7 +107,6 @@ enum AssetType {
 }
 
 input AuthenticationInput {
-  google: GoogleAuthInput
   native: NativeAuthInput
 }
 
@@ -127,6 +132,8 @@ type Banner {
 }
 
 type BooleanCustomFieldConfig implements CustomField {
+  deprecated: Boolean
+  deprecationReason: String
   description: [LocalizedString!]
   internal: Boolean
   label: [LocalizedString!]
@@ -250,6 +257,7 @@ type Collection implements Node {
   parent: Collection
   parentId: ID!
   position: Int!
+  productVariantCount: Int!
   productVariants(options: ProductVariantListOptions): ProductVariantList!
   slug: String!
   translations: [CollectionTranslation!]!
@@ -278,6 +286,7 @@ input CollectionFilterParameter {
   parentId: IDOperators
   popularityScore: NumberOperators
   position: NumberOperators
+  productVariantCount: NumberOperators
   showInNavBar: BooleanOperators
   slug: StringOperators
   updatedAt: DateOperators
@@ -325,6 +334,7 @@ input CollectionSortParameter {
   parentId: SortOrder
   popularityScore: SortOrder
   position: SortOrder
+  productVariantCount: SortOrder
   showInNavBar: SortOrder
   slug: SortOrder
   updatedAt: SortOrder
@@ -1053,6 +1063,8 @@ type CurrentUserChannel {
 }
 
 interface CustomField {
+  deprecated: Boolean
+  deprecationReason: String
   description: [LocalizedString!]
   internal: Boolean
   label: [LocalizedString!]
@@ -1206,6 +1218,8 @@ Expects the same validation formats as the `<input type="datetime-local">` HTML 
 See https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/datetime-local#Additional_attributes
 """
 type DateTimeCustomFieldConfig implements CustomField {
+  deprecated: Boolean
+  deprecationReason: String
   description: [LocalizedString!]
   internal: Boolean
   label: [LocalizedString!]
@@ -1471,6 +1485,8 @@ type FacetValueTranslation {
 }
 
 type FloatCustomFieldConfig implements CustomField {
+  deprecated: Boolean
+  deprecationReason: String
   description: [LocalizedString!]
   internal: Boolean
   label: [LocalizedString!]
@@ -1526,10 +1542,6 @@ enum GlobalFlag {
   FALSE
   INHERIT
   TRUE
-}
-
-input GoogleAuthInput {
-  token: String!
 }
 
 """
@@ -1682,6 +1694,8 @@ type InsufficientStockError implements ErrorResult {
 }
 
 type IntCustomFieldConfig implements CustomField {
+  deprecated: Boolean
+  deprecationReason: String
   description: [LocalizedString!]
   internal: Boolean
   label: [LocalizedString!]
@@ -2239,6 +2253,8 @@ enum LanguageCode {
 }
 
 type LocaleStringCustomFieldConfig implements CustomField {
+  deprecated: Boolean
+  deprecationReason: String
   description: [LocalizedString!]
   internal: Boolean
   label: [LocalizedString!]
@@ -2254,6 +2270,8 @@ type LocaleStringCustomFieldConfig implements CustomField {
 }
 
 type LocaleTextCustomFieldConfig implements CustomField {
+  deprecated: Boolean
+  deprecationReason: String
   description: [LocalizedString!]
   internal: Boolean
   label: [LocalizedString!]
@@ -2299,6 +2317,11 @@ type Mutation {
   Adds an item to the Order. If custom fields are defined on the OrderLine entity, a third argument 'customFields' will be available.
   """
   addItemToOrder(customFields: OrderLineCustomFieldsInput = null, productVariantId: ID!, quantity: Int!): UpdateOrderItemsResult!
+
+  """
+  Adds mutliple items to the Order. Returns a list of errors for each item that failed to add. It will still add successful items.
+  """
+  addItemsToOrder(inputs: [AddItemInput!]!): UpdateMultipleOrderItemsResult!
   addNcmBranchToOrder(destinationBranch: String!, orderId: ID!): MessageResponse!
   addOrderNote(note: String!, orderId: ID!): MessageResponse!
 
@@ -2321,6 +2344,10 @@ type Mutation {
 
   """Create a new Customer Address"""
   createCustomerAddress(input: CreateAddressInput!): Address!
+
+  """
+  Starts a Khalti payment for the active order and returns the Khalti payment page URL
+  """
   createKhaltiPaymentUrl: String!
   createQuestion(input: QuestionCreateInput): Question!
   createSellerRegistration(input: CreateSellerRegistrationInput!): SellerRegistration!
@@ -2420,6 +2447,9 @@ type Mutation {
   setOrderShippingMethod(shippingMethodId: [ID!]!): SetOrderShippingMethodResult!
   submitProductReview(input: SubmitProductReviewInput!): ProductReview!
   subscribeToNewsletter(input: SubscribeToNewsletterInput!): SubscribeToNewsletterResult!
+
+  """Re-price the active order in the currency given by ?currencyCode="""
+  syncActiveOrderCurrency: Boolean!
 
   """
   Transitions an Order to a new state. Valid next states can be found by querying `nextOrderStates`
@@ -3401,6 +3431,9 @@ enum Permission {
   """Grants permission to read CustomerGroup"""
   ReadCustomerGroup
 
+  """Grants permission to read DashboardGlobalViews"""
+  ReadDashboardGlobalViews
+
   """Grants permission to read Facet"""
   ReadFacet
 
@@ -3554,6 +3587,9 @@ enum Permission {
 
   """Grants permission to update Zone"""
   UpdateZone
+
+  """Grants permission to write DashboardGlobalViews"""
+  WriteDashboardGlobalViews
 }
 
 """The price range where the result has more than one price"""
@@ -3840,19 +3876,15 @@ type ProductVariant implements Node {
 }
 
 type ProductVariantCustomFields {
-  audPrice: Float
   currentBidPrice: Float
-  nprPrice: Float
   return: String
   specification: [ProductVariantSpecificationStruct!]
-  usdPrice: Float
   variantSerialCode: [String!]
 }
 
 input ProductVariantFilterParameter {
   _and: [ProductVariantFilterParameter!]
   _or: [ProductVariantFilterParameter!]
-  audPrice: NumberOperators
   createdAt: DateOperators
   currencyCode: StringOperators
   currentBidPrice: NumberOperators
@@ -3860,7 +3892,6 @@ input ProductVariantFilterParameter {
   isInWishlist: BooleanOperators
   languageCode: StringOperators
   name: StringOperators
-  nprPrice: NumberOperators
   price: NumberOperators
   priceWithTax: NumberOperators
   productId: IDOperators
@@ -3869,7 +3900,6 @@ input ProductVariantFilterParameter {
   sku: StringOperators
   stockLevel: StringOperators
   updatedAt: DateOperators
-  usdPrice: NumberOperators
   variantSerialCode: StringListOperators
 }
 
@@ -3912,12 +3942,10 @@ type ProductVariantPriceCustomFields {
 }
 
 input ProductVariantSortParameter {
-  audPrice: SortOrder
   createdAt: SortOrder
   currentBidPrice: SortOrder
   id: SortOrder
   name: SortOrder
-  nprPrice: SortOrder
   price: SortOrder
   priceWithTax: SortOrder
   productId: SortOrder
@@ -3926,7 +3954,6 @@ input ProductVariantSortParameter {
   sku: SortOrder
   stockLevel: SortOrder
   updatedAt: SortOrder
-  usdPrice: SortOrder
 }
 
 type ProductVariantSpecificationStruct {
@@ -3997,6 +4024,7 @@ type ProvinceList implements PaginatedList {
 
 type PublicPaymentMethod {
   code: String!
+  customFields: JSON
   description: String
   id: ID!
   name: String!
@@ -4005,6 +4033,7 @@ type PublicPaymentMethod {
 
 type PublicShippingMethod {
   code: String!
+  customFields: JSON
   description: String
   id: ID!
   name: String!
@@ -4226,6 +4255,8 @@ input RegisterCustomerInput {
 }
 
 type RelationCustomFieldConfig implements CustomField {
+  deprecated: Boolean
+  deprecationReason: String
   description: [LocalizedString!]
   entity: String!
   internal: Boolean
@@ -4424,6 +4455,8 @@ enum SortOrder {
 }
 
 type StringCustomFieldConfig implements CustomField {
+  deprecated: Boolean
+  deprecationReason: String
   description: [LocalizedString!]
   internal: Boolean
   label: [LocalizedString!]
@@ -4474,6 +4507,8 @@ type StringStructFieldConfig implements StructField {
 }
 
 type StructCustomFieldConfig implements CustomField {
+  deprecated: Boolean
+  deprecationReason: String
   description: [LocalizedString!]
   fields: [StructFieldConfig!]!
   internal: Boolean
@@ -4612,6 +4647,8 @@ type TechCoinsReedemResponse {
 }
 
 type TextCustomFieldConfig implements CustomField {
+  deprecated: Boolean
+  deprecationReason: String
   description: [LocalizedString!]
   internal: Boolean
   label: [LocalizedString!]
@@ -4693,6 +4730,15 @@ input UpdateCustomerInput {
 
 union UpdateCustomerPasswordResult = InvalidCredentialsError | NativeAuthStrategyError | PasswordValidationError | Success
 
+"""
+Returned when multiple items are added to an Order.
+The errorResults array contains the errors that occurred for each item, if any.
+"""
+type UpdateMultipleOrderItemsResult {
+  errorResults: [UpdateOrderItemErrorResult!]!
+  order: Order!
+}
+
 input UpdateOrderCustomFieldsInput {
   destinationBranch: String
   estimatedDeliveryDate: DateTime
@@ -4710,6 +4756,11 @@ input UpdateOrderCustomFieldsInput {
 input UpdateOrderInput {
   customFields: UpdateOrderCustomFieldsInput
 }
+
+"""
+Union type of all possible errors that can occur when adding or removing items from an Order.
+"""
+union UpdateOrderItemErrorResult = InsufficientStockError | NegativeQuantityError | OrderInterceptorError | OrderLimitError | OrderModificationError
 
 union UpdateOrderItemsResult = InsufficientStockError | NegativeQuantityError | Order | OrderInterceptorError | OrderLimitError | OrderModificationError
 
