@@ -46,7 +46,11 @@ export async function loader({ params, request }: DataFunctionArgs) {
   let stripePaymentIntent: string | undefined;
   let stripePublishableKey: string | undefined;
   let stripeError: string | undefined;
-  if (eligiblePaymentMethods.find((method) => method.code.includes('stripe'))) {
+  if (
+    eligiblePaymentMethods.find(
+      (method) => method.isEligible && method.code.includes('stripe'),
+    )
+  ) {
     if (!STRIPE_PUBLISHABLE_KEY) {
       stripeError = 'Stripe publishable key is not configured';
     } else try {
@@ -64,7 +68,9 @@ export async function loader({ params, request }: DataFunctionArgs) {
   let brainTreeKey: string | undefined;
   let brainTreeError: string | undefined;
   if (
-    eligiblePaymentMethods.find((method) => method.code.includes('braintree'))
+    eligiblePaymentMethods.find(
+      (method) => method.isEligible && method.code.includes('braintree'),
+    )
   ) {
     try {
       const generateBrainTreeTokenResult = await generateBraintreeClientToken({
