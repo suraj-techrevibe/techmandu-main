@@ -122,12 +122,10 @@ export const detailedProductFragment = gql`
       }
     }
     customFields {
-      additionalInfo
       youtubeVideoLink
     }
   }
 `;
-// additionalInformation removed from customFields above
 gql`
   query product($slug: String, $id: ID) {
     product(slug: $slug, id: $id) {
@@ -243,9 +241,6 @@ gql`
         assets {
           source
           preview
-        }
-        customFields {
-          additionalInfo
         }
       }
     }
