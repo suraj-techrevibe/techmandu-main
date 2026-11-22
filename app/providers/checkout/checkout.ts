@@ -64,6 +64,7 @@ gql`
       description
       eligibilityMessage
       isEligible
+      availableCurrencies
     }
   }
 `;

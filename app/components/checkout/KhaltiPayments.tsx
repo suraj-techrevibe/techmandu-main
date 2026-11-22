@@ -2,6 +2,7 @@ import { Form, useActionData } from '@remix-run/react';
 import { XCircleIcon } from 'lucide-react';
 import { Button } from '../Button';
 import { EligiblePaymentMethodsQuery } from '~/generated/graphql';
+import { IneligiblePaymentNote } from './IneligiblePaymentNote';
 import KhaltiSvg from '~/assets/svgs/payment/khalti.svg';
 import Alert from '../Alert';
 
@@ -62,11 +63,7 @@ export function KhaltiPayments({ paymentMethod, paymentError }: Props) {
                     
                 </button>
             </Form>
-            {!paymentMethod.isEligible && (
-                <p className="mt-2 text-sm text-gray-600">
-                    {paymentMethod.eligibilityMessage ?? 'Not available for this order'}
-                </p>
-            )}
+            <IneligiblePaymentNote paymentMethod={paymentMethod} />
             {actionData?.status === false && actionData?.message && (
                 <div className="my-3 max-w-sm">
                     <Alert
