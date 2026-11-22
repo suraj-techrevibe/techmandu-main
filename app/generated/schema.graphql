@@ -11,7 +11,7 @@ input AddItemInput {
   quantity: Int!
 }
 
-union AddPaymentToOrderResult = IneligiblePaymentMethodError | NoActiveOrderError | Order | OrderPaymentStateError | OrderStateTransitionError | PaymentDeclinedError | PaymentFailedError
+union AddPaymentToOrderResult = CouponRemovedDuringCheckoutError | IneligiblePaymentMethodError | NoActiveOrderError | Order | OrderPaymentStateError | OrderStateTransitionError | PaymentDeclinedError | PaymentFailedError
 
 type AddQrPaymentProofResponse {
   message: String!
@@ -81,11 +81,13 @@ type Asset implements Node {
   focalPoint: Coordinate
   height: Int!
   id: ID!
+  languageCode: LanguageCode!
   mimeType: String!
   name: String!
   preview: String!
   source: String!
   tags: [Tag!]!
+  translations: [AssetTranslation!]!
   type: AssetType!
   updatedAt: DateTime!
   width: Int!
@@ -98,6 +100,14 @@ type AssetCustomFields {
 type AssetList implements PaginatedList {
   items: [Asset!]!
   totalItems: Int!
+}
+
+type AssetTranslation {
+  createdAt: DateTime!
+  id: ID!
+  languageCode: LanguageCode!
+  name: String!
+  updatedAt: DateTime!
 }
 
 enum AssetType {
@@ -142,6 +152,7 @@ type BooleanCustomFieldConfig implements CustomField {
   nullable: Boolean
   readonly: Boolean
   requiresPermission: [Permission!]
+  secret: Boolean
   type: String!
   ui: JSON
 }
@@ -200,7 +211,6 @@ type ChannelCustomFields {
   loyaltyCodeName: String
   loyaltyCurrencyCode: String
   loyaltyCurrencyRate: Float
-  ncmApiKey: String
   ncmCreationBranch: String
   orderBonus: [ChannelOrderBonusStruct!]
   pickupLocation: String
@@ -362,6 +372,7 @@ type ConfigArgDefinition {
   list: Boolean!
   name: String!
   required: Boolean!
+  secret: Boolean
   type: String!
   ui: JSON
 }
@@ -499,6 +510,25 @@ type CouponCodeLimitError implements ErrorResult {
   errorCode: ErrorCode!
   limit: Int!
   message: String!
+}
+
+"""
+Returned by `addPaymentToOrder` when one or more coupon codes were removed
+from the Order during payment-time revalidation and the removal would have
+increased the amount the customer is charged. Refusing the payment in this
+case prevents silently charging the customer more than they agreed to. The
+most common trigger is a usage-limited coupon's slot being claimed by a
+concurrent checkout, but the same protection applies when a coupon is
+stripped because the order no longer meets the promotion's eligibility
+conditions or because the promotion was disabled mid-checkout.
+"""
+type CouponRemovedDuringCheckoutError implements ErrorResult {
+  currencyCode: CurrencyCode!
+  errorCode: ErrorCode!
+  message: String!
+  newTotalWithTax: Money!
+  previousTotalWithTax: Money!
+  removedCouponCodes: [String!]!
 }
 
 input CreateAddressCustomFieldsInput {
@@ -1073,6 +1103,7 @@ interface CustomField {
   nullable: Boolean
   readonly: Boolean
   requiresPermission: [Permission!]
+  secret: Boolean
   type: String!
   ui: JSON
 }
@@ -1109,7 +1140,9 @@ input CustomerBankAccountStructInput {
 
 type CustomerCustomFields {
   avatar: Asset
+  avatarId: ID
   avatarUrl: Asset
+  avatarUrlId: ID
   bankAccount: CustomerBankAccountStruct
   businessName: String
   isBusiness: Boolean
@@ -1122,6 +1155,8 @@ input CustomerFilterParameter {
   _and: [CustomerFilterParameter!]
   _or: [CustomerFilterParameter!]
   availableLoyaltyPoints: NumberOperators
+  avatarId: IDOperators
+  avatarUrlId: IDOperators
   businessName: StringOperators
   createdAt: DateOperators
   emailAddress: StringOperators
@@ -1173,7 +1208,9 @@ input CustomerListOptions {
 input CustomerSortParameter {
   availableLoyaltyPoints: SortOrder
   avatar: SortOrder
+  avatarId: SortOrder
   avatarUrl: SortOrder
+  avatarUrlId: SortOrder
   businessName: SortOrder
   createdAt: SortOrder
   emailAddress: SortOrder
@@ -1230,6 +1267,7 @@ type DateTimeCustomFieldConfig implements CustomField {
   nullable: Boolean
   readonly: Boolean
   requiresPermission: [Permission!]
+  secret: Boolean
   step: Int
   type: String!
   ui: JSON
@@ -1289,6 +1327,7 @@ enum ErrorCode {
   COUPON_CODE_EXPIRED_ERROR
   COUPON_CODE_INVALID_ERROR
   COUPON_CODE_LIMIT_ERROR
+  COUPON_REMOVED_DURING_CHECKOUT_ERROR
   EMAIL_ADDRESS_CONFLICT_ERROR
   GUEST_CHECKOUT_ERROR
   IDENTIFIER_CHANGE_TOKEN_EXPIRED_ERROR
@@ -1497,6 +1536,7 @@ type FloatCustomFieldConfig implements CustomField {
   nullable: Boolean
   readonly: Boolean
   requiresPermission: [Permission!]
+  secret: Boolean
   step: Float
   type: String!
   ui: JSON
@@ -1619,6 +1659,7 @@ enum HistoryEntryType {
   ORDER_CANCELLATION
   ORDER_COUPON_APPLIED
   ORDER_COUPON_REMOVED
+  ORDER_CURRENCY_UPDATED
   ORDER_CUSTOMER_UPDATED
   ORDER_FULFILLMENT
   ORDER_FULFILLMENT_TRANSITION
@@ -1706,6 +1747,7 @@ type IntCustomFieldConfig implements CustomField {
   nullable: Boolean
   readonly: Boolean
   requiresPermission: [Permission!]
+  secret: Boolean
   step: Int
   type: String!
   ui: JSON
@@ -1730,7 +1772,7 @@ type InvalidCredentialsError implements ErrorResult {
   message: String!
 }
 
-type Invoice {
+type Invoice implements Node {
   accountingReference: InvoiceAccountingReference
   createdAt: DateTime
   downloadUrl: String!
@@ -2265,6 +2307,7 @@ type LocaleStringCustomFieldConfig implements CustomField {
   pattern: String
   readonly: Boolean
   requiresPermission: [Permission!]
+  secret: Boolean
   type: String!
   ui: JSON
 }
@@ -2280,6 +2323,7 @@ type LocaleTextCustomFieldConfig implements CustomField {
   nullable: Boolean
   readonly: Boolean
   requiresPermission: [Permission!]
+  secret: Boolean
   type: String!
   ui: JSON
 }
@@ -2377,7 +2421,7 @@ type Mutation {
   refreshCustomerVerification(emailAddress: String!): RefreshCustomerVerificationResult!
 
   """
-  Register a Customer account with the given credentials. There are three possible registration flows:
+  Register a Customer account with the given credentials. There are four possible registration flows:
   
   _If `authOptions.requireVerification` is set to `true`:_
   
@@ -2391,6 +2435,19 @@ type Mutation {
   _If `authOptions.requireVerification` is set to `false`:_
   
   3. The Customer _must_ be registered _with_ a password. No further action is needed - the Customer is able to authenticate immediately.
+  
+  _Whatever the setting, if an account already exists for the email address through another authentication strategy
+  (for example an SSO provider) and has no password yet:_
+  
+  4. **The supplied password is never stored.** A verificationToken is created and emailed to the address, and this mutation
+     answers with a generic success so that it does not reveal whether the account exists. The password is set only when that
+     token is passed to the `verifyCustomerAccount` mutation _with_ the chosen password, which proves the caller controls the
+     mailbox. This holds even when `requireVerification` is `false`, so the Customer cannot be authenticated straight after
+     registering. Registering again issues a fresh token and sends the email again.
+  
+  In every flow the caller-supplied `firstName`, `lastName`, `phoneNumber` and custom fields are ignored whenever a User already
+  exists for the email address, since the caller has not proven they own it. This includes an account an administrator created
+  earlier. A Customer with no User, such as one left by a guest checkout, is not an account and its details are still filled in.
   """
   registerCustomerAccount(input: RegisterCustomerInput!): RegisterCustomerAccountResult!
 
@@ -2423,6 +2480,9 @@ type Mutation {
   """Resets a Customer's password based on the provided token"""
   resetPassword(password: String!, token: String!): ResetPasswordResult!
   revertTechCoinRedemption(orderId: ID!): TechCoinsReedemResponse!
+
+  """Sets the currency code for the active Order"""
+  setCurrencyCodeForOrder(currencyCode: CurrencyCode!): UpdateOrderItemsResult!
 
   """
   Set the Customer for the Order. Required only if the Customer is not currently logged in
@@ -2486,7 +2546,9 @@ type Mutation {
   valleyStatus(orderId: ID!, outOfValley: Boolean!): MessageResponse!
 
   """
-  Verify a Customer email address with the token sent to that address. Only applicable if `authOptions.requireVerification` is set to true.
+  Verify a Customer email address with the token sent to that address. Applicable whenever a verificationToken was issued:
+  that is when `authOptions.requireVerification` is set to true, and also when a password was registered against an account
+  that already existed through another authentication strategy, whatever that setting is.
   
   If the Customer was not registered with a password in the `registerCustomerAccount` mutation, the password _must_ be
   provided here.
@@ -2668,13 +2730,20 @@ type OrderCustomFields {
   paymentId: String
   pickupTime: String
   qrPaymentProof: Asset
+  qrPaymentProofId: ID
   scanDetails: [OrderScanDetailsStruct!]
 }
 
 input OrderFilterParameter {
   _and: [OrderFilterParameter!]
   _or: [OrderFilterParameter!]
+
+  """
+  An order is active as long as the payment process has not been completed
+  """
   active: BooleanOperators
+
+  """A unique code for the Order"""
   code: StringOperators
   createdAt: DateOperators
   currencyCode: StringOperators
@@ -2685,17 +2754,38 @@ input OrderFilterParameter {
   ncmTrackingId: StringOperators
   nearestNcmBranch: StringOperators
   orderNotes: StringOperators
+
+  """
+  The date & time that the Order was placed, i.e. the Customer
+  completed the checkout and the Order is no longer "active"
+  """
   orderPlacedAt: DateOperators
   outOfValley: BooleanOperators
   paymentId: StringOperators
   pickupTime: StringOperators
+  qrPaymentProofId: IDOperators
   shipping: NumberOperators
   shippingWithTax: NumberOperators
   state: StringOperators
+
+  """
+  The subTotal is the total of all OrderLines in the Order. This figure also includes any Order-level
+  discounts which have been prorated (proportionally distributed) amongst the items of each OrderLine.
+  To get a total of all OrderLines which does not account for prorated discounts, use the
+  sum of `OrderLine.discountedLinePrice` values.
+  """
   subTotal: NumberOperators
+
+  """Same as subTotal, but inclusive of tax"""
   subTotalWithTax: NumberOperators
+
+  """Equal to subTotal plus shipping"""
   total: NumberOperators
   totalQuantity: NumberOperators
+
+  """
+  The final payable amount. Equal to subTotalWithTax plus shippingWithTax
+  """
   totalWithTax: NumberOperators
   type: StringOperators
   updatedAt: DateOperators
@@ -2860,6 +2950,7 @@ input OrderScanDetailsStructInput {
 }
 
 input OrderSortParameter {
+  """A unique code for the Order"""
   code: SortOrder
   createdAt: SortOrder
   destinationBranch: SortOrder
@@ -2869,18 +2960,39 @@ input OrderSortParameter {
   ncmTrackingId: SortOrder
   nearestNcmBranch: SortOrder
   orderNotes: SortOrder
+
+  """
+  The date & time that the Order was placed, i.e. the Customer
+  completed the checkout and the Order is no longer "active"
+  """
   orderPlacedAt: SortOrder
   outOfValley: SortOrder
   paymentId: SortOrder
   pickupTime: SortOrder
   qrPaymentProof: SortOrder
+  qrPaymentProofId: SortOrder
   shipping: SortOrder
   shippingWithTax: SortOrder
   state: SortOrder
+
+  """
+  The subTotal is the total of all OrderLines in the Order. This figure also includes any Order-level
+  discounts which have been prorated (proportionally distributed) amongst the items of each OrderLine.
+  To get a total of all OrderLines which does not account for prorated discounts, use the
+  sum of `OrderLine.discountedLinePrice` values.
+  """
   subTotal: SortOrder
+
+  """Same as subTotal, but inclusive of tax"""
   subTotalWithTax: SortOrder
+
+  """Equal to subTotal plus shipping"""
   total: SortOrder
   totalQuantity: SortOrder
+
+  """
+  The final payable amount. Equal to subTotalWithTax plus shippingWithTax
+  """
   totalWithTax: SortOrder
   updatedAt: SortOrder
 }
@@ -3229,6 +3341,9 @@ enum Permission {
   """Grants permission to create Administrator"""
   CreateAdministrator
 
+  """Grants permission to create ApiKey"""
+  CreateApiKey
+
   """Grants permission to create Asset"""
   CreateAsset
 
@@ -3305,6 +3420,9 @@ enum Permission {
 
   """Grants permission to delete Administrator"""
   DeleteAdministrator
+
+  """Grants permission to delete ApiKey"""
+  DeleteApiKey
 
   """Grants permission to delete Asset"""
   DeleteAsset
@@ -3398,6 +3516,9 @@ enum Permission {
   """Allows read access to the Administrators UI"""
   ReadAdministratorUi
 
+  """Grants permission to read ApiKey"""
+  ReadApiKey
+
   """Grants permission to read Asset"""
   ReadAsset
 
@@ -3458,6 +3579,11 @@ enum Permission {
   """Allows read access to the Roles UI"""
   ReadRoleUi
 
+  """
+  Grants permission to read the decrypted value of custom fields and config args marked as `secret`
+  """
+  ReadSecret
+
   """Grants permission to read Seller"""
   ReadSeller
 
@@ -3510,6 +3636,9 @@ enum Permission {
 
   """Grants permission to update Administrator"""
   UpdateAdministrator
+
+  """Grants permission to update ApiKey"""
+  UpdateApiKey
 
   """Grants permission to update Asset"""
   UpdateAsset
@@ -3625,9 +3754,8 @@ type Product implements Node {
 }
 
 type ProductCustomFields {
-  additionalDescription: String
-  additionalInfo: String
   featuredReview: ProductReview
+  featuredReviewId: ID
   height: String
   isBusinessExclusive: Boolean
   isFeatured: Boolean
@@ -3645,11 +3773,10 @@ type ProductCustomFields {
 input ProductFilterParameter {
   _and: [ProductFilterParameter!]
   _or: [ProductFilterParameter!]
-  additionalDescription: StringOperators
-  additionalInfo: StringOperators
   createdAt: DateOperators
   description: StringOperators
   enabled: BooleanOperators
+  featuredReviewId: IDOperators
   height: StringOperators
   id: IDOperators
   isBusinessExclusive: BooleanOperators
@@ -3714,6 +3841,9 @@ type ProductOptionGroup implements Node {
   languageCode: LanguageCode!
   name: String!
   options: [ProductOption!]!
+
+  """The number of products that use this option group"""
+  productCount: Int!
   translations: [ProductOptionGroupTranslation!]!
   updatedAt: DateTime!
 }
@@ -3816,11 +3946,10 @@ input ProductReviewSortParameter {
 }
 
 input ProductSortParameter {
-  additionalDescription: SortOrder
-  additionalInfo: SortOrder
   createdAt: SortOrder
   description: SortOrder
   featuredReview: SortOrder
+  featuredReviewId: SortOrder
   height: SortOrder
   id: SortOrder
   isBusinessExclusive: SortOrder
@@ -4188,6 +4317,12 @@ type Refund implements Node {
   adjustment: Money!
   createdAt: DateTime!
   customFields: JSON
+
+  """
+  The refund destination code, if a non-default destination was used.
+  When null, the refund was directed to the original payment method.
+  """
+  destination: String
   id: ID!
   items: Money!
   lines: [RefundLine!]!
@@ -4267,6 +4402,7 @@ type RelationCustomFieldConfig implements CustomField {
   readonly: Boolean
   requiresPermission: [Permission!]
   scalarFields: [String!]!
+  secret: Boolean
   type: String!
   ui: JSON
 }
@@ -4287,6 +4423,7 @@ type Role implements Node {
   channels: [Channel!]!
   code: String!
   createdAt: DateTime!
+  customFields: JSON
   description: String!
   id: ID!
   permissions: [Permission!]!
@@ -4300,7 +4437,9 @@ type RoleList implements PaginatedList {
 
 input SearchInput {
   collectionId: ID
+  collectionIds: [ID!]
   collectionSlug: String
+  collectionSlugs: [String!]
   facetValueFilters: [FacetValueFilterInput!]
   groupByProduct: Boolean
   inStock: Boolean
@@ -4368,6 +4507,7 @@ type Seller implements Node {
   customFields: JSON
   id: ID!
   name: String!
+  translations: [SellerTranslation!]!
   updatedAt: DateTime!
 }
 
@@ -4382,6 +4522,17 @@ type SellerRegistration implements Node {
   ownerName: String!
   panNo: String!
   phone: String!
+  updatedAt: DateTime!
+}
+
+"""
+Holds a Seller's localized custom field values for one language.
+The Seller's own fields, such as `name`, are not translated.
+"""
+type SellerTranslation {
+  createdAt: DateTime!
+  id: ID!
+  languageCode: LanguageCode!
   updatedAt: DateTime!
 }
 
@@ -4468,6 +4619,7 @@ type StringCustomFieldConfig implements CustomField {
   pattern: String
   readonly: Boolean
   requiresPermission: [Permission!]
+  secret: Boolean
   type: String!
   ui: JSON
 }
@@ -4518,6 +4670,7 @@ type StructCustomFieldConfig implements CustomField {
   nullable: Boolean
   readonly: Boolean
   requiresPermission: [Permission!]
+  secret: Boolean
   type: String!
   ui: JSON
 }
@@ -4657,6 +4810,7 @@ type TextCustomFieldConfig implements CustomField {
   nullable: Boolean
   readonly: Boolean
   requiresPermission: [Permission!]
+  secret: Boolean
   type: String!
   ui: JSON
 }

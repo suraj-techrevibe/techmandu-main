@@ -30,7 +30,7 @@ export type AddItemInput = {
   quantity: Scalars['Int'];
 };
 
-export type AddPaymentToOrderResult = IneligiblePaymentMethodError | NoActiveOrderError | Order | OrderPaymentStateError | OrderStateTransitionError | PaymentDeclinedError | PaymentFailedError;
+export type AddPaymentToOrderResult = CouponRemovedDuringCheckoutError | IneligiblePaymentMethodError | NoActiveOrderError | Order | OrderPaymentStateError | OrderStateTransitionError | PaymentDeclinedError | PaymentFailedError;
 
 export type AddQrPaymentProofResponse = {
   __typename?: 'AddQrPaymentProofResponse';
@@ -106,11 +106,13 @@ export type Asset = Node & {
   focalPoint?: Maybe<Coordinate>;
   height: Scalars['Int'];
   id: Scalars['ID'];
+  languageCode: LanguageCode;
   mimeType: Scalars['String'];
   name: Scalars['String'];
   preview: Scalars['String'];
   source: Scalars['String'];
   tags: Array<Tag>;
+  translations: Array<AssetTranslation>;
   type: AssetType;
   updatedAt: Scalars['DateTime'];
   width: Scalars['Int'];
@@ -125,6 +127,15 @@ export type AssetList = PaginatedList & {
   __typename?: 'AssetList';
   items: Array<Asset>;
   totalItems: Scalars['Int'];
+};
+
+export type AssetTranslation = {
+  __typename?: 'AssetTranslation';
+  createdAt: Scalars['DateTime'];
+  id: Scalars['ID'];
+  languageCode: LanguageCode;
+  name: Scalars['String'];
+  updatedAt: Scalars['DateTime'];
 };
 
 export enum AssetType {
@@ -172,6 +183,7 @@ export type BooleanCustomFieldConfig = CustomField & {
   nullable?: Maybe<Scalars['Boolean']>;
   readonly?: Maybe<Scalars['Boolean']>;
   requiresPermission?: Maybe<Array<Permission>>;
+  secret?: Maybe<Scalars['Boolean']>;
   type: Scalars['String'];
   ui?: Maybe<Scalars['JSON']>;
 };
@@ -233,7 +245,6 @@ export type ChannelCustomFields = {
   loyaltyCodeName?: Maybe<Scalars['String']>;
   loyaltyCurrencyCode?: Maybe<Scalars['String']>;
   loyaltyCurrencyRate?: Maybe<Scalars['Float']>;
-  ncmApiKey?: Maybe<Scalars['String']>;
   ncmCreationBranch?: Maybe<Scalars['String']>;
   orderBonus?: Maybe<Array<ChannelOrderBonusStruct>>;
   pickupLocation?: Maybe<Scalars['String']>;
@@ -406,6 +417,7 @@ export type ConfigArgDefinition = {
   list: Scalars['Boolean'];
   name: Scalars['String'];
   required: Scalars['Boolean'];
+  secret?: Maybe<Scalars['Boolean']>;
   type: Scalars['String'];
   ui?: Maybe<Scalars['JSON']>;
 };
@@ -546,6 +558,26 @@ export type CouponCodeLimitError = ErrorResult & {
   errorCode: ErrorCode;
   limit: Scalars['Int'];
   message: Scalars['String'];
+};
+
+/**
+ * Returned by `addPaymentToOrder` when one or more coupon codes were removed
+ * from the Order during payment-time revalidation and the removal would have
+ * increased the amount the customer is charged. Refusing the payment in this
+ * case prevents silently charging the customer more than they agreed to. The
+ * most common trigger is a usage-limited coupon's slot being claimed by a
+ * concurrent checkout, but the same protection applies when a coupon is
+ * stripped because the order no longer meets the promotion's eligibility
+ * conditions or because the promotion was disabled mid-checkout.
+ */
+export type CouponRemovedDuringCheckoutError = ErrorResult & {
+  __typename?: 'CouponRemovedDuringCheckoutError';
+  currencyCode: CurrencyCode;
+  errorCode: ErrorCode;
+  message: Scalars['String'];
+  newTotalWithTax: Scalars['Money'];
+  previousTotalWithTax: Scalars['Money'];
+  removedCouponCodes: Array<Scalars['String']>;
 };
 
 export type CreateAddressCustomFieldsInput = {
@@ -967,6 +999,7 @@ export type CustomField = {
   nullable?: Maybe<Scalars['Boolean']>;
   readonly?: Maybe<Scalars['Boolean']>;
   requiresPermission?: Maybe<Array<Permission>>;
+  secret?: Maybe<Scalars['Boolean']>;
   type: Scalars['String'];
   ui?: Maybe<Scalars['JSON']>;
 };
@@ -1011,7 +1044,9 @@ export type CustomerBankAccountStructInput = {
 export type CustomerCustomFields = {
   __typename?: 'CustomerCustomFields';
   avatar?: Maybe<Asset>;
+  avatarId?: Maybe<Scalars['ID']>;
   avatarUrl?: Maybe<Asset>;
+  avatarUrlId?: Maybe<Scalars['ID']>;
   bankAccount?: Maybe<CustomerBankAccountStruct>;
   businessName?: Maybe<Scalars['String']>;
   isBusiness?: Maybe<Scalars['Boolean']>;
@@ -1024,6 +1059,8 @@ export type CustomerFilterParameter = {
   _and?: InputMaybe<Array<CustomerFilterParameter>>;
   _or?: InputMaybe<Array<CustomerFilterParameter>>;
   availableLoyaltyPoints?: InputMaybe<NumberOperators>;
+  avatarId?: InputMaybe<IdOperators>;
+  avatarUrlId?: InputMaybe<IdOperators>;
   businessName?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
   emailAddress?: InputMaybe<StringOperators>;
@@ -1076,7 +1113,9 @@ export type CustomerListOptions = {
 export type CustomerSortParameter = {
   availableLoyaltyPoints?: InputMaybe<SortOrder>;
   avatar?: InputMaybe<SortOrder>;
+  avatarId?: InputMaybe<SortOrder>;
   avatarUrl?: InputMaybe<SortOrder>;
+  avatarUrlId?: InputMaybe<SortOrder>;
   businessName?: InputMaybe<SortOrder>;
   createdAt?: InputMaybe<SortOrder>;
   emailAddress?: InputMaybe<SortOrder>;
@@ -1129,6 +1168,7 @@ export type DateTimeCustomFieldConfig = CustomField & {
   nullable?: Maybe<Scalars['Boolean']>;
   readonly?: Maybe<Scalars['Boolean']>;
   requiresPermission?: Maybe<Array<Permission>>;
+  secret?: Maybe<Scalars['Boolean']>;
   step?: Maybe<Scalars['Int']>;
   type: Scalars['String'];
   ui?: Maybe<Scalars['JSON']>;
@@ -1190,6 +1230,7 @@ export enum ErrorCode {
   CouponCodeExpiredError = 'COUPON_CODE_EXPIRED_ERROR',
   CouponCodeInvalidError = 'COUPON_CODE_INVALID_ERROR',
   CouponCodeLimitError = 'COUPON_CODE_LIMIT_ERROR',
+  CouponRemovedDuringCheckoutError = 'COUPON_REMOVED_DURING_CHECKOUT_ERROR',
   EmailAddressConflictError = 'EMAIL_ADDRESS_CONFLICT_ERROR',
   GuestCheckoutError = 'GUEST_CHECKOUT_ERROR',
   IdentifierChangeTokenExpiredError = 'IDENTIFIER_CHANGE_TOKEN_EXPIRED_ERROR',
@@ -1397,6 +1438,7 @@ export type FloatCustomFieldConfig = CustomField & {
   nullable?: Maybe<Scalars['Boolean']>;
   readonly?: Maybe<Scalars['Boolean']>;
   requiresPermission?: Maybe<Array<Permission>>;
+  secret?: Maybe<Scalars['Boolean']>;
   step?: Maybe<Scalars['Float']>;
   type: Scalars['String'];
   ui?: Maybe<Scalars['JSON']>;
@@ -1519,6 +1561,7 @@ export enum HistoryEntryType {
   OrderCancellation = 'ORDER_CANCELLATION',
   OrderCouponApplied = 'ORDER_COUPON_APPLIED',
   OrderCouponRemoved = 'ORDER_COUPON_REMOVED',
+  OrderCurrencyUpdated = 'ORDER_CURRENCY_UPDATED',
   OrderCustomerUpdated = 'ORDER_CUSTOMER_UPDATED',
   OrderFulfillment = 'ORDER_FULFILLMENT',
   OrderFulfillmentTransition = 'ORDER_FULFILLMENT_TRANSITION',
@@ -1607,6 +1650,7 @@ export type IntCustomFieldConfig = CustomField & {
   nullable?: Maybe<Scalars['Boolean']>;
   readonly?: Maybe<Scalars['Boolean']>;
   requiresPermission?: Maybe<Array<Permission>>;
+  secret?: Maybe<Scalars['Boolean']>;
   step?: Maybe<Scalars['Int']>;
   type: Scalars['String'];
   ui?: Maybe<Scalars['JSON']>;
@@ -1633,7 +1677,7 @@ export type InvalidCredentialsError = ErrorResult & {
   message: Scalars['String'];
 };
 
-export type Invoice = {
+export type Invoice = Node & {
   __typename?: 'Invoice';
   accountingReference?: Maybe<InvoiceAccountingReference>;
   createdAt?: Maybe<Scalars['DateTime']>;
@@ -2012,6 +2056,7 @@ export type LocaleStringCustomFieldConfig = CustomField & {
   pattern?: Maybe<Scalars['String']>;
   readonly?: Maybe<Scalars['Boolean']>;
   requiresPermission?: Maybe<Array<Permission>>;
+  secret?: Maybe<Scalars['Boolean']>;
   type: Scalars['String'];
   ui?: Maybe<Scalars['JSON']>;
 };
@@ -2028,6 +2073,7 @@ export type LocaleTextCustomFieldConfig = CustomField & {
   nullable?: Maybe<Scalars['Boolean']>;
   readonly?: Maybe<Scalars['Boolean']>;
   requiresPermission?: Maybe<Array<Permission>>;
+  secret?: Maybe<Scalars['Boolean']>;
   type: Scalars['String'];
   ui?: Maybe<Scalars['JSON']>;
 };
@@ -2100,7 +2146,7 @@ export type Mutation = {
   /** Regenerate and send a verification token for a new Customer registration. Only applicable if `authOptions.requireVerification` is set to true. */
   refreshCustomerVerification: RefreshCustomerVerificationResult;
   /**
-   * Register a Customer account with the given credentials. There are three possible registration flows:
+   * Register a Customer account with the given credentials. There are four possible registration flows:
    *
    * _If `authOptions.requireVerification` is set to `true`:_
    *
@@ -2114,6 +2160,19 @@ export type Mutation = {
    * _If `authOptions.requireVerification` is set to `false`:_
    *
    * 3. The Customer _must_ be registered _with_ a password. No further action is needed - the Customer is able to authenticate immediately.
+   *
+   * _Whatever the setting, if an account already exists for the email address through another authentication strategy
+   * (for example an SSO provider) and has no password yet:_
+   *
+   * 4. **The supplied password is never stored.** A verificationToken is created and emailed to the address, and this mutation
+   *    answers with a generic success so that it does not reveal whether the account exists. The password is set only when that
+   *    token is passed to the `verifyCustomerAccount` mutation _with_ the chosen password, which proves the caller controls the
+   *    mailbox. This holds even when `requireVerification` is `false`, so the Customer cannot be authenticated straight after
+   *    registering. Registering again issues a fresh token and sends the email again.
+   *
+   * In every flow the caller-supplied `firstName`, `lastName`, `phoneNumber` and custom fields are ignored whenever a User already
+   * exists for the email address, since the caller has not proven they own it. This includes an account an administrator created
+   * earlier. A Customer with no User, such as one left by a guest checkout, is not an account and its details are still filled in.
    */
   registerCustomerAccount: RegisterCustomerAccountResult;
   /** Remove all OrderLine from the Order */
@@ -2137,6 +2196,8 @@ export type Mutation = {
   /** Resets a Customer's password based on the provided token */
   resetPassword: ResetPasswordResult;
   revertTechCoinRedemption: TechCoinsReedemResponse;
+  /** Sets the currency code for the active Order */
+  setCurrencyCodeForOrder: UpdateOrderItemsResult;
   /** Set the Customer for the Order. Required only if the Customer is not currently logged in */
   setCustomerForOrder: SetCustomerForOrderResult;
   /** Sets the billing address for the active Order */
@@ -2178,7 +2239,9 @@ export type Mutation = {
   updateQuestion: Question;
   valleyStatus: MessageResponse;
   /**
-   * Verify a Customer email address with the token sent to that address. Only applicable if `authOptions.requireVerification` is set to true.
+   * Verify a Customer email address with the token sent to that address. Applicable whenever a verificationToken was issued:
+   * that is when `authOptions.requireVerification` is set to true, and also when a password was registered against an account
+   * that already existed through another authentication strategy, whatever that setting is.
    *
    * If the Customer was not registered with a password in the `registerCustomerAccount` mutation, the password _must_ be
    * provided here.
@@ -2349,6 +2412,11 @@ export type MutationResetPasswordArgs = {
 
 export type MutationRevertTechCoinRedemptionArgs = {
   orderId: Scalars['ID'];
+};
+
+
+export type MutationSetCurrencyCodeForOrderArgs = {
+  currencyCode: CurrencyCode;
 };
 
 
@@ -2619,13 +2687,16 @@ export type OrderCustomFields = {
   paymentId?: Maybe<Scalars['String']>;
   pickupTime?: Maybe<Scalars['String']>;
   qrPaymentProof?: Maybe<Asset>;
+  qrPaymentProofId?: Maybe<Scalars['ID']>;
   scanDetails?: Maybe<Array<OrderScanDetailsStruct>>;
 };
 
 export type OrderFilterParameter = {
   _and?: InputMaybe<Array<OrderFilterParameter>>;
   _or?: InputMaybe<Array<OrderFilterParameter>>;
+  /** An order is active as long as the payment process has not been completed */
   active?: InputMaybe<BooleanOperators>;
+  /** A unique code for the Order */
   code?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
   currencyCode?: InputMaybe<StringOperators>;
@@ -2636,17 +2707,31 @@ export type OrderFilterParameter = {
   ncmTrackingId?: InputMaybe<StringOperators>;
   nearestNcmBranch?: InputMaybe<StringOperators>;
   orderNotes?: InputMaybe<StringOperators>;
+  /**
+   * The date & time that the Order was placed, i.e. the Customer
+   * completed the checkout and the Order is no longer "active"
+   */
   orderPlacedAt?: InputMaybe<DateOperators>;
   outOfValley?: InputMaybe<BooleanOperators>;
   paymentId?: InputMaybe<StringOperators>;
   pickupTime?: InputMaybe<StringOperators>;
+  qrPaymentProofId?: InputMaybe<IdOperators>;
   shipping?: InputMaybe<NumberOperators>;
   shippingWithTax?: InputMaybe<NumberOperators>;
   state?: InputMaybe<StringOperators>;
+  /**
+   * The subTotal is the total of all OrderLines in the Order. This figure also includes any Order-level
+   * discounts which have been prorated (proportionally distributed) amongst the items of each OrderLine.
+   * To get a total of all OrderLines which does not account for prorated discounts, use the
+   * sum of `OrderLine.discountedLinePrice` values.
+   */
   subTotal?: InputMaybe<NumberOperators>;
+  /** Same as subTotal, but inclusive of tax */
   subTotalWithTax?: InputMaybe<NumberOperators>;
+  /** Equal to subTotal plus shipping */
   total?: InputMaybe<NumberOperators>;
   totalQuantity?: InputMaybe<NumberOperators>;
+  /** The final payable amount. Equal to subTotalWithTax plus shippingWithTax */
   totalWithTax?: InputMaybe<NumberOperators>;
   type?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
@@ -2786,6 +2871,7 @@ export type OrderScanDetailsStructInput = {
 };
 
 export type OrderSortParameter = {
+  /** A unique code for the Order */
   code?: InputMaybe<SortOrder>;
   createdAt?: InputMaybe<SortOrder>;
   destinationBranch?: InputMaybe<SortOrder>;
@@ -2795,18 +2881,32 @@ export type OrderSortParameter = {
   ncmTrackingId?: InputMaybe<SortOrder>;
   nearestNcmBranch?: InputMaybe<SortOrder>;
   orderNotes?: InputMaybe<SortOrder>;
+  /**
+   * The date & time that the Order was placed, i.e. the Customer
+   * completed the checkout and the Order is no longer "active"
+   */
   orderPlacedAt?: InputMaybe<SortOrder>;
   outOfValley?: InputMaybe<SortOrder>;
   paymentId?: InputMaybe<SortOrder>;
   pickupTime?: InputMaybe<SortOrder>;
   qrPaymentProof?: InputMaybe<SortOrder>;
+  qrPaymentProofId?: InputMaybe<SortOrder>;
   shipping?: InputMaybe<SortOrder>;
   shippingWithTax?: InputMaybe<SortOrder>;
   state?: InputMaybe<SortOrder>;
+  /**
+   * The subTotal is the total of all OrderLines in the Order. This figure also includes any Order-level
+   * discounts which have been prorated (proportionally distributed) amongst the items of each OrderLine.
+   * To get a total of all OrderLines which does not account for prorated discounts, use the
+   * sum of `OrderLine.discountedLinePrice` values.
+   */
   subTotal?: InputMaybe<SortOrder>;
+  /** Same as subTotal, but inclusive of tax */
   subTotalWithTax?: InputMaybe<SortOrder>;
+  /** Equal to subTotal plus shipping */
   total?: InputMaybe<SortOrder>;
   totalQuantity?: InputMaybe<SortOrder>;
+  /** The final payable amount. Equal to subTotalWithTax plus shippingWithTax */
   totalWithTax?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
 };
@@ -3154,6 +3254,8 @@ export enum Permission {
   Authenticated = 'Authenticated',
   /** Grants permission to create Administrator */
   CreateAdministrator = 'CreateAdministrator',
+  /** Grants permission to create ApiKey */
+  CreateApiKey = 'CreateApiKey',
   /** Grants permission to create Asset */
   CreateAsset = 'CreateAsset',
   /** Grants permission to create Blogs */
@@ -3204,6 +3306,8 @@ export enum Permission {
   CreateZone = 'CreateZone',
   /** Grants permission to delete Administrator */
   DeleteAdministrator = 'DeleteAdministrator',
+  /** Grants permission to delete ApiKey */
+  DeleteApiKey = 'DeleteApiKey',
   /** Grants permission to delete Asset */
   DeleteAsset = 'DeleteAsset',
   /** Grants permission to delete Blogs */
@@ -3264,6 +3368,8 @@ export enum Permission {
   ReadAdministrator = 'ReadAdministrator',
   /** Allows read access to the Administrators UI */
   ReadAdministratorUi = 'ReadAdministratorUi',
+  /** Grants permission to read ApiKey */
+  ReadApiKey = 'ReadApiKey',
   /** Grants permission to read Asset */
   ReadAsset = 'ReadAsset',
   /** Grants permission to read Blogs */
@@ -3304,6 +3410,8 @@ export enum Permission {
   ReadPromotion = 'ReadPromotion',
   /** Allows read access to the Roles UI */
   ReadRoleUi = 'ReadRoleUi',
+  /** Grants permission to read the decrypted value of custom fields and config args marked as `secret` */
+  ReadSecret = 'ReadSecret',
   /** Grants permission to read Seller */
   ReadSeller = 'ReadSeller',
   /** Allows read access to the Sellers UI */
@@ -3338,6 +3446,8 @@ export enum Permission {
   SuperAdmin = 'SuperAdmin',
   /** Grants permission to update Administrator */
   UpdateAdministrator = 'UpdateAdministrator',
+  /** Grants permission to update ApiKey */
+  UpdateApiKey = 'UpdateApiKey',
   /** Grants permission to update Asset */
   UpdateAsset = 'UpdateAsset',
   /** Grants permission to update Blogs */
@@ -3436,9 +3546,8 @@ export type ProductVariantListArgs = {
 
 export type ProductCustomFields = {
   __typename?: 'ProductCustomFields';
-  additionalDescription?: Maybe<Scalars['String']>;
-  additionalInfo?: Maybe<Scalars['String']>;
   featuredReview?: Maybe<ProductReview>;
+  featuredReviewId?: Maybe<Scalars['ID']>;
   height?: Maybe<Scalars['String']>;
   isBusinessExclusive?: Maybe<Scalars['Boolean']>;
   isFeatured?: Maybe<Scalars['Boolean']>;
@@ -3456,11 +3565,10 @@ export type ProductCustomFields = {
 export type ProductFilterParameter = {
   _and?: InputMaybe<Array<ProductFilterParameter>>;
   _or?: InputMaybe<Array<ProductFilterParameter>>;
-  additionalDescription?: InputMaybe<StringOperators>;
-  additionalInfo?: InputMaybe<StringOperators>;
   createdAt?: InputMaybe<DateOperators>;
   description?: InputMaybe<StringOperators>;
   enabled?: InputMaybe<BooleanOperators>;
+  featuredReviewId?: InputMaybe<IdOperators>;
   height?: InputMaybe<StringOperators>;
   id?: InputMaybe<IdOperators>;
   isBusinessExclusive?: InputMaybe<BooleanOperators>;
@@ -3522,6 +3630,8 @@ export type ProductOptionGroup = Node & {
   languageCode: LanguageCode;
   name: Scalars['String'];
   options: Array<ProductOption>;
+  /** The number of products that use this option group */
+  productCount: Scalars['Int'];
   translations: Array<ProductOptionGroupTranslation>;
   updatedAt: Scalars['DateTime'];
 };
@@ -3623,11 +3733,10 @@ export type ProductReviewSortParameter = {
 };
 
 export type ProductSortParameter = {
-  additionalDescription?: InputMaybe<SortOrder>;
-  additionalInfo?: InputMaybe<SortOrder>;
   createdAt?: InputMaybe<SortOrder>;
   description?: InputMaybe<SortOrder>;
   featuredReview?: InputMaybe<SortOrder>;
+  featuredReviewId?: InputMaybe<SortOrder>;
   height?: InputMaybe<SortOrder>;
   id?: InputMaybe<SortOrder>;
   isBusinessExclusive?: InputMaybe<SortOrder>;
@@ -4128,6 +4237,11 @@ export type Refund = Node & {
   adjustment: Scalars['Money'];
   createdAt: Scalars['DateTime'];
   customFields?: Maybe<Scalars['JSON']>;
+  /**
+   * The refund destination code, if a non-default destination was used.
+   * When null, the refund was directed to the original payment method.
+   */
+  destination?: Maybe<Scalars['String']>;
   id: Scalars['ID'];
   items: Scalars['Money'];
   lines: Array<RefundLine>;
@@ -4210,6 +4324,7 @@ export type RelationCustomFieldConfig = CustomField & {
   readonly?: Maybe<Scalars['Boolean']>;
   requiresPermission?: Maybe<Array<Permission>>;
   scalarFields: Array<Scalars['String']>;
+  secret?: Maybe<Scalars['Boolean']>;
   type: Scalars['String'];
   ui?: Maybe<Scalars['JSON']>;
 };
@@ -4232,6 +4347,7 @@ export type Role = Node & {
   channels: Array<Channel>;
   code: Scalars['String'];
   createdAt: Scalars['DateTime'];
+  customFields?: Maybe<Scalars['JSON']>;
   description: Scalars['String'];
   id: Scalars['ID'];
   permissions: Array<Permission>;
@@ -4246,7 +4362,9 @@ export type RoleList = PaginatedList & {
 
 export type SearchInput = {
   collectionId?: InputMaybe<Scalars['ID']>;
+  collectionIds?: InputMaybe<Array<Scalars['ID']>>;
   collectionSlug?: InputMaybe<Scalars['String']>;
+  collectionSlugs?: InputMaybe<Array<Scalars['String']>>;
   facetValueFilters?: InputMaybe<Array<FacetValueFilterInput>>;
   groupByProduct?: InputMaybe<Scalars['Boolean']>;
   inStock?: InputMaybe<Scalars['Boolean']>;
@@ -4314,6 +4432,7 @@ export type Seller = Node & {
   customFields?: Maybe<Scalars['JSON']>;
   id: Scalars['ID'];
   name: Scalars['String'];
+  translations: Array<SellerTranslation>;
   updatedAt: Scalars['DateTime'];
 };
 
@@ -4329,6 +4448,18 @@ export type SellerRegistration = Node & {
   ownerName: Scalars['String'];
   panNo: Scalars['String'];
   phone: Scalars['String'];
+  updatedAt: Scalars['DateTime'];
+};
+
+/**
+ * Holds a Seller's localized custom field values for one language.
+ * The Seller's own fields, such as `name`, are not translated.
+ */
+export type SellerTranslation = {
+  __typename?: 'SellerTranslation';
+  createdAt: Scalars['DateTime'];
+  id: Scalars['ID'];
+  languageCode: LanguageCode;
   updatedAt: Scalars['DateTime'];
 };
 
@@ -4419,6 +4550,7 @@ export type StringCustomFieldConfig = CustomField & {
   pattern?: Maybe<Scalars['String']>;
   readonly?: Maybe<Scalars['Boolean']>;
   requiresPermission?: Maybe<Array<Permission>>;
+  secret?: Maybe<Scalars['Boolean']>;
   type: Scalars['String'];
   ui?: Maybe<Scalars['JSON']>;
 };
@@ -4472,6 +4604,7 @@ export type StructCustomFieldConfig = CustomField & {
   nullable?: Maybe<Scalars['Boolean']>;
   readonly?: Maybe<Scalars['Boolean']>;
   requiresPermission?: Maybe<Array<Permission>>;
+  secret?: Maybe<Scalars['Boolean']>;
   type: Scalars['String'];
   ui?: Maybe<Scalars['JSON']>;
 };
@@ -4621,6 +4754,7 @@ export type TextCustomFieldConfig = CustomField & {
   nullable?: Maybe<Scalars['Boolean']>;
   readonly?: Maybe<Scalars['Boolean']>;
   requiresPermission?: Maybe<Array<Permission>>;
+  secret?: Maybe<Scalars['Boolean']>;
   type: Scalars['String'];
   ui?: Maybe<Scalars['JSON']>;
 };
@@ -5047,7 +5181,7 @@ export type AddPaymentToOrderMutationVariables = Exact<{
 }>;
 
 
-export type AddPaymentToOrderMutation = { __typename?: 'Mutation', addPaymentToOrder: { __typename?: 'IneligiblePaymentMethodError', errorCode: ErrorCode, message: string } | { __typename?: 'NoActiveOrderError', errorCode: ErrorCode, message: string } | { __typename: 'Order', id: string, code: string, active: boolean, createdAt: any, state: string, currencyCode: CurrencyCode, totalQuantity: number, subTotal: number, subTotalWithTax: number, couponCodes: Array<string>, shippingWithTax: number, totalWithTax: number, discounts: Array<{ __typename?: 'Discount', description: string, amountWithTax: number }>, surcharges: Array<{ __typename?: 'Surcharge', id: string, description: string, priceWithTax: number }>, taxSummary: Array<{ __typename?: 'OrderTaxSummary', description: string, taxRate: number, taxTotal: number }>, customer?: { __typename?: 'Customer', id: string, firstName: string, lastName: string, emailAddress: string } | null, shippingAddress?: { __typename?: 'OrderAddress', fullName?: string | null, streetLine1?: string | null, streetLine2?: string | null, company?: string | null, city?: string | null, province?: string | null, postalCode?: string | null, countryCode?: string | null, phoneNumber?: string | null } | null, shippingLines: Array<{ __typename?: 'ShippingLine', priceWithTax: number, shippingMethod: { __typename?: 'ShippingMethod', id: string, name: string } }>, lines: Array<{ __typename?: 'OrderLine', id: string, unitPriceWithTax: number, linePriceWithTax: number, quantity: number, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, productVariant: { __typename?: 'ProductVariant', id: string, name: string, price: number, product: { __typename?: 'Product', id: string, slug: string } } }>, payments?: Array<{ __typename?: 'Payment', id: string, state: string, method: string, amount: number, metadata?: any | null }> | null, billingAddress?: { __typename?: 'OrderAddress', fullName?: string | null, streetLine1?: string | null, streetLine2?: string | null, company?: string | null, city?: string | null, province?: string | null, postalCode?: string | null, countryCode?: string | null, phoneNumber?: string | null } | null, customFields?: { __typename?: 'OrderCustomFields', estimatedDeliveryDate?: any | null, pickupTime?: string | null } | null } | { __typename?: 'OrderPaymentStateError', errorCode: ErrorCode, message: string } | { __typename?: 'OrderStateTransitionError', errorCode: ErrorCode, message: string } | { __typename?: 'PaymentDeclinedError', errorCode: ErrorCode, message: string } | { __typename?: 'PaymentFailedError', errorCode: ErrorCode, message: string } };
+export type AddPaymentToOrderMutation = { __typename?: 'Mutation', addPaymentToOrder: { __typename?: 'CouponRemovedDuringCheckoutError', errorCode: ErrorCode, message: string } | { __typename?: 'IneligiblePaymentMethodError', errorCode: ErrorCode, message: string } | { __typename?: 'NoActiveOrderError', errorCode: ErrorCode, message: string } | { __typename: 'Order', id: string, code: string, active: boolean, createdAt: any, state: string, currencyCode: CurrencyCode, totalQuantity: number, subTotal: number, subTotalWithTax: number, couponCodes: Array<string>, shippingWithTax: number, totalWithTax: number, discounts: Array<{ __typename?: 'Discount', description: string, amountWithTax: number }>, surcharges: Array<{ __typename?: 'Surcharge', id: string, description: string, priceWithTax: number }>, taxSummary: Array<{ __typename?: 'OrderTaxSummary', description: string, taxRate: number, taxTotal: number }>, customer?: { __typename?: 'Customer', id: string, firstName: string, lastName: string, emailAddress: string } | null, shippingAddress?: { __typename?: 'OrderAddress', fullName?: string | null, streetLine1?: string | null, streetLine2?: string | null, company?: string | null, city?: string | null, province?: string | null, postalCode?: string | null, countryCode?: string | null, phoneNumber?: string | null } | null, shippingLines: Array<{ __typename?: 'ShippingLine', priceWithTax: number, shippingMethod: { __typename?: 'ShippingMethod', id: string, name: string } }>, lines: Array<{ __typename?: 'OrderLine', id: string, unitPriceWithTax: number, linePriceWithTax: number, quantity: number, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, productVariant: { __typename?: 'ProductVariant', id: string, name: string, price: number, product: { __typename?: 'Product', id: string, slug: string } } }>, payments?: Array<{ __typename?: 'Payment', id: string, state: string, method: string, amount: number, metadata?: any | null }> | null, billingAddress?: { __typename?: 'OrderAddress', fullName?: string | null, streetLine1?: string | null, streetLine2?: string | null, company?: string | null, city?: string | null, province?: string | null, postalCode?: string | null, countryCode?: string | null, phoneNumber?: string | null } | null, customFields?: { __typename?: 'OrderCustomFields', estimatedDeliveryDate?: any | null, pickupTime?: string | null } | null } | { __typename?: 'OrderPaymentStateError', errorCode: ErrorCode, message: string } | { __typename?: 'OrderStateTransitionError', errorCode: ErrorCode, message: string } | { __typename?: 'PaymentDeclinedError', errorCode: ErrorCode, message: string } | { __typename?: 'PaymentFailedError', errorCode: ErrorCode, message: string } };
 
 export type TransitionOrderToStateMutationVariables = Exact<{
   state: Scalars['String'];
@@ -5239,7 +5373,7 @@ export type GetStaticPageQueryVariables = Exact<{
 
 export type GetStaticPageQuery = { __typename?: 'Query', page?: { __typename?: 'Page', id: string, title: string, content: string, slug: string } | null };
 
-export type DetailedProductFragment = { __typename?: 'Product', id: string, name: string, slug: string, description: string, collections: Array<{ __typename?: 'Collection', id: string, slug: string, name: string, breadcrumbs: Array<{ __typename?: 'CollectionBreadcrumb', id: string, name: string, slug: string }> }>, facetValues: Array<{ __typename?: 'FacetValue', id: string, code: string, name: string, facet: { __typename?: 'Facet', id: string, code: string, name: string } }>, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, assets: Array<{ __typename?: 'Asset', id: string, preview: string }>, optionGroups: Array<{ __typename?: 'ProductOptionGroup', id: string, code: string, name: string, options: Array<{ __typename?: 'ProductOption', id: string, code: string, name: string }> }>, variants: Array<{ __typename?: 'ProductVariant', id: string, name: string, isInWishlist: boolean, priceWithTax: number, currencyCode: CurrencyCode, sku: string, stockLevel: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, assets: Array<{ __typename?: 'Asset', id: string, preview: string }>, customFields?: { __typename?: 'ProductVariantCustomFields', return?: string | null, specification?: Array<{ __typename?: 'ProductVariantSpecificationStruct', isPinned?: boolean | null, key?: string | null, value?: string | null }> | null } | null, prices: Array<{ __typename?: 'ProductVariantPrice', customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }>, options: Array<{ __typename?: 'ProductOption', id: string, code: string, name: string, groupId: string, group: { __typename?: 'ProductOptionGroup', id: string, code: string, name: string } }> }>, customFields?: { __typename?: 'ProductCustomFields', additionalInfo?: string | null, youtubeVideoLink?: string | null } | null };
+export type DetailedProductFragment = { __typename?: 'Product', id: string, name: string, slug: string, description: string, collections: Array<{ __typename?: 'Collection', id: string, slug: string, name: string, breadcrumbs: Array<{ __typename?: 'CollectionBreadcrumb', id: string, name: string, slug: string }> }>, facetValues: Array<{ __typename?: 'FacetValue', id: string, code: string, name: string, facet: { __typename?: 'Facet', id: string, code: string, name: string } }>, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, assets: Array<{ __typename?: 'Asset', id: string, preview: string }>, optionGroups: Array<{ __typename?: 'ProductOptionGroup', id: string, code: string, name: string, options: Array<{ __typename?: 'ProductOption', id: string, code: string, name: string }> }>, variants: Array<{ __typename?: 'ProductVariant', id: string, name: string, isInWishlist: boolean, priceWithTax: number, currencyCode: CurrencyCode, sku: string, stockLevel: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, assets: Array<{ __typename?: 'Asset', id: string, preview: string }>, customFields?: { __typename?: 'ProductVariantCustomFields', return?: string | null, specification?: Array<{ __typename?: 'ProductVariantSpecificationStruct', isPinned?: boolean | null, key?: string | null, value?: string | null }> | null } | null, prices: Array<{ __typename?: 'ProductVariantPrice', customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }>, options: Array<{ __typename?: 'ProductOption', id: string, code: string, name: string, groupId: string, group: { __typename?: 'ProductOptionGroup', id: string, code: string, name: string } }> }>, customFields?: { __typename?: 'ProductCustomFields', youtubeVideoLink?: string | null } | null };
 
 export type ProductQueryVariables = Exact<{
   slug?: InputMaybe<Scalars['String']>;
@@ -5247,7 +5381,7 @@ export type ProductQueryVariables = Exact<{
 }>;
 
 
-export type ProductQuery = { __typename?: 'Query', product?: { __typename?: 'Product', id: string, name: string, slug: string, description: string, collections: Array<{ __typename?: 'Collection', id: string, slug: string, name: string, breadcrumbs: Array<{ __typename?: 'CollectionBreadcrumb', id: string, name: string, slug: string }> }>, facetValues: Array<{ __typename?: 'FacetValue', id: string, code: string, name: string, facet: { __typename?: 'Facet', id: string, code: string, name: string } }>, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, assets: Array<{ __typename?: 'Asset', id: string, preview: string }>, optionGroups: Array<{ __typename?: 'ProductOptionGroup', id: string, code: string, name: string, options: Array<{ __typename?: 'ProductOption', id: string, code: string, name: string }> }>, variants: Array<{ __typename?: 'ProductVariant', id: string, name: string, isInWishlist: boolean, priceWithTax: number, currencyCode: CurrencyCode, sku: string, stockLevel: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, assets: Array<{ __typename?: 'Asset', id: string, preview: string }>, customFields?: { __typename?: 'ProductVariantCustomFields', return?: string | null, specification?: Array<{ __typename?: 'ProductVariantSpecificationStruct', isPinned?: boolean | null, key?: string | null, value?: string | null }> | null } | null, prices: Array<{ __typename?: 'ProductVariantPrice', customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }>, options: Array<{ __typename?: 'ProductOption', id: string, code: string, name: string, groupId: string, group: { __typename?: 'ProductOptionGroup', id: string, code: string, name: string } }> }>, customFields?: { __typename?: 'ProductCustomFields', additionalInfo?: string | null, youtubeVideoLink?: string | null } | null } | null };
+export type ProductQuery = { __typename?: 'Query', product?: { __typename?: 'Product', id: string, name: string, slug: string, description: string, collections: Array<{ __typename?: 'Collection', id: string, slug: string, name: string, breadcrumbs: Array<{ __typename?: 'CollectionBreadcrumb', id: string, name: string, slug: string }> }>, facetValues: Array<{ __typename?: 'FacetValue', id: string, code: string, name: string, facet: { __typename?: 'Facet', id: string, code: string, name: string } }>, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, assets: Array<{ __typename?: 'Asset', id: string, preview: string }>, optionGroups: Array<{ __typename?: 'ProductOptionGroup', id: string, code: string, name: string, options: Array<{ __typename?: 'ProductOption', id: string, code: string, name: string }> }>, variants: Array<{ __typename?: 'ProductVariant', id: string, name: string, isInWishlist: boolean, priceWithTax: number, currencyCode: CurrencyCode, sku: string, stockLevel: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, assets: Array<{ __typename?: 'Asset', id: string, preview: string }>, customFields?: { __typename?: 'ProductVariantCustomFields', return?: string | null, specification?: Array<{ __typename?: 'ProductVariantSpecificationStruct', isPinned?: boolean | null, key?: string | null, value?: string | null }> | null } | null, prices: Array<{ __typename?: 'ProductVariantPrice', customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }>, options: Array<{ __typename?: 'ProductOption', id: string, code: string, name: string, groupId: string, group: { __typename?: 'ProductOptionGroup', id: string, code: string, name: string } }> }>, customFields?: { __typename?: 'ProductCustomFields', youtubeVideoLink?: string | null } | null } | null };
 
 export type ListedProductFragment = { __typename?: 'SearchResult', productId: string, productVariantId: string, productName: string, slug: string, currencyCode: CurrencyCode, productAsset?: { __typename?: 'SearchResultAsset', id: string, preview: string } | null, prices: Array<{ __typename?: 'ProductVariantPrice', customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPercentage?: number | null, discountPrice?: number | null } | null }>, priceWithTax: { __typename: 'PriceRange', min: number, max: number } | { __typename: 'SinglePrice', value: number } };
 
@@ -5277,7 +5411,7 @@ export type CustomProductQueryVariables = Exact<{
 }>;
 
 
-export type CustomProductQuery = { __typename?: 'Query', products: { __typename?: 'ProductList', items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, description: string, assets: Array<{ __typename?: 'Asset', source: string, preview: string }>, customFields?: { __typename?: 'ProductCustomFields', additionalInfo?: string | null } | null }> } };
+export type CustomProductQuery = { __typename?: 'Query', products: { __typename?: 'ProductList', items: Array<{ __typename?: 'Product', id: string, name: string, slug: string, description: string, assets: Array<{ __typename?: 'Asset', source: string, preview: string }> }> } };
 
 export type RelatedProductsQueryVariables = Exact<{
   productSlug: Scalars['String'];
@@ -5515,7 +5649,6 @@ export const DetailedProductFragmentDoc = gql`
     }
   }
   customFields {
-    additionalInfo
     youtubeVideoLink
   }
 }
@@ -6374,9 +6507,6 @@ export const CustomProductDocument = gql`
       assets {
         source
         preview
-      }
-      customFields {
-        additionalInfo
       }
     }
   }
