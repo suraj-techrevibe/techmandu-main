@@ -3196,6 +3196,8 @@ export type PaymentMethod = Node & {
 
 export type PaymentMethodQuote = {
   __typename?: 'PaymentMethodQuote';
+  /** Currencies this method can take payments in on this channel. If the order's currency isn't one, the customer would have to switch currency to use it. */
+  availableCurrencies: Array<CurrencyCode>;
   code: Scalars['String'];
   customFields?: Maybe<Scalars['JSON']>;
   description: Scalars['String'];
@@ -5164,7 +5166,7 @@ export type EligibleShippingMethodsQuery = { __typename?: 'Query', eligibleShipp
 export type EligiblePaymentMethodsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type EligiblePaymentMethodsQuery = { __typename?: 'Query', eligiblePaymentMethods: Array<{ __typename?: 'PaymentMethodQuote', id: string, code: string, name: string, description: string, eligibilityMessage?: string | null, isEligible: boolean }> };
+export type EligiblePaymentMethodsQuery = { __typename?: 'Query', eligiblePaymentMethods: Array<{ __typename?: 'PaymentMethodQuote', id: string, code: string, name: string, description: string, eligibilityMessage?: string | null, isEligible: boolean, availableCurrencies: Array<CurrencyCode> }> };
 
 export type NextOrderStatesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -5946,6 +5948,7 @@ export const EligiblePaymentMethodsDocument = gql`
     description
     eligibilityMessage
     isEligible
+    availableCurrencies
   }
 }
     `;

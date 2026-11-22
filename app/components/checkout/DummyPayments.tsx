@@ -1,6 +1,7 @@
 import { CreditCardIcon, XCircleIcon } from '@heroicons/react/24/solid';
 import { Form } from '@remix-run/react';
 import { EligiblePaymentMethodsQuery } from '~/generated/graphql';
+import { IneligiblePaymentNote } from './IneligiblePaymentNote';
 import { useTranslation } from 'react-i18next';
 
 export function DummyPayments({
@@ -55,11 +56,7 @@ export function DummyPayments({
           </span>
         </button>
       </Form>
-      {!paymentMethod.isEligible && (
-        <p className="mt-2 text-sm text-gray-600">
-          {paymentMethod.eligibilityMessage ?? 'Not available for this order'}
-        </p>
-      )}
+      <IneligiblePaymentNote paymentMethod={paymentMethod} />
     </div>
   );
 }

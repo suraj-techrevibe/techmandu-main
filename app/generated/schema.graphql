@@ -3281,6 +3281,10 @@ type PaymentMethod implements Node {
 }
 
 type PaymentMethodQuote {
+  """
+  Currencies this method can take payments in on this channel. If the order's currency isn't one, the customer would have to switch currency to use it.
+  """
+  availableCurrencies: [CurrencyCode!]!
   code: String!
   customFields: JSON
   description: String!
