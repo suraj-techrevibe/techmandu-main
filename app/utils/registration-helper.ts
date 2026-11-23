@@ -2,8 +2,9 @@ import { RegisterCustomerAccountMutationVariables } from '~/generated/graphql';
 
 const EMAIL_REGEX = /^\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*$/;
 
-/** Sign-up phone numbers are 10-digit mobile numbers, digits only. */
-export const SIGN_UP_PHONE_REGEX = /^\d{10}$/;
+/** Phone numbers on sign-up and vendor registration: exactly 10 digits. */
+export const TEN_DIGIT_PHONE_REGEX = /^\d{10}$/;
+export const TEN_DIGIT_PHONE_ERROR = 'Phone number must be exactly 10 digits.';
 
 export type RegisterValidationErrors = {
   form?: string;
@@ -43,9 +44,9 @@ export const validateRegistrationForm = (
   if (
     typeof phoneNumber === 'string' &&
     phoneNumber.trim().length > 0 &&
-    !SIGN_UP_PHONE_REGEX.test(phoneNumber.trim())
+    !TEN_DIGIT_PHONE_REGEX.test(phoneNumber.trim())
   ) {
-    errors.phoneNumber = 'Phone number must be exactly 10 digits.';
+    errors.phoneNumber = TEN_DIGIT_PHONE_ERROR;
   }
 
   if (!repeatPassword || typeof repeatPassword !== 'string') {
