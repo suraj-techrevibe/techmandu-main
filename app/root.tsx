@@ -35,10 +35,10 @@ import { Header } from './components/header/Header';
 import NewsLetter from './components/NewsLetter/NewsLetter';
 import { OrderDetailFragment, SortOrder } from './generated/graphql';
 import { getStaticPages } from './providers/pages/pages';
-import { getExchangeRate } from './providers/rates/rate';
 import { CurrencyProvider } from './contexts/currencyContext';
-import { resolveCurrency } from './utils/currency.server';
-import { serializeCurrencyCookie, SupportedCurrency } from './utils/currency';
+import { getStorefrontCurrencies, resolveCurrency } from './utils/currency.server';
+import { serializeCurrencyCookie, StorefrontCurrency } from './utils/currency';
+import { CurrencyCode } from './generated/graphql';
 import stylesheet from './tailwind.css';
 import { CompareFloatingButton } from '~/components/compare/CompareFloatingButton';
 import { getActiveOrder } from './providers/orders/order';
@@ -101,8 +101,9 @@ export type RootLoaderData = {
   activeChannel: Awaited<ReturnType<typeof activeChannel>>;
   topLevelCollections: Awaited<ReturnType<typeof getCollections>>;
   allCollections: Awaited<ReturnType<typeof getCollections>>;
-  rates: Awaited<ReturnType<typeof getExchangeRate>>;
-  currency: SupportedCurrency;
+  /** Currencies the store offers, with their rates. */
+  currencies: StorefrontCurrency[];
+  currency: CurrencyCode;
   staticPages: Awaited<ReturnType<typeof getStaticPages>>;
   socialLinks: Awaited<ReturnType<typeof getSocialLinks>>;
   locale: string;
@@ -138,7 +139,7 @@ export async function loader({ request }: DataFunctionArgs) {
     });
   }
   const staticPages = await getStaticPages();
-  const rates = await getExchangeRate({ request });
+  const currencies = await getStorefrontCurrencies();
   const socialLinks = await getSocialLinks({ request });
   const topLevelCollections = navCollections.filter(
     (collection) => collection.parent?.name === '__root_collection__',
@@ -155,7 +156,7 @@ export async function loader({ request }: DataFunctionArgs) {
     activeCustomer,
     activeChannel: await activeChannel({ request }),
     topLevelCollections: topLevelCollections,
-    rates: rates,
+    currencies,
     staticPages: staticPages,
     socialLinks: socialLinks,
     locale,

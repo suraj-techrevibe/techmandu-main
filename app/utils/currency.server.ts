@@ -1,13 +1,67 @@
+import { API_URL } from '~/constants';
+import { CurrencyCode } from '~/generated/graphql';
 import {
+  BASE_CURRENCY,
   currencyForCountry,
   DEFAULT_CURRENCY,
+  isCurrencyCode,
+  isOffered,
   readCurrencyCookie,
-  SupportedCurrency,
+  StorefrontCurrency,
 } from '~/utils/currency';
 
 const GEO_LOOKUP_TIMEOUT_MS = 1500;
 const GEO_CACHE_TTL_MS = 60 * 60 * 1000;
 const GEO_CACHE_MAX = 5000;
+/** Exchange rates change rarely; a minute's delay after an edit is fine. */
+const CURRENCIES_TTL_MS = 60 * 1000;
+const CURRENCIES_TIMEOUT_MS = 5000;
+
+let currenciesCache: { expires: number; currencies: Promise<StorefrontCurrency[]> } | undefined;
+/** The last list fetched, used while the backend can't be reached. */
+let lastCurrencies: StorefrontCurrency[] = [{ currencyCode: BASE_CURRENCY, nprPerUnit: 1 }];
+
+async function fetchStorefrontCurrencies(): Promise<StorefrontCurrency[]> {
+  try {
+    // Sent directly, not through the SDK: the SDK resolves the visitor's
+    // currency for every request, which needs this list.
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: '{ storefrontCurrencies { currencyCode nprPerUnit } }' }),
+      signal: AbortSignal.timeout(CURRENCIES_TIMEOUT_MS),
+    });
+    const body: any = await res.json();
+    const list: unknown = body?.data?.storefrontCurrencies;
+    if (!Array.isArray(list)) throw new Error(JSON.stringify(body?.errors ?? body));
+    const currencies = list.filter(
+      (c): c is StorefrontCurrency =>
+        isCurrencyCode(c?.currencyCode) && typeof c?.nprPerUnit === 'number' && c.nprPerUnit > 0,
+    );
+    if (!isOffered(BASE_CURRENCY, currencies)) {
+      currencies.unshift({ currencyCode: BASE_CURRENCY, nprPerUnit: 1 });
+    }
+    lastCurrencies = currencies;
+    return currencies;
+  } catch (e) {
+    console.error('Could not load storefront currencies', e);
+    // Retry on the next request rather than caching the failure.
+    currenciesCache = undefined;
+    return lastCurrencies;
+  }
+}
+
+/**
+ * The currencies the store offers, with their rates. Cached for a minute and
+ * shared by concurrent loaders.
+ */
+export function getStorefrontCurrencies(): Promise<StorefrontCurrency[]> {
+  const now = Date.now();
+  if (!currenciesCache || currenciesCache.expires <= now) {
+    currenciesCache = { expires: now + CURRENCIES_TTL_MS, currencies: fetchStorefrontCurrencies() };
+  }
+  return currenciesCache.currencies;
+}
 
 /**
  * In-memory cache of IP → country lookups. Remix runs the root and route
@@ -71,33 +125,37 @@ function cachedCountryForIp(ip: string): Promise<string | null> {
 }
 
 /** Detects the visitor's currency from their location. */
-export async function detectCurrency(request: Request): Promise<SupportedCurrency> {
+export async function detectCurrency(
+  request: Request,
+  currencies: StorefrontCurrency[],
+): Promise<CurrencyCode> {
   // Cloudflare / Vercel add the visitor's country for free when proxied.
   const headerCountry =
     request.headers.get('cf-ipcountry') ??
     request.headers.get('x-vercel-ip-country');
   if (headerCountry && headerCountry !== 'XX' && headerCountry !== 'T1') {
-    return currencyForCountry(headerCountry);
+    return currencyForCountry(headerCountry, currencies);
   }
   const ip = getClientIp(request);
-  if (!ip || isPrivateIp(ip)) return DEFAULT_CURRENCY;
+  if (!ip || isPrivateIp(ip)) return currencyForCountry(null, currencies);
   const country = await cachedCountryForIp(ip);
-  return currencyForCountry(country);
+  return currencyForCountry(country, currencies);
 }
 
 export interface ResolvedCurrency {
-  currency: SupportedCurrency;
+  currency: CurrencyCode;
   /** True when the currency came from detection and should be persisted in a cookie. */
   detected: boolean;
 }
 
 /**
- * The visitor's currency: an explicit choice (cookie) wins, otherwise it is
- * detected from their location.
+ * The visitor's currency: an explicit choice (cookie) wins while the store
+ * still offers it, otherwise it is detected from their location.
  */
 export async function resolveCurrency(request?: Request): Promise<ResolvedCurrency> {
   if (!request) return { currency: DEFAULT_CURRENCY, detected: false };
+  const currencies = await getStorefrontCurrencies();
   const fromCookie = readCurrencyCookie(request.headers.get('Cookie'));
-  if (fromCookie) return { currency: fromCookie, detected: false };
-  return { currency: await detectCurrency(request), detected: true };
+  if (isOffered(fromCookie, currencies)) return { currency: fromCookie, detected: false };
+  return { currency: await detectCurrency(request, currencies), detected: true };
 }
