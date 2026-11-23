@@ -46,4 +46,4 @@ export const COMPANY_ADDRESS = 'Kathmandu, Nepal';
 export const PLACEHOLDER_IMAGE = placeholderImage;
 
 export const STRIPE_PUBLISHABLE_KEY =
-  'pk_test_51NezfgL7d6D34ONlktmDLiltlTqVOmbrlqhZeT2DJOKmZKQSCzlygHHKP1k1wFRbj2kCEc8ZmKch82T4sdUhDCxq00uzTNEwEO';
+  'pk_test_51UWzax2et6GFgMLdcIPSqmgvztJ5K2HxJHebvwDPj7uzCtHNrkv0vIaH4rDx555aCI67Ra2UkeUUtz0xKksvIQ7800v4p7f00Q';
