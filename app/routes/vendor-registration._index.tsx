@@ -191,11 +191,11 @@ const SellerRegistrationForm = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-100 via-gray-100 to-purple-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gradient-to-br from-purple-100 via-gray-100 to-purple-50 py-6 sm:py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
         <CustomBreadCrumb items={[{ name: 'Vendor Registration', href: '/vendor-registration' }]} />
         {/* Form Card */}
-        <div className="bg-white/80 backdrop-blur shadow-xl rounded-2xl p-8 md:p-12">
+        <div className="bg-white/80 backdrop-blur shadow-xl rounded-2xl p-5 sm:p-8 md:p-12">
           <form
             method="post"
             encType="multipart/form-data"
