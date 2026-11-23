@@ -16,19 +16,20 @@ interface Props {
 
 const ProductsOnSale = ({ productsOnSale }: Props) => {
   return (
-    <div className="relative bg-primary flex md:items-center gap-2 md:gap-4 pt-12 pb-1 rounded-lg md:px-6 lg:px-8">
-      <div className="md:hidden block absolute bottom-14 left-8">
-        <Link to={`/search`} className="flex items-center gap-2 text-white">
-          View <ChevronRight />
+    <div className="relative bg-primary flex flex-col md:flex-row md:items-center gap-2 md:gap-4 pt-6 md:pt-12 pb-1 rounded-lg px-2 md:px-6 lg:px-8">
+      <div className="flex items-center justify-between gap-4 md:block h-full md:space-y-6 text-white px-2 md:p-3">
+        <div className="space-y-1 md:space-y-3">
+          <h2 className="text-lg md:text-2xl font-medium md:whitespace-nowrap">
+            Products On Sale
+          </h2>
+          <h3 className="text-sm font-light">Shop Now!</h3>
+        </div>
+        <Link
+          to="/search"
+          className="md:hidden flex items-center gap-1 text-sm font-medium text-white"
+        >
+          View all <ChevronRight className="w-4 h-4" />
         </Link>
-      </div>
-      <div className="block h-full space-y-3 md:space-y-6 text-white p-2 md:p-3">
-        <h2 className="text-base md:text-2xl font-medium text-nowrap">
-          Products On Sale
-        </h2>
-        <h3 className="text-sm font-light text-center md:text-start">
-          Shop Now!
-        </h3>
 
         <Link
           to="/search"
@@ -49,7 +50,7 @@ const ProductsOnSale = ({ productsOnSale }: Props) => {
               productsOnSale.map((item) => (
                 <CarouselItem
                   key={item.productVariantId}
-                  className="basis-2/3 sm:basis-1/2 lg:basis-1/3 2xl:basis-1/4 pl-1"
+                  className="basis-1/2 lg:basis-1/3 2xl:basis-1/4 pl-1"
                 >
                   <div className="h-full p-1">
                     <ProductCard
@@ -65,6 +66,7 @@ const ProductsOnSale = ({ productsOnSale }: Props) => {
                         item.prices[0]?.customFields?.discountPrice
                       }
                       productVariantId={item.productVariantId}
+                      inStock={item.inStock}
                     />
                   </div>
                 </CarouselItem>

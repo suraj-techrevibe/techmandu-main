@@ -1,15 +1,10 @@
 import FacetFilterControls from '~/components/facet-filter/FacetFilterControls';
 import ProductCard from '../ProductCard';
-import {
-  translatePaginationFrom,
-  translatePaginationTo,
-} from '~/utils/pagination';
 import { Pagination } from '~/components/Pagination';
 import { NoResultsHint } from '~/components/products/NoResultsHint';
 import { useRef } from 'react';
 import { FacetFilterTracker } from '~/components/facet-filter/facet-filter-tracker';
 import { filteredSearchLoaderFromPagination } from '~/utils/filtered-search-loader';
-import { useTranslation } from 'react-i18next';
 import CrossIcon from '~/assets/svgs/crossIcon.svg';
 import { cn } from '~/lib/utils';
 import { Select } from '../Select';
@@ -35,7 +30,6 @@ export function FilterableProductGrid({
   mobileFiltersOpen: boolean;
   setMobileFiltersOpen: (arg0: boolean) => void;
 }) {
-  const { t } = useTranslation();
   const facetValuesTracker = useRef(new FacetFilterTracker());
   facetValuesTracker.current.update(
     result,
@@ -143,32 +137,19 @@ export function FilterableProductGrid({
                   }
                   discountPrice={item.prices[0]?.customFields?.discountPrice}
                   productVariantId={item.productVariantId}
+                  inStock={item.inStock}
                 />
               );
             })}
           </div>
 
-          <div className="flex flex-row justify-between items-center gap-4">
-            <span className="self-start text-gray-500 text-sm mt-2">
-              {t('product.showing')}{' '}
-              {translatePaginationFrom(
-                appliedPaginationPage,
-                appliedPaginationLimit,
-              )}{' '}
-              {t('product.to')}{' '}
-              {translatePaginationTo(
-                appliedPaginationPage,
-                appliedPaginationLimit,
-                result.items.length,
-              )}
-            </span>
-            <Pagination
-              appliedPaginationLimit={appliedPaginationLimit}
-              allowedPaginationLimits={allowedPaginationLimits}
-              totalItems={result.totalItems}
-              appliedPaginationPage={appliedPaginationPage}
-            />
-          </div>
+          <Pagination
+            appliedPaginationLimit={appliedPaginationLimit}
+            allowedPaginationLimits={allowedPaginationLimits}
+            totalItems={result.totalItems}
+            appliedPaginationPage={appliedPaginationPage}
+            itemsOnPage={result.items.length}
+          />
         </div>
       ) : (
         <NoResultsHint
