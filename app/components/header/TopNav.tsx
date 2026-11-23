@@ -56,21 +56,14 @@ const TopNav = ({ onCartIconClick, cartQuantity, isSignedIn }: TopNavProps) => {
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="min-w-[120px]">
-              <DropdownMenuItem
-                onClick={() => handleCurrencyChange(CurrencyCode.Usd)}
-              >
-                USD
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => handleCurrencyChange(CurrencyCode.Aud)}
-              >
-                AUD
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => handleCurrencyChange(CurrencyCode.Npr)}
-              >
-                NPR
-              </DropdownMenuItem>
+              {data.currencies.map(({ currencyCode }) => (
+                <DropdownMenuItem
+                  key={currencyCode}
+                  onClick={() => handleCurrencyChange(currencyCode)}
+                >
+                  {currencyCode}
+                </DropdownMenuItem>
+              ))}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

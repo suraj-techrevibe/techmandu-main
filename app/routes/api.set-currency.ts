@@ -1,10 +1,7 @@
 import { ActionFunctionArgs, json, redirect } from '@remix-run/server-runtime';
 import { syncActiveOrderCurrency } from '~/providers/currency/currency';
-import {
-  CURRENCY_COOKIE,
-  isSupportedCurrency,
-  serializeCurrencyCookie,
-} from '~/utils/currency';
+import { CURRENCY_COOKIE, isOffered, serializeCurrencyCookie } from '~/utils/currency';
+import { getStorefrontCurrencies } from '~/utils/currency.server';
 
 export async function loader() {
   return redirect('/');
@@ -13,7 +10,7 @@ export async function loader() {
 export async function action({ request }: ActionFunctionArgs) {
   const body = await request.formData();
   const currency = body.get('currency');
-  if (!isSupportedCurrency(currency)) {
+  if (!isOffered(currency, await getStorefrontCurrencies())) {
     return json({ success: false, message: 'Unsupported currency' }, { status: 400 });
   }
 

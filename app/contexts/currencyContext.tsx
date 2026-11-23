@@ -1,7 +1,7 @@
 import { useFetcher } from '@remix-run/react';
 import { createContext, useCallback, useContext } from 'react';
 import { CurrencyCode } from '~/generated/graphql';
-import { DEFAULT_CURRENCY, SupportedCurrency } from '~/utils/currency';
+import { DEFAULT_CURRENCY } from '~/utils/currency';
 
 interface CurrencyContextType {
   /** The visitor's active currency, resolved on the server (cookie or location). */
@@ -21,7 +21,7 @@ export const CurrencyProvider = ({
   currency,
   children,
 }: {
-  currency: SupportedCurrency;
+  currency: CurrencyCode;
   children: React.ReactNode;
 }) => {
   const fetcher = useFetcher();

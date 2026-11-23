@@ -13,8 +13,8 @@ const MAX_PRICE_NPR = 500000;
 
 export function PriceSlider() {
   const { currency } = useCurrency();
-  const { rates } = useRootLoader();
-  const factor = nprPerUnit(currency, rates as any) ?? 1;
+  const { currencies } = useRootLoader();
+  const factor = nprPerUnit(currency, currencies) ?? 1;
   const MIN_MAX = [0, Math.ceil(MAX_PRICE_NPR / factor)];
   const step = Math.max(1, Math.round(50 / factor));
   const [range, setRange] = useState(MIN_MAX);
