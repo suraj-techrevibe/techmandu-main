@@ -25,7 +25,7 @@ export function IneligiblePaymentNote({ paymentMethod }: Props) {
       : undefined;
 
   return (
-    <div className="mt-2 flex flex-col items-center gap-2 text-sm text-gray-600">
+    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 px-1 text-sm text-gray-500">
       <p>
         {switchTo
           ? `Available when paying in ${switchTo}.`
@@ -36,7 +36,7 @@ export function IneligiblePaymentNote({ paymentMethod }: Props) {
           type="button"
           disabled={isChanging}
           onClick={() => updateCurrency(switchTo as CurrencyCode)}
-          className="px-4 py-2 border border-primary text-primary font-medium disabled:opacity-50"
+          className="rounded-lg border border-primary px-3 py-1.5 text-sm font-medium text-primary transition-colors hover:bg-primary/5 disabled:opacity-50"
         >
           {isChanging ? 'Switching…' : `Pay in ${switchTo}`}
         </button>

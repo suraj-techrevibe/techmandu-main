@@ -182,7 +182,7 @@ const ProductDetail = ({
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
           >
-            <div className="relative w-full sm:h-[500px] aspect-auto overflow-hidden">
+            <div className="relative w-full aspect-square sm:aspect-auto sm:h-[500px] overflow-hidden">
               <img
                 key={selectedImage}
                 src={images[selectedImage] || images[0] || PLACEHOLDER_IMAGE}

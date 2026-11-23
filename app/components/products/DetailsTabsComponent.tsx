@@ -27,16 +27,16 @@ const DetailsTabsComponent = ({
   const [activeTab, setActiveTab] = useState<TabKey>('description');
 
   return (
-    <div className="mt-14">
+    <div className="mt-10 sm:mt-14">
       {/* Tab Navigation */}
-      <div className="border-b border-gray-200 mb-8">
-        <nav className="flex items-center justify-center gap-[50px]">
+      <div className="border-b border-gray-200 mb-6 sm:mb-8 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <nav className="flex min-w-max items-center justify-center gap-4 sm:gap-[50px]">
           {TABS.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`py-4 px-1 border-b-2 font-medium text-[8px] md:text-sm transition-colors text-center ${
+              className={`py-3 sm:py-4 px-2 border-b-2 font-medium text-sm whitespace-nowrap transition-colors text-center ${
                 activeTab === tab.id
                   ? 'border-primary text-primary'
                   : 'border-transparent hover:text-gray-700 hover:border-gray-300'
@@ -60,7 +60,7 @@ const DetailsTabsComponent = ({
 
         {activeTab === 'specifications' &&
           (specifications && specifications.length > 0 ? (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-[74px] items-center justify-between">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-y-4 lg:gap-[74px] items-center justify-between">
               {specifications.map((spec, idx) => (
                 <div
                   key={spec?.key ?? idx}

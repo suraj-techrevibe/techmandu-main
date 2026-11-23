@@ -159,8 +159,10 @@ export function AccountSidebar({ userName, userEmail }: AccountSidebarProps) {
             </Modal>
 
             <button
+                type="button"
                 onClick={() => setIsOpen(true)}
-                className="lg:hidden fixed bottom-6 right-6 z-40 bg-primary text-white p-4 rounded-full shadow-lg hover:bg-primary-600 transition-colors"
+                aria-label="Open account menu"
+                className="lg:hidden fixed bottom-4 left-4 z-40 bg-primary text-white p-4 rounded-full shadow-lg hover:bg-[#1a2654] transition-colors"
             >
                 <Menu className="w-6 h-6" />
             </button>

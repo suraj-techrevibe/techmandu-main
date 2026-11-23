@@ -5,9 +5,18 @@ import { FileUploadZone } from '~/components/seller-registration/FileUploadZone'
 import { SellerBenefits } from '~/components/seller-registration/SellerBenefits';
 import { SellerFAQ } from '~/components/seller-registration/SellerFAQ';
 import { SELLER_REGISTRATION_ENDPOINT } from '~/constants';
+import {
+  TEN_DIGIT_PHONE_ERROR,
+  TEN_DIGIT_PHONE_REGEX,
+} from '~/utils/registration-helper';
 
 export async function action({ request }: DataFunctionArgs) {
   const formData = await request.formData();
+
+  const phone = formData.get('phone');
+  if (typeof phone !== 'string' || !TEN_DIGIT_PHONE_REGEX.test(phone.trim())) {
+    return json({ error: TEN_DIGIT_PHONE_ERROR }, { status: 400 });
+  }
 
   // Get all uploaded files from the 'documents' input
   const allFiles = formData.getAll('documents');
@@ -108,11 +117,15 @@ const SellerRegistrationForm = () => {
   const isStep2Valid = () => {
     return (
       formData.ownerName.trim() !== '' &&
-      formData.phone.trim() !== '' &&
+      TEN_DIGIT_PHONE_REGEX.test(formData.phone) &&
       formData.email.trim() !== '' &&
       /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)
     );
   };
+
+  // Only flag the phone once something has been typed
+  const isPhoneInvalid =
+    formData.phone.length > 0 && !TEN_DIGIT_PHONE_REGEX.test(formData.phone);
 
   const isStep3Valid = () => {
     return uploadedFiles.length >= 2;
@@ -191,11 +204,11 @@ const SellerRegistrationForm = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-100 via-gray-100 to-purple-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gradient-to-br from-purple-100 via-gray-100 to-purple-50 py-6 sm:py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
         <CustomBreadCrumb items={[{ name: 'Vendor Registration', href: '/vendor-registration' }]} />
         {/* Form Card */}
-        <div className="bg-white/80 backdrop-blur shadow-xl rounded-2xl p-8 md:p-12">
+        <div className="bg-white/80 backdrop-blur shadow-xl rounded-2xl p-5 sm:p-8 md:p-12">
           <form
             method="post"
             encType="multipart/form-data"
@@ -397,20 +410,49 @@ const SellerRegistrationForm = () => {
                     />
                   </fieldset>
 
-                  <fieldset className="border border-gray-300 rounded-lg px-4 pt-2 pb-3">
-                    <legend className="text-sm text-gray-600 px-2">
-                      Phone Number<span className="text-red-500">*</span>
-                    </legend>
-                    <input
-                      type="tel"
-                      value={formData.phone}
-                      onChange={(e) =>
-                        handleInputChange('phone', e.target.value)
-                      }
-                      className="w-full border-0 p-0 text-gray-900 placeholder-gray-400 focus:ring-0 focus:outline-none"
-                      autoComplete="tel"
-                    />
-                  </fieldset>
+                  <div>
+                    <fieldset
+                      className={`border rounded-lg px-4 pt-2 pb-3 ${
+                        isPhoneInvalid ? 'border-red-500' : 'border-gray-300'
+                      }`}
+                    >
+                      <legend
+                        className={`text-sm px-2 ${
+                          isPhoneInvalid ? 'text-red-500' : 'text-gray-600'
+                        }`}
+                      >
+                        Phone Number<span className="text-red-500">*</span>
+                      </legend>
+                      <input
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={10}
+                        value={formData.phone}
+                        onChange={(e) =>
+                          // Digits only, at most 10
+                          handleInputChange(
+                            'phone',
+                            e.target.value.replace(/\D/g, '').slice(0, 10),
+                          )
+                        }
+                        placeholder="ex: 9876543210"
+                        aria-invalid={isPhoneInvalid}
+                        aria-describedby={
+                          isPhoneInvalid ? 'vendor-phone-error' : undefined
+                        }
+                        className="w-full border-0 p-0 text-gray-900 placeholder-gray-400 focus:ring-0 focus:outline-none"
+                        autoComplete="tel-national"
+                      />
+                    </fieldset>
+                    {isPhoneInvalid && (
+                      <p
+                        id="vendor-phone-error"
+                        className="mt-1 text-xs text-red-600"
+                      >
+                        {TEN_DIGIT_PHONE_ERROR}
+                      </p>
+                    )}
+                  </div>
                 </div>
 
                 <fieldset className="border border-gray-300 rounded-lg px-4 pt-2 pb-3">

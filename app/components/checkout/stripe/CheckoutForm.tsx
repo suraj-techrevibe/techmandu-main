@@ -43,12 +43,17 @@ export const CheckoutForm = ({ orderCode }: { orderCode: string }) => {
       <button
         type="submit"
         disabled={!stripe || !elements || submitting}
-        className="w-full mt-4 py-3 bg-primary text-white font-semibold shadow-lg transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full mt-5 py-3 rounded-xl bg-primary text-white font-semibold transition-colors hover:bg-[#1a2654] disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {submitting ? 'Processing…' : 'Pay now'}
       </button>
       {errorMessage && (
-        <p className="mt-4 text-sm text-red-700">{errorMessage}</p>
+        <p
+          role="alert"
+          className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+        >
+          {errorMessage}
+        </p>
       )}
     </form>
   );

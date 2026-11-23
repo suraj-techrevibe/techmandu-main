@@ -45,8 +45,8 @@ export function ShippingMethodSelector({
             }
           >
             {({ checked }) => (
-              <div className="flex items-center justify-start gap-5">
-                <div className="flex items-center gap-3 flex-1 min-w-[14rem]">
+              <div className="flex w-full items-center justify-between gap-3 sm:justify-start sm:gap-5">
+                <div className="flex items-center gap-3 flex-1 min-w-0 sm:min-w-[14rem]">
                   <div
                     className={classNames(
                       'w-5 h-5 rounded-sm border-2 flex items-center justify-center flex-shrink-0',
@@ -81,7 +81,7 @@ export function ShippingMethodSelector({
 
                 <RadioGroup.Description
                   as="span"
-                  className="text-sm font-normal text-[#000000] border-[#8e8e8e80] border-[0.2px] p-[5px] rounded-[5px]"
+                  className="flex-shrink-0 whitespace-nowrap text-sm font-normal text-[#000000] border-[#8e8e8e80] border-[0.2px] p-[5px] rounded-[5px]"
                 >
                   <DynamicPrice priceWithTax={shippingMethod.priceWithTax} />
                 </RadioGroup.Description>

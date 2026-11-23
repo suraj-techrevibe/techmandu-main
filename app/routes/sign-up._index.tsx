@@ -4,7 +4,6 @@ import {
   useActionData,
   useLoaderData,
   useLocation,
-  useNavigate,
   useSearchParams,
 } from '@remix-run/react';
 import {
@@ -62,7 +61,6 @@ export default function SignUp() {
   const { googleClientId } = useLoaderData<typeof loader>();
   const [searchParams] = useSearchParams();
   const formErrors = useActionData<RegisterValidationErrors>();
-  const navigate = useNavigate();
   const { pathname } = useLocation();
 
   const [isAccountTypePersonal, setIsAccountTypePersonal] =
@@ -76,30 +74,32 @@ export default function SignUp() {
   return (
     <Container className="py-8">
       <CustomBreadCrumb items={[{ name: 'Sign Up', href: '/sign-up' }]} />
-      <div className="flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+      <div className="flex flex-col justify-center py-6 sm:py-12 sm:px-6 lg:px-8">
         <div className="sm:mx-auto sm:w-full sm:max-w-md">
           <div className="bg-white rounded-xl shadow-lg overflow-hidden">
             {/* Tabs */}
-            <div className="flex bg-white">
-              <button
-                onClick={() => navigate('/sign-in')}
-                className={`flex-1 text-sm font-medium py-3 text-gray-600 hover:text-primary`}
+            <div className="flex bg-white border-b border-gray-100">
+              <Link
+                to="/sign-in"
+                className="flex-1 text-center text-sm font-medium py-3 text-gray-600 hover:text-primary"
               >
                 Log in
-              </button>
-              <button
-                onClick={() => navigate('/sign-up')}
-                className={`flex-1 text-sm font-medium py-3 ${isSignUpPage
+              </Link>
+              <Link
+                to="/sign-up"
+                aria-current={isSignUpPage ? 'page' : undefined}
+                className={`flex-1 text-center text-sm font-medium py-3 -mb-px ${
+                  isSignUpPage
                     ? 'text-primary border-b-2 border-primary'
                     : 'text-gray-600 hover:text-primary'
-                  }`}
+                }`}
               >
                 Sign up
-              </button>
+              </Link>
             </div>
 
-            <div className="p-8">
-              <h2 className="text-2xl font-semibold text-gray-900 text-center mb-6">
+            <div className="p-5 sm:p-8">
+              <h2 className="text-xl sm:text-2xl font-semibold text-gray-900 text-center mb-6">
                 Create your account
               </h2>
 
@@ -150,60 +150,78 @@ export default function SignUp() {
                   error={formErrors?.phoneNumber}
                   id="phoneNumber"
                   name="phoneNumber"
-                  type="text"
-                  autoComplete="phone"
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel-national"
+                  maxLength={10}
+                  pattern="[0-9]{10}"
+                  title="Enter a 10-digit phone number"
                   placeholder="ex: 9876543210"
+                  onInput={(e) => {
+                    // Digits only, at most 10
+                    const input = e.currentTarget;
+                    const digits = input.value.replace(/\D/g, '').slice(0, 10);
+                    if (digits !== input.value) input.value = digits;
+                  }}
                   icon={<PhoneCall size={18} className="text-gray-300" />}
                 />
 
-                <div className="relative">
-                  <Input
-                    label="Password"
-                    error={formErrors?.password}
-                    id="password"
-                    name="password"
-                    autoComplete="current-password"
-                    type={isPasswordVisible ? 'text' : 'password'}
-                    placeholder="Create your password"
-                    icon={<KeyRound size={18} className="text-gray-300" />}
-                  />
-                  <button
-                    type="button"
-                    className="absolute top-1/2 right-4 -translate-y-1/3"
-                    onClick={() => setIsPasswordVisible(!isPasswordVisible)}
-                  >
-                    {isPasswordVisible ? (
-                      <PasswordHideIcon />
-                    ) : (
-                      <PasswordShowIcon />
-                    )}
-                  </button>
-                </div>
-                <div className="relative">
-                  <Input
-                    label="Repeat password"
-                    error={formErrors?.repeatPassword}
-                    id="repeatPassword"
-                    name="repeatPassword"
-                    type={isPasswordRepeatVisible ? 'text' : 'password'}
-                    autoComplete="current-password"
-                    placeholder="Confirm your password"
-                    icon={<KeyRound size={18} className="text-gray-300" />}
-                  />
-                  <button
-                    type="button"
-                    className="absolute top-1/2 right-4 -translate-y-1/3"
-                    onClick={() =>
-                      setIsPasswordRepeatVisible(!isPasswordRepeatVisible)
-                    }
-                  >
-                    {isPasswordRepeatVisible ? (
-                      <PasswordHideIcon />
-                    ) : (
-                      <PasswordShowIcon />
-                    )}
-                  </button>
-                </div>
+                <Input
+                  label="Password"
+                  error={formErrors?.password}
+                  id="password"
+                  name="password"
+                  autoComplete="new-password"
+                  type={isPasswordVisible ? 'text' : 'password'}
+                  placeholder="Create your password"
+                  icon={<KeyRound size={18} className="text-gray-300" />}
+                  endAdornment={
+                    <button
+                      type="button"
+                      aria-label={
+                        isPasswordVisible ? 'Hide password' : 'Show password'
+                      }
+                      className="flex items-center"
+                      onClick={() => setIsPasswordVisible(!isPasswordVisible)}
+                    >
+                      {isPasswordVisible ? (
+                        <PasswordHideIcon size={20} />
+                      ) : (
+                        <PasswordShowIcon size={20} />
+                      )}
+                    </button>
+                  }
+                />
+                <Input
+                  label="Repeat password"
+                  error={formErrors?.repeatPassword}
+                  id="repeatPassword"
+                  name="repeatPassword"
+                  type={isPasswordRepeatVisible ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  placeholder="Confirm your password"
+                  icon={<KeyRound size={18} className="text-gray-300" />}
+                  endAdornment={
+                    <button
+                      type="button"
+                      aria-label={
+                        isPasswordRepeatVisible
+                          ? 'Hide password'
+                          : 'Show password'
+                      }
+                      className="flex items-center"
+                      onClick={() =>
+                        setIsPasswordRepeatVisible(!isPasswordRepeatVisible)
+                      }
+                    >
+                      {isPasswordRepeatVisible ? (
+                        <PasswordHideIcon size={20} />
+                      ) : (
+                        <PasswordShowIcon size={20} />
+                      )}
+                    </button>
+                  }
+                />
 
                 {formErrors?.form && (
                   <div className="rounded-md bg-red-50 p-3">
@@ -234,9 +252,10 @@ export default function SignUp() {
                   <div className="flex items-center gap-2 p-1">
                     <label
                       className={`grow cursor-pointer relative inline-flex items-center justify-center px-6 py-2 rounded-lg text-sm font-medium transition
-                        ${isAccountTypePersonal
-                          ? 'bg-primary text-white shadow'
-                          : 'bg-white text-primary border border-primary/20'
+                        ${
+                          isAccountTypePersonal
+                            ? 'bg-primary text-white shadow'
+                            : 'bg-white text-primary border border-primary/20'
                         }`}
                     >
                       <input
@@ -253,9 +272,10 @@ export default function SignUp() {
 
                     <label
                       className={`grow cursor-pointer relative inline-flex items-center justify-center px-6 py-2 rounded-lg text-sm font-medium transition
-                        ${!isAccountTypePersonal
-                          ? 'bg-primary text-white shadow'
-                          : 'bg-white text-primary border border-primary/20'
+                        ${
+                          !isAccountTypePersonal
+                            ? 'bg-primary text-white shadow'
+                            : 'bg-white text-primary border border-primary/20'
                         }`}
                     >
                       <input
@@ -280,7 +300,7 @@ export default function SignUp() {
                 </div>
 
                 {!isAccountTypePersonal && (
-                  <div className='flex flex-col gap-4'>
+                  <div className="flex flex-col gap-4">
                     <Input
                       label="VAT/PAN Number"
                       error={formErrors?.vatpanNumber}
@@ -291,12 +311,12 @@ export default function SignUp() {
                       required={!isAccountTypePersonal}
                     />
                     <Input
-                      label="BussinessName"
+                      label="Business name"
                       error={formErrors?.bussinessName}
                       id="bussinessName"
                       name="bussinessName"
                       type="text"
-                      placeholder="Bussiness Name"
+                      placeholder="Business name"
                       required={!isAccountTypePersonal}
                     />
                   </div>
@@ -310,7 +330,7 @@ export default function SignUp() {
                     className="h-4 w-4 text-gray-800 focus:outline-none focus:ring-0"
                     defaultChecked
                   />
-                  <label htmlFor="rememberME" className="text-sm text-gray-700">
+                  <label htmlFor="rememberMe" className="text-sm text-gray-700">
                     I agree to{' '}
                     <Link to="/terms" className="underline text-primary">
                       Terms & Conditions

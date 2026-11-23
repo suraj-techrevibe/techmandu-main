@@ -8,7 +8,12 @@ import {
   getNextOrderStates,
   transitionOrderToState,
 } from '~/providers/checkout/checkout';
-import { useLoaderData, useOutletContext } from '@remix-run/react';
+import {
+  useActionData,
+  useLoaderData,
+  useOutletContext,
+} from '@remix-run/react';
+import { Lock, XCircleIcon } from 'lucide-react';
 import { OutletContext } from '~/types';
 import { CurrencyCode, ErrorCode, ErrorResult } from '~/generated/graphql';
 import { useCurrency } from '~/contexts/currencyContext';
@@ -53,16 +58,17 @@ export async function loader({ params, request }: DataFunctionArgs) {
   ) {
     if (!STRIPE_PUBLISHABLE_KEY) {
       stripeError = 'Stripe publishable key is not configured';
-    } else try {
-      const stripePaymentIntentResult = await createStripePaymentIntent({
-        request,
-      });
-      stripePaymentIntent =
-        stripePaymentIntentResult.createStripePaymentIntent ?? undefined;
-      stripePublishableKey = STRIPE_PUBLISHABLE_KEY;
-    } catch (e: any) {
-      stripeError = e.message;
-    }
+    } else
+      try {
+        const stripePaymentIntentResult = await createStripePaymentIntent({
+          request,
+        });
+        stripePaymentIntent =
+          stripePaymentIntentResult.createStripePaymentIntent ?? undefined;
+        stripePublishableKey = STRIPE_PUBLISHABLE_KEY;
+      } catch (e: any) {
+        stripeError = e.message;
+      }
   }
 
   let brainTreeKey: string | undefined;
@@ -127,7 +133,7 @@ export async function action({ params, request }: DataFunctionArgs) {
         try {
           // graphqlWrapper throws the first GraphQL error serialized as JSON
           message = JSON.parse(e.message).message ?? message;
-        } catch { }
+        } catch {}
         return json({ status: false, message });
       }
     }
@@ -198,66 +204,104 @@ export default function CheckoutPayment() {
   const { currency } = useCurrency();
   const { t } = useTranslation();
 
-  const paymentError = getPaymentError(error);
+  const actionData = useActionData<typeof action>();
+  const actionError =
+    actionData && 'status' in actionData && actionData.status === false
+      ? `${actionData.message}. Please try again, or choose another payment method.`
+      : undefined;
+  const paymentError =
+    actionError ?? getPaymentError(error) ?? getKhaltiError(khaltiStatus);
 
   return (
-    <div className="flex flex-col items-center">
-      <h2 className='text-4xl'>Payment Method</h2>
-      {eligiblePaymentMethods.map((paymentMethod) =>
-        paymentMethod.code.includes('braintree') ? (
-          <div className="py-3 w-full" key={paymentMethod.id}>
-            {brainTreeError ? (
-              <div>
-                <p className="text-red-700 font-bold">
-                  {t('checkout.braintreeError')}
-                </p>
-                <p className="text-sm">{brainTreeError}</p>
-              </div>
-            ) : (
-              <BraintreeDropIn
-                fullAmount={activeOrder?.totalWithTax ?? 0}
-                currencyCode={
-                  activeOrder?.currencyCode ?? currency
-                }
-                show={true}
-                authorization={brainTreeKey!}
-              />
-            )}
-          </div>
-        ) : paymentMethod.code.includes('stripe') ? (
-          <div className="py-12" key={paymentMethod.id}>
-            {stripeError ? (
-              <div>
-                <p className="text-red-700 font-bold">
-                  {t('checkout.stripeError')}
-                </p>
-                <p className="text-sm">{stripeError}</p>
-              </div>
-            ) : (
-              <StripePayments
-                orderCode={activeOrder?.code ?? ''}
-                clientSecret={stripePaymentIntent!}
-                publishableKey={stripePublishableKey!}
-              ></StripePayments>
-            )}
-          </div>
-        ) : paymentMethod.code.includes('khalti') ||
-          paymentMethod.name?.toLowerCase()?.includes('khalti') ? (
-          <KhaltiPayments
-            key={'khalti'}
-            paymentMethod={paymentMethod}
-            paymentError={paymentError ?? getKhaltiError(khaltiStatus)}
+    <section className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-6">
+      <div className="mb-5 sm:mb-6">
+        <h2 className="text-xl font-semibold text-gray-900 sm:text-2xl">
+          Payment method
+        </h2>
+        <p className="mt-1 text-sm text-gray-500">
+          Choose how you'd like to pay for your order.
+        </p>
+      </div>
+
+      {paymentError && (
+        <div role="alert" className="mb-5 flex gap-3 rounded-xl bg-red-50 p-4">
+          <XCircleIcon
+            className="h-5 w-5 flex-shrink-0 text-red-400"
+            aria-hidden="true"
           />
-        ) : (
-          <div className="py-12" key={paymentMethod.id}>
-            <DummyPayments
-              paymentMethod={paymentMethod}
-              paymentError={paymentError}
-            />
+          <div>
+            <h3 className="text-sm font-medium text-red-800">
+              {t('checkout.paymentErrorMessage')}
+            </h3>
+            <p className="mt-1 text-sm text-red-700">{paymentError}</p>
           </div>
-        ),
+        </div>
       )}
-    </div>
+
+      {eligiblePaymentMethods.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500">
+          No payment methods are available for this order right now. Please
+          contact us to complete your purchase.
+        </p>
+      ) : (
+        <div className="space-y-3">
+          {eligiblePaymentMethods.map((paymentMethod) =>
+            paymentMethod.code.includes('braintree') ? (
+              <div key={paymentMethod.id}>
+                {brainTreeError ? (
+                  <div className="rounded-xl bg-red-50 p-4">
+                    <p className="font-semibold text-red-700">
+                      {t('checkout.braintreeError')}
+                    </p>
+                    <p className="text-sm text-red-700">{brainTreeError}</p>
+                  </div>
+                ) : (
+                  <BraintreeDropIn
+                    fullAmount={activeOrder?.totalWithTax ?? 0}
+                    currencyCode={activeOrder?.currencyCode ?? currency}
+                    show={true}
+                    authorization={brainTreeKey!}
+                  />
+                )}
+              </div>
+            ) : paymentMethod.code.includes('stripe') ? (
+              <div key={paymentMethod.id}>
+                {stripeError ? (
+                  <div className="rounded-xl bg-red-50 p-4">
+                    <p className="font-semibold text-red-700">
+                      {t('checkout.stripeError')}
+                    </p>
+                    <p className="text-sm text-red-700">{stripeError}</p>
+                  </div>
+                ) : (
+                  <StripePayments
+                    orderCode={activeOrder?.code ?? ''}
+                    clientSecret={stripePaymentIntent!}
+                    publishableKey={stripePublishableKey!}
+                  ></StripePayments>
+                )}
+              </div>
+            ) : paymentMethod.code.includes('khalti') ||
+              paymentMethod.name?.toLowerCase()?.includes('khalti') ? (
+              <KhaltiPayments
+                key={paymentMethod.id}
+                paymentMethod={paymentMethod}
+              />
+            ) : (
+              <DummyPayments
+                key={paymentMethod.id}
+                paymentMethod={paymentMethod}
+              />
+            ),
+          )}
+        </div>
+      )}
+
+      <p className="mt-6 flex items-center gap-2 border-t border-gray-100 pt-4 text-xs text-gray-500">
+        <Lock className="h-4 w-4 flex-shrink-0" />
+        Payments are processed securely by our payment partners.
+      </p>
+    </section>
   );
 }
 

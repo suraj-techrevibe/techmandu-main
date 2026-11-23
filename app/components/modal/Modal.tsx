@@ -48,7 +48,7 @@ const Modal: React.FC<PropsWithChildren<ModalProps>> & {
             >
               <Dialog.Panel
                 className={clsx(
-                  'flex flex-col justify-start w-full h-full overflow-auto transform bg-white p-10 text-left align-middle shadow-xl transition-all rounded-2xl',
+                  'flex flex-col justify-start w-full h-full overflow-auto transform bg-white p-5 sm:p-10 text-left align-middle shadow-xl transition-all rounded-2xl',
                   {
                     'max-w-md': size === 'small',
                     'max-w-xl': size === 'medium',
@@ -96,7 +96,9 @@ const Body: React.FC<PropsWithChildren> = ({ children }) => {
 
 const Footer: React.FC<PropsWithChildren> = ({ children }) => {
   return (
-    <div className="flex items-center justify-end gap-x-4">{children}</div>
+    <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end sm:gap-x-4">
+      {children}
+    </div>
   );
 };
 

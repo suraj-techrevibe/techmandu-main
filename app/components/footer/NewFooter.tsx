@@ -121,9 +121,9 @@ const NewFooter = ({ staticPages, socialLinks }: FooterProps) => {
     <footer className="bg-primary text-white">
       <div className="container mx-auto px-4 py-8 md:py-12 lg:py-16">
         {/* Main Footer Content */}
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6">
           {/* About Section - Full width on mobile, spans 2 columns on tablet, 1 column on desktop */}
-          <div className="md:col-span-3 lg:col-span-1">
+          <div className="col-span-2 md:col-span-3 lg:col-span-1">
             <h3 className="text-xs md:text-sm font-semibold mb-3">
               About Techmandu
             </h3>
@@ -173,7 +173,7 @@ const NewFooter = ({ staticPages, socialLinks }: FooterProps) => {
           </div>
 
           {/* Details Section */}
-          <div>
+          <div className="col-span-2 md:col-span-1">
             <h3 className="text-xs md:text-sm font-semibold mb-3">Details</h3>
             <div className="space-y-2">
               {contactDetails.map((contact) => {
@@ -181,7 +181,7 @@ const NewFooter = ({ staticPages, socialLinks }: FooterProps) => {
                 return (
                   <div
                     key={contact.type}
-                    className="flex items-start text-white/80 text-[10px] leading-tight"
+                    className="flex items-start text-white/80 text-xs lg:text-[10px] leading-tight"
                   >
                     <IconComponent
                       size={12}
@@ -245,12 +245,12 @@ function LinksGroup({ links }: { links: { name: string; href: string }[] }) {
     return <p className="text-gray-400">No links available</p>;
   }
   return (
-    <ul className="space-y-2">
+    <ul className="space-y-1 md:space-y-2">
       {links?.map((link) => (
         <li key={link.name}>
           <Link
             to={link.href}
-            className="text-white/80 hover:text-white text-xs transition-colors block"
+            className="text-white/80 hover:text-white text-sm md:text-xs py-1 md:py-0 transition-colors block"
           >
             {link.name}
           </Link>

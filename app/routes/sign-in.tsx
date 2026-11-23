@@ -4,7 +4,6 @@ import {
   useFetcher,
   useLoaderData,
   useLocation,
-  useNavigate,
   useSearchParams,
 } from '@remix-run/react';
 import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
@@ -57,7 +56,6 @@ export default function SignInPage() {
 
   const { googleClientId } = useLoaderData<typeof loader>();
 
-  const navigate = useNavigate();
   const { pathname } = useLocation();
 
   const isSignInPage = pathname.includes('/sign-in');
@@ -65,31 +63,32 @@ export default function SignInPage() {
   return (
     <Container className="py-8">
       <CustomBreadCrumb items={[{ name: 'Login', href: '/sign-in' }]} />
-      <div className="flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+      <div className="flex flex-col justify-center py-6 sm:py-12 sm:px-6 lg:px-8">
         <div className="sm:mx-auto sm:w-full sm:max-w-md">
           <div className="bg-white rounded-xl shadow-lg overflow-hidden">
             {/* Tabs */}
-            <div className="flex bg-white">
-              <button
-                onClick={() => navigate('/sign-in')}
-                className={`flex-1 text-sm font-medium py-3 ${
+            <div className="flex bg-white border-b border-gray-100">
+              <Link
+                to="/sign-in"
+                aria-current={isSignInPage ? 'page' : undefined}
+                className={`flex-1 text-center text-sm font-medium py-3 -mb-px ${
                   isSignInPage
                     ? 'text-primary border-b-2 border-primary'
                     : 'text-gray-600 hover:text-primary'
                 }`}
               >
                 Log in
-              </button>
-              <button
-                onClick={() => navigate('/sign-up')}
-                className={`flex-1 text-sm font-medium py-3text-gray-600 hover:text-primary`}
+              </Link>
+              <Link
+                to="/sign-up"
+                className="flex-1 text-center text-sm font-medium py-3 text-gray-600 hover:text-primary"
               >
                 Sign up
-              </button>
+              </Link>
             </div>
 
-            <div className="p-8">
-              <h2 className="text-2xl font-semibold text-gray-900 text-center mb-6">
+            <div className="p-5 sm:p-8">
+              <h2 className="text-xl sm:text-2xl font-semibold text-gray-900 text-center mb-6">
                 Login to Techmandu
               </h2>
 
@@ -115,36 +114,39 @@ export default function SignInPage() {
                         placeholder="Enter your email"
                         icon={<Mail className="text-gray-300" size={18} />}
                       />
-                      <div className="relative">
-                        <Input
-                          label="Password"
-                          id="password"
-                          name="password"
-                          type={isPasswordVisible ? 'text' : 'password'}
-                          autoComplete="current-password"
-                          required
-                          placeholder="Enter your password"
-                          icon={
-                            <KeyRound size={18} className="text-gray-300" />
-                          }
-                        />
-                        <button
-                          type="button"
-                          className="absolute top-1/2 right-4 -translate-y-1/3"
-                          onClick={() =>
-                            setIsPasswordVisible(!isPasswordVisible)
-                          }
-                        >
-                          {isPasswordVisible ? (
-                            <PasswordHideIcon />
-                          ) : (
-                            <PasswordShowIcon />
-                          )}
-                        </button>
-                      </div>
+                      <Input
+                        label="Password"
+                        id="password"
+                        name="password"
+                        type={isPasswordVisible ? 'text' : 'password'}
+                        autoComplete="current-password"
+                        required
+                        placeholder="Enter your password"
+                        icon={<KeyRound size={18} className="text-gray-300" />}
+                        endAdornment={
+                          <button
+                            type="button"
+                            aria-label={
+                              isPasswordVisible
+                                ? 'Hide password'
+                                : 'Show password'
+                            }
+                            className="flex items-center"
+                            onClick={() =>
+                              setIsPasswordVisible(!isPasswordVisible)
+                            }
+                          >
+                            {isPasswordVisible ? (
+                              <PasswordHideIcon size={20} />
+                            ) : (
+                              <PasswordShowIcon size={20} />
+                            )}
+                          </button>
+                        }
+                      />
                     </div>
 
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center space-x-2 ">
                         <input
                           type="checkbox"
@@ -154,7 +156,7 @@ export default function SignInPage() {
                           defaultChecked
                         />
                         <label
-                          htmlFor="rememberME"
+                          htmlFor="rememberMe"
                           className="text-sm text-gray-700"
                         >
                           Keep me logged in

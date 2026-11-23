@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { COMPANY_EMAIL } from '~/constants';
 
 interface FAQItem {
     question: string;
@@ -47,10 +48,10 @@ export const SellerFAQ = () => {
                         >
                             <button
                                 onClick={() => toggleFAQ(index)}
-                                className="w-full flex items-center justify-between px-6 py-5 text-left hover:bg-gray-50 transition-colors"
+                                className="w-full flex items-center justify-between gap-3 px-4 sm:px-6 py-4 sm:py-5 text-left hover:bg-gray-50 transition-colors"
                                 aria-expanded={openIndex === index}
                             >
-                                <span className="text-lg font-medium text-indigo-900">
+                                <span className="text-base sm:text-lg font-medium text-indigo-900">
                                     {faq.question}
                                 </span>
                                 <svg
@@ -70,7 +71,7 @@ export const SellerFAQ = () => {
                             </button>
 
                             {openIndex === index && (
-                                <div className="px-6 pb-5 pt-2">
+                                <div className="px-4 sm:px-6 pb-5 pt-2">
                                     <p className="text-gray-600 leading-relaxed">{faq.answer}</p>
                                 </div>
                             )}
@@ -80,12 +81,21 @@ export const SellerFAQ = () => {
 
                 <div className="mt-12 text-center">
                     <p className="text-gray-600 mb-4">Feel free to contact us</p>
-                    <button
-                        type="button"
-                        className="px-8 py-3 bg-indigo-900 text-white rounded-lg font-medium hover:bg-indigo-800 transition-colors"
+                    <a
+                        href={`mailto:${COMPANY_EMAIL}?subject=${encodeURIComponent('Vendor registration enquiry')}`}
+                        className="inline-flex items-center justify-center px-8 py-3 bg-indigo-900 text-white rounded-lg font-medium hover:bg-indigo-800 transition-colors"
                     >
                         Contact Us
-                    </button>
+                    </a>
+                    <p className="mt-3 text-sm text-gray-500">
+                        or email us at{' '}
+                        <a
+                            href={`mailto:${COMPANY_EMAIL}`}
+                            className="font-medium text-primary hover:underline break-all"
+                        >
+                            {COMPANY_EMAIL}
+                        </a>
+                    </p>
                 </div>
             </div>
         </section>

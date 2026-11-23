@@ -366,7 +366,7 @@ export default function ITSolutionsPage() {
         />
 
         <div className="relative flex min-h-[360px] w-full items-end justify-center px-4 pt-10 pb-1 md:min-h-[380px] md:px-8 lg:min-h-[400px] lg:pt-12 lg:pb-1">
-          <div className="flex h-[320px] w-[700px] max-w-full flex-col justify-center gap-8 rounded-[32px] bg-[#FFFFFF33] pt-4 pr-8 pb-4 pl-8">
+          <div className="flex min-h-[320px] w-[700px] max-w-full flex-col justify-center gap-4 md:gap-8 rounded-[32px] bg-[#FFFFFF33] px-5 py-6 md:px-8 md:py-4">
             <p className="mx-auto text-center font-lato text-[16px] font-normal leading-[24px] text-[#F15A27]">
               Are You Ready?
             </p>
@@ -451,7 +451,7 @@ function ServiceCard({
           <h3 className="text-[26px] font-semibold text-[#F15A27] tracking-[0.03em] leading-tight">
             {title}
           </h3>
-          <p className="text-[9px] leading-relaxed text-black px-4">
+          <p className="text-xs sm:text-sm leading-relaxed text-black px-4">
             {description}
           </p>
         </div>

@@ -117,6 +117,7 @@ enum AssetType {
 }
 
 input AuthenticationInput {
+  google: GoogleAuthInput
   native: NativeAuthInput
 }
 
@@ -1582,6 +1583,10 @@ enum GlobalFlag {
   FALSE
   INHERIT
   TRUE
+}
+
+input GoogleAuthInput {
+  token: String!
 }
 
 """

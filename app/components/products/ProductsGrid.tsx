@@ -6,6 +6,7 @@ import {
   CarouselPrevious,
 } from '~/components/ui/carousel';
 import { ProductsQuery } from '~/generated/graphql';
+import { pickPurchasableVariant } from '~/utils/stock';
 import ProductCard from '../ProductCard';
 
 type NormalProducts = ProductsQuery['products']['items'];
@@ -34,20 +35,23 @@ export default function ProductsGrid({ products }: Props) {
     slides.push(displayProducts.slice(i, i + 4));
   }
 
-  const renderProductCard = (product: NormalProducts[number]) => (
-    <div key={product.id} className="h-full">
-      <ProductCard
-        name={product.name!}
-        slug={product.slug!}
-        img={product.featuredAsset?.preview}
-        priceWithTax={product?.variants?.[0]?.priceWithTax}
-        productId={product.id!}
-        productVariant={product?.variants?.[0]}
-        productVariantId={product?.variants?.[0]?.id || ''}
-        stock={product?.variants?.[0]?.stockLevel || '0'}
-      />
-    </div>
-  );
+  const renderProductCard = (product: NormalProducts[number]) => {
+    const variant = pickPurchasableVariant(product.variants);
+    return (
+      <div key={product.id} className="h-full">
+        <ProductCard
+          name={product.name!}
+          slug={product.slug!}
+          img={product.featuredAsset?.preview}
+          priceWithTax={variant?.priceWithTax}
+          productId={product.id!}
+          productVariant={variant}
+          productVariantId={variant?.id || ''}
+          stock={variant?.stockLevel}
+        />
+      </div>
+    );
+  };
 
   return (
     <div className="w-full">

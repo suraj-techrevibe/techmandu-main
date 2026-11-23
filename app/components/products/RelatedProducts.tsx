@@ -1,4 +1,5 @@
 import { ProductQuery, RelatedProductsQuery } from '~/generated/graphql';
+import { pickPurchasableVariant } from '~/utils/stock';
 import ProductCard from '../ProductCard';
 import {
   Carousel,
@@ -9,8 +10,8 @@ import {
 } from '../ui/carousel';
 
 interface Props {
-  products: RelatedProductsQuery['relatedProducts']
-  
+  products: RelatedProductsQuery['relatedProducts'];
+
   // Array<
   //   NonNullable<
   //     ProductQuery['product']
@@ -40,25 +41,28 @@ const RelatedProducts = ({ products }: Props) => {
         >
           <CarouselContent className="-ml-1 sm:-ml-2 md:-ml-3">
             {products.length > 0 &&
-              products.map((product) => (
-                <CarouselItem
-                  key={product.id}
-                  className="pl-1 sm:pl-2 md:pl-3 basis-1/2 md:basis-1/4"
-                >
-                  <div className="h-full">
-                    <ProductCard
-                      name={product.name}
-                      slug={product.slug}
-                      img={product.featuredAsset?.preview}
-                      priceWithTax={product.variants[0]?.priceWithTax}
-                      productId={product.id}
-                      productVariantId={product.variants[0]?.id || ''}
-                      stock={product.variants[0]?.stockLevel || '0'}
-                      productVariant={product.variants[0]}
-                    />
-                  </div>
-                </CarouselItem>
-              ))}
+              products.map((product) => {
+                const variant = pickPurchasableVariant(product.variants);
+                return (
+                  <CarouselItem
+                    key={product.id}
+                    className="pl-1 sm:pl-2 md:pl-3 basis-1/2 md:basis-1/4"
+                  >
+                    <div className="h-full">
+                      <ProductCard
+                        name={product.name}
+                        slug={product.slug}
+                        img={product.featuredAsset?.preview}
+                        priceWithTax={variant?.priceWithTax}
+                        productId={product.id}
+                        productVariantId={variant?.id || ''}
+                        stock={variant?.stockLevel}
+                        productVariant={variant}
+                      />
+                    </div>
+                  </CarouselItem>
+                );
+              })}
           </CarouselContent>
           <CarouselPrevious className="hidden md:flex -left-4 lg:-left-6" />
           <CarouselNext className="hidden md:flex -right-4 lg:-right-6" />

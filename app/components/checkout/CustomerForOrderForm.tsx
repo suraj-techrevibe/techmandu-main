@@ -42,7 +42,7 @@ export function CustomerForOrderForm({ activeOrder }: Props) {
       fetcher={fetcher}
     >
       <input type="hidden" name="action" value="setOrderCustomer" />
-      <div className="sm:grid sm:grid-cols-2 gap-3">
+      <div className="flex flex-col gap-3 sm:grid sm:grid-cols-2">
         <div className="col-span-2">
           <FieldsetInput
             name="emailAddress"

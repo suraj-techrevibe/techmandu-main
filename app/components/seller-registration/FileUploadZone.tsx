@@ -53,7 +53,7 @@ export const FileUploadZone = ({
                 onDragLeave={handleDrag}
                 onDragOver={handleDrag}
                 onDrop={handleDrop}
-                className={`relative border-2 border-dashed rounded-lg p-12 text-center transition-colors ${dragActive
+                className={`relative border-2 border-dashed rounded-lg p-6 sm:p-12 text-center transition-colors ${dragActive
                     ? 'border-gray-400 bg-gray-50'
                     : 'border-gray-300 bg-white'
                     }`}

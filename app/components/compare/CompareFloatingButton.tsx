@@ -21,13 +21,15 @@ export function CompareFloatingButton() {
       .join('&');
 
   return (
-    <div className="fixed bottom-6 right-6 z-50">
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
       <Link
         to={compareUrl}
-        className="flex items-center gap-2 bg-primary hover:bg-primary-dark text-white px-6 py-3 rounded-full shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95 font-semibold"
+        aria-label={`View compared list (${validItems.length} items)`}
+        className="flex items-center gap-2 bg-primary hover:bg-[#1a2654] text-white px-4 sm:px-6 py-3 rounded-full shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95 font-semibold"
       >
         <ArrowsRightLeftIcon className="w-5 h-5" />
-        <span>View Compared List</span>
+        <span className="hidden sm:inline">View Compared List</span>
+        <span className="sm:hidden">Compare</span>
         <span className="bg-white text-primary rounded-full w-6 h-6 flex items-center justify-center text-xs">
           {validItems.length}
         </span>
