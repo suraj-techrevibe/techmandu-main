@@ -8,14 +8,10 @@ import {
 } from '@remix-run/react';
 import { json, LoaderFunctionArgs } from '@remix-run/server-runtime';
 import { useEffect, useState } from 'react';
-import { CircleAlert, Coins } from 'lucide-react';
+import { CircleAlert, Coins, TicketPercent, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import CheckOutCartSelectedIcon from '~/assets/icons/Checkout/CheckOutCartSelectedIcon';
-import CheckOutPaymentDisabled from '~/assets/icons/Checkout/CheckOutPaymentDisabled';
-import CheckOutPaymentSelectedIcon from '~/assets/icons/Checkout/CheckOutPaymentSelectedIcon';
-import CheckOutTruckNotSelectedIcon from '~/assets/icons/Checkout/CheckOutTruckNotSelectedIcon';
-import CheckOutTruckSelectedIcon from '~/assets/icons/Checkout/CheckOutTruckSelectedIcon';
 import { CartContents } from '~/components/cart/CartContents';
+import { CheckoutProgress } from '~/components/checkout/CheckoutProgress';
 import { CartTotals } from '~/components/cart/CartTotals';
 import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
 import { OrderDetailFragment } from '~/generated/graphql';
@@ -220,51 +216,12 @@ export default function Checkout() {
           </div>
           <h2 className="sr-only">{t('cart.checkout')}</h2>
           {isConfirmationPage ? null : (
-            <div className="flex items-center justify-center py-[58px] w-full">
-              <div className="flex flex-col gap-2 items-center">
-                <CheckOutCartSelectedIcon />
-                <p className="text-[#8596D8] text-[12px]">Cart</p>
-              </div>
-              <div className="w-[112px] border border-[#8596D8] self-start mt-9" />
-              <div className="flex flex-col gap-2 items-center">
-                {state === 'payment' ? (
-                  <CheckOutTruckSelectedIcon />
-                ) : (
-                  <CheckOutTruckNotSelectedIcon />
-                )}
-                <p
-                  className={classNames(
-                    'text-[12px]',
-                    state === 'payment' ? 'text-[#253574]' : 'text-[#8596D8]',
-                  )}
-                >
-                  Checkout
-                </p>
-              </div>
-              <div
-                className={classNames(
-                  'w-[112px] border self-start mt-9',
-                  state === 'payment' ? 'border-[#8596D8]' : 'border-[#9E9E9E]',
-                )}
-              />
-              <div className="flex flex-col gap-2 items-center">
-                {state === 'payment' ? (
-                  <CheckOutPaymentSelectedIcon />
-                ) : (
-                  <CheckOutPaymentDisabled />
-                )}
-                <p
-                  className={classNames(
-                    'text-[12px]',
-                    state === 'payment' ? 'text-[#253574]' : 'text-[#9E9E9E]',
-                  )}
-                >
-                  Payment
-                </p>
-              </div>
-            </div>
+            <CheckoutProgress
+              current={state === 'payment' ? 'payment' : 'shipping'}
+              className="py-6 sm:py-10"
+            />
           )}
-          <div className="lg:grid lg:grid-cols-2 lg:gap-x-12 xl:gap-x-16">
+          <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-12 xl:gap-x-16">
             {/* Left side: Forms */}
             <div className={isConfirmationPage ? 'lg:col-span-2' : ''}>
               <Outlet context={outletContext} />
@@ -272,69 +229,84 @@ export default function Checkout() {
 
             {/* Right side: Order summary + Coupons */}
             {!isConfirmationPage && (
-              <div className="mt-10 lg:mt-0">
-                <h2 className="text-lg font-medium text-gray-900 mb-4">
-                  {t('order.summary')}
-                </h2>
+              <div className="mt-8 lg:mt-0 space-y-6">
+                <section className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-6">
+                  <h2 className="text-lg font-semibold text-gray-900 mb-6">
+                    {t('order.summary')}
+                  </h2>
 
-                <CartContents
-                  orderLines={activeOrder?.lines ?? []}
-                  currencyCode={activeOrder?.currencyCode!}
-                  editable={state === 'shipping'}
-                  removeItem={removeItem}
-                  adjustOrderLine={adjustOrderLine}
-                />
+                  <CartContents
+                    orderLines={activeOrder?.lines ?? []}
+                    currencyCode={activeOrder?.currencyCode!}
+                    editable={state === 'shipping'}
+                    removeItem={removeItem}
+                    adjustOrderLine={adjustOrderLine}
+                  />
 
-                <CartTotals order={activeOrder as OrderDetailFragment} />
+                  <CartTotals order={activeOrder as OrderDetailFragment} />
+                </section>
 
                 {state === 'payment' && (
                   <>
                     {/* Coupon Code */}
-                    <div className="bg-white rounded-lg border border-gray-200 p-6">
-                      <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                    <section className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
+                      <h3 className="text-base font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                        <TicketPercent className="w-5 h-5 text-primary" />
                         Coupon Code
                       </h3>
 
-                      <input
-                        type="text"
-                        value={couponCode}
-                        onChange={(e) => setCouponCode(e.target.value)}
-                        placeholder="Enter a Coupon Code"
-                        disabled={isLoyaltyApplied}
-                        className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
-                      />
-
-                      <button
-                        type="button"
-                        onClick={applyCoupon}
-                        disabled={isLoyaltyApplied}
-                        className="mt-3 w-full py-3 px-4 bg-primary text-white font-semibold rounded-xl hover:bg-[#1a2654] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                      <form
+                        className="flex gap-2"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          applyCoupon();
+                        }}
                       >
-                        Apply Coupon
-                      </button>
+                        <label htmlFor="checkout-coupon" className="sr-only">
+                          Coupon code
+                        </label>
+                        <input
+                          id="checkout-coupon"
+                          type="text"
+                          value={couponCode}
+                          onChange={(e) => setCouponCode(e.target.value)}
+                          placeholder="Enter a coupon code"
+                          autoComplete="off"
+                          disabled={isLoyaltyApplied}
+                          className="min-w-0 flex-1 px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
+                        />
+                        <button
+                          type="submit"
+                          disabled={isLoyaltyApplied || !couponCode.trim()}
+                          className="flex-shrink-0 py-2.5 px-4 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-[#1a2654] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          Apply
+                        </button>
+                      </form>
+                      {isLoyaltyApplied && (
+                        <p className="mt-2 text-xs text-gray-500">
+                          Coupons can't be combined with Tech Coins.
+                        </p>
+                      )}
 
                       <div>
                         {activeOrder?.couponCodes &&
                           activeOrder.couponCodes.length > 0 && (
                             <div className="mt-4">
-                              <h4 className="text-md font-medium text-gray-900 mb-2">
-                                Applied Coupons:
-                              </h4>
-                              <ul className="space-y-2">
+                              <ul className="flex flex-wrap gap-2">
                                 {activeOrder.couponCodes.map((code) => (
                                   <li
                                     key={code}
-                                    className="flex items-center justify-between bg-gray-100 px-4 py-2 rounded-lg"
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-green-200 bg-green-50 py-1 pl-3 pr-1 text-sm font-medium text-green-700"
                                   >
-                                    <span className="text-gray-900">
-                                      {code}
-                                    </span>
+                                    {code}
                                     <button
                                       type="button"
                                       onClick={() => removeCoupon(code)}
-                                      className="text-sm text-red-600 hover:underline"
+                                      aria-label={`Remove coupon ${code}`}
+                                      className="flex h-6 w-6 items-center justify-center rounded-full hover:bg-green-100"
                                     >
-                                      Remove
+                                      <X className="h-3.5 w-3.5" />
                                     </button>
                                   </li>
                                 ))}
@@ -342,11 +314,11 @@ export default function Checkout() {
                             </div>
                           )}
                       </div>
-                    </div>
+                    </section>
 
                     {/* TechCoins */}
-                    <div className="mt-6 bg-white rounded-lg border border-gray-200 p-6">
-                      <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                    <section className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
+                      <h3 className="text-base font-semibold text-gray-900 mb-3 flex items-center gap-2">
                         <Coins className="w-5 h-5 text-primary" />
                         Tech Coins
                       </h3>
@@ -376,7 +348,7 @@ export default function Checkout() {
                             multiples of 50.
                           </p>
 
-                          <div className="flex items-center gap-3">
+                          <div className="flex flex-col gap-2 sm:flex-row">
                             <input
                               type="number"
                               min={0}
@@ -387,13 +359,13 @@ export default function Checkout() {
                               }
                               placeholder="Enter Tech Coins to use"
                               disabled={hasCouponApplied || isLoyaltyApplied}
-                              className="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
+                              className="min-w-0 flex-1 px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
                             />
                             <button
                               type="button"
                               onClick={redeemTechCoins}
                               disabled={hasCouponApplied || isLoyaltyApplied}
-                              className="py-2.5 px-4 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-[#1a2654] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                              className="flex-shrink-0 py-2.5 px-4 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-[#1a2654] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                             >
                               Apply Tech Coins
                             </button>
@@ -431,7 +403,7 @@ export default function Checkout() {
                           )}
                         </>
                       )}
-                    </div>
+                    </section>
                   </>
                 )}
               </div>

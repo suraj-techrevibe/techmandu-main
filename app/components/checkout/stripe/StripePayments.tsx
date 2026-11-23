@@ -3,6 +3,7 @@ import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe, Stripe } from '@stripe/stripe-js';
 import { CheckoutForm } from '~/components/checkout/stripe/CheckoutForm';
 import stripeSvg from '~/assets/svgs/payment/stripe.svg';
+import { PaymentMethodOption } from '../PaymentMethodOption';
 
 let _stripe: Promise<Stripe | null>;
 function getStripe(publishableKey: string) {
@@ -24,24 +25,25 @@ export function StripePayments({
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="flex flex-col items-center py-6 w-full max-w-md">
-      <button
+    <div>
+      <PaymentMethodOption
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        aria-expanded={open}
-        className="group relative bg-white flex items-center justify-start w-full min-w-[280px] px-6 py-4 text-primary font-semibold shadow-lg transition-all duration-300 transform border border-purple-500/20"
-      >
-        <div className="flex items-center justify-center w-28 h-12 bg-white rounded-lg mr-3 p-1.5 shadow-sm">
+        expanded={open}
+        wideLogo
+        logo={
           <img
             src={stripeSvg}
             alt="Stripe logo"
-            className="w-full h-full object-contain"
+            className="h-full w-full object-contain"
           />
-        </div>
-      </button>
+        }
+        title="Credit / debit card"
+        description="Visa, Mastercard and more, processed securely by Stripe."
+      />
 
       {open && (
-        <div className="w-full mt-6">
+        <div className="mt-3 rounded-xl border border-gray-200 bg-gray-50/60 p-4 sm:p-5">
           <Elements
             stripe={getStripe(publishableKey)}
             options={{ clientSecret }}
