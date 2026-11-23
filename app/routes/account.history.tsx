@@ -243,16 +243,16 @@ export default function AccountHistory() {
           </div>
 
           {/* Progress Tracker */}
-          <div className="bg-white rounded-lg border border-gray-200 p-8">
+          <div className="bg-white rounded-lg border border-gray-200 p-4 sm:p-8">
             <div className="max-w-4xl mx-auto">
               {/* Progress Bar */}
-              <div className="relative mb-12">
+              <div className="relative mb-8 sm:mb-12">
                 {/* Background Line */}
-                <div className="absolute top-6 left-0 right-0 h-1 bg-gray-200"></div>
+                <div className="absolute top-5 sm:top-6 left-0 right-0 h-1 bg-gray-200"></div>
 
                 {/* Progress Line */}
                 <div
-                  className="absolute top-6 left-0 h-1 bg-[#2D1B69] transition-all duration-500"
+                  className="absolute top-5 sm:top-6 left-0 h-1 bg-[#2D1B69] transition-all duration-500"
                   style={{ width: `${(getOrderProgress(selectedOrder.state) / 4) * 100}%` }}
                 ></div>
 
@@ -260,44 +260,44 @@ export default function AccountHistory() {
                 <div className="relative flex justify-between">
                   {/* Order Placed */}
                   <div className="flex flex-col items-center">
-                    <div className={`w-12 h-12 rounded-full flex items-center justify-center ${getOrderProgress(selectedOrder.state) >= 1 ? 'bg-[#2D1B69]' : 'bg-gray-200'}`}>
+                    <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center ${getOrderProgress(selectedOrder.state) >= 1 ? 'bg-[#2D1B69]' : 'bg-gray-200'}`}>
                       {getOrderProgress(selectedOrder.state) >= 1 ? (
                         <CheckCircleIcon className="w-6 h-6 text-white" />
                       ) : (
                         <DocumentTextIcon className="w-6 h-6 text-gray-400" />
                       )}
                     </div>
-                    <span className={`mt-3 text-sm font-medium ${getOrderProgress(selectedOrder.state) >= 1 ? 'text-gray-900' : 'text-gray-400'}`}>
+                    <span className={`mt-2 sm:mt-3 text-[11px] leading-tight text-center sm:text-sm font-medium ${getOrderProgress(selectedOrder.state) >= 1 ? 'text-gray-900' : 'text-gray-400'}`}>
                       Order Placed
                     </span>
                   </div>
 
                   {/* Packaging */}
                   <div className="flex flex-col items-center">
-                    <div className={`w-12 h-12 rounded-full flex items-center justify-center ${getOrderProgress(selectedOrder.state) >= 2 ? 'bg-[#2D1B69]' : 'bg-gray-200'}`}>
+                    <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center ${getOrderProgress(selectedOrder.state) >= 2 ? 'bg-[#2D1B69]' : 'bg-gray-200'}`}>
                       <PackageIcon className={`w-6 h-6 ${getOrderProgress(selectedOrder.state) >= 2 ? 'text-white' : 'text-gray-400'}`} />
                     </div>
-                    <span className={`mt-3 text-sm font-medium ${getOrderProgress(selectedOrder.state) >= 2 ? 'text-gray-900' : 'text-gray-400'}`}>
+                    <span className={`mt-2 sm:mt-3 text-[11px] leading-tight text-center sm:text-sm font-medium ${getOrderProgress(selectedOrder.state) >= 2 ? 'text-gray-900' : 'text-gray-400'}`}>
                       Packaging
                     </span>
                   </div>
 
                   {/* On The Road */}
                   <div className="flex flex-col items-center">
-                    <div className={`w-12 h-12 rounded-full flex items-center justify-center ${getOrderProgress(selectedOrder.state) >= 3 ? 'bg-[#2D1B69]' : 'bg-gray-200'}`}>
+                    <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center ${getOrderProgress(selectedOrder.state) >= 3 ? 'bg-[#2D1B69]' : 'bg-gray-200'}`}>
                       <TruckIcon className={`w-6 h-6 ${getOrderProgress(selectedOrder.state) >= 3 ? 'text-white' : 'text-gray-400'}`} />
                     </div>
-                    <span className={`mt-3 text-sm font-medium ${getOrderProgress(selectedOrder.state) >= 3 ? 'text-gray-900' : 'text-gray-400'}`}>
+                    <span className={`mt-2 sm:mt-3 text-[11px] leading-tight text-center sm:text-sm font-medium ${getOrderProgress(selectedOrder.state) >= 3 ? 'text-gray-900' : 'text-gray-400'}`}>
                       On The Road
                     </span>
                   </div>
 
                   {/* Delivered */}
                   <div className="flex flex-col items-center">
-                    <div className={`w-12 h-12 rounded-full flex items-center justify-center ${getOrderProgress(selectedOrder.state) >= 4 ? 'bg-[#2D1B69]' : 'bg-gray-200'}`}>
+                    <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center ${getOrderProgress(selectedOrder.state) >= 4 ? 'bg-[#2D1B69]' : 'bg-gray-200'}`}>
                       <HandRaisedIcon className={`w-6 h-6 ${getOrderProgress(selectedOrder.state) >= 4 ? 'text-white' : 'text-gray-400'}`} />
                     </div>
-                    <span className={`mt-3 text-sm font-medium ${getOrderProgress(selectedOrder.state) >= 4 ? 'text-gray-900' : 'text-gray-400'}`}>
+                    <span className={`mt-2 sm:mt-3 text-[11px] leading-tight text-center sm:text-sm font-medium ${getOrderProgress(selectedOrder.state) >= 4 ? 'text-gray-900' : 'text-gray-400'}`}>
                       Delivered
                     </span>
                   </div>
@@ -305,10 +305,10 @@ export default function AccountHistory() {
               </div>
 
               {/* Order Summary */}
-              <div className="border border-gray-200 rounded-lg p-6">
-                <div className="flex justify-between items-start">
+              <div className="border border-gray-200 rounded-lg p-4 sm:p-6">
+                <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-start">
                   <div>
-                    <h2 className="text-3xl font-bold text-gray-900 mb-2">#{selectedOrder.code}</h2>
+                    <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 break-all">#{selectedOrder.code}</h2>
                     <p className="text-sm text-gray-600 mb-1">
                       {selectedOrder.lines.reduce((sum, line) => sum + line.quantity, 0)} Products • Order Placed in{' '}
                       {new Date(selectedOrder.orderPlacedAt).toLocaleDateString(undefined, {
@@ -336,8 +336,8 @@ export default function AccountHistory() {
                       </p>
                     )}
                   </div>
-                  <div className="text-right">
-                    <div className="text-3xl font-bold text-[#2D1B69]">
+                  <div className="sm:text-right">
+                    <div className="text-2xl sm:text-3xl font-bold text-[#2D1B69]">
                       <DynamicPrice currencyCode={selectedOrder.currencyCode} priceWithTax={selectedOrder.totalWithTax} />
                     </div>
                   </div>
@@ -347,11 +347,11 @@ export default function AccountHistory() {
           </div>
 
           {/* Products Section */}
-          <div className="bg-white rounded-lg border border-gray-200 p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-6">Product ({selectedOrder.lines.length.toString().padStart(2, '0')})</h3>
+          <div className="bg-white rounded-lg border border-gray-200 p-4 sm:p-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4 sm:mb-6">Product ({selectedOrder.lines.length.toString().padStart(2, '0')})</h3>
 
             {/* Products Table Header */}
-            <div className="grid grid-cols-12 gap-4 pb-3 border-b border-gray-200 text-sm font-semibold text-gray-700">
+            <div className="hidden md:grid grid-cols-12 gap-4 pb-3 border-b border-gray-200 text-sm font-semibold text-gray-700">
               <div className="col-span-5">Products</div>
               <div className="col-span-2">Price</div>
               <div className="col-span-2">Quantity</div>
@@ -361,9 +361,9 @@ export default function AccountHistory() {
             {/* Products List */}
             <div className="space-y-4 mt-4">
               {selectedOrder.lines.map((line) => (
-                <div key={line.id} className="grid grid-cols-12 gap-4 items-center">
+                <div key={line.id} className="flex flex-col gap-3 border-b border-gray-100 pb-4 last:border-0 last:pb-0 md:border-0 md:pb-0 md:grid md:grid-cols-12 md:gap-4 md:items-center">
                   {/* Product Info */}
-                  <div className="col-span-5 flex gap-4">
+                  <div className="md:col-span-5 flex gap-4 min-w-0">
                     {line.featuredAsset && (
                       <img
                         src={line.featuredAsset.preview}
@@ -382,17 +382,20 @@ export default function AccountHistory() {
                   </div>
 
                   {/* Price */}
-                  <div className="col-span-2 text-sm text-gray-900">
+                  <div className="hidden md:block col-span-2 text-sm text-gray-900">
                     <DynamicPrice currencyCode={selectedOrder.currencyCode} priceWithTax={line.unitPriceWithTax} />
                   </div>
 
                   {/* Quantity */}
-                  <div className="col-span-2 text-sm text-gray-900">
+                  <div className="hidden md:block col-span-2 text-sm text-gray-900">
                     x{line.quantity}
                   </div>
 
                   {/* Subtotal */}
-                  <div className="col-span-3 text-right text-sm font-medium text-gray-900">
+                  <div className="flex items-center justify-between md:block md:col-span-3 md:text-right text-sm font-medium text-gray-900">
+                    <span className="md:hidden text-xs font-normal text-gray-500">
+                      {line.quantity} × <DynamicPrice currencyCode={selectedOrder.currencyCode} priceWithTax={line.unitPriceWithTax} />
+                    </span>
                     <DynamicPrice currencyCode={selectedOrder.currencyCode} priceWithTax={line.linePriceWithTax} />
                   </div>
                 </div>

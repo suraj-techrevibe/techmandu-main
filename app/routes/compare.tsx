@@ -163,7 +163,7 @@ export default function ComparePage() {
         <table className="w-full text-left border-collapse bg-white">
           <thead>
             <tr className="border-b border-gray-200">
-              <th className="p-4 bg-gray-50/50 w-64 font-semibold text-gray-900 align-middle">Features</th>
+              <th className="p-3 sm:p-4 bg-gray-50/50 w-28 sm:w-64 font-semibold text-gray-900 align-middle">Features</th>
               {comparisons.map((item, index) => (
                 <th key={index} className="p-0 min-w-[230px] border-r border-gray-200 bg-white align-top">
                   <div className="flex flex-col h-full relative">
@@ -205,7 +205,7 @@ export default function ComparePage() {
           <tbody className="divide-y divide-gray-100">
 {/* Customer feedback Row - commented out until data is available */}
             {/* <tr className="bg-[#F2F4F5] transition-colors">
-              <td className="p-4 font-medium text-[#475156] border-r border-gray-300 align-middle">Customer feedback:</td>
+              <td className="p-3 sm:p-4 text-sm sm:text-base font-medium text-[#475156] border-r border-gray-300 align-middle">Customer feedback:</td>
               {comparisons.map((item, index) => (
                 <td key={index} className="p-4 border-r border-gray-300 align-middle">
                   <div className="flex items-center gap-1">
@@ -220,7 +220,7 @@ export default function ComparePage() {
 
             {/* Price Row */}
             <tr className="bg-white transition-colors">
-              <td className="p-4 font-medium text-[#475156] border-r border-gray-200 align-middle">Price:</td>
+              <td className="p-3 sm:p-4 text-sm sm:text-base font-medium text-[#475156] border-r border-gray-200 align-middle">Price:</td>
               {comparisons.map((item, index) => (
                 <td key={index} className="p-4 border-r border-gray-200 align-middle">
                   <div className="text-xl font-normal text-[#253574]">
@@ -236,7 +236,7 @@ export default function ComparePage() {
 
             {/* Brand Row */}
             <tr className="bg-[#F2F4F5] transition-colors">
-              <td className="p-4 font-medium text-[#475156] border-r border-gray-200 align-middle">Brand:</td>
+              <td className="p-3 sm:p-4 text-sm sm:text-base font-medium text-[#475156] border-r border-gray-200 align-middle">Brand:</td>
               {comparisons.map((item, index) => (
                 <td key={index} className="p-4 text-[#253574] font-semibold border-r border-gray-200 align-middle">
                   {item.brand}
@@ -246,7 +246,7 @@ export default function ComparePage() {
 
             {/* Stock Status Row */}
             <tr className="bg-white transition-colors">
-              <td className="p-4 font-medium text-[#475156] border-r border-gray-200 align-middle">Stock Status:</td>
+              <td className="p-3 sm:p-4 text-sm sm:text-base font-medium text-[#475156] border-r border-gray-200 align-middle">Stock Status:</td>
               {comparisons.map((item, index) => (
                 <td key={index} className="p-4 border-r border-gray-200 align-middle">
                   <span className={`font-bold text-[14px] ${item.variant.stockLevel === 'OUT_OF_STOCK' ? 'text-[#FF383C]' : 'text-[#10B981]'}`}>
@@ -265,7 +265,7 @@ export default function ComparePage() {
               const isEven = rowIndex % 2 === 0;
               return (
                 <tr key={key} className={`${isEven ? 'bg-[#F2F4F5]' : 'bg-white'} transition-colors`}>
-                  <td className="p-4 font-medium text-[#475156] align-middle capitalize border-r border-gray-200">{key}:</td>
+                  <td className="p-3 sm:p-4 text-sm sm:text-base font-medium text-[#475156] align-middle capitalize border-r border-gray-200">{key}:</td>
                   {comparisons.map((item, index) => {
                     const spec = item.variant.customFields?.specification?.find((s) => s.key === key);
                     return (

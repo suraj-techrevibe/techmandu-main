@@ -39,10 +39,10 @@ export default function TechmanduForBusiness() {
                 </div>
 
                 {/* Features Section Container */}
-                <div className="bg-[#D9ECF4] overflow-hidden shadow-sm relative p-12 lg:p-20">
+                <div className="bg-[#D9ECF4] overflow-hidden shadow-sm relative p-6 sm:p-12 lg:p-20">
                     {/* Decorative Circle - Shifted to 30% visibility */}
                     <div
-                        className="absolute -right-[315px] top-1/2 -translate-y-1/2 rounded-full bg-[#B3AAAAB2]"
+                        className="hidden md:block absolute -right-[315px] top-1/2 -translate-y-1/2 rounded-full bg-[#B3AAAAB2]"
                         style={{
                             width: '450px',
                             height: '450px',
@@ -54,13 +54,13 @@ export default function TechmanduForBusiness() {
                         <h2 className="text-2xl lg:text-3xl font-bold text-black mb-6">
                             What is TechMandu for Business?
                         </h2>
-                        <p className="text-lg text-black/80 mb-12 leading-relaxed max-w-4xl mx-auto">
+                        <p className="text-base sm:text-lg text-black/80 mb-8 sm:mb-12 leading-relaxed max-w-4xl mx-auto">
                             Techmandu for Business is focuses on providing reliable tech products with a smooth online shopping experience.
                             It offers quality gadgets, fast delivery, trusted customer support, and a user-friendly platform
                             that makes buying electronics easier and more convenient for customers.
                         </p>
 
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 items-start max-w-5xl mx-auto px-4">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-12 items-start max-w-5xl mx-auto sm:px-4">
                             {/* Feature 1 */}
                             <div className="flex flex-col items-center">
                                 <div className="w-40 h-40 rounded-full bg-white flex flex-col items-center justify-center mb-6 shadow-sm transform transition-transform hover:scale-105">
@@ -202,9 +202,9 @@ function FAQSection() {
                             onClick={() => setOpenIndex(index === openIndex ? null : index)}
                             aria-expanded={openIndex === index}
                             aria-controls={`faq-answer-${index}`}
-                            className={`w-full flex items-center justify-between p-6 text-left transition-colors ${openIndex === index ? 'bg-[#D9D9D9]/50' : 'bg-[#D9D9D9]'}`}
+                            className={`w-full flex items-center justify-between gap-3 p-4 sm:p-6 text-left transition-colors ${openIndex === index ? 'bg-[#D9D9D9]/50' : 'bg-[#D9D9D9]'}`}
                         >
-                            <span className="text-lg font-semibold text-[#253574] pr-8">
+                            <span className="text-base sm:text-lg font-semibold text-[#253574] sm:pr-8">
                                 {faq.question}
                             </span>
                             <div className="flex-shrink-0 w-8 h-8 rounded-full bg-black/5 flex items-center justify-center">

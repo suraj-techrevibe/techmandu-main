@@ -25,8 +25,15 @@ export default function FacetFilterControls({
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Drop every filter but keep the search term, if any.
   const clearAllFilters = () => {
-    navigate(location.pathname, { replace: true });
+    const term = searchParams.get('q');
+    navigate(
+      term
+        ? `${location.pathname}?q=${encodeURIComponent(term)}`
+        : location.pathname,
+      { replace: true },
+    );
   };
 
   return (
@@ -65,14 +72,26 @@ export default function FacetFilterControls({
                   <h2 className="text-lg font-medium text-gray-900">
                     {t('common.filters')}
                   </h2>
-                  <button
-                    type="button"
-                    className="-mr-2 w-10 h-10 bg-white p-2 rounded-md flex items-center justify-center text-gray-400"
-                    onClick={() => setMobileFiltersOpen(false)}
-                  >
-                    <span className="sr-only">{t('common.closeMenu')}</span>
-                    <XMarkIcon className="h-6 w-6" aria-hidden="true" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearAllFilters();
+                        setMobileFiltersOpen(false);
+                      }}
+                      className="text-sm font-medium text-primary hover:underline"
+                    >
+                      Clear all
+                    </button>
+                    <button
+                      type="button"
+                      className="-mr-2 w-10 h-10 bg-white p-2 rounded-md flex items-center justify-center text-gray-400"
+                      onClick={() => setMobileFiltersOpen(false)}
+                    >
+                      <span className="sr-only">{t('common.closeMenu')}</span>
+                      <XMarkIcon className="h-6 w-6" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
                 <div className="mt-4 border-t border-gray-200">
                   <input type="hidden" name="q" value={q} />
@@ -162,6 +181,7 @@ export default function FacetFilterControls({
           <div className="py-3 w-full flex items-center justify-between text-black text-border">
             <h3 className="font-lg text-black text-xl">Filters</h3>
             <button
+              type="button"
               onClick={clearAllFilters}
               className="ml-6 flex items-center text-primary"
             >

@@ -19,7 +19,7 @@ export const CustomBreadCrumb: React.FC<CustomBreadCrumbProps> = ({
 }) => {
   return (
     <nav className={cn('flex mb-6', className)} aria-label="Breadcrumb">
-      <ol className="flex items-center space-x-2 md:space-x-3 text-[12px] md:text-sm">
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 md:gap-x-3 text-[12px] md:text-sm">
         <li>
           <Link
             to="/"
@@ -33,7 +33,7 @@ export const CustomBreadCrumb: React.FC<CustomBreadCrumbProps> = ({
           .map((item, index, filteredItems) => (
             <li
               key={index}
-              className="flex items-center space-x-2 md:space-x-3"
+              className="flex min-w-0 items-center gap-2 md:gap-3"
             >
               <ChevronRight
                 className="w-4 h-4 md:w-5 md:h-5 text-[#6F6F6F] flex-shrink-0"
@@ -46,7 +46,7 @@ export const CustomBreadCrumb: React.FC<CustomBreadCrumbProps> = ({
               ) : (
                 <Link
                   to={item.href}
-                  className="text-[#6F6F6F] hover:text-primary transition-colors whitespace-nowrap"
+                  className="text-[#6F6F6F] hover:text-primary transition-colors whitespace-nowrap truncate max-w-[120px] sm:max-w-none"
                 >
                   {item.name}
                 </Link>

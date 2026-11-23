@@ -51,7 +51,7 @@ export function OrderPagination({
         <div
             {...props}
             className={clsx(
-                'flex items-center justify-center gap-3',
+                'flex items-center justify-between gap-3 sm:justify-center',
                 props.className,
             )}
         >
@@ -62,7 +62,7 @@ export function OrderPagination({
                 value={appliedPaginationPage - 1}
                 disabled={appliedPaginationPage <= 1 || isLoading}
                 className={clsx(
-                    'w-12 h-12 rounded-full border-2 flex items-center justify-center transition-all',
+                    'w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0 rounded-full border-2 flex items-center justify-center transition-all',
                     appliedPaginationPage <= 1 || isLoading
                         ? 'border-gray-300 text-gray-300 cursor-not-allowed'
                         : 'border-[#2D1B69] text-[#2D1B69] hover:bg-[#2D1B69] hover:text-white'
@@ -72,8 +72,17 @@ export function OrderPagination({
                 <ChevronLeftIcon className="w-5 h-5" />
             </button>
 
+            {/* Compact indicator on phones */}
+            <span className="text-sm text-gray-600 sm:hidden">
+                Page{' '}
+                <span className="font-semibold text-gray-900">
+                    {appliedPaginationPage}
+                </span>{' '}
+                of {totalPages}
+            </span>
+
             {/* Page Numbers */}
-            <div className="flex items-center gap-2">
+            <div className="hidden sm:flex items-center gap-2">
                 {pageNumbers.map((pageNum) => (
                     <button
                         key={pageNum}
@@ -103,7 +112,7 @@ export function OrderPagination({
                 value={appliedPaginationPage + 1}
                 disabled={appliedPaginationPage >= totalPages || isLoading}
                 className={clsx(
-                    'w-12 h-12 rounded-full border-2 flex items-center justify-center transition-all',
+                    'w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0 rounded-full border-2 flex items-center justify-center transition-all',
                     appliedPaginationPage >= totalPages || isLoading
                         ? 'border-gray-300 text-gray-300 cursor-not-allowed'
                         : 'border-[#2D1B69] text-[#2D1B69] hover:bg-[#2D1B69] hover:text-white'
