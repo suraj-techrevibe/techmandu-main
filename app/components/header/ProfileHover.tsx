@@ -1,5 +1,5 @@
 import { Form, Link } from '@remix-run/react';
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import Cart from '~/assets/svgs/Navbar/cart.svg';
 import Address from '~/assets/svgs/Navbar/profileHover/address.svg';
 import Logout from '~/assets/svgs/Navbar/profileHover/logout.svg';
@@ -20,56 +20,42 @@ const ProfileHover = ({ setIsMenuOpen }: ProfileHoverProps) => {
   const firstName = user?.firstName || '';
   const lastName = user?.lastName || '';
   const fullName = [firstName, lastName].filter(Boolean).join(' ');
-  const avatarUrl = data?.activeCustomer?.activeCustomer?.customFields?.avatarUrl;
+  const avatarUrl =
+    data?.activeCustomer?.activeCustomer?.customFields?.avatarUrl;
 
   const items: {
     icon?: string;
     label: string;
     link?: string;
   }[] = [
-      { icon: Settings, label: 'Profile Settings', link: '/account' },
-      { icon: OrderHistory, label: 'Order History', link: '/account/history' },
-      { icon: TrackOrder, label: 'Track Order', link: '/track-order' },
-      { icon: Cart, label: 'Shopping Cart', link: '/checkout' },
-      { icon: WishList, label: 'Wishlist', link: '/account/wishlist' },
-      { icon: Address, label: 'Address', link: '/account/addresses' },
-      { icon: Logout, label: 'Logout' },
-    ];
-
-  const wrapperRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const onPointerDown = (e: PointerEvent) => {
-      if (
-        wrapperRef.current &&
-        !wrapperRef.current.contains(e.target as Node)
-      ) {
-        setIsMenuOpen(false);
-      }
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-    };
-  });
+    { icon: Settings, label: 'Profile Settings', link: '/account' },
+    { icon: OrderHistory, label: 'Order History', link: '/account/history' },
+    { icon: TrackOrder, label: 'Track Order', link: '/track-order' },
+    { icon: Cart, label: 'Shopping Cart', link: '/checkout' },
+    { icon: WishList, label: 'Wishlist', link: '/account/wishlist' },
+    { icon: Address, label: 'Address', link: '/account/addresses' },
+    { icon: Logout, label: 'Logout' },
+  ];
 
   return (
     <div
-      ref={wrapperRef}
-      className="md:block w-72 bg-white rounded-lg shadow-lg ring-1 ring-gray-200 overflow-hidden text-sm"
+      role="menu"
+      className="w-full sm:w-72 max-h-[calc(100dvh-8rem)] overflow-y-auto bg-white rounded-lg shadow-xl ring-1 ring-gray-200 text-sm animate-in fade-in slide-in-from-top-1 duration-150"
     >
       {/* user header */}
       <div className="p-3 flex items-center gap-3 border-b border-gray-100">
-        <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-xs font-medium text-gray-700">
-          {avatarUrl ?
+        <div className="w-10 h-10 flex-shrink-0 rounded-full bg-gray-100 flex items-center justify-center text-xs font-medium text-gray-700 overflow-hidden">
+          {avatarUrl ? (
             <img
               src={avatarUrl.preview as string}
               alt={user?.firstName || 'User'}
               className="w-full h-full object-cover rounded-full"
             />
-            :
-            user?.firstName ? user.firstName.charAt(0).toUpperCase() : 'G'
-          }
+          ) : user?.firstName ? (
+            user.firstName.charAt(0).toUpperCase()
+          ) : (
+            'G'
+          )}
         </div>
         <div className="flex-1 min-w-0">
           <div className="text-primary font-semibold truncate">{fullName}</div>
@@ -90,7 +76,7 @@ const ProfileHover = ({ setIsMenuOpen }: ProfileHoverProps) => {
                 className="flex items-center gap-3 px-3 py-3 rounded-md text-gray-700 hover:bg-gray-50 transition"
               >
                 <span className="w-6 h-6 flex items-center justify-center text-gray-600">
-                  <img src={icon as string} alt={label} className="w-5 h-5" />
+                  <img src={icon as string} alt="" className="w-5 h-5" />
                 </span>
                 <span className="truncate">{label}</span>
               </Link>
@@ -106,7 +92,7 @@ const ProfileHover = ({ setIsMenuOpen }: ProfileHoverProps) => {
                   className="w-full text-left flex items-center gap-3 px-3 py-3 rounded-md text-gray-700 hover:bg-gray-50 transition"
                 >
                   <span className="w-6 h-6 flex items-center justify-center text-gray-600">
-                    <img src={icon as string} alt={label} className="w-5 h-5" />
+                    <img src={icon as string} alt="" className="w-5 h-5" />
                   </span>
                   <span className="truncate">{label}</span>
                 </button>
