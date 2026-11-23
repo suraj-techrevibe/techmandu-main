@@ -53,9 +53,9 @@ export function DateTimeSelector({
             <Button
               variant="outline"
               id="date-picker-optional"
-              className="w-32 justify-between font-normal"
+              className="w-40 justify-between font-normal"
             >
-              {date ? format(date, 'PPP') : 'Select date'}
+              {date ? format(date, 'PP') : 'Select date'}
               <ChevronDownIcon />
             </Button>
           </PopoverTrigger>

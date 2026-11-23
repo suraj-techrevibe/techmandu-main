@@ -2,6 +2,10 @@ import { RegisterCustomerAccountMutationVariables } from '~/generated/graphql';
 
 const EMAIL_REGEX = /^\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*$/;
 
+/** Phone numbers on sign-up and vendor registration: exactly 10 digits. */
+export const TEN_DIGIT_PHONE_REGEX = /^\d{10}$/;
+export const TEN_DIGIT_PHONE_ERROR = 'Phone number must be exactly 10 digits.';
+
 export type RegisterValidationErrors = {
   form?: string;
   email?: string;
@@ -36,6 +40,15 @@ export const validateRegistrationForm = (
   } else if (!/[^A-Za-z0-9]/.test(password)) {
     errors.password = 'Password must contain at least one special character.';
   }
+  const phoneNumber = formData.get('phoneNumber');
+  if (
+    typeof phoneNumber === 'string' &&
+    phoneNumber.trim().length > 0 &&
+    !TEN_DIGIT_PHONE_REGEX.test(phoneNumber.trim())
+  ) {
+    errors.phoneNumber = TEN_DIGIT_PHONE_ERROR;
+  }
+
   if (!repeatPassword || typeof repeatPassword !== 'string') {
     errors.repeatPassword = 'Please repeat password!';
   }
@@ -51,9 +64,13 @@ export const validateRegistrationForm = (
     }
   }
 
-  if(isBusiness){
+  if (isBusiness) {
     const bussinessName = formData.get('bussinessName');
-    if(!bussinessName || typeof bussinessName !== 'string' || bussinessName.trim().length === 0){
+    if (
+      !bussinessName ||
+      typeof bussinessName !== 'string' ||
+      bussinessName.trim().length === 0
+    ) {
       errors.bussinessName = 'Business Name is required for business accounts.';
     }
   }
@@ -69,15 +86,14 @@ export const extractRegistrationFormValues = (
     firstName: (formData.get('firstName') as string) || void 0,
     lastName: (formData.get('lastName') as string) || void 0,
     password: formData.get('password') as string,
-    phoneNumber: (formData.get('phoneNumber') as string) || void 0,
+    phoneNumber: (formData.get('phoneNumber') as string)?.trim() || void 0,
     customFields: {
-      isBusiness:
-        formData.get('isBusiness') === 'true' ? true : false,
+      isBusiness: formData.get('isBusiness') === 'true' ? true : false,
       vatPan:
         formData.get('isBusiness') === 'true'
           ? (formData.get('vatpanNumber') as string)
           : void 0,
-    }
+    },
   };
 
   return { input };

@@ -3,7 +3,7 @@ import placeholderImage from '~/assets/images/placeholder.png';
 export const APP_META_TITLE = 'TechMandu';
 export const APP_META_DESCRIPTION =
   'The best place to buy tech products online in Nepal';
-export const DEMO_API_URL = 'https://techmandu-admin.hyperce.io/shop-api';
+export const DEMO_API_URL = 'https://staging-admin.techmandu.com.np/shop-api';
 // export const DEMO_API_URL = 'https://admin.techmandu.com.np/shop-api';
 export let API_URL =
   typeof process !== 'undefined'

@@ -140,6 +140,7 @@ export const listedProductFragment = gql`
     productVariantId
     productName
     slug
+    inStock
     productAsset {
       id
       preview

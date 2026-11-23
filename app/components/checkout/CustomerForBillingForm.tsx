@@ -160,7 +160,7 @@ export function CustomerForBillingForm({
   return (
     <ValidatedForm
       validator={withZod(ShippingAdressFormSchema)}
-      className="relative sm:grid sm:grid-cols-2 gap-3"
+      className="relative flex flex-col gap-3 sm:grid sm:grid-cols-2"
       fetcher={fetcher}
       method="post"
       action="/api/active-order"

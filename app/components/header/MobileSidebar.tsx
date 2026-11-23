@@ -1,6 +1,13 @@
 import { Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline';
 import { Link } from '@remix-run/react';
-import { ChevronDown, ChevronUp, Mail, Phone } from 'lucide-react';
+import {
+  Building2,
+  ChevronDown,
+  ChevronUp,
+  Mail,
+  MonitorCog,
+  Phone,
+} from 'lucide-react';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -195,6 +202,29 @@ const MobileSidebar: React.FC<MobileSidebarProps> = ({
                     alt=""
                   />
                   <span>Vendor Registration</span>
+                </Link>
+                {/* Only reachable from the desktop nav bar otherwise */}
+                <Link
+                  to="/itsolutions"
+                  onClick={closeSidebar}
+                  className="flex items-center gap-3 px-4 py-3 text-[15px] font-medium text-gray-600 hover:text-primary hover:bg-primary/5 rounded-xl transition-all"
+                >
+                  <MonitorCog
+                    className="w-6 h-6 text-gray-500"
+                    strokeWidth={1.5}
+                  />
+                  <span>IT Solutions</span>
+                </Link>
+                <Link
+                  to="/techmandu-for-business"
+                  onClick={closeSidebar}
+                  className="flex items-center gap-3 px-4 py-3 text-[15px] font-medium text-gray-600 hover:text-primary hover:bg-primary/5 rounded-xl transition-all"
+                >
+                  <Building2
+                    className="w-6 h-6 text-gray-500"
+                    strokeWidth={1.5}
+                  />
+                  <span>Techmandu for Business</span>
                 </Link>
               </div>
             </div>

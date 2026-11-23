@@ -42,7 +42,7 @@ const TopNav = ({ onCartIconClick, cartQuantity, isSignedIn }: TopNavProps) => {
     <div className="sticky top-0 z-40">
       {/* Top Orange Info Bar */}
       <div className="bg-primary2 text-white">
-        <div className="container h-10 flex items-center justify-between">
+        <div className="container h-8 sm:h-10 flex items-center justify-between">
           <div className="flex items-center text-sm">
             <a href="/contact"> Need Support ?</a>
           </div>
@@ -71,7 +71,7 @@ const TopNav = ({ onCartIconClick, cartQuantity, isSignedIn }: TopNavProps) => {
 
       {/* Main Navigation Bar */}
       <div className="bg-white shadow-sm border-b">
-        <div className="container py-3">
+        <div className="container py-2 sm:py-3">
           {/* Top Row: Logo and Actions */}
           <div className="flex items-center justify-between">
             {/* Logo */}
@@ -81,7 +81,7 @@ const TopNav = ({ onCartIconClick, cartQuantity, isSignedIn }: TopNavProps) => {
                 width={90}
                 height={58}
                 alt={t('commmon.logoAlt')}
-                className="h-14 w-auto object-contain"
+                className="h-10 sm:h-14 w-auto object-contain"
               />
             </Link>
 
@@ -179,7 +179,7 @@ const TopNav = ({ onCartIconClick, cartQuantity, isSignedIn }: TopNavProps) => {
           </div>
 
           {/* Mobile Search Bar - Always Visible on Small Screens */}
-          <div className="lg:hidden mt-2 pt-2">
+          <div className="lg:hidden mt-2">
             <SearchBar />
           </div>
         </div>

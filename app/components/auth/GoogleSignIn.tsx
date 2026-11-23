@@ -101,6 +101,8 @@ interface GoogleSignInProps {
     logo_alignment?: 'left' | 'center';
     /** @property {string} locale - Locale for the button text */
     locale?: string;
+    /** @property {number} width - Button width in px (Google allows 200-400). Defaults to the container width. */
+    width?: number;
   };
 
   /** @property {CSSProperties} - Styling for Button Container (!!! Not the Actual Button !!!!) */
@@ -165,6 +167,7 @@ export function GoogleSignIn({
   containerStyles,
   className,
 }: GoogleSignInProps): JSX.Element | null {
+  const buttonRef = React.useRef<HTMLDivElement>(null);
   /**
    * Effect to initialize Google Sign-In
    *
@@ -181,6 +184,30 @@ export function GoogleSignIn({
      * @function loadGoogleScript
      * @private
      */
+    /**
+     * Renders the button to fill its container. Google renders a fixed-width
+     * iframe (200-400px), so it is re-rendered when the container resizes.
+     */
+    let lastWidth = 0;
+    const renderButton = () => {
+      const container = buttonRef.current;
+      // @ts-ignore
+      if (!container || !window.google?.accounts?.id) return;
+      const width = Math.round(
+        Math.min(400, Math.max(200, container.clientWidth)),
+      );
+      if (width === lastWidth) return;
+      lastWidth = width;
+      container.innerHTML = '';
+      // @ts-ignore
+      window.google.accounts.id.renderButton(container, {
+        width,
+        ...buttonOptions,
+      });
+    };
+
+    let resizeObserver: ResizeObserver | undefined;
+
     const loadGoogleScript = () => {
       const script = document.createElement('script');
       script.src = 'https://accounts.google.com/gsi/client';
@@ -196,11 +223,11 @@ export function GoogleSignIn({
             ...configuration,
           });
 
-          // @ts-ignore
-          window.google.accounts.id.renderButton(
-            document.getElementById('google_sign_in_btn')!,
-            buttonOptions,
-          );
+          renderButton();
+          if (buttonRef.current && typeof ResizeObserver !== 'undefined') {
+            resizeObserver = new ResizeObserver(() => renderButton());
+            resizeObserver.observe(buttonRef.current);
+          }
         }
       };
     };
@@ -208,6 +235,7 @@ export function GoogleSignIn({
     loadGoogleScript();
 
     return () => {
+      resizeObserver?.disconnect();
       // Clean up script if component unmounts
       const scriptTag = document.querySelector(
         'script[src="https://accounts.google.com/gsi/client"]',
@@ -230,8 +258,17 @@ export function GoogleSignIn({
    * @returns {JSX.Element} A div container with the Google Sign-In button
    */
   return (
-    <div style={containerStyles} className={className}>
-      <div id="google_sign_in_btn"></div>
+    <div
+      style={containerStyles}
+      className={['flex w-full justify-center', className]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      <div
+        ref={buttonRef}
+        id="google_sign_in_btn"
+        className="flex min-h-[44px] w-full max-w-[400px] justify-center"
+      ></div>
     </div>
   );
 }
