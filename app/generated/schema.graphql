@@ -4281,6 +4281,9 @@ type Query {
   """Search Products based on the criteria set by the `SearchInput`"""
   search(input: SearchInput!): SearchResponse!
   signupBonus: Int!
+
+  """NPR and every currency of the active channel that has an exchange rate"""
+  storefrontCurrencies: [StorefrontCurrency!]!
   techcoinTrasnsactions(customerId: ID!): [TechCoinTransaction!]!
   trackOrder(email: String!, orderCode: String!): Order
   wishlists(options: WishlistItemListOptions): WishlistItemList!
@@ -4607,6 +4610,14 @@ type SinglePrice {
 enum SortOrder {
   ASC
   DESC
+}
+
+"""A currency the storefront can show prices in."""
+type StorefrontCurrency {
+  currencyCode: CurrencyCode!
+
+  """NPR per 1 unit of this currency (1 for NPR)"""
+  nprPerUnit: Float!
 }
 
 type StringCustomFieldConfig implements CustomField {

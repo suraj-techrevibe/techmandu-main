@@ -4045,6 +4045,8 @@ export type Query = {
   /** Search Products based on the criteria set by the `SearchInput` */
   search: SearchResponse;
   signupBonus: Scalars['Int'];
+  /** NPR and every currency of the active channel that has an exchange rate */
+  storefrontCurrencies: Array<StorefrontCurrency>;
   techcoinTrasnsactions: Array<TechCoinTransaction>;
   trackOrder?: Maybe<Order>;
   wishlists: WishlistItemList;
@@ -4536,6 +4538,14 @@ export enum SortOrder {
   Asc = 'ASC',
   Desc = 'DESC'
 }
+
+/** A currency the storefront can show prices in. */
+export type StorefrontCurrency = {
+  __typename?: 'StorefrontCurrency';
+  currencyCode: CurrencyCode;
+  /** NPR per 1 unit of this currency (1 for NPR) */
+  nprPerUnit: Scalars['Float'];
+};
 
 export type StringCustomFieldConfig = CustomField & {
   __typename?: 'StringCustomFieldConfig';
@@ -5421,11 +5431,6 @@ export type RelatedProductsQueryVariables = Exact<{
 
 
 export type RelatedProductsQuery = { __typename?: 'Query', relatedProducts: Array<{ __typename?: 'Product', id: string, slug: string, name: string, variants: Array<{ __typename?: 'ProductVariant', id: string, priceWithTax: number, isInWishlist: boolean, productId: string, price: number, currencyCode: CurrencyCode, stockLevel: string, prices: Array<{ __typename?: 'ProductVariantPrice', price: number, discountPrice: number, currencyCode: string, customFields?: { __typename?: 'ProductVariantPriceCustomFields', discountPrice?: number | null, discountPercentage?: number | null } | null }> }>, featuredAsset?: { __typename?: 'Asset', preview: string } | null }> };
-
-export type GetExchangeRatesQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type GetExchangeRatesQuery = { __typename?: 'Query', currencyExchangeRate?: { __typename?: 'CurrencyExchangeRateResponse', usd?: string | null, npr?: string | null, aud?: string | null } | null };
 
 export type TechcoinTrasnsactionsQueryVariables = Exact<{
   customerId: Scalars['ID'];
@@ -6545,15 +6550,6 @@ export const RelatedProductsDocument = gql`
   }
 }
     `;
-export const GetExchangeRatesDocument = gql`
-    query GetExchangeRates {
-  currencyExchangeRate {
-    usd
-    npr
-    aud
-  }
-}
-    `;
 export const TechcoinTrasnsactionsDocument = gql`
     query TechcoinTrasnsactions($customerId: ID!) {
   techcoinTrasnsactions(customerId: $customerId) {
@@ -6826,9 +6822,6 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     RelatedProducts(variables: RelatedProductsQueryVariables, options?: C): Promise<RelatedProductsQuery> {
       return requester<RelatedProductsQuery, RelatedProductsQueryVariables>(RelatedProductsDocument, variables, options) as Promise<RelatedProductsQuery>;
-    },
-    GetExchangeRates(variables?: GetExchangeRatesQueryVariables, options?: C): Promise<GetExchangeRatesQuery> {
-      return requester<GetExchangeRatesQuery, GetExchangeRatesQueryVariables>(GetExchangeRatesDocument, variables, options) as Promise<GetExchangeRatesQuery>;
     },
     TechcoinTrasnsactions(variables: TechcoinTrasnsactionsQueryVariables, options?: C): Promise<TechcoinTrasnsactionsQuery> {
       return requester<TechcoinTrasnsactionsQuery, TechcoinTrasnsactionsQueryVariables>(TechcoinTrasnsactionsDocument, variables, options) as Promise<TechcoinTrasnsactionsQuery>;
