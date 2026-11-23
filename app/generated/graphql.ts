@@ -145,6 +145,7 @@ export enum AssetType {
 }
 
 export type AuthenticationInput = {
+  google?: InputMaybe<GoogleAuthInput>;
   native?: InputMaybe<NativeAuthInput>;
 };
 
@@ -1490,6 +1491,10 @@ export enum GlobalFlag {
   Inherit = 'INHERIT',
   True = 'TRUE'
 }
+
+export type GoogleAuthInput = {
+  token: Scalars['String'];
+};
 
 /** Returned when attempting to set the Customer on a guest checkout when the configured GuestCheckoutStrategy does not allow it. */
 export type GuestCheckoutError = ErrorResult & {
