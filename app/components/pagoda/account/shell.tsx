@@ -2,7 +2,7 @@ import {
   ChevronRight,
   Coins,
   Heart,
-  LayoutDashboard,
+  UserRound,
   LogOut,
   MapPin,
   PackageSearch,
@@ -18,7 +18,7 @@ import { cn } from '~/lib/utils';
 type NavItem = { to: string; label: string; short?: string; icon: LucideIcon; end?: boolean };
 
 export const accountNav: NavItem[] = [
-  { to: '/account', label: 'Overview', icon: LayoutDashboard, end: true },
+  { to: '/account', label: 'Profile', icon: UserRound, end: true },
   { to: '/account/history', label: 'Orders', icon: ReceiptText },
   { to: '/account/track-order', label: 'Track order', short: 'Track', icon: PackageSearch },
   { to: '/account/cart', label: 'Cart', icon: ShoppingCart },

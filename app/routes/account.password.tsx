@@ -78,7 +78,7 @@ export default function AccountPassword() {
   return (
     <div>
       <AccountHeading
-        back={{ to: '/account', label: 'Overview' }}
+        back={{ to: '/account', label: 'Profile' }}
         title="Change password"
         lede="Use a long password that's unique to TechMandu."
       />
