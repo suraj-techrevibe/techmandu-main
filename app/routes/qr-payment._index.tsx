@@ -7,7 +7,7 @@ import {
 import { ActionFunctionArgs, redirect } from '@remix-run/server-runtime';
 import { ReactNode, useRef, useState } from 'react';
 import { DynamicPrice } from '~/components/products/DynamicPrice';
-import { QR_PAYMENT_UPLOAD_URL } from '~/constants';
+import { publicBackendUrl } from '~/env.server';
 import { Asset, CurrencyCode } from '~/generated/graphql';
 import { addQrPaymentProof } from '~/providers/checkout/checkout';
 
@@ -31,7 +31,7 @@ const XIcon = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 export async function loader() {
-  return { qrPaymentUrl: QR_PAYMENT_UPLOAD_URL };
+  return { qrPaymentUrl: publicBackendUrl('/qr-payment/upload') };
 }
 
 export async function action({ request }: ActionFunctionArgs) {
