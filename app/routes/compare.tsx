@@ -1,5 +1,5 @@
-import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
-import { useLoaderData, useOutletContext, Link } from '@remix-run/react';
+import { LoaderFunctionArgs, data, redirect } from 'react-router';
+import { useLoaderData, useOutletContext, Link } from 'react-router';
 import { getProductBySlug } from '~/providers/products/products';
 import { Breadcrumbs } from '~/components/Breadcrumbs';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +12,7 @@ import { ProductVariantPrice } from '~/generated/graphql';
 
 const MAX_COMPARE_ITEMS = 3;
 
-export async function loader({ request }: DataFunctionArgs) {
+export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const searchParams = url.searchParams;
 
@@ -69,7 +69,7 @@ export async function loader({ request }: DataFunctionArgs) {
 
   const filteredData = productData.filter((d): d is NonNullable<typeof d> => d !== null);
 
-  return json({
+  return data({
     comparisons: filteredData,
   });
 }

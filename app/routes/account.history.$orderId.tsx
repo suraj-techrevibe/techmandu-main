@@ -5,8 +5,8 @@ import {
     HandRaisedIcon,
     TruckIcon
 } from '@heroicons/react/24/solid';
-import { Link, useLoaderData } from '@remix-run/react';
-import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
+import { Link, useLoaderData } from 'react-router';
+import { LoaderFunctionArgs, data, redirect } from 'react-router';
 import { PackageIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { DynamicPrice } from '~/components/products/DynamicPrice';
@@ -14,7 +14,7 @@ import { OrderAddress } from '~/generated/graphql';
 import { getOrderByCode } from '~/providers/orders/order';
 import { hasAddressValue } from '~/utils/address';
 
-export async function loader({ request, params }: DataFunctionArgs) {
+export async function loader({ request, params }: LoaderFunctionArgs) {
     const { orderId } = params;
 
     if (!orderId) {
@@ -28,7 +28,7 @@ export async function loader({ request, params }: DataFunctionArgs) {
             return redirect('/account/history');
         }
 
-        return json({ order });
+        return data({ order });
     } catch (error) {
         return redirect('/account/history');
     }

@@ -1,6 +1,6 @@
 import { ArrowPathIcon, XCircleIcon } from '@heroicons/react/24/outline';
-import { Form, useActionData } from '@remix-run/react';
-import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
+import { Form, useActionData } from 'react-router';
+import { ActionFunctionArgs, LoaderFunctionArgs, data, redirect } from 'react-router';
 import { useEffect, useState } from 'react';
 import PasswordHideIcon from '~/assets/icons/PasswordHideIcon';
 import PasswordShowIcon from '~/assets/icons/PasswordShowIcon';
@@ -13,7 +13,7 @@ import {
   validatePasswordResetForm,
 } from '~/utils/registration-helper';
 
-export async function action({ params, request }: DataFunctionArgs) {
+export async function action({ params, request }: ActionFunctionArgs) {
   const url = new URL(request.url);
   const token = url.searchParams.get('token');
 
@@ -38,7 +38,7 @@ export async function action({ params, request }: DataFunctionArgs) {
     const formError: RegisterValidationErrors = {
       form: result.errorCode,
     };
-    return json(formError, {
+    return data(formError, {
       status: 401,
     });
   } else {
@@ -46,7 +46,7 @@ export async function action({ params, request }: DataFunctionArgs) {
       errorCode: result?.errorCode as ErrorCode,
       message: result?.message as string,
     };
-    return json(resetError, {
+    return data(resetError, {
       status: 401,
     });
   }

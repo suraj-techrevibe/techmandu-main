@@ -120,7 +120,6 @@
     "orderErrorMessage": "Unfortunately your payment could not be processed or this confirmation link has expired.",
     "orderProcessing": "Please wait while we process your order...",
     "orderSuccessMessage": "Your order has been received!",
-    "braintreeError": "Braintree error:",
     "stripeError": "Stripe error:",
     "detailsTitle": "Contact information",
     "shippingTitle": "Shipping information",

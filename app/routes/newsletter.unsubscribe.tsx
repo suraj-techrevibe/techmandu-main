@@ -1,5 +1,5 @@
-import { json, LoaderFunctionArgs } from '@remix-run/node';
-import { useLoaderData, useNavigate } from '@remix-run/react';
+import { data, LoaderFunctionArgs } from 'react-router';
+import { useLoaderData, useNavigate } from 'react-router';
 import { useEffect } from 'react';
 import { unSubscribeNewsLetter } from '~/providers/channel/channel';
 

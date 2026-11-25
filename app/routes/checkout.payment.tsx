@@ -1,9 +1,8 @@
-import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
+import { ActionFunctionArgs, LoaderFunctionArgs, data, redirect } from 'react-router';
 import {
   addPaymentToOrder,
   createKhaltiPaymentUrl,
   createStripePaymentIntent,
-  generateBraintreeClientToken,
   getEligiblePaymentMethods,
   getNextOrderStates,
   transitionOrderToState,
@@ -12,21 +11,20 @@ import {
   useActionData,
   useLoaderData,
   useOutletContext,
-} from '@remix-run/react';
+} from 'react-router';
 import { Lock, XCircleIcon } from 'lucide-react';
 import { OutletContext } from '~/types';
 import { CurrencyCode, ErrorCode, ErrorResult } from '~/generated/graphql';
 import { useCurrency } from '~/contexts/currencyContext';
 import { StripePayments } from '~/components/checkout/stripe/StripePayments';
 import { DummyPayments } from '~/components/checkout/DummyPayments';
-import { BraintreeDropIn } from '~/components/checkout/braintree/BraintreePayments';
 import { getActiveOrder } from '~/providers/orders/order';
 import { getSessionStorage } from '~/sessions';
 import { useTranslation } from 'react-i18next';
 import { KhaltiPayments } from '~/components/checkout/KhaltiPayments';
 import { stripePublishableKey as configuredStripeKey } from '~/env.server';
 
-export async function loader({ params, request }: DataFunctionArgs) {
+export async function loader({ params, request }: LoaderFunctionArgs) {
   const session = await getSessionStorage().then((sessionStorage) =>
     sessionStorage.getSession(request?.headers.get('Cookie')),
   );
@@ -71,36 +69,17 @@ export async function loader({ params, request }: DataFunctionArgs) {
       }
   }
 
-  let brainTreeKey: string | undefined;
-  let brainTreeError: string | undefined;
-  if (
-    eligiblePaymentMethods.find(
-      (method) => method.isEligible && method.code.includes('braintree'),
-    )
-  ) {
-    try {
-      const generateBrainTreeTokenResult = await generateBraintreeClientToken({
-        request,
-      });
-      brainTreeKey =
-        generateBrainTreeTokenResult.generateBraintreeClientToken ?? '';
-    } catch (e: any) {
-      brainTreeError = e.message;
-    }
-  }
-  return json({
+  return data({
     eligiblePaymentMethods,
     stripePaymentIntent,
     stripePublishableKey,
     stripeError,
-    brainTreeKey,
-    brainTreeError,
     error,
     khaltiStatus,
   });
 }
 
-export async function action({ params, request }: DataFunctionArgs) {
+export async function action({ params, request }: ActionFunctionArgs) {
   const body = await request.formData();
   const paymentMethodCode = body.get('paymentMethodCode');
   const paymentNonce = body.get('paymentNonce');
@@ -134,7 +113,7 @@ export async function action({ params, request }: DataFunctionArgs) {
           // graphqlWrapper throws the first GraphQL error serialized as JSON
           message = JSON.parse(e.message).message ?? message;
         } catch {}
-        return json({ status: false, message });
+        return data({ status: false, message });
       }
     }
 
@@ -176,7 +155,7 @@ export async function action({ params, request }: DataFunctionArgs) {
       if (
         result.addPaymentToOrder.errorCode === ErrorCode.PaymentDeclinedError
       ) {
-        return json({
+        return data({
           status: false,
           message: result.addPaymentToOrder.message,
         });
@@ -195,8 +174,6 @@ export default function CheckoutPayment() {
     stripePaymentIntent,
     stripePublishableKey,
     stripeError,
-    brainTreeKey,
-    brainTreeError,
     error,
     khaltiStatus,
   } = useLoaderData<typeof loader>();
@@ -246,25 +223,7 @@ export default function CheckoutPayment() {
       ) : (
         <div className="space-y-3">
           {eligiblePaymentMethods.map((paymentMethod) =>
-            paymentMethod.code.includes('braintree') ? (
-              <div key={paymentMethod.id}>
-                {brainTreeError ? (
-                  <div className="rounded-xl bg-red-50 p-4">
-                    <p className="font-semibold text-red-700">
-                      {t('checkout.braintreeError')}
-                    </p>
-                    <p className="text-sm text-red-700">{brainTreeError}</p>
-                  </div>
-                ) : (
-                  <BraintreeDropIn
-                    fullAmount={activeOrder?.totalWithTax ?? 0}
-                    currencyCode={activeOrder?.currencyCode ?? currency}
-                    show={true}
-                    authorization={brainTreeKey!}
-                  />
-                )}
-              </div>
-            ) : paymentMethod.code.includes('stripe') ? (
+            paymentMethod.code.includes('stripe') ? (
               <div key={paymentMethod.id}>
                 {stripeError ? (
                   <div className="rounded-xl bg-red-50 p-4">

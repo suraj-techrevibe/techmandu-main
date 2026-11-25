@@ -1,4 +1,4 @@
-import { Link } from '@remix-run/react';
+import { Link } from 'react-router';
 import { GetBannerQuery } from '~/generated/graphql';
 
 interface BannerProps {

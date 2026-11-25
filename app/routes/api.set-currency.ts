@@ -1,4 +1,4 @@
-import { ActionFunctionArgs, json, redirect } from '@remix-run/server-runtime';
+import { ActionFunctionArgs, data, redirect } from 'react-router';
 import { syncActiveOrderCurrency } from '~/providers/currency/currency';
 import { CURRENCY_COOKIE, isOffered, serializeCurrencyCookie } from '~/utils/currency';
 import { getStorefrontCurrencies } from '~/utils/currency.server';
@@ -11,7 +11,7 @@ export async function action({ request }: ActionFunctionArgs) {
   const body = await request.formData();
   const currency = body.get('currency');
   if (!isOffered(currency, await getStorefrontCurrencies())) {
-    return json({ success: false, message: 'Unsupported currency' }, { status: 400 });
+    return data({ success: false, message: 'Unsupported currency' }, { status: 400 });
   }
 
   const setCookie = serializeCurrencyCookie(currency);
@@ -31,5 +31,5 @@ export async function action({ request }: ActionFunctionArgs) {
     request: new Request(request.url, { method: 'GET', headers }),
   });
 
-  return json({ success: true, currency }, { headers: { 'Set-Cookie': setCookie } });
+  return data({ success: true, currency }, { headers: { 'Set-Cookie': setCookie } });
 }

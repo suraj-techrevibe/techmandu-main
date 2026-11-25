@@ -1,5 +1,5 @@
-import { useFetcher, useLoaderData, useOutletContext } from '@remix-run/react';
-import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
+import { useFetcher, useLoaderData, useOutletContext } from 'react-router';
+import { LoaderFunctionArgs, data, redirect } from 'react-router';
 import { ShoppingCart, Trash2 } from 'lucide-react';
 import { getActiveCustomer } from '~/providers/customer/customer';
 import { getWishlists } from '~/providers/wishlist/wishlist';
@@ -7,7 +7,7 @@ import placeholderImage from '~/assets/images/placeholder.png';
 import { DynamicPrice } from '~/components/products/DynamicPrice';
 import { OutletContext } from '~/types';
 
-export async function loader({ request }: DataFunctionArgs) {
+export async function loader({ request }: LoaderFunctionArgs) {
     const { activeCustomer } = await getActiveCustomer({ request })
 
     if (!activeCustomer) {
@@ -17,7 +17,7 @@ export async function loader({ request }: DataFunctionArgs) {
     const wishlists = await getWishlists({ request })
 
 
-    return json({ wishlists })
+    return data({ wishlists })
 }
 
 export default function Wishlist() {

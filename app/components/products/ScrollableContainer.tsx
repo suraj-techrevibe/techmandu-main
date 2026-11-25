@@ -1,7 +1,7 @@
 import React, { ReactNode, useRef, RefObject, useEffect } from 'react';
 
 export function ScrollableContainer({ children }: { children: ReactNode[] }) {
-  const spanRef: RefObject<HTMLSpanElement> | undefined = useRef(null);
+  const spanRef = useRef<HTMLSpanElement>(null);
 
   // kindly inspired from https://htmldom.dev/drag-to-scroll/
   let pos = {

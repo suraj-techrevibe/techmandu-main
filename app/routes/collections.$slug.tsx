@@ -1,9 +1,9 @@
-import { MetaFunction, useLoaderData, useSubmit } from '@remix-run/react';
-import { DataFunctionArgs } from '@remix-run/server-runtime';
-import { withZod } from '@remix-validated-form/with-zod';
+import { MetaFunction, useLoaderData, useSubmit } from 'react-router';
+import { LoaderFunctionArgs } from 'react-router';
+import { withZod } from '@rvf/zod';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ValidatedForm } from 'remix-validated-form';
+import { ValidatedForm } from '@rvf/react-router';
 import NewCollectionCard from '~/components/collections/NewCollectionCard';
 import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
 import { FacetFilterTracker } from '~/components/facet-filter/facet-filter-tracker';
@@ -11,10 +11,11 @@ import { FiltersButton } from '~/components/FiltersButton';
 import { FilterableProductGrid } from '~/components/products/FilterableProductGrid';
 import { Carousel, CarouselContent, CarouselItem } from '~/components/ui/carousel';
 import { APP_META_TITLE } from '~/constants';
-import { filteredSearchLoaderFromPagination } from '~/utils/filtered-search-loader';
+import { filteredSearchLoaderFromPagination } from '~/utils/filtered-search-loader.server';
+import { paginationValidationSchema } from '~/utils/pagination';
 import { sdk } from '../graphqlWrapper';
 
-export const meta: MetaFunction<typeof loader> = ({ data }) => {
+export const meta: MetaFunction<typeof loader> = ({ loaderData: data }) => {
   return [
     {
       title: data?.collection
@@ -30,12 +31,9 @@ const allowedPaginationLimits = new Set<number>([
   50,
   100,
 ]);
-const { validator, filteredSearchLoader } = filteredSearchLoaderFromPagination(
-  allowedPaginationLimits,
-  paginationLimitMinimumDefault,
-);
+const validator = paginationValidationSchema(allowedPaginationLimits);
 
-export async function loader({ params, request, context }: DataFunctionArgs) {
+export async function loader({ params, request, context }: LoaderFunctionArgs) {
   const {
     result,
     resultWithoutFacetValueFilters,
@@ -43,10 +41,12 @@ export async function loader({ params, request, context }: DataFunctionArgs) {
     appliedPaginationLimit,
     appliedPaginationPage,
     term,
-  } = await filteredSearchLoader({
+  } = await filteredSearchLoaderFromPagination(
+    allowedPaginationLimits,
+    paginationLimitMinimumDefault,
+  ).filteredSearchLoader({
     params,
     request,
-    context,
   });
   const collection = (await sdk.collection({ slug: params.slug })).collection;
   if (!collection?.id || !collection?.name) {

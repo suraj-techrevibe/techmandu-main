@@ -1,16 +1,16 @@
-import { Outlet, useLoaderData, useLocation, useOutletContext } from '@remix-run/react';
-import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
+import { Outlet, useLoaderData, useLocation, useOutletContext } from 'react-router';
+import { LoaderFunctionArgs, data, redirect } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { AccountSidebar } from '~/components/account/AccountSidebar';
 import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
 import { getActiveCustomerDetails } from '~/providers/customer/customer';
 
-export async function loader({ request }: DataFunctionArgs) {
+export async function loader({ request }: LoaderFunctionArgs) {
   const { activeCustomer } = await getActiveCustomerDetails({ request });
   if (!activeCustomer) {
     return redirect('/sign-in');
   }
-  return json({ activeCustomer });
+  return data({ activeCustomer });
 }
 
 export default function AccountDashboard() {

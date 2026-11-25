@@ -1,4 +1,4 @@
-import { Link, useLocation } from '@remix-run/react';
+import { Link, useLocation } from 'react-router';
 import { ArrowRight, ChevronDown, ChevronRight } from 'lucide-react';
 import { MouseEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useRootLoader } from '~/utils/use-root-loader';

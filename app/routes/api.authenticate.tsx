@@ -1,4 +1,4 @@
-import { ActionFunctionArgs, json, redirect } from '@remix-run/server-runtime';
+import { ActionFunctionArgs, data, redirect } from 'react-router';
 import { authenticate } from '~/providers/account/account';
 
 export async function loader() {
@@ -11,7 +11,7 @@ export async function action({ request }: ActionFunctionArgs) {
   const oauth = formData.get('oauth');
   const redirectTo = formData.get('redirectTo');
   if (typeof token !== 'string') {
-    return json({
+    return data({
       success: false,
       message: 'Invalid token',
     });
@@ -26,7 +26,7 @@ export async function action({ request }: ActionFunctionArgs) {
           if (redirectTo) {
             return redirect(String(redirectTo), { headers: res._headers });
           }
-          return json(
+          return data(
             {
               success: true,
               message: null,
@@ -37,12 +37,12 @@ export async function action({ request }: ActionFunctionArgs) {
           );
         }
 
-        return json({
+        return data({
           success: false,
           message: res.authenticate.message,
         });
       } catch (error) {
-        return json({
+        return data({
           success: false,
           message: 'Server refused to authenticate.',
         });
@@ -51,7 +51,7 @@ export async function action({ request }: ActionFunctionArgs) {
     default:
       break;
   }
-  return json({
+  return data({
     success: false,
     message: 'Invalid oauth method',
   });

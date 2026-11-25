@@ -1,7 +1,7 @@
 import { XCircleIcon } from '@heroicons/react/24/outline';
 import { InformationCircleIcon } from '@heroicons/react/24/solid';
-import { Link, useLoaderData, useRevalidator } from '@remix-run/react';
-import { DataFunctionArgs } from '@remix-run/server-runtime';
+import { Link, useLoaderData, useRevalidator } from 'react-router';
+import { LoaderFunctionArgs } from 'react-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getOrderByCode } from '~/providers/orders/order';
@@ -24,7 +24,7 @@ function getDeliveryDateRange(orderDate: string): string {
   return `${formatDate(startDate)} - ${formatDate(endDate)}`;
 }
 
-export async function loader({ params, request }: DataFunctionArgs) {
+export async function loader({ params, request }: LoaderFunctionArgs) {
   try {
     const order = await getOrderByCode(params.orderCode!, { request });
     return {

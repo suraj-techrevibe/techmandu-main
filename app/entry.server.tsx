@@ -1,136 +1,56 @@
-import type { EntryContext } from '@remix-run/server-runtime';
-import { RemixServer } from '@remix-run/react';
-import isbot from 'isbot';
+import { PassThrough } from 'node:stream';
+import { createReadableStreamFromReadable } from '@react-router/node';
+import { isbot } from 'isbot';
+import { renderToPipeableStream } from 'react-dom/server';
+import { I18nextProvider } from 'react-i18next';
+import type { EntryContext } from 'react-router';
+import { ServerRouter } from 'react-router';
+import { getI18nextServer } from './i18next.server';
 
-import ReactDOM from 'react-dom/server';
-
-import { createInstance } from 'i18next';
-import { getI18NextServer, getPlatformBackend } from './i18next.server';
-import { I18nextProvider, initReactI18next } from 'react-i18next';
-import i18n from './i18n';
-import {
-  IS_CF_PAGES,
-  safeRequireNodeDependency,
-} from '~/utils/platform-adapter';
-
-const ABORT_DELAY = 5000;
-
-type PlatformRequestHandler = (
-  arg0: Request,
-  arg1: number,
-  arg2: Headers,
-  arg3: EntryContext,
-  arg4: JSX.Element,
-) => Response | Promise<Response>;
-
-async function handleCfRequest(
-  request: Request,
-  responseStatusCode: number,
-  responseHeaders: Headers,
-  remixContext: EntryContext,
-  jsx: JSX.Element,
-) {
-  const body = await ReactDOM.renderToReadableStream(jsx, {
-    signal: request.signal,
-    onError(error: unknown) {
-      // Log streaming rendering errors from inside the shell
-      console.error(error);
-      responseStatusCode = 500;
-    },
-  });
-
-  if (isbot(request.headers.get('user-agent'))) {
-    await body.allReady;
-  }
-
-  responseHeaders.set('Content-Type', 'text/html');
-  return new Response(body, {
-    headers: responseHeaders,
-    status: responseStatusCode,
-  });
-}
-
-async function handleNodeRequest(
-  request: Request,
-  responseStatusCode: number,
-  responseHeaders: Headers,
-  remixContext: EntryContext,
-  jsx: JSX.Element,
-): Promise<Response> {
-  let callbackName = isbot(request.headers.get('user-agent'))
-    ? 'onAllReady'
-    : 'onShellReady';
-
-  return new Promise((resolve, reject) => {
-    let didError = false;
-
-    let { pipe, abort } = ReactDOM.renderToPipeableStream(jsx, {
-      [callbackName]: async () => {
-        const { PassThrough } = await safeRequireNodeDependency('node:stream');
-
-        const { createReadableStreamFromReadable } =
-          await safeRequireNodeDependency('@remix-run/node');
-
-        const body = new PassThrough();
-        const stream = createReadableStreamFromReadable(body);
-        responseHeaders.set('Content-Type', 'text/html');
-
-        resolve(
-          new Response(stream, {
-            headers: responseHeaders,
-            status: didError ? 500 : responseStatusCode,
-          }),
-        );
-        pipe(body);
-      },
-      onShellError(error: unknown) {
-        reject(error);
-      },
-      onError(error: unknown) {
-        didError = true;
-
-        console.error(error);
-      },
-    });
-
-    setTimeout(abort, ABORT_DELAY);
-  });
-}
+export const streamTimeout = 5_000;
 
 export default async function handleRequest(
   request: Request,
   responseStatusCode: number,
   responseHeaders: Headers,
-  remixContext: EntryContext,
+  routerContext: EntryContext,
 ) {
-  let instance = createInstance();
-  let lng = await getI18NextServer().then((i18next) =>
-    i18next.getLocale(request),
-  );
+  const i18next = await getI18nextServer();
+  // Bots and SPA-mode prerendering get the full document; browsers get the shell first.
+  const readyEvent =
+    isbot(request.headers.get('user-agent')) || routerContext.isSpaMode
+      ? 'onAllReady'
+      : 'onShellReady';
 
-  await instance
-    .use(initReactI18next)
-    .use(await getPlatformBackend())
-    .init({
-      ...i18n,
-      lng,
-    });
-
-  const jsx = (
-    <I18nextProvider i18n={instance}>
-      <RemixServer context={remixContext} url={request.url} />
-    </I18nextProvider>
-  );
-
-  const requestHandler: PlatformRequestHandler = IS_CF_PAGES
-    ? handleCfRequest
-    : handleNodeRequest;
-
-  return requestHandler(
-    request,
-    responseStatusCode,
-    responseHeaders,
-    remixContext,
-    jsx,
-  );
+  return new Promise<Response>((resolve, reject) => {
+    let shellRendered = false;
+    const { pipe, abort } = renderToPipeableStream(
+      <I18nextProvider i18n={i18next}>
+        <ServerRouter context={routerContext} url={request.url} />
+      </I18nextProvider>,
+      {
+        [readyEvent]() {
+          shellRendered = true;
+          const body = new PassThrough();
+          responseHeaders.set('Content-Type', 'text/html');
+          resolve(
+            new Response(createReadableStreamFromReadable(body), {
+              headers: responseHeaders,
+              status: responseStatusCode,
+            }),
+          );
+          pipe(body);
+        },
+        onShellError(error: unknown) {
+          reject(error);
+        },
+        onError(error: unknown) {
+          responseStatusCode = 500;
+          // Errors after the shell are already reported by the route's ErrorBoundary.
+          if (shellRendered) console.error(error);
+        },
+      },
+    );
+    setTimeout(abort, streamTimeout + 1_000);
+  });
 }

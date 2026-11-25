@@ -1,5 +1,5 @@
 import React, { ChangeEvent, useCallback, useEffect, useState } from 'react';
-import { Form, Link, useFetcher } from '@remix-run/react';
+import { Form, Link, useFetcher } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { action } from '~/routes/api.search';

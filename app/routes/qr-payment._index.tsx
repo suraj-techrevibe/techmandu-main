@@ -3,8 +3,8 @@ import {
   useFetcher,
   useLoaderData,
   useSearchParams,
-} from '@remix-run/react';
-import { ActionFunctionArgs, redirect } from '@remix-run/server-runtime';
+} from 'react-router';
+import { ActionFunctionArgs, redirect } from 'react-router';
 import { ReactNode, useRef, useState } from 'react';
 import { DynamicPrice } from '~/components/products/DynamicPrice';
 import { publicBackendUrl } from '~/env.server';

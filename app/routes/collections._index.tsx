@@ -1,4 +1,4 @@
-import { DataFunctionArgs } from '@remix-run/server-runtime';
+import { LoaderFunctionArgs } from 'react-router';
 import React, { useState } from 'react'
 import NewCollectionCard from '~/components/collections/NewCollectionCard';
 import { PaginationUi } from '~/components/Pagination/Pagination';

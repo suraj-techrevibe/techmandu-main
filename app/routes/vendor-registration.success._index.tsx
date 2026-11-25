@@ -1,6 +1,6 @@
-import { Form, useNavigate } from '@remix-run/react';
+import { Form, useNavigate } from 'react-router';
 import { CheckCircleIcon } from 'lucide-react';
-import { redirect } from '@remix-run/server-runtime';
+import { redirect } from 'react-router';
 import { Button } from '~/components/Button';
 
 export async function action() {

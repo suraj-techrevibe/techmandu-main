@@ -5,8 +5,8 @@ import {
   useLoaderData,
   useLocation,
   useSearchParams,
-} from '@remix-run/react';
-import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
+} from 'react-router';
+import { ActionFunctionArgs, LoaderFunctionArgs, data, redirect } from 'react-router';
 import { KeyRound, Mail, XCircleIcon } from 'lucide-react';
 import { useState } from 'react';
 import PasswordHideIcon from '~/assets/icons/PasswordHideIcon';
@@ -20,7 +20,7 @@ import { ErrorResult } from '~/generated/graphql';
 import { login } from '~/providers/account/account';
 import { getActiveCustomer } from '~/providers/customer/customer';
 
-export async function loader({ request }: DataFunctionArgs) {
+export async function loader({ request }: LoaderFunctionArgs) {
   const activeCustomer = await getActiveCustomer({ request });
   if (activeCustomer.activeCustomer) {
     return redirect('/');
@@ -29,7 +29,7 @@ export async function loader({ request }: DataFunctionArgs) {
   return { googleClientId: googleClientId() };
 }
 
-export async function action({ params, request }: DataFunctionArgs) {
+export async function action({ params, request }: ActionFunctionArgs) {
   const body = await request.formData();
   const email = body.get('email');
   const password = body.get('password');
@@ -40,7 +40,7 @@ export async function action({ params, request }: DataFunctionArgs) {
     if (result.__typename === 'CurrentUser') {
       return redirect(redirectTo, { headers: result._headers });
     } else {
-      return json(result, {
+      return data(result, {
         status: 401,
       });
     }

@@ -5,13 +5,13 @@ import {
   HandRaisedIcon,
   TruckIcon
 } from '@heroicons/react/24/solid';
-import { useLoaderData, useNavigation, useSubmit } from '@remix-run/react';
-import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
-import { withZod } from '@remix-validated-form/with-zod';
+import { useLoaderData, useNavigation, useSubmit } from 'react-router';
+import { LoaderFunctionArgs, data, redirect } from 'react-router';
+import { withZod } from '@rvf/zod';
 import { PackageIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ValidatedForm } from 'remix-validated-form';
+import { ValidatedForm } from '@rvf/react-router';
 import { OrderPagination } from '~/components/account/OrderPagination';
 import { OrderStateBadge } from '~/components/account/OrderStateBadge';
 import { DynamicPrice } from '~/components/products/DynamicPrice';
@@ -34,7 +34,7 @@ const orderPaginationSchema = paginationValidationSchema(
   allowedPaginationLimits,
 );
 
-export async function loader({ request }: DataFunctionArgs) {
+export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const limit = url.searchParams.get('limit') ?? paginationLimitMinimumDefault;
   const page = url.searchParams.get('page') ?? 1;
@@ -56,7 +56,7 @@ export async function loader({ request }: DataFunctionArgs) {
   if (!res.activeCustomer) {
     return redirect('/sign-in');
   }
-  return json({
+  return data({
     orderList: res.activeCustomer.orders,
     appliedPaginationLimit: zodResult.data.limit,
     appliedPaginationPage: zodResult.data.page,

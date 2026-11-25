@@ -1,6 +1,6 @@
 
-import { Link, useLoaderData, useOutletContext } from '@remix-run/react';
-import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
+import { Link, useLoaderData, useOutletContext } from 'react-router';
+import { LoaderFunctionArgs, data, redirect } from 'react-router';
 import { ChevronLeft } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +12,7 @@ import { getActiveOrder } from '~/providers/orders/order';
 
 
 
-export async function loader({ request }: DataFunctionArgs) {
+export async function loader({ request }: LoaderFunctionArgs) {
     const { activeCustomer } = await getActiveCustomerDetails({ request });
     if (!activeCustomer) {
         return redirect('/sign-in');
@@ -20,7 +20,7 @@ export async function loader({ request }: DataFunctionArgs) {
 
     const activeOrder = await getActiveOrder({ request });
 
-    return json({
+    return data({
         activeCustomer,
         activeOrder,
     });

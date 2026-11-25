@@ -1,13 +1,13 @@
-import {
+import { ActionFunctionArgs,
   useActionData,
   useLoaderData,
   useNavigate,
   useNavigation,
   useSubmit,
-} from '@remix-run/react';
-import { DataFunctionArgs, json } from '@remix-run/server-runtime';
-import { useRef, useEffect } from 'react';
-import { validationError } from 'remix-validated-form';
+} from 'react-router';
+import { LoaderFunctionArgs, data } from 'react-router';
+import { type RefObject, useRef, useEffect } from 'react';
+import { validationError } from '@rvf/react-router';
 import { Button } from '~/components/Button';
 import Modal from '~/components/modal/Modal';
 import { HighlightedButton } from '~/components/HighlightedButton';
@@ -20,14 +20,14 @@ import { getAvailableCountries } from '~/providers/checkout/checkout';
 import { useTranslation } from 'react-i18next';
 import { getDeliveryAreas } from '~/providers/orders/order';
 
-export async function loader({ request, params }: DataFunctionArgs) {
+export async function loader({ request, params }: LoaderFunctionArgs) {
   const { availableCountries } = await getAvailableCountries({ request });
   const deliveryAreas = await getDeliveryAreas();
 
-  return json({ availableCountries, deliveryAreas });
+  return data({ availableCountries, deliveryAreas });
 }
 
-export async function action({ request }: DataFunctionArgs) {
+export async function action({ request }: ActionFunctionArgs) {
   const body = await request.formData();
 
   const result = await validator.validate(body);
@@ -52,9 +52,7 @@ export async function action({ request }: DataFunctionArgs) {
     { request },
   );
 
-  return json({
-    saved: true,
-  });
+  return { saved: true };
 }
 
 export default function NewAddress() {
@@ -69,7 +67,7 @@ export default function NewAddress() {
   const submit = useSubmit();
 
   useEffect(() => {
-    if (actionData?.saved) {
+    if (actionData && 'saved' in actionData && actionData.saved) {
       close();
     }
   }, [actionData]);
@@ -89,7 +87,7 @@ export default function NewAddress() {
         <Modal.Body>
           <CustomerAddressForm
             availableCountries={availableCountries}
-            formRef={formRef}
+            formRef={formRef as RefObject<HTMLFormElement>}
             submit={submitForm}
             deliveryAreas={deliveryAreas}
           ></CustomerAddressForm>

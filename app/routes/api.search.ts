@@ -1,4 +1,4 @@
-import { ActionFunctionArgs, json } from '@remix-run/server-runtime';
+import { ActionFunctionArgs, data } from 'react-router';
 import { search } from '~/providers/products/products';
 
 export async function loader() {
@@ -8,17 +8,17 @@ export async function loader() {
 export async function action({ request }: ActionFunctionArgs) {
   const body = await request.formData();
   const q = String(body.get('q'));
-  if (!q || q.length < 1) return json({ data: [] }); 
+  if (!q || q.length < 1) return data({ data: [] }); 
   try {
     const res = await search(
       { input: { term: q, take: 5, groupByProduct: true } },
       { request },
     );
-    return json({
+    return data({
       data: res?.search?.items,
     });
   } catch (err) {
     console.error(err);
-    return json({ data: [] });
+    return data({ data: [] });
   }
 }

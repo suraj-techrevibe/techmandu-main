@@ -1,4 +1,4 @@
-import { Form, useNavigation } from '@remix-run/react';
+import { Form, useNavigation } from 'react-router';
 import { EligiblePaymentMethodsQuery } from '~/generated/graphql';
 import { IneligiblePaymentNote } from './IneligiblePaymentNote';
 import KhaltiSvg from '~/assets/svgs/payment/khalti.svg';

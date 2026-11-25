@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import React, { PropsWithChildren } from 'react';
-import { useField } from 'remix-validated-form';
+import { useField } from '@rvf/react-router';
 
 type FormElementProps = {
   name: string;
@@ -14,7 +14,7 @@ const FormElement: React.FC<PropsWithChildren<FormElementProps>> = ({
   name,
   required = false,
 }) => {
-  const { error } = useField(name);
+  const error = useField(name).error() ?? undefined;
 
   return (
     <div>

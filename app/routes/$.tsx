@@ -1,5 +1,5 @@
 import { ArrowLeftIcon, HomeIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline'
-import { Link } from '@remix-run/react'
+import { Link } from 'react-router'
 import ErrorImage from '~/assets/images/errorPage.png'
 
 const NotFoundPage = () => {

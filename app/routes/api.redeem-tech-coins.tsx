@@ -1,4 +1,4 @@
-import { ActionFunctionArgs, json } from '@remix-run/server-runtime';
+import { ActionFunctionArgs, data } from 'react-router';
 import { transitionOrderToState } from '~/providers/checkout/checkout';
 import { getActiveOrder } from '~/providers/orders/order';
 import {
@@ -22,7 +22,7 @@ export async function action({ request }: ActionFunctionArgs) {
   const orderId = String(body.get('orderId'));
 
   if (!orderId) {
-    return json<RedeemTechCoinsResponse>({
+    return data<RedeemTechCoinsResponse>({
       message: 'Missing order id.',
       success: false,
     });
@@ -32,7 +32,7 @@ export async function action({ request }: ActionFunctionArgs) {
     case 'redeemTechCoins': {
       const coins = Number(body.get('coins'));
       if (!Number.isFinite(coins) || coins <= 0) {
-        return json<RedeemTechCoinsResponse>({
+        return data<RedeemTechCoinsResponse>({
           message: 'Enter a valid number of TechCoins.',
           success: false,
         });
@@ -44,18 +44,18 @@ export async function action({ request }: ActionFunctionArgs) {
         if (
           result.reedemTechCoins.__typename === 'InsufficientLoyaltyPointsError'
         ) {
-          return json<RedeemTechCoinsResponse>({
+          return data<RedeemTechCoinsResponse>({
             message: result.reedemTechCoins.message,
             success: false,
           });
         }
       } catch (error) {
-        return json<RedeemTechCoinsResponse>({
+        return data<RedeemTechCoinsResponse>({
           message: 'Failed to redeem TechCoins.',
           success: false,
         });
       }
-      return json<RedeemTechCoinsResponse>({
+      return data<RedeemTechCoinsResponse>({
         message: 'TechCoins redeemed successfully.',
         success: true,
       });
@@ -65,18 +65,18 @@ export async function action({ request }: ActionFunctionArgs) {
         await revertTechCoinRedemption(orderId, { request });
         transitionOrderToState('AddingItems', { request });
       } catch (error) {
-        return json<RedeemTechCoinsResponse>({
+        return data<RedeemTechCoinsResponse>({
           message: 'Failed to remove TechCoins.',
           success: false,
         });
       }
-      return json<RedeemTechCoinsResponse>({
+      return data<RedeemTechCoinsResponse>({
         message: 'TechCoins removed successfully.',
         success: true,
       });
     }
     default: {
-      return json<RedeemTechCoinsResponse>({
+      return data<RedeemTechCoinsResponse>({
         message: 'Invalid action.',
         success: false,
       });

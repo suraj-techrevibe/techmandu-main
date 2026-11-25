@@ -1,4 +1,4 @@
-import { ActionFunctionArgs, json, redirect } from '@remix-run/server-runtime';
+import { ActionFunctionArgs, data, redirect } from 'react-router';
 import { getActiveCustomer } from '~/providers/customer/customer';
 import { addItemToWishList, removeItemFromWishList } from '~/providers/wishlist/wishlist';
 
@@ -19,7 +19,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
 
   if (!channelId) {
-    return json(
+    return data(
       { success: false, error: 'Missing channel ID' },
       { status: 400 },
     );
@@ -31,10 +31,10 @@ export async function action({ request }: ActionFunctionArgs) {
       : addItemToWishList(channelId, { request });
 
     const res = await toggleFavorite;
-    return json({ success: true });
+    return data({ success: true });
   } catch (error: any) {
     console.error('Error in action:', error);
-    return json(
+    return data(
       { success: false, error: error.message || 'Unknown error' },
       { status: 500 },
     );

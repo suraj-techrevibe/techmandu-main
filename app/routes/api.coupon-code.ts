@@ -1,4 +1,4 @@
-import { ActionFunctionArgs } from '@remix-run/server-runtime';
+import { ActionFunctionArgs } from 'react-router';
 import {
   applyCouponCode,
   getActiveOrder,
