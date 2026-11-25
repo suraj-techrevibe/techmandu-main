@@ -104,7 +104,7 @@ export function PagodaHeader({ cartCount, onCartClick }: { cartCount: number; on
             <span className="font-semibold text-white">Genuine products</span>
             <span className="mx-2 text-brand-400">·</span>Delivered across Nepal
             <span className="mx-2 hidden text-brand-400 sm:inline">·</span>
-            <span className="hidden sm:inline">Pay with Khalti, card or QR</span>
+            <span className="hidden sm:inline">Pay with Khalti or card</span>
           </p>
           <nav aria-label="Utility" className="flex shrink-0 items-center gap-1">
             <Link to="/track-order" className="hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-brand-100 transition-colors hover:bg-white/10 hover:text-white md:inline-flex">

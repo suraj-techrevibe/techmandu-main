@@ -1,4 +1,4 @@
-import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
+import { Elements, ExpressCheckoutElement, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
 import { Banknote, Lock, QrCode, Wallet } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
@@ -77,6 +77,16 @@ function StripeCardForm({ orderCode, total }: { orderCode: string; total: string
   const elements = useElements();
   const [errorMessage, setErrorMessage] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
+  // Apple Pay / Google Pay buttons only render where the device has a wallet.
+  const [hasWallet, setHasWallet] = useState(false);
+  const returnUrl = () => location.origin + `/checkout/confirmation/${orderCode}`;
+
+  const confirmWallet = async () => {
+    if (!stripe || !elements) return;
+    setErrorMessage(undefined);
+    const result = await stripe.confirmPayment({ elements, confirmParams: { return_url: returnUrl() } });
+    if (result.error) setErrorMessage(result.error.message);
+  };
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -89,7 +99,7 @@ function StripeCardForm({ orderCode, total }: { orderCode: string; total: string
     const result = await stripe.confirmPayment({
       elements,
       confirmParams: {
-        return_url: location.origin + `/checkout/confirmation/${orderCode}`,
+        return_url: returnUrl(),
       },
     });
     // On success the customer is redirected to return_url, so we only get here on error.
@@ -101,7 +111,24 @@ function StripeCardForm({ orderCode, total }: { orderCode: string; total: string
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <PaymentElement />
+      <ExpressCheckoutElement
+        options={{
+          buttonHeight: 52,
+          buttonType: { applePay: 'buy', googlePay: 'buy' },
+          paymentMethods: { applePay: 'always', googlePay: 'always', link: 'never', paypal: 'never', amazonPay: 'never', klarna: 'never' },
+        }}
+        onReady={({ availablePaymentMethods }) => setHasWallet(!!availablePaymentMethods && Object.values(availablePaymentMethods).some(Boolean))}
+        onConfirm={confirmWallet}
+      />
+      {hasWallet && (
+        <div className="flex items-center gap-3 text-micro uppercase text-ink-400">
+          <span className="h-px flex-1 bg-ink-100" />
+          or pay by card
+          <span className="h-px flex-1 bg-ink-100" />
+        </div>
+      )}
+      {/* Wallets live in the express buttons above, not twice. */}
+      <PaymentElement options={{ wallets: { applePay: 'never', googlePay: 'never' } }} />
       {errorMessage && (
         <Alert tone="danger" title="Card payment didn't go through">
           {errorMessage}
