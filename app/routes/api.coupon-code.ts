@@ -24,7 +24,7 @@ export async function action({ request }: ActionFunctionArgs) {
       } else {
         return {
           activeOrder: await getActiveOrder({ request }),
-          errorMessage: result.applyCouponCode?.message,
+          errorMessage: 'message' in result.applyCouponCode ? result.applyCouponCode.message : undefined,
         };
       }
     case 'removeCouponCode':

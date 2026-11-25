@@ -1,34 +1,12 @@
-import {
-  useActionData,
-  useFetcher,
-  useLoaderData,
-  useSearchParams,
-} from 'react-router';
+import { useFetcher, useLoaderData, useSearchParams } from 'react-router';
 import { ActionFunctionArgs, redirect } from 'react-router';
 import { ReactNode, useRef, useState } from 'react';
-import { DynamicPrice } from '~/components/products/DynamicPrice';
+import { ImageUp, QrCode, ScanLine, X } from 'lucide-react';
+import { Alert, Button, EmptyState, formatMoney } from '~/components/ds';
 import { publicBackendUrl } from '~/env.server';
-import { Asset, CurrencyCode } from '~/generated/graphql';
+import { Asset } from '~/generated/graphql';
 import { addQrPaymentProof } from '~/providers/checkout/checkout';
-
-// Helper component for an 'X' icon (optional, but cleaner than hardcoding SVG)
-const XIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    fill="none"
-    viewBox="0 0 24 24"
-    strokeWidth={1.5}
-    stroke="currentColor"
-    className="w-6 h-6"
-    {...props}
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M6 18L18 6M6 6l12 12"
-    />
-  </svg>
-);
+import { cn } from '~/lib/utils';
 
 export async function loader() {
   return { qrPaymentUrl: publicBackendUrl('/qr-payment/upload') };
@@ -60,9 +38,10 @@ export async function action({ request }: ActionFunctionArgs) {
 
 export default function QRPayment() {
   const { qrPaymentUrl } = useLoaderData<typeof loader>();
-  const actionData = useActionData<typeof action>();
-
-  const { submit, state } = useFetcher();
+  // The proof is posted with a fetcher, so its errors arrive on fetcher.data (not useActionData).
+  const fetcher = useFetcher<typeof action>();
+  const { submit, state } = fetcher;
+  const actionError = fetcher.data && 'error' in fetcher.data ? fetcher.data.error : undefined;
 
   const [searchParams] = useSearchParams();
 
@@ -79,14 +58,11 @@ export default function QRPayment() {
   const [preview, setPreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
 
-  // Ref for the hidden file input
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  /**
-   * Handles both file selection from input and drag-and-drop.
-   * @param selectedFile The File object to process.
-   */
+  /** Handles both file selection from input and drag-and-drop. */
   const processFile = (selectedFile: File | undefined) => {
     if (selectedFile) {
       if (!selectedFile.type.startsWith('image/')) {
@@ -95,38 +71,34 @@ export default function QRPayment() {
       }
       setFile(selectedFile);
       setPreview(URL.createObjectURL(selectedFile));
-      setError(null); // Clear any previous errors
+      setError(null);
     }
   };
 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0];
-    processFile(selectedFile);
+    processFile(e.target.files?.[0]);
   };
 
-  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+  const handleDragOver = (e: React.DragEvent<HTMLElement>) => {
     e.preventDefault(); // Necessary to allow a drop
     e.stopPropagation();
+    setDragging(true);
   };
 
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+  const handleDrop = (e: React.DragEvent<HTMLElement>) => {
     e.preventDefault();
     e.stopPropagation();
-
-    // Get the first file from the dropped items
-    const selectedFile = e.dataTransfer.files?.[0];
-    processFile(selectedFile);
+    setDragging(false);
+    processFile(e.dataTransfer.files?.[0]);
   };
 
   const handleRemoveImage = () => {
-    // Revoke the object URL to free up memory
     if (preview) {
       URL.revokeObjectURL(preview);
     }
     setFile(null);
     setPreview(null);
     setError(null);
-
     // Reset the file input value so the same file can be selected again
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
@@ -138,7 +110,7 @@ export default function QRPayment() {
       setError('Please upload an image first.');
       return;
     }
-    setError(null); // Clear error before upload
+    setError(null);
 
     const formData = new FormData();
     formData.append('file', file);
@@ -152,7 +124,6 @@ export default function QRPayment() {
       });
 
       if (!response.ok) {
-        // Handle non-2xx status codes
         setError(
           'Failed to upload image. Please try again or contact support.',
         );
@@ -173,7 +144,7 @@ export default function QRPayment() {
     } catch (err) {
       console.error('Upload Error:', err);
       setError(
-        'Failed to add proof for payment. This might probably due to network issues. Please contact issues if you have already paid.',
+        'Failed to add proof for payment. This might be due to network issues. Please contact us if you have already paid.',
       );
     } finally {
       setLoading(false);
@@ -192,123 +163,140 @@ export default function QRPayment() {
     return <ErrorBlock>Order Code not found</ErrorBlock>;
   }
 
+  const busy = loading || state !== 'idle';
+
   return (
-    <div className="max-w-lg mx-auto p-6 bg-white shadow-lg rounded-2xl space-y-6 mt-12">
-      <h2 className="text-2xl font-bold text-center text-gray-800">
-        💳 QR Payment
-      </h2>
-
-      {/* Order Code Display */}
-      <p className="text-center text-sm text-gray-500">
-        Order Code: <strong className="text-gray-700">{orderCode}</strong>
-      </p>
-
-      <div className="text-center font-bold text-3xl border border-primary p-3 rounded-lg">
-        Total: <DynamicPrice priceWithTax={total} currencyCode={CurrencyCode.Npr} />
+    <div className="bg-ink-25 font-text text-ink-900 antialiased">
+      <div className="border-b border-ink-100 bg-white">
+        <div className="container py-6 sm:py-8">
+          <p className="text-micro uppercase text-flame-600">QR payment</p>
+          <h1 className="mt-1 font-display text-display-lg text-ink-950">Scan, pay, then upload</h1>
+          <p className="mt-2 text-body text-ink-600">
+            Order <span className="ds-tabular font-semibold text-ink-900">{orderCode}</span>
+          </p>
+        </div>
       </div>
 
-      {/* QR Image */}
-      <div className="text-center">
-        <p className="mb-2 text-gray-600">Scan this QR to make the payment</p>
-        <img
-          src={decodedImageUrl}
-          alt="QR Code"
-          className="w-full max-w-[300px] mx-auto aspect-auto object-contain border rounded-lg p-2 shadow-md"
-          height={200}
-          width={200}
-        />
-      </div>
-
-      <hr className="border-gray-200" />
-
-      {/* Upload Section (Improved UI) */}
-      <div className="space-y-4">
-        <h3 className="text-xl font-semibold text-gray-700">
-          Upload Payment Screenshot
-        </h3>
-
-        {/* Preview and Remove Feature */}
-        {preview ? (
-          <div className="relative mt-3 group">
+      <div className="container grid gap-6 py-6 sm:py-10 lg:grid-cols-2 lg:gap-8">
+        <section className="rounded-card bg-white p-5 shadow-e1 ring-1 ring-ink-100 sm:p-7">
+          <StepTitle index={1} icon={<ScanLine />}>Scan this QR to pay</StepTitle>
+          <div className="mt-5 rounded-card bg-brand-950 p-5 text-center text-white">
+            <p className="text-small text-brand-200">Amount to pay</p>
+            <p className="ds-tabular mt-1 font-display text-display-lg">{formatMoney(total, 'NPR')}</p>
+          </div>
+          <div className="mx-auto mt-5 w-full max-w-[300px] rounded-card bg-white p-3 shadow-e2 ring-1 ring-ink-100">
             <img
-              src={preview}
-              alt="Payment Screenshot Preview"
-              className="w-full max-h-80 object-contain border-2 border-green-400 rounded-lg shadow-lg"
+              src={decodedImageUrl}
+              alt={`QR code to pay for order ${orderCode}`}
+              className="aspect-square w-full object-contain"
+              height={300}
+              width={300}
             />
-            {/* 'X' button to remove the image */}
-            <button
-              onClick={handleRemoveImage}
-              className="absolute top-2 right-2 bg-red-600 text-white rounded-full p-1 shadow-xl hover:bg-red-700 transition opacity-80 group-hover:opacity-100"
-              aria-label="Remove image"
-            >
-              <XIcon className="w-5 h-5" />
-            </button>
           </div>
-        ) : (
-          /* Drag and Drop/Click to Upload Area */
-          <div
-            className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-blue-400 transition-colors"
-            onDragOver={handleDragOver}
-            onDrop={handleDrop}
-            onClick={() => fileInputRef.current?.click()}
+          <p className="mt-4 text-center text-small text-ink-500">
+            Open your banking or wallet app and scan the code to pay the exact amount.
+          </p>
+        </section>
+
+        <section className="rounded-card bg-white p-5 shadow-e1 ring-1 ring-ink-100 sm:p-7 lg:self-start">
+          <StepTitle index={2} icon={<ImageUp />}>Upload your payment screenshot</StepTitle>
+          <div className="mt-5">
+            {preview ? (
+              <div className="relative animate-rise overflow-hidden rounded-card bg-ink-50 ring-1 ring-success-500">
+                <img
+                  src={preview}
+                  alt="Payment screenshot preview"
+                  className="max-h-80 w-full object-contain"
+                />
+                <button
+                  type="button"
+                  onClick={handleRemoveImage}
+                  aria-label="Remove image"
+                  className="absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-ink-700 shadow-e2 transition-colors hover:bg-danger-50 hover:text-danger-600 focus-visible:outline-none focus-visible:shadow-focus"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onDragOver={handleDragOver}
+                onDragLeave={() => setDragging(false)}
+                onDrop={handleDrop}
+                onClick={() => fileInputRef.current?.click()}
+                className={cn(
+                  'flex w-full flex-col items-center justify-center rounded-card border-2 border-dashed px-6 py-10 text-center transition-colors duration-base focus-visible:outline-none focus-visible:shadow-focus',
+                  dragging ? 'border-brand-500 bg-brand-50/60' : 'border-ink-200 hover:border-brand-400 hover:bg-ink-25',
+                )}
+              >
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+                  <ImageUp className="h-6 w-6" />
+                </span>
+                <span className="mt-3 text-body font-semibold text-ink-900">
+                  Tap to choose a screenshot
+                </span>
+                <span className="mt-1 hidden text-small text-ink-500 sm:block">or drag and drop it here</span>
+                <span className="mt-1 text-small text-ink-500">PNG, JPG, or JPEG (Max 5MB)</span>
+              </button>
+            )}
+
+            <input
+              type="file"
+              ref={fileInputRef}
+              accept="image/*"
+              onChange={handleImageSelect}
+              className="hidden"
+              aria-label="Payment screenshot"
+            />
+          </div>
+
+          {(error || actionError) && (
+            <div className="mt-4">
+              <Alert tone="danger" title="We couldn't add your payment proof">
+                {error || actionError}
+              </Alert>
+            </div>
+          )}
+
+          <Button
+            type="button"
+            size="lg"
+            block
+            className="mt-5"
+            onClick={handleUpload}
+            disabled={!file}
+            loading={busy}
           >
-            <XIcon className="w-10 h-10 text-gray-400 rotate-90" />{' '}
-            {/* Reusing XIcon for a paperclip-like effect */}
-            <p className="mt-2 text-sm text-gray-600 font-medium">
-              Drag 'n' drop or{' '}
-              <span className="text-primary font-bold">
-                click to select file
-              </span>
-            </p>
-            <p className="text-xs text-gray-500 mt-1">
-              PNG, JPG, or JPEG (Max 5MB)
-            </p>
-          </div>
-        )}
-
-        {/* Hidden File Input */}
-        <input
-          type="file"
-          ref={fileInputRef}
-          accept="image/*"
-          onChange={handleImageSelect}
-          className="hidden" // Keep the input hidden
-        />
-
-        {/* Error message display */}
-        {error && (
-          <div className="p-2 text-sm text-red-700 bg-red-100 rounded-lg text-center font-medium">
-            {error}
-          </div>
-        )}
+            Submit payment proof
+          </Button>
+        </section>
       </div>
-
-      {error ? <p className="text-red-500">{error}</p> : null}
-
-      {actionData?.error ? (
-        <p className="text-red-500">{actionData.error}</p>
-      ) : null}
-
-      {/* Upload Button */}
-      <button
-        onClick={handleUpload}
-        // Button is only enabled if a file is selected and not loading
-        disabled={loading || !file || state !== 'idle'}
-        className="w-full py-3 bg-primary2 text-white font-semibold rounded-xl 
-          hover:bg-primary2/90 transition disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
-      >
-        {loading || state !== 'idle'
-          ? '⏳ Uploading...'
-          : '✅ Upload Screenshot'}
-      </button>
     </div>
+  );
+}
+
+function StepTitle({ index, icon, children }: { index: number; icon: ReactNode; children: ReactNode }) {
+  return (
+    <h2 className="flex items-center gap-3 font-display text-title text-ink-950">
+      <span className="ds-tabular flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-700 text-small font-bold text-white">
+        {index}
+      </span>
+      {children}
+      <span className="ml-auto text-ink-400 [&_svg]:h-5 [&_svg]:w-5" aria-hidden="true">
+        {icon}
+      </span>
+    </h2>
   );
 }
 
 function ErrorBlock({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-center justify-center text-red-500 italic h-32 w-full">
-      {children}
+    <div className="container py-12">
+      <div className="rounded-card bg-white shadow-e1 ring-1 ring-ink-100">
+        <EmptyState icon={<QrCode />} title="This payment link isn't complete">
+          {children}. Please go back to checkout and try again.
+        </EmptyState>
+      </div>
     </div>
   );
 }
