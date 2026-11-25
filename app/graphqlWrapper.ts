@@ -17,6 +17,23 @@ export type WithHeaders<T> = T & { _headers: Headers };
 
 const AUTH_TOKEN_SESSION_KEY = 'authToken';
 
+/**
+ * Vendure tokens issued while handling a request, e.g. the anonymous session
+ * created by a guest's first addItemToOrder. Later queries in the same request
+ * must use it, and so must the session cookie the route sends back; otherwise
+ * the browser keeps its token-less cookie and the guest's cart is orphaned.
+ */
+const freshTokens = new WeakMap<Request, string>();
+
+/** The request's session, including any Vendure token issued during it. */
+export async function getRequestSession(request: Request) {
+  const sessionStorage = await getSessionStorage();
+  const session = await sessionStorage.getSession(request.headers.get('Cookie'));
+  const token = freshTokens.get(request);
+  if (token) session.set(AUTH_TOKEN_SESSION_KEY, token);
+  return { session, sessionStorage };
+}
+
 async function sendQuery<Response, Variables = {}>(options: {
   query: string;
   variables?: Variables;
@@ -32,7 +49,8 @@ async function sendQuery<Response, Variables = {}>(options: {
   if (session) {
     // If we have a vendure auth token stored in the Remix session, then we
     // add it as a bearer token to the API request being sent to Vendure.
-    const token = session.get(AUTH_TOKEN_SESSION_KEY);
+    const token =
+      (req && freshTokens.get(req)) ?? session.get(AUTH_TOKEN_SESSION_KEY);
     if (token) {
       headers.append('Authorization', `Bearer ${token}`);
     }
@@ -78,6 +96,7 @@ function requester<R, V>(
     const token = response.headers.get('vendure-auth-token');
     const headers: Record<string, string> = {};
     if (token) {
+      if (options?.request) freshTokens.set(options.request, token);
       // If Vendure responded with an auth token, it means a new Vendure session
       // has started. In this case, we will store that auth token in the Remix session
       // so that we can attach it as an Authorization header in all subsequent requests.

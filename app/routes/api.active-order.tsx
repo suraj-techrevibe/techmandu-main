@@ -21,7 +21,7 @@ import {
   setOrderShippingMethod,
   setPickUpDateTime,
 } from '~/providers/orders/order';
-import { getSessionStorage } from '~/sessions';
+import { getRequestSession } from '~/graphqlWrapper';
 import { shippingFormDataIsValid } from '~/utils/validation';
 
 export type CartLoaderData = Awaited<ReturnType<typeof loader>>;
@@ -337,10 +337,8 @@ export async function action({ request, params }: ActionFunctionArgs) {
     // Don't do anything
   }
   let headers: ResponseInit['headers'] = {};
-  const sessionStorage = await getSessionStorage();
-  const session = await sessionStorage.getSession(
-    request?.headers.get('Cookie'),
-  );
+  // Includes the Vendure token if this action just started a guest session.
+  const { session, sessionStorage } = await getRequestSession(request);
   if (error) {
     session.flash('activeOrderError', error);
   }
