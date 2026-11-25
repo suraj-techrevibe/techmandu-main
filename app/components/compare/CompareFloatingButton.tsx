@@ -1,4 +1,4 @@
-import { Link } from '@remix-run/react';
+import { Link } from 'react-router';
 import { ArrowsRightLeftIcon } from '@heroicons/react/24/outline';
 import { useCompare } from '~/utils/use-compare';
 

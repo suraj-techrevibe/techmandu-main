@@ -1,13 +1,14 @@
-import { useLoaderData, useSubmit } from '@remix-run/react';
-import { withZod } from '@remix-validated-form/with-zod';
+import type { LoaderFunctionArgs } from 'react-router';
+import { useLoaderData, useSubmit } from 'react-router';
+import { withZod } from '@rvf/zod';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ValidatedForm } from 'remix-validated-form';
+import { ValidatedForm } from '@rvf/react-router';
 import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
 import { FacetFilterTracker } from '~/components/facet-filter/facet-filter-tracker';
 import { FiltersButton } from '~/components/FiltersButton';
 import { FilterableProductGrid } from '~/components/products/FilterableProductGrid';
-import { filteredSearchLoaderFromPagination } from '~/utils/filtered-search-loader';
+import { filteredSearchLoaderFromPagination } from '~/utils/filtered-search-loader.server';
 import { paginationValidationSchema } from '~/utils/pagination';
 
 const paginationLimitMinimumDefault = 25;
@@ -18,11 +19,11 @@ const allowedPaginationLimits = new Set<number>([
 ]);
 const validator = withZod(paginationValidationSchema(allowedPaginationLimits));
 
-export const { filteredSearchLoader: loader } =
+export const loader = (args: LoaderFunctionArgs) =>
   filteredSearchLoaderFromPagination(
     allowedPaginationLimits,
     paginationLimitMinimumDefault,
-  );
+  ).filteredSearchLoader(args);
 
 export default function Search() {
   const loaderData = useLoaderData<Awaited<typeof loader>>();

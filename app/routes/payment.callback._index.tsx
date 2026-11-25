@@ -1,4 +1,4 @@
-import { useLoaderData, useNavigate } from '@remix-run/react';
+import { useLoaderData, useNavigate } from 'react-router';
 import { Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { publicBackendUrl } from '~/env.server';

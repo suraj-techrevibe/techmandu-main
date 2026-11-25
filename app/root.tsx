@@ -1,9 +1,7 @@
-import { cssBundleHref } from '@remix-run/css-bundle';
 import {
   isRouteErrorResponse,
   Link,
   Links,
-  LiveReload,
   Meta,
   MetaFunction,
   Outlet,
@@ -12,20 +10,18 @@ import {
   ShouldRevalidateFunction,
   useLoaderData,
   useRouteError,
-} from '@remix-run/react';
+} from 'react-router';
 import {
-  DataFunctionArgs,
-  json,
+  LoaderFunctionArgs,
+  data,
   LinksFunction,
-} from '@remix-run/server-runtime';
+} from 'react-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useChangeLanguage } from 'remix-i18next';
 import { toast, Toaster } from 'sonner';
 import 'sonner/dist/styles.css';
 import { CartTray } from '~/components/cart/CartTray';
 import { APP_META_DESCRIPTION, APP_META_TITLE } from '~/constants';
-import { getI18NextServer } from '~/i18next.server';
 import { activeChannel, getSocialLinks } from '~/providers/channel/channel';
 import { getCollections } from '~/providers/collections/collections';
 import { getActiveCustomer } from '~/providers/customer/customer';
@@ -39,7 +35,7 @@ import { CurrencyProvider } from './contexts/currencyContext';
 import { getStorefrontCurrencies, resolveCurrency } from './utils/currency.server';
 import { serializeCurrencyCookie, StorefrontCurrency } from './utils/currency';
 import { CurrencyCode } from './generated/graphql';
-import stylesheet from './tailwind.css';
+import stylesheet from './tailwind.css?url';
 import { CompareFloatingButton } from '~/components/compare/CompareFloatingButton';
 import { getActiveOrder } from './providers/orders/order';
 import { transitionOrderToState } from './providers/checkout/checkout';
@@ -60,7 +56,6 @@ export const meta: MetaFunction = () => {
 
 export const links: LinksFunction = () => [
   { rel: 'stylesheet', href: stylesheet },
-  ...(cssBundleHref ? [{ rel: 'stylesheet', href: cssBundleHref }] : []),
 ];
 
 // The root data does not change once loaded.
@@ -112,7 +107,7 @@ export type RootLoaderData = {
   backendUrl: string;
 };
 
-export async function loader({ request }: DataFunctionArgs) {
+export async function loader({ request }: LoaderFunctionArgs) {
   const collections = await getCollections(request, {
     take: 20,
     sort: {
@@ -148,9 +143,7 @@ export async function loader({ request }: DataFunctionArgs) {
     (collection) => collection.parent?.name === '__root_collection__',
   );
   const activeCustomer = await getActiveCustomer({ request });
-  const locale = await getI18NextServer().then((i18next) =>
-    i18next.getLocale(request),
-  );
+  const locale = 'en';
 
   const { currency, detected } = await resolveCurrency(request);
 
@@ -172,7 +165,7 @@ export async function loader({ request }: DataFunctionArgs) {
     // Remember the detected currency so we only geo-locate once per visitor.
     headers.append('Set-Cookie', serializeCurrencyCookie(currency));
   }
-  return json(loaderData, { headers });
+  return data(loaderData, { headers });
 }
 
 export default function App() {
@@ -194,7 +187,6 @@ export default function App() {
     removeItem,
     refresh,
   } = useActiveOrder();
-  useChangeLanguage(locale);
   useEffect(() => {
     // When the loader has run, this implies we should refresh the contents
     // of the activeOrder as the user may have signed in or out.
@@ -277,7 +269,6 @@ export default function App() {
         <Scripts />
         <NewsLetter />
         <NewFooter staticPages={staticPages} socialLinks={socialLinks} />
-        <LiveReload />
         <CompareFloatingButton />
         </CurrencyProvider>
       </body>
@@ -333,7 +324,6 @@ function DefaultSparseErrorPage({
         </main>
         <ScrollRestoration />
         <Scripts />
-        <LiveReload />
       </body>
     </html>
   );

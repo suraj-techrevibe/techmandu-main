@@ -1,5 +1,5 @@
-import { useActionData } from '@remix-run/react';
-import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
+import { ActionFunctionArgs, useActionData } from 'react-router';
+import { LoaderFunctionArgs, data, redirect } from 'react-router';
 import { useState } from 'react';
 import { FileUploadZone } from '~/components/seller-registration/FileUploadZone';
 import { SellerBenefits } from '~/components/seller-registration/SellerBenefits';
@@ -10,12 +10,12 @@ import {
   TEN_DIGIT_PHONE_REGEX,
 } from '~/utils/registration-helper';
 
-export async function action({ request }: DataFunctionArgs) {
+export async function action({ request }: ActionFunctionArgs) {
   const formData = await request.formData();
 
   const phone = formData.get('phone');
   if (typeof phone !== 'string' || !TEN_DIGIT_PHONE_REGEX.test(phone.trim())) {
-    return json({ error: TEN_DIGIT_PHONE_ERROR }, { status: 400 });
+    return data({ error: TEN_DIGIT_PHONE_ERROR }, { status: 400 });
   }
 
   // Get all uploaded files from the 'documents' input
@@ -62,7 +62,7 @@ export async function action({ request }: DataFunctionArgs) {
     }
 
     if (!externalRes.ok) {
-      return json(
+      return data(
         {
           error:
             'Registration failed on remote server. Please contact support.',
@@ -73,7 +73,7 @@ export async function action({ request }: DataFunctionArgs) {
 
     return redirect('/vendor-registration/success');
   } catch (err: any) {
-    return json({ error: err?.message || 'Network error' }, { status: 500 });
+    return data({ error: err?.message || 'Network error' }, { status: 500 });
   }
 }
 

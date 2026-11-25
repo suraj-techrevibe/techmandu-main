@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react';
 import { useState } from 'react';
-import { ValidatedForm } from 'remix-validated-form';
+import { ValidatedForm } from '@rvf/react-router';
 import { ValidatedInput } from '../Input';
 
 interface PasswordSectionProps {

@@ -1,6 +1,6 @@
-import { Link, Outlet, useLoaderData } from '@remix-run/react';
-import { LoaderFunctionArgs } from '@remix-run/router';
-import { ActionFunctionArgs, json } from '@remix-run/server-runtime';
+import { Link, Outlet, useLoaderData } from 'react-router';
+import { LoaderFunctionArgs } from 'react-router';
+import { ActionFunctionArgs, data } from 'react-router';
 import { ErrorCode, ErrorResult } from '~/generated/graphql';
 import { getFixedT } from '~/i18next.server';
 import {
@@ -13,7 +13,7 @@ import { hasAddressValue } from '~/utils/address';
 export async function loader({ request }: LoaderFunctionArgs) {
   const res = await getActiveCustomerAddresses({ request });
   const activeCustomerAddresses = res.activeCustomer;
-  return json({ activeCustomerAddresses });
+  return data({ activeCustomerAddresses });
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -24,7 +24,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
   // Verify that id is set
   if (!id || id.length === 0) {
-    return json<ErrorResult>(
+    return data<ErrorResult>(
       {
         errorCode: ErrorCode.IdentifierChangeTokenInvalidError, // TODO: I dont think this error is 100% appropriate - decide later
         message: t('address.idError'),
@@ -47,10 +47,10 @@ export async function action({ request }: ActionFunctionArgs) {
 
   if (_action === 'deleteAddress') {
     const { success } = await deleteCustomerAddress(id, { request });
-    return json(null, { status: success ? 200 : 400 });
+    return data(null, { status: success ? 200 : 400 });
   }
 
-  return json<ErrorResult>(
+  return data<ErrorResult>(
     {
       message: t('common.unknowError'),
       errorCode: ErrorCode.UnknownError,

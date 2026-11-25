@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from '@remix-run/react';
+import { Link } from 'react-router';
 import banner1 from '~/assets/images/bannerImage/banner1.png'
 
 export default function Banner1() {

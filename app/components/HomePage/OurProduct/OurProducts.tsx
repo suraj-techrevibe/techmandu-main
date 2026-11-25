@@ -1,4 +1,4 @@
-import { Link } from '@remix-run/react';
+import { Link } from 'react-router';
 import { ArrowRightCircleIcon } from 'lucide-react';
 import ProductCard from '~/components/ProductCard';
 import {

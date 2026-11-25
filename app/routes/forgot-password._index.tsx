@@ -1,13 +1,13 @@
 import { XCircleIcon } from '@heroicons/react/24/outline';
-import { Form, useActionData } from '@remix-run/react';
-import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
+import { Form, useActionData } from 'react-router';
+import { ActionFunctionArgs, LoaderFunctionArgs, data, redirect } from 'react-router';
 import { useEffect, useState } from 'react';
 import { Button } from '~/components/Button';
 import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
 import { ErrorCode, ErrorResult } from '~/generated/graphql';
 import { requestPasswordReset } from '~/providers/account/account';
 
-export async function action({ params, request }: DataFunctionArgs) {
+export async function action({ params, request }: ActionFunctionArgs) {
   const body = await request.formData();
   const email = body.get('email');
   if (typeof email === 'string') {
@@ -19,12 +19,12 @@ export async function action({ params, request }: DataFunctionArgs) {
         errorCode: result?.errorCode as ErrorCode,
         message: result?.message as string,
       };
-      return json(requestResetError, {
+      return data(requestResetError, {
         status: 401,
       });
     }
   }
-  return json({ message: 'Email is required' }, { status: 400 });
+  return data({ message: 'Email is required' }, { status: 400 });
 }
 
 export default function forgotPasswordPage() {

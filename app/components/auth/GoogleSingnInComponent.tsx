@@ -1,4 +1,4 @@
-import { useFetcher } from '@remix-run/react';
+import { useFetcher } from 'react-router';
 import { GoogleCallbackResponse, GoogleSignIn } from './GoogleSignIn';
 import { Loader2 } from 'lucide-react';
 

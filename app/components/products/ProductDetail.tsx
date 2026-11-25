@@ -3,7 +3,7 @@ import {
   FetcherWithComponents,
   useFetcher,
   useOutletContext,
-} from '@remix-run/react';
+} from 'react-router';
 import { StarIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { FaFacebookF, FaInstagram, FaTwitter } from 'react-icons/fa';

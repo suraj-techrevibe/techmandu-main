@@ -1,4 +1,4 @@
-import { useOutletContext } from '@remix-run/react';
+import { useOutletContext } from 'react-router';
 import { CurrencyCode, EligiblePaymentMethodsQuery } from '~/generated/graphql';
 import { useCurrency } from '~/contexts/currencyContext';
 import { OutletContext } from '~/types';

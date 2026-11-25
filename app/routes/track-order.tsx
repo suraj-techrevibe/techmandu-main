@@ -1,6 +1,6 @@
 import { DocumentTextIcon, HandRaisedIcon } from '@heroicons/react/24/outline';
-import { useLoaderData } from '@remix-run/react';
-import { DataFunctionArgs } from '@remix-run/server-runtime';
+import { useLoaderData } from 'react-router';
+import { LoaderFunctionArgs } from 'react-router';
 import {
   CheckCircleIcon,
   PackageIcon,
@@ -10,7 +10,7 @@ import {
 import { DynamicPrice } from '~/components/products/DynamicPrice';
 import { getOrderByCode } from '~/providers/orders/order';
 
-export async function loader({ params, request }: DataFunctionArgs) {
+export async function loader({ params, request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
 
   let orderCode = (url.searchParams.get('ordercode') || '').trim();

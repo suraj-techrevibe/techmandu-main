@@ -1,4 +1,4 @@
-import { useFetcher } from '@remix-run/react';
+import { useFetcher } from 'react-router';
 import { createContext, useCallback, useContext } from 'react';
 import { CurrencyCode } from '~/generated/graphql';
 import { DEFAULT_CURRENCY } from '~/utils/currency';

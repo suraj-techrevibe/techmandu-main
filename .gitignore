@@ -5,6 +5,4 @@ node_modules
 /public/build
 .env
 /.idea
-/functions
-/.netlify
-/.wrangler
+/.react-router

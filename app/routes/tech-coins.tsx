@@ -1,5 +1,5 @@
-import { useLoaderData } from '@remix-run/react';
-import { json, LoaderFunctionArgs } from '@remix-run/server-runtime';
+import { useLoaderData } from 'react-router';
+import { data, LoaderFunctionArgs } from 'react-router';
 import UserLoggedIn from '~/components/tech-coins/UserLoggedIn';
 import UserNotLoggedIn from '~/components/tech-coins/UserNotLoggedIn';
 import { TechcoinTrasnsactionsQuery } from '~/generated/graphql';
@@ -20,12 +20,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
       activeCustomer.activeCustomer?.id,
       { request },
     );
-    return json({
+    return data({
       activeCustomer: activeCustomer.activeCustomer,
       techcoinTrasnsactions: techcoinTrasnsactions,
     });
   }
-  return json({
+  return data({
     activeCustomer: null,
     techcoinTrasnsactions: [],
   });

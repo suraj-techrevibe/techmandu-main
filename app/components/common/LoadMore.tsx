@@ -1,4 +1,4 @@
-// import { useNavigation, useSearchParams } from '@remix-run/react';
+// import { useNavigation, useSearchParams } from 'react-router';
 // import { Loader2 } from 'lucide-react';
 
 // export function LoadMoreButton() {
@@ -28,7 +28,7 @@
 //   );
 // }
 
-import { Link } from '@remix-run/react';
+import { Link } from 'react-router';
 
 type LoadMoreButtonProps = {
   to: string;

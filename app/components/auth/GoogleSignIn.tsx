@@ -152,7 +152,7 @@ interface GoogleSignInProps {
  * @param {Function} props.onSuccessCallback - Callback function executed after successful authentication
  * @param {Object} [props.configuration] - Optional configuration options for Google Sign-In
  * @param {Object} [props.buttonOptions] - Optional customization options for the Google Sign-In button
- * @returns {JSX.Element} A React component that renders a Google Sign-In button
+ * @returns {React.JSX.Element} A React component that renders a Google Sign-In button
  */
 export function GoogleSignIn({
   GOOGLE_CLIENT_ID,
@@ -166,7 +166,7 @@ export function GoogleSignIn({
   },
   containerStyles,
   className,
-}: GoogleSignInProps): JSX.Element | null {
+}: GoogleSignInProps): React.JSX.Element | null {
   const buttonRef = React.useRef<HTMLDivElement>(null);
   /**
    * Effect to initialize Google Sign-In
@@ -255,7 +255,7 @@ export function GoogleSignIn({
   /**
    * Renders the container for the Google Sign-In button
    * The actual button will be rendered by the Google Identity Services library
-   * @returns {JSX.Element} A div container with the Google Sign-In button
+   * @returns {React.JSX.Element} A div container with the Google Sign-In button
    */
   return (
     <div

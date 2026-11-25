@@ -1,14 +1,14 @@
-import {
+import { ActionFunctionArgs,
   useActionData,
   useFetcher,
   useLoaderData,
   useNavigation,
-} from '@remix-run/react';
-import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
-import { withZod } from '@remix-validated-form/with-zod';
+} from 'react-router';
+import { LoaderFunctionArgs, data, redirect } from 'react-router';
+import { withZod } from '@rvf/zod';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { validationError } from 'remix-validated-form';
+import { validationError } from '@rvf/react-router';
 import { z } from 'zod';
 import { AccountDetailsSection } from '~/components/account/AccountDetailsSection';
 import { DeleteAccountSection } from '~/components/account/DeleteAccountSection';
@@ -66,12 +66,12 @@ const emailUpdateValidator = withZod(
   }),
 );
 
-export async function loader({ request }: DataFunctionArgs) {
+export async function loader({ request }: LoaderFunctionArgs) {
   const { activeCustomer } = await getActiveCustomerDetails({ request });
   if (!activeCustomer) {
     return redirect('/sign-in');
   }
-  return json({ activeCustomer });
+  return data({ activeCustomer });
 }
 
 type FormError = {
@@ -108,12 +108,12 @@ function isPasswordUpdatedResponse(
   return (response as PasswordUpdatedResponse).passwordUpdated !== undefined;
 }
 
-export async function action({ request }: DataFunctionArgs) {
+export async function action({ request }: ActionFunctionArgs) {
   const body = await request.formData();
   const intent = body.get('intent') as FormIntent | null;
 
   const formError = (formError: FormError, init?: number | ResponseInit) => {
-    return json<FormError>(formError, init);
+    return data<FormError>(formError, init);
   };
 
   if (intent === FormIntent.UpdateDetails) {
@@ -134,7 +134,7 @@ export async function action({ request }: DataFunctionArgs) {
       { request },
     );
 
-    return json({
+    return data({
       customerUpdated: true,
     });
   }
@@ -163,13 +163,13 @@ export async function action({ request }: DataFunctionArgs) {
       });
     }
 
-    return json({
+    return data({
       passwordUpdated: true,
     });
   }
 
   if (intent === FormIntent.DeleteAccount) {
-    return json({
+    return data({
       accountDeleted: true,
     });
   }
@@ -196,7 +196,7 @@ export async function action({ request }: DataFunctionArgs) {
       });
     }
 
-    return json({
+    return data({
       emailUpdateRequested: true,
       newEmail,
     });

@@ -1,13 +1,13 @@
-import {
+import { ActionFunctionArgs,
   useActionData,
   useLoaderData,
   useNavigate,
   useSubmit,
   useNavigation,
-} from '@remix-run/react';
-import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
-import { useRef, useEffect } from 'react';
-import { validationError } from 'remix-validated-form';
+} from 'react-router';
+import { LoaderFunctionArgs, data, redirect } from 'react-router';
+import { type RefObject, useRef, useEffect } from 'react';
+import { validationError } from '@rvf/react-router';
 import { Button } from '~/components/Button';
 import Modal from '~/components/modal/Modal';
 import { HighlightedButton } from '~/components/HighlightedButton';
@@ -22,7 +22,7 @@ import { getActiveCustomerAddresses } from '~/providers/customer/customer';
 import { useTranslation } from 'react-i18next';
 import { getDeliveryAreas } from '~/providers/orders/order';
 
-export async function loader({ request, params }: DataFunctionArgs) {
+export async function loader({ request, params }: LoaderFunctionArgs) {
   const { activeCustomer } = await getActiveCustomerAddresses({ request });
   const address = activeCustomer?.addresses?.find(
     (address) => address.id === params.addressId,
@@ -35,10 +35,10 @@ export async function loader({ request, params }: DataFunctionArgs) {
   const { availableCountries } = await getAvailableCountries({ request });
   const deliveryAreas = await getDeliveryAreas();
 
-  return json({ address, availableCountries, deliveryAreas });
+  return data({ address, availableCountries, deliveryAreas });
 }
 
-export async function action({ request, params }: DataFunctionArgs) {
+export async function action({ request, params }: ActionFunctionArgs) {
   const body = await request.formData();
 
   const result = await validator.validate(body);
@@ -64,9 +64,7 @@ export async function action({ request, params }: DataFunctionArgs) {
     { request },
   );
 
-  return json({
-    saved: true,
-  });
+  return { saved: true };
 }
 
 export default function EditAddress() {
@@ -82,7 +80,7 @@ export default function EditAddress() {
   const submit = useSubmit();
 
   useEffect(() => {
-    if (actionData?.saved) {
+    if (actionData && 'saved' in actionData && actionData.saved) {
       close();
     }
   }, [actionData]);
@@ -103,7 +101,7 @@ export default function EditAddress() {
           <CustomerAddressForm
             address={address as Address}
             availableCountries={availableCountries}
-            formRef={formRef}
+            formRef={formRef as RefObject<HTMLFormElement>}
             submit={submitForm}
             deliveryAreas={deliveryAreas}
           ></CustomerAddressForm>

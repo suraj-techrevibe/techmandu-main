@@ -5,13 +5,13 @@ import {
   useLoaderData,
   useLocation,
   useSearchParams,
-} from '@remix-run/react';
+} from 'react-router';
 import {
   ActionFunctionArgs,
-  DataFunctionArgs,
-  json,
+  LoaderFunctionArgs,
+  data,
   redirect,
-} from '@remix-run/server-runtime';
+} from 'react-router';
 import { KeyRound, Mail, PhoneCall, User, XCircleIcon } from 'lucide-react';
 import { useState } from 'react';
 import PasswordHideIcon from '~/assets/icons/PasswordHideIcon';
@@ -28,7 +28,7 @@ import {
   RegisterValidationErrors,
   validateRegistrationForm,
 } from '~/utils/registration-helper';
-export async function loader({ request }: DataFunctionArgs) {
+export async function loader({ request }: LoaderFunctionArgs) {
   const activeCustomer = await getActiveCustomer({ request });
   if (activeCustomer.activeCustomer) {
     return redirect('/');
@@ -51,7 +51,7 @@ export async function action({ request }: ActionFunctionArgs) {
     const formError: RegisterValidationErrors = {
       form: result.errorCode,
     };
-    return json(formError, { status: 401 });
+    return data(formError, { status: 401 });
   }
 }
 

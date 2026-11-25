@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Link } from '@remix-run/react';
+import { Link } from 'react-router';
 import banner2 from '~/assets/images/bannerImage/banner2.png';
 
 export default function Banner2() {
