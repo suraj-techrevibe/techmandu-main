@@ -1,13 +1,17 @@
-import { LoaderFunctionArgs, data, redirect } from 'react-router';
+import { LoaderFunctionArgs, data, redirect, type MetaFunction } from 'react-router';
 import { useLoaderData, useOutletContext, Link } from 'react-router';
 import { getProductBySlug } from '~/providers/products/products';
-import { Breadcrumbs } from '~/components/Breadcrumbs';
-import { useTranslation } from 'react-i18next';
-import { StarIcon, Trash2Icon } from 'lucide-react';
-import PriceWithDiscount from '~/components/products/PriceWithDiscount';
-import { PLACEHOLDER_IMAGE } from '~/constants';
+import { useState } from 'react';
+import { GitCompareArrows, ShoppingCart, Trash2, X } from 'lucide-react';
+import { Badge, Button, Price, Switch } from '~/components/ds';
+import { PageHeader } from '~/components/pagoda/page';
+import { applyDiscount } from '~/components/pagoda/store-product';
+import { APP_META_TITLE, PLACEHOLDER_IMAGE } from '~/constants';
+import { cn } from '~/lib/utils';
+import type { OutletContext } from '~/types';
+
+export const meta: MetaFunction = () => [{ title: `Compare products - ${APP_META_TITLE}` }, { name: 'robots', content: 'noindex' }];
 import { useCompare } from '~/utils/use-compare';
-import ProductCard from '~/components/ProductCard';
 import { ProductVariantPrice } from '~/generated/graphql';
 
 const MAX_COMPARE_ITEMS = 3;
@@ -76,209 +80,129 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export default function ComparePage() {
   const { comparisons } = useLoaderData<typeof loader>();
-  const { t } = useTranslation();
-  const { removeItem: globalRemoveItem, clearCompare } = useCompare();
-  const { activeOrderFetcher } = useOutletContext<{
-    activeOrderFetcher: any;
-  }>();
+  const { removeItem: forget, clearCompare } = useCompare();
+  const { activeOrderFetcher } = useOutletContext<OutletContext>();
+  const [diffOnly, setDiffOnly] = useState(false);
+  const adding = activeOrderFetcher.state !== 'idle' ? activeOrderFetcher.formData?.get('variantId') : null;
 
-  const handleRemove = (idx: number, variantId: string) => {
-    // 1. Update local storage state
-    globalRemoveItem(variantId);
-
-    // 2. Redirect to updated URL to refresh data
-    const params = new URLSearchParams(window.location.search);
-    const slug = params.get(`slug${idx + 1}`);
-    const vid = params.get(`vid${idx + 1}`);
-    
-    // Create new list of items excluding the one at idx
-    const items: {slug: string, vid: string}[] = [];
-    for (let i = 1; i <= 3; i++) {
-       const s = params.get(`slug${i}`);
-       const v = params.get(`vid${i}`);
-       if (s && v && i !== idx + 1) {
-         items.push({slug: s, vid: v});
-       }
-    }
-
-    // Rebuild URL
-    const newParams = new URLSearchParams();
-    items.forEach((item, i) => {
-      newParams.set(`slug${i+1}`, item.slug);
-      newParams.set(`vid${i+1}`, item.vid);
+  const remove = (variantId: string) => {
+    forget(variantId);
+    const rest = comparisons.filter((c) => c.variant.id !== variantId);
+    if (rest.length < 2) return void (window.location.href = '/');
+    const params = new URLSearchParams();
+    rest.forEach((c, i) => {
+      params.set(`slug${i + 1}`, c.product.slug);
+      params.set(`vid${i + 1}`, c.variant.id);
     });
-    
-    window.location.href = `/compare?${newParams.toString()}`;
+    window.location.href = `/compare?${params}`;
   };
 
-  const handleClearAll = () => {
-    clearCompare();
-    window.location.href = '/';
-  };
+  const stockLabel = (level: string) => (level === 'OUT_OF_STOCK' ? 'Out of stock' : level === 'LOW_STOCK' ? 'Low stock' : 'In stock');
 
-  if (comparisons.length < 2) {
-    return (
-      <div className="container py-12 text-center text-gray-500">
-        <p>Please select at least 2 products to compare.</p>
-      </div>
-    );
-  }
-
-  // Extract all unique specification keys
-  const allSpecKeys = new Set<string>();
-  comparisons.forEach((item) => {
-    item.variant.customFields?.specification?.forEach((spec) => {
-      if (typeof spec.key === 'string') {
-        allSpecKeys.add(spec.key);
-      }
-    });
-  });
-
-  const specKeys = Array.from(allSpecKeys);
+  // Rows: brand, stock, then every spec any product has.
+  const specKeys = [...new Set(comparisons.flatMap((c) => (c.variant.customFields?.specification ?? []).map((s) => s.key).filter((k): k is string => typeof k === 'string')))];
+  const rows: { label: string; values: string[] }[] = [
+    { label: 'Brand', values: comparisons.map((c) => c.brand) },
+    { label: 'Availability', values: comparisons.map((c) => stockLabel(c.variant.stockLevel)) },
+    ...specKeys.map((key) => ({
+      label: key,
+      values: comparisons.map((c) => c.variant.customFields?.specification?.find((s) => s.key === key)?.value || '—'),
+    })),
+  ];
+  const differs = (r: { values: string[] }) => new Set(r.values.map((v) => v.trim().toLowerCase())).size > 1;
+  const shown = diffOnly ? rows.filter(differs) : rows;
+  const cols = `minmax(120px,200px) repeat(${comparisons.length}, minmax(200px,1fr))`;
 
   return (
-    <div className="container mt-8 mb-20">
-      <Breadcrumbs
-        items={[
-          { name: 'Home', id: '/' },
-          { name: 'Compare', id: '/compare' },
-        ]}
+    <div className="font-text text-ink-900 antialiased">
+      <PageHeader
+        crumbs={[{ label: 'Compare' }]}
+        title="Compare products"
+        lede="Side by side, spec by spec. Find the one that fits."
+        actions={
+          <Button variant="ghost" leadingIcon={<Trash2 className="h-4 w-4" />} onClick={() => { clearCompare(); window.location.href = '/'; }}>
+            Clear all
+          </Button>
+        }
       />
 
-      <div className="mt-8 mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Compare Products</h1>
-          <p className="text-gray-500">Compare specifications and find the best fit for you.</p>
+      <div className="container py-8 sm:py-10">
+        <div className="mb-5 flex items-center justify-between gap-4">
+          <p className="flex items-center gap-2 text-small text-ink-500">
+            <GitCompareArrows className="h-4 w-4" />
+            {comparisons.length} products · {rows.filter(differs).length} differences
+          </p>
+          <Switch label="Only show differences" checked={diffOnly} onCheckedChange={setDiffOnly} />
         </div>
-        <button
-          onClick={handleClearAll}
-          className="flex items-center gap-2 text-red-500 hover:text-red-600 font-semibold transition-colors px-4 py-2 border border-red-100 rounded-lg hover:bg-red-50"
-        >
-          <Trash2Icon className="w-5 h-5" />
-          <span>Clear All</span>
-        </button>
-      </div>
 
-      <div className="overflow-x-auto shadow-sm border border-gray-100 rounded-xl">
-        <table className="w-full text-left border-collapse bg-white">
-          <thead>
-            <tr className="border-b border-gray-200">
-              <th className="p-3 sm:p-4 bg-gray-50/50 w-28 sm:w-64 font-semibold text-gray-900 align-middle">Features</th>
-              {comparisons.map((item, index) => (
-                <th key={index} className="p-0 min-w-[230px] border-r border-gray-200 bg-white align-top">
-                  <div className="flex flex-col h-full relative">
-                    {/* Close Button - top center */}
+        <div className="-mx-4 overflow-x-auto px-4 pb-2 [scrollbar-width:thin] sm:mx-0 sm:px-0">
+          <div role="table" aria-label="Product comparison" className="min-w-max overflow-hidden rounded-card bg-white ring-1 ring-ink-100 sm:min-w-0">
+            {/* Product header row */}
+            <div role="row" className="grid border-b border-ink-100" style={{ gridTemplateColumns: cols }}>
+              <div role="columnheader" className="sticky left-0 z-10 flex items-end bg-ink-25 p-4 text-micro uppercase text-ink-500">
+                Product
+              </div>
+              {comparisons.map((c) => {
+                const base = c.variant.priceWithTax;
+                const custom = c.variant.prices?.[0]?.customFields;
+                const price = applyDiscount(base, custom?.discountPrice, custom?.discountPercentage);
+                const out = c.variant.stockLevel === 'OUT_OF_STOCK';
+                const img = c.variant.featuredAsset?.preview || c.product.featuredAsset?.preview;
+                return (
+                  <div role="columnheader" key={c.variant.id} className="relative flex flex-col gap-3 border-l border-ink-100 p-4">
                     <button
-                      onClick={() => handleRemove(index, item.variant.id)}
-                      className="absolute top-2 left-1/2 transform -translate-x-1/2 text-[#929FA5] hover:text-red-500 transition-all z-10"
-                      aria-label="Remove from compare"
+                      type="button"
+                      onClick={() => remove(c.variant.id)}
+                      aria-label={`Remove ${c.variant.name} from compare`}
+                      className="absolute right-2 top-2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-ink-400 shadow-e1 ring-1 ring-ink-100 transition-colors hover:text-danger-600"
                     >
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2"/>
-                        <path d="M15 9L9 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                        <path d="M9 9L15 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                      </svg>
+                      <X className="h-4 w-4" />
                     </button>
-
-                    {/* Product Card */}
-                    <div className="p-3">
-                      <ProductCard
-                        name={item.variant.name}
-                        slug={item.product.slug}
-                        img={item.variant.featuredAsset?.preview || item.product.featuredAsset?.preview || PLACEHOLDER_IMAGE}
-                        priceWithTax={item.variant.priceWithTax}
-                        productId={item.variant.id}
-                        productVariantId={item.variant.id}
-                        productVariant={item.variant}
-                        discountPercentage={item.variant.prices?.[0]?.customFields?.discountPercentage ?? 0}
-                        discountPrice={item.variant.prices?.[0]?.customFields?.discountPrice ?? item.variant.priceWithTax}
-                        stock={item.variant.stockLevel}
-                        shouldShowStock={false}
-                        shouldShowWishlistButton={true}
-                      />
-                    </div>
+                    <Link to={`/products/${c.product.slug}?variant=${c.variant.id}`} prefetch="intent" className="group/cmp block">
+                      <span className="flex h-40 items-center justify-center rounded-[12px] bg-ink-50 p-4">
+                        <img src={img ? `${img}?preset=medium&format=webp` : PLACEHOLDER_IMAGE} alt="" className="h-full w-full object-contain mix-blend-multiply transition-transform duration-slow ease-spring group-hover/cmp:scale-105" />
+                      </span>
+                      <span className="mt-3 line-clamp-2 min-h-[2.75rem] text-body font-semibold text-ink-900 group-hover/cmp:text-brand-700">{c.variant.name}</span>
+                    </Link>
+                    <Price amount={price} compareAt={price < base ? base : undefined} currency={c.variant.currencyCode} />
+                    <Button
+                      size="sm"
+                      variant={out ? 'secondary' : 'primary'}
+                      disabled={out}
+                      loading={adding === c.variant.id}
+                      leadingIcon={<ShoppingCart className="h-4 w-4" />}
+                      onClick={() => activeOrderFetcher.submit({ action: 'addItemToOrder', variantId: c.variant.id }, { method: 'post', action: '/api/active-order' })}
+                    >
+                      {out ? 'Out of stock' : 'Add to cart'}
+                    </Button>
                   </div>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
-{/* Customer feedback Row - commented out until data is available */}
-            {/* <tr className="bg-[#F2F4F5] transition-colors">
-              <td className="p-3 sm:p-4 text-sm sm:text-base font-medium text-[#475156] border-r border-gray-300 align-middle">Customer feedback:</td>
-              {comparisons.map((item, index) => (
-                <td key={index} className="p-4 border-r border-gray-300 align-middle">
-                  <div className="flex items-center gap-1">
-                    {[...Array(5)].map((_, i) => (
-                      <StarIcon key={i} className="w-4 h-4 fill-[#FA8232] text-[#FA8232]" />
-                    ))}
-                    <span className="text-sm text-[#253574] ml-1">(0)</span>
-                  </div>
-                </td>
-              ))}
-            </tr> */}
+                );
+              })}
+            </div>
 
-            {/* Price Row */}
-            <tr className="bg-white transition-colors">
-              <td className="p-3 sm:p-4 text-sm sm:text-base font-medium text-[#475156] border-r border-gray-200 align-middle">Price:</td>
-              {comparisons.map((item, index) => (
-                <td key={index} className="p-4 border-r border-gray-200 align-middle">
-                  <div className="text-xl font-normal text-[#253574]">
-                    <PriceWithDiscount
-                      priceWithTax={item.variant.priceWithTax}
-                      discountPrice={item.variant.prices?.[0]?.customFields?.discountPrice ?? item.variant.priceWithTax}
-                      discountPercentage={item.variant.prices?.[0]?.customFields?.discountPercentage ?? 0}
-                    />
-                  </div>
-                </td>
-              ))}
-            </tr>
-
-            {/* Brand Row */}
-            <tr className="bg-[#F2F4F5] transition-colors">
-              <td className="p-3 sm:p-4 text-sm sm:text-base font-medium text-[#475156] border-r border-gray-200 align-middle">Brand:</td>
-              {comparisons.map((item, index) => (
-                <td key={index} className="p-4 text-[#253574] font-semibold border-r border-gray-200 align-middle">
-                  {item.brand}
-                </td>
-              ))}
-            </tr>
-
-            {/* Stock Status Row */}
-            <tr className="bg-white transition-colors">
-              <td className="p-3 sm:p-4 text-sm sm:text-base font-medium text-[#475156] border-r border-gray-200 align-middle">Stock Status:</td>
-              {comparisons.map((item, index) => (
-                <td key={index} className="p-4 border-r border-gray-200 align-middle">
-                  <span className={`font-bold text-[14px] ${item.variant.stockLevel === 'OUT_OF_STOCK' ? 'text-[#FF383C]' : 'text-[#10B981]'}`}>
-                    {item.variant.stockLevel === 'OUT_OF_STOCK'
-                      ? 'Out of Stock'
-                      : item.variant.stockLevel === 'LOW_STOCK'
-                        ? 'Low Stock'
-                        : 'In Stock'}
-                  </span>
-                </td>
-              ))}
-            </tr>
-
-            {/* Dynamic Specification Rows */}
-            {specKeys.map((key, rowIndex) => {
-              const isEven = rowIndex % 2 === 0;
+            {shown.length === 0 && <p className="p-8 text-center text-body text-ink-500">These products match on every listed spec.</p>}
+            {shown.map((r, i) => {
+              const diff = differs(r);
               return (
-                <tr key={key} className={`${isEven ? 'bg-[#F2F4F5]' : 'bg-white'} transition-colors`}>
-                  <td className="p-3 sm:p-4 text-sm sm:text-base font-medium text-[#475156] align-middle capitalize border-r border-gray-200">{key}:</td>
-                  {comparisons.map((item, index) => {
-                    const spec = item.variant.customFields?.specification?.find((s) => s.key === key);
-                    return (
-                      <td key={index} className="p-4 text-[#253574] align-middle border-r border-gray-200">
-                        {spec?.value || '-'}
-                      </td>
-                    );
-                  })}
-                </tr>
+                <div role="row" key={r.label} className={cn('grid', i % 2 === 1 && 'bg-ink-25/60')} style={{ gridTemplateColumns: cols }}>
+                  <div role="rowheader" className={cn('sticky left-0 z-10 flex items-center gap-2 p-4 text-small font-medium capitalize text-ink-600', i % 2 === 1 ? 'bg-ink-25' : 'bg-white')}>
+                    {r.label}
+                    {diff && !diffOnly && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-flame-500" title="Differs" />}
+                  </div>
+                  {r.values.map((v, j) => (
+                    <div role="cell" key={j} className="border-l border-ink-100 p-4 text-body text-ink-900">
+                      {r.label === 'Availability' ? (
+                        <Badge tone={v === 'Out of stock' ? 'danger' : v === 'Low stock' ? 'warning' : 'success'}>{v}</Badge>
+                      ) : (
+                        v
+                      )}
+                    </div>
+                  ))}
+                </div>
               );
             })}
-          </tbody>
-        </table>
+          </div>
+        </div>
       </div>
     </div>
   );

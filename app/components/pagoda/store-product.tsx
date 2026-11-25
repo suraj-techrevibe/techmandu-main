@@ -12,7 +12,7 @@ type SearchProduct = SearchQuery['search']['items'][number];
 export type StoreCard = CardProduct & { variantId?: string; inWishlist?: boolean };
 
 /** Final price after the store's discount (an amount off, or a percentage). */
-function applyDiscount(base: number, off?: number | null, pct?: number | null) {
+export function applyDiscount(base: number, off?: number | null, pct?: number | null) {
   if (off) return Math.max(0, base - off);
   if (pct) return Math.round(base * (1 - pct / 100));
   return base;
