@@ -460,6 +460,7 @@ export function BuyBox({ product, variant, onVariant }: { product: Product; vari
           variant="ghost"
           size="sm"
           leadingIcon={<Heart className={cn('h-4 w-4 transition-colors', saved && 'fill-flame-500 text-flame-500')} />}
+          loading={wishlist.state !== 'idle'}
           onClick={() => {
             if (!signedIn) return navigate('/sign-in');
             wishlist.submit({ productId: variant.id, isFavourite: saved ? 'true' : 'false' }, { method: 'post', action: '/api/wishlist' });

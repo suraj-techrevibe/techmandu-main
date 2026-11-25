@@ -1,7 +1,8 @@
-import { ArrowRight, Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Twitter, Youtube } from 'lucide-react';
+import { ArrowRight, Check, Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Twitter, Youtube } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useFetcher } from 'react-router';
 import { PaymentMarks } from './payment-marks';
+import { Spinner } from '~/components/ds';
 import { COMPANY_ADDRESS, COMPANY_EMAIL, COMPANY_PHONE } from '~/constants';
 import { cn } from '~/lib/utils';
 import { useRootLoader } from '~/utils/use-root-loader';
@@ -37,7 +38,13 @@ function Newsletter() {
           className="group/sub flex h-10 items-center gap-1.5 rounded-full bg-flame-600 px-4 text-small font-semibold text-white transition-[background-color,transform] duration-fast hover:bg-flame-700 active:scale-95 disabled:opacity-60"
         >
           {done ? 'Subscribed' : 'Subscribe'}
-          <ArrowRight className="h-4 w-4 transition-transform duration-base group-hover/sub:translate-x-0.5" />
+          {fetcher.state !== 'idle' ? (
+            <Spinner className="h-4 w-4" />
+          ) : done ? (
+            <Check className="h-4 w-4 animate-pop" />
+          ) : (
+            <ArrowRight className="h-4 w-4 transition-transform duration-base group-hover/sub:translate-x-0.5" />
+          )}
         </button>
       </div>
       {fetcher.data && !done && fetcher.data.message && <p className="mt-2 text-small text-flame-300">{fetcher.data.message}</p>}
