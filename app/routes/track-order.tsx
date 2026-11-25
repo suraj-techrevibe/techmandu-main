@@ -1,340 +1,198 @@
-import { DocumentTextIcon, HandRaisedIcon } from '@heroicons/react/24/outline';
-import { useLoaderData } from 'react-router';
-import { LoaderFunctionArgs } from 'react-router';
-import {
-  CheckCircleIcon,
-  PackageIcon,
-  TruckIcon,
-  XCircleIcon,
-} from 'lucide-react';
-import { DynamicPrice } from '~/components/products/DynamicPrice';
-import { getOrderByCode } from '~/providers/orders/order';
+import { CalendarClock, MapPin, PackageSearch } from 'lucide-react';
+import type { LoaderFunctionArgs, MetaFunction } from 'react-router';
+import { Link, useLoaderData } from 'react-router';
+import { Alert, Badge, formatMoney } from '~/components/ds';
+import { PageHeader, Surface } from '~/components/pagoda/page';
+import { orderStateLabel, OrderTimeline, TrackOrderForm } from '~/components/pagoda/track-order';
+import { APP_META_TITLE, PLACEHOLDER_IMAGE } from '~/constants';
+import { getOrderByCode, getTrackMyOrder } from '~/providers/orders/order';
 
-export async function loader({ params, request }: LoaderFunctionArgs) {
-  const url = new URL(request.url);
+export const meta: MetaFunction = () => [{ title: `Track your order - ${APP_META_TITLE}` }, { name: 'robots', content: 'noindex' }];
 
-  let orderCode = (url.searchParams.get('ordercode') || '').trim();
+export async function loader({ request }: LoaderFunctionArgs) {
+  const params = new URL(request.url).searchParams;
+  const code = (params.get('ordercode') || '').trim().toUpperCase();
+  const email = (params.get('email') || '').trim();
+  if (!code) return { code, email, order: null, error: null };
 
-  // if missing required values, return null order (will show form)
-  if (!orderCode) {
-    return { order: null, error: false };
+  // Guests prove ownership with the order's email. Signed-in customers can
+  // look up their own orders by code alone.
+  if (email) {
+    try {
+      const { trackOrder } = await getTrackMyOrder(code, email, { request });
+      return { code, email, order: trackOrder ?? null, error: trackOrder ? null : ('not-found' as const) };
+    } catch (e) {
+      return { code, email, order: null, error: String(e).includes('not found') ? ('not-found' as const) : ('failed' as const) };
+    }
   }
-
   try {
-    const order = await getOrderByCode(orderCode, { request });
-    return { order, error: false };
-  } catch (ex) {
-    return { order: null, error: true };
+    const order = await getOrderByCode(code, { request });
+    if (order) return { code, email, order, error: null };
+  } catch {
+    // Not this visitor's order: fall through and ask for the email.
   }
+  return { code, email, order: null, error: 'need-email' as const };
 }
 
-import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
-import TrackOrderComponent from '~/components/TrackOrder/TrackOrder';
+const dateFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const timeFmt = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit' });
 
-const TrackOrderRoute = () => {
-  const { order, error } = useLoaderData<typeof loader>();
-  const orderNotFound = !order && !error;
-  const orderErrored = !order && error;
-
-  if (orderNotFound) {
-    return (
-      <div className="container mx-auto px-4 py-8 max-w-2xl">
-        <div className="mb-8">
-          <CustomBreadCrumb items={[{ name: 'Track Order', href: '/track-order' }]} />
-        </div>
-        <TrackOrderComponent />
-      </div>
-    );
-  }
-
-  if (orderErrored) {
-    return (
-      <div className="container mx-auto px-4 py-8 flex flex-col items-center justify-center min-h-[400px]">
-        <div className="w-full text-left self-start">
-          <CustomBreadCrumb items={[{ name: 'Track Order', href: '/track-order' }]} />
-        </div>
-        <h2 className="text-3xl flex items-center space-x-2 sm:text-5xl font-light tracking-tight text-gray-900 my-8">
-          <XCircleIcon className="text-red-600 w-8 h-8 sm:w-12 sm:h-12"></XCircleIcon>
-          <span>No Order Found</span>
-        </h2>
-        <p className="text-lg text-gray-700">
-          The order with the Id you provided doesn't exist.
-        </p>
-      </div>
-    );
-  }
-
-  const selectedOrder = order;
-
-  if (!selectedOrder) {
-    return null;
-  }
-
-  const getOrderProgress = (state: string) => {
-    const stages = [
-      'PaymentAuthorized',
-      'PaymentSettled',
-      'Shipped',
-      'Delivered',
-    ];
-    const currentIndex = stages.indexOf(state);
-    return currentIndex >= 0 ? currentIndex + 1 : 0;
-  };
+export default function TrackOrderPage() {
+  const { code, email, order, error } = useLoaderData<typeof loader>();
 
   return (
-    <div className="container mx-auto px-4 py-8 flex flex-col items-center gap-4 sm:gap-6">
-      <div className="w-full text-left self-start">
-        <CustomBreadCrumb items={[{ name: 'Track Order', href: '/track-order' }]} />
-      </div>
-      <div className="w-full max-w-3xl bg-white rounded-lg border border-gray-200 p-4 sm:p-8">
-        <div className="relative mb-8 sm:mb-12">
-          {/* Background Line */}
-          <div className="absolute top-6 left-0 right-0 h-1 bg-gray-200 hidden sm:block"></div>
+    <div className="font-text text-ink-900 antialiased">
+      <PageHeader
+        crumbs={[{ label: 'Track order' }]}
+        title="Track your order"
+        lede="Enter your order code and the email you ordered with to see where your order is."
+      >
+        <div className="mt-6 max-w-2xl">
+          <TrackOrderForm defaultCode={code} defaultEmail={email} />
+        </div>
+      </PageHeader>
 
-          {/* Progress Line */}
-          <div
-            className="absolute top-6 left-0 h-1 bg-[#2D1B69] transition-all duration-500 hidden sm:block"
-            style={{
-              width: `${(getOrderProgress(selectedOrder.state) / 4) * 100}%`,
-            }}
-          ></div>
-
-          {/* Steps */}
-          <div className="relative flex flex-col sm:flex-row justify-between gap-4 sm:gap-0">
-            {/* Order Placed */}
-            <div className="flex items-center sm:flex-col gap-3 sm:gap-0">
-              <div
-                className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center flex-shrink-0 ${getOrderProgress(selectedOrder.state) >= 1
-                  ? 'bg-[#2D1B69]'
-                  : 'bg-gray-200'
-                  }`}
-              >
-                {getOrderProgress(selectedOrder.state) >= 1 ? (
-                  <CheckCircleIcon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-                ) : (
-                  <DocumentTextIcon className="w-5 h-5 sm:w-6 sm:h-6 text-gray-400" />
-                )}
-              </div>
-              <span
-                className={`text-sm font-medium sm:mt-3 ${getOrderProgress(selectedOrder.state) >= 1
-                  ? 'text-gray-900'
-                  : 'text-gray-400'
-                  }`}
-              >
-                Order Placed
-              </span>
-            </div>
-
-            {/* Packaging */}
-            <div className="flex items-center sm:flex-col gap-3 sm:gap-0">
-              <div
-                className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center flex-shrink-0 ${getOrderProgress(selectedOrder.state) >= 2
-                  ? 'bg-[#2D1B69]'
-                  : 'bg-gray-200'
-                  }`}
-              >
-                <PackageIcon
-                  className={`w-5 h-5 sm:w-6 sm:h-6 ${getOrderProgress(selectedOrder.state) >= 2
-                    ? 'text-white'
-                    : 'text-gray-400'
-                    }`}
-                />
-              </div>
-              <span
-                className={`text-sm font-medium sm:mt-3 ${getOrderProgress(selectedOrder.state) >= 2
-                  ? 'text-gray-900'
-                  : 'text-gray-400'
-                  }`}
-              >
-                Packaging
-              </span>
-            </div>
-
-            {/* On The Road */}
-            <div className="flex items-center sm:flex-col gap-3 sm:gap-0">
-              <div
-                className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center flex-shrink-0 ${getOrderProgress(selectedOrder.state) >= 3
-                  ? 'bg-[#2D1B69]'
-                  : 'bg-gray-200'
-                  }`}
-              >
-                <TruckIcon
-                  className={`w-5 h-5 sm:w-6 sm:h-6 ${getOrderProgress(selectedOrder.state) >= 3
-                    ? 'text-white'
-                    : 'text-gray-400'
-                    }`}
-                />
-              </div>
-              <span
-                className={`text-sm font-medium sm:mt-3 ${getOrderProgress(selectedOrder.state) >= 3
-                  ? 'text-gray-900'
-                  : 'text-gray-400'
-                  }`}
-              >
-                On The Road
-              </span>
-            </div>
-
-            {/* Delivered */}
-            <div className="flex items-center sm:flex-col gap-3 sm:gap-0">
-              <div
-                className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center flex-shrink-0 ${getOrderProgress(selectedOrder.state) >= 4
-                  ? 'bg-[#2D1B69]'
-                  : 'bg-gray-200'
-                  }`}
-              >
-                <HandRaisedIcon
-                  className={`w-5 h-5 sm:w-6 sm:h-6 ${getOrderProgress(selectedOrder.state) >= 4
-                    ? 'text-white'
-                    : 'text-gray-400'
-                    }`}
-                />
-              </div>
-              <span
-                className={`text-sm font-medium sm:mt-3 ${getOrderProgress(selectedOrder.state) >= 4
-                  ? 'text-gray-900'
-                  : 'text-gray-400'
-                  }`}
-              >
-                Delivered
-              </span>
-            </div>
+      <div className="container py-8 sm:py-12">
+        {code && !order && error && (
+          <div className="mx-auto max-w-2xl">
+            {error === 'need-email' ? (
+              <Alert tone="info" title="Add the email you ordered with">
+                For your privacy, we need the order&rsquo;s email address to show its details.
+              </Alert>
+            ) : (
+              <Alert tone={error === 'failed' ? 'danger' : 'warning'} title={error === 'failed' ? 'We couldn’t look that up right now' : 'No order matches those details'}>
+                {error === 'failed' ? 'Please try again in a moment.' : 'Check the order code and email in your confirmation email.'} Still stuck?{' '}
+                <Link to="/contact" className="font-semibold text-brand-700 hover:underline">
+                  Contact us
+                </Link>
+                .
+              </Alert>
+            )}
           </div>
-        </div>
+        )}
 
-        {/* Order Summary */}
-        <div className="border border-gray-200 rounded-lg p-4 sm:p-6">
-          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
-                #{selectedOrder.code}
-              </h2>
-              <p className="text-xs sm:text-sm text-gray-600 mb-1">
-                {selectedOrder.lines.reduce(
-                  (sum, line) => sum + line.quantity,
-                  0,
-                )}{' '}
-                Products • Order Placed in{' '}
-                {new Date(selectedOrder.orderPlacedAt).toLocaleDateString(
-                  undefined,
-                  {
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric',
-                  },
-                )}{' '}
-                at{' '}
-                {new Date(selectedOrder.orderPlacedAt).toLocaleTimeString(
-                  undefined,
-                  {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  },
-                )}
-              </p>
-              {selectedOrder.customFields?.estimatedDeliveryDate && (
-                <p className="text-xs sm:text-sm text-gray-600">
-                  Order expected arrival{' '}
-                  {new Date(
-                    selectedOrder.customFields.estimatedDeliveryDate,
-                  ).toLocaleDateString(undefined, {
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric',
-                  })}
-                </p>
-              )}
-            </div>
-            <div className="text-left sm:text-right">
-              <div className="text-2xl sm:text-3xl font-bold text-[#2D1B69]">
-                <DynamicPrice currencyCode={selectedOrder.currencyCode} priceWithTax={selectedOrder.totalWithTax} />
-              </div>
-            </div>
+        {!code && (
+          <div className="mx-auto flex max-w-2xl flex-col items-center py-6 text-center">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-ink-50 text-ink-500">
+              <PackageSearch className="h-8 w-8" />
+            </span>
+            <p className="mt-4 max-w-sm text-body text-ink-500">
+              Signed in? Your orders are all in{' '}
+              <Link to="/account/history" className="font-semibold text-brand-700 hover:underline">
+                your account
+              </Link>
+              .
+            </p>
           </div>
-        </div>
-      </div>
+        )}
 
-      <div className="max-w-3xl bg-white rounded-lg border border-gray-200 p-4 sm:p-6">
-        <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4 sm:mb-6">
-          Product ({selectedOrder.lines.length.toString().padStart(2, '0')})
-        </h3>
-
-        {/* Products Table Header - Hidden on mobile */}
-        <div className="hidden md:grid grid-cols-12 gap-4 pb-3 border-b border-gray-200 text-sm font-semibold text-gray-700">
-          <div className="col-span-5">Products</div>
-          <div className="col-span-2">Price</div>
-          <div className="col-span-2">Quantity</div>
-          <div className="col-span-3 text-right">Subtotal</div>
-        </div>
-
-        {/* Products List */}
-        <div className="space-y-4 mt-4">
-          {selectedOrder.lines.map((line) => (
-            <div
-              key={line.id}
-              className="flex flex-col md:grid md:grid-cols-12 gap-3 md:gap-4 md:items-center pb-4 border-b border-gray-200 md:border-0 last:border-0"
-            >
-              {/* Mobile & Desktop Product Info */}
-              <div className="md:col-span-5 flex gap-3 sm:gap-4">
-                {line.featuredAsset && (
-                  <img
-                    src={line.featuredAsset.preview}
-                    alt={line.productVariant.name}
-                    className="w-14 h-14 sm:w-16 sm:h-16 object-cover rounded border border-gray-200 flex-shrink-0"
-                  />
-                )}
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs text-[#F15A27] font-medium uppercase mb-1">
-                    {line.productVariant.product.slug.split('-')[0]}
-                  </p>
-                  <p className="text-sm font-medium text-gray-900 break-words">
-                    {line.productVariant.name}
-                  </p>
-                </div>
-              </div>
-
-              {/* Mobile Layout */}
-              <div className="md:hidden flex justify-between text-sm">
-                <div className="flex gap-4">
-                  <div>
-                    <span className="text-gray-500 text-xs">Price:</span>
-                    <div className="text-gray-900 font-medium">
-                      <DynamicPrice currencyCode={selectedOrder.currencyCode} priceWithTax={line.unitPriceWithTax} />
-                    </div>
-                  </div>
-                  <div>
-                    <span className="text-gray-500 text-xs">Qty:</span>
-                    <div className="text-gray-900 font-medium">
-                      x{line.quantity}
-                    </div>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <span className="text-gray-500 text-xs block">Subtotal:</span>
-                  <div className="text-gray-900 font-semibold">
-                    <DynamicPrice currencyCode={selectedOrder.currencyCode} priceWithTax={line.linePriceWithTax} />
-                  </div>
-                </div>
-              </div>
-
-              {/* Desktop Layout */}
-              <div className="hidden md:block md:col-span-2 text-sm text-gray-900">
-                <DynamicPrice currencyCode={selectedOrder.currencyCode} priceWithTax={line.unitPriceWithTax} />
-              </div>
-
-              <div className="hidden md:block md:col-span-2 text-sm text-gray-900">
-                x{line.quantity}
-              </div>
-
-              <div className="hidden md:block md:col-span-3 text-right text-sm font-medium text-gray-900">
-                <DynamicPrice currencyCode={selectedOrder.currencyCode} priceWithTax={line.linePriceWithTax} />
-              </div>
-            </div>
-          ))}
-        </div>
+        {order && <OrderResult order={order} />}
       </div>
     </div>
   );
-};
+}
 
-export default TrackOrderRoute;
+type Order = NonNullable<Awaited<ReturnType<typeof loader>>['order']>;
+
+function OrderResult({ order }: { order: Order }) {
+  const placed = order.orderPlacedAt ? new Date(order.orderPlacedAt) : null;
+  const eta = order.customFields?.estimatedDeliveryDate ? new Date(order.customFields.estimatedDeliveryDate) : null;
+  const address = order.shippingAddress;
+  const currency = order.currencyCode;
+
+  return (
+    <div className="mx-auto grid max-w-5xl animate-rise items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="space-y-6">
+        <Surface>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p className="text-micro uppercase text-ink-500">Order</p>
+              <p className="ds-tabular mt-1 font-display text-title-lg text-ink-950">#{order.code}</p>
+              {placed && (
+                <p className="mt-1 text-small text-ink-500">
+                  Placed {dateFmt.format(placed)} at {timeFmt.format(placed)}
+                </p>
+              )}
+            </div>
+            <Badge tone={order.state === 'Cancelled' ? 'danger' : order.state === 'Delivered' ? 'success' : 'brand'}>{orderStateLabel(order.state)}</Badge>
+          </div>
+          <OrderTimeline state={order.state} className="mt-8" />
+          {eta && order.state !== 'Delivered' && order.state !== 'Cancelled' && (
+            <p className="mt-8 flex items-center gap-2 rounded-control bg-brand-50/60 px-4 py-3 text-body text-brand-900">
+              <CalendarClock className="h-5 w-5 shrink-0 text-brand-700" />
+              Estimated delivery <strong className="font-semibold">{dateFmt.format(eta)}</strong>
+            </p>
+          )}
+        </Surface>
+
+        <Surface className="p-0 sm:p-0">
+          <h2 className="px-5 pt-5 font-display text-title text-ink-950 sm:px-7 sm:pt-6">
+            {order.totalQuantity} item{order.totalQuantity === 1 ? '' : 's'}
+          </h2>
+          <ul className="mt-2 divide-y divide-ink-100">
+            {order.lines.map((line) => (
+              <li key={line.id} className="flex items-center gap-4 px-5 py-4 sm:px-7">
+                <span className="h-16 w-16 shrink-0 rounded-[12px] bg-ink-50 p-1.5">
+                  <img
+                    src={line.featuredAsset?.preview ? `${line.featuredAsset.preview}?preset=thumb&format=webp` : PLACEHOLDER_IMAGE}
+                    alt=""
+                    className="h-full w-full object-contain mix-blend-multiply"
+                  />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <Link to={`/products/${line.productVariant.product.slug}`} className="line-clamp-2 text-body font-medium text-ink-900 hover:text-brand-700">
+                    {line.productVariant.name}
+                  </Link>
+                  <p className="ds-tabular mt-0.5 text-small text-ink-500">
+                    {line.quantity} × {formatMoney(line.unitPriceWithTax, currency)}
+                  </p>
+                </div>
+                <p className="ds-tabular text-body font-semibold text-ink-900">{formatMoney(line.linePriceWithTax, currency)}</p>
+              </li>
+            ))}
+          </ul>
+        </Surface>
+      </div>
+
+      <aside className="space-y-4 lg:sticky lg:top-28">
+        <Surface className="sm:p-6">
+          <h2 className="font-display text-title text-ink-950">Summary</h2>
+          <dl className="ds-tabular mt-4 space-y-2.5 text-body">
+            <div className="flex justify-between gap-4">
+              <dt className="text-ink-600">Subtotal</dt>
+              <dd>{formatMoney(order.subTotalWithTax, currency)}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-ink-600">Delivery</dt>
+              <dd>{formatMoney(order.shippingWithTax, currency)}</dd>
+            </div>
+            {order.discounts.map((d) => (
+              <div key={d.description} className="flex justify-between gap-4 text-success-700">
+                <dt>{d.description}</dt>
+                <dd>−{formatMoney(Math.abs(d.amountWithTax), currency)}</dd>
+              </div>
+            ))}
+            <div className="flex items-baseline justify-between gap-4 border-t border-ink-100 pt-3">
+              <dt className="font-semibold text-ink-950">Total</dt>
+              <dd className="font-display text-title-lg text-ink-950">{formatMoney(order.totalWithTax, currency)}</dd>
+            </div>
+          </dl>
+        </Surface>
+        {address?.streetLine1 && (
+          <Surface className="sm:p-6">
+            <h2 className="flex items-center gap-2 font-display text-title text-ink-950">
+              <MapPin className="h-5 w-5 text-flame-600" />
+              Delivering to
+            </h2>
+            <address className="mt-3 text-body not-italic leading-relaxed text-ink-700">
+              {address.fullName && <span className="block font-semibold text-ink-900">{address.fullName}</span>}
+              {[address.streetLine1, address.streetLine2].filter(Boolean).join(', ')}
+              <br />
+              {[address.city, address.province].filter(Boolean).join(', ')}
+            </address>
+          </Surface>
+        )}
+      </aside>
+    </div>
+  );
+}
