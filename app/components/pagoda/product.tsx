@@ -412,19 +412,21 @@ export function BuyBox({ product, variant, onVariant }: { product: Product; vari
 
       <OptionPicker product={product} variant={variant} onSelect={onVariant} />
 
-      {/* Purchase: quantity and add to cart share a row at one height; Buy
-          now is the single strong action underneath. */}
-      <div className="flex flex-col gap-3">
+      {/* Purchase, the Daraz / Flipkart way: quantity on its own row, then
+          Add to cart and Buy now as an equal pair, both solid and the same
+          height, so neither looks like an afterthought. */}
+      <div className="flex flex-col gap-4">
+        {!out && (
+          <div className="flex items-center gap-4">
+            <span className="text-small font-medium text-ink-600">Quantity</span>
+            <QuantityStepper value={qty} onChange={setQty} min={1} max={10} />
+          </div>
+        )}
         {out ? (
           <AddToCartButton onAdd={add} disabled size="lg" />
         ) : (
-          <>
-            <div className="flex items-stretch gap-3">
-              <QuantityStepper value={qty} onChange={setQty} min={1} max={10} size="lg" />
-              <div className="min-w-0 flex-1">
-                <AddToCartButton onAdd={add} size="lg" tone="outline" />
-              </div>
-            </div>
+          <div className="grid grid-cols-2 gap-3">
+            <AddToCartButton onAdd={add} size="lg" />
             <Button
               variant="flame"
               size="lg"
@@ -439,9 +441,8 @@ export function BuyBox({ product, variant, onVariant }: { product: Product; vari
               }
             >
               Buy now
-              <span className="ds-tabular font-medium opacity-80">· {formatMoney(price * qty, currency)}</span>
             </Button>
-          </>
+          </div>
         )}
         {line && (
           <p className="flex animate-rise items-center gap-1.5 text-small text-ink-600">
@@ -518,7 +519,6 @@ export function MobileBuyBar({ product, variant, watch }: { product: Product; va
     io.observe(el);
     return () => io.disconnect();
   }, [watch]);
-  const { price, base } = finalPrice(variant);
   const out = variant.stockLevel === 'OUT_OF_STOCK';
   return (
     <div
@@ -527,19 +527,27 @@ export function MobileBuyBar({ product, variant, watch }: { product: Product; va
         show ? 'translate-y-0' : 'translate-y-full',
       )}
     >
-      <div className="flex items-center gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-small text-ink-600">{product.name}</p>
-          <Price amount={price} compareAt={price < base ? base : undefined} currency={variant.currencyCode} size="sm" showSavings={false} />
-        </div>
-        <div className="w-[52%]">
+      {out ? (
+        <AddToCartButton size="lg" disabled onAdd={() => undefined} />
+      ) : (
+        <div className="grid grid-cols-2 gap-3">
           <AddToCartButton
-            size="md"
-            disabled={out}
+            size="lg"
             onAdd={() => activeOrderFetcher.submit({ action: 'addItemToOrder', variantId: variant.id, quantity: '1' }, { method: 'post', action: '/api/active-order' })}
           />
+          <Button
+            variant="flame"
+            size="lg"
+            block
+            loading={activeOrderFetcher.state !== 'idle' && activeOrderFetcher.formData?.get('action') === 'addItemToOrderAndCheckout'}
+            onClick={() =>
+              activeOrderFetcher.submit({ action: 'addItemToOrderAndCheckout', variantId: variant.id, quantity: '1' }, { method: 'post', action: '/api/active-order' })
+            }
+          >
+            Buy now
+          </Button>
         </div>
-      </div>
+      )}
     </div>
   );
 }
