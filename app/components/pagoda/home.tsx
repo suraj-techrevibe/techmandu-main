@@ -369,8 +369,18 @@ export function ProductTabs({
 
 /* ---------------------------------------------------------- Deals rail */
 
-/** Horizontal snap rail; arrows appear only when there is more to scroll. */
-export function DealsRail({ products }: { products: StoreCard[] }) {
+/** Horizontal snap rail; the arrows dim when there is nothing more to scroll. */
+export function ProductRail({
+  eyebrow,
+  title,
+  products,
+  className,
+}: {
+  eyebrow?: string;
+  title: ReactNode;
+  products: StoreCard[];
+  className?: string;
+}) {
   const rail = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
   const update = () => {
@@ -391,15 +401,11 @@ export function DealsRail({ products }: { products: StoreCard[] }) {
   const scroll = (d: number) => rail.current?.scrollBy({ left: d * rail.current.clientWidth * 0.8, behavior: 'smooth' });
 
   return (
-    <section className="bg-gradient-to-b from-flame-50/70 to-white py-20">
+    <section className={cn('py-20', className)}>
       <div className="container">
         <SectionHeading
-          eyebrow="Deals"
-          title={
-            <>
-              Real discounts, <span className="text-flame-600">no countdown tricks</span>
-            </>
-          }
+          eyebrow={eyebrow}
+          title={title}
           action={
             <div className="flex items-center gap-2">
               {[
@@ -436,6 +442,21 @@ export function DealsRail({ products }: { products: StoreCard[] }) {
         </ul>
       </div>
     </section>
+  );
+}
+
+export function DealsRail({ products }: { products: StoreCard[] }) {
+  return (
+    <ProductRail
+      eyebrow="Deals"
+      title={
+        <>
+          Real discounts, <span className="text-flame-600">no countdown tricks</span>
+        </>
+      }
+      products={products}
+      className="bg-gradient-to-b from-flame-50/70 to-white"
+    />
   );
 }
 
