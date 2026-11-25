@@ -1,8 +1,8 @@
 import { search, searchFacetValues } from '~/providers/products/products';
-import { redirect } from '@remix-run/server-runtime';
+import { redirect } from 'react-router';
 
 import { paginationValidationSchema } from '~/utils/pagination';
-import { LoaderFunctionArgs } from '@remix-run/router';
+import { LoaderFunctionArgs } from 'react-router';
 import { SortOrder } from '~/generated/graphql';
 import { nprPerUnit } from '~/utils/currency';
 import { getStorefrontCurrencies, resolveCurrency } from '~/utils/currency.server';
@@ -21,7 +21,7 @@ export function filteredSearchLoaderFromPagination(
 
   return {
     validator: searchPaginationSchema,
-    filteredSearchLoader: async ({ params, request }: LoaderFunctionArgs) => {
+    filteredSearchLoader: async ({ params, request }: Pick<LoaderFunctionArgs, 'params' | 'request'>) => {
       const url = new URL(request.url);
       const term = url.searchParams.get('q');
       const facetValueIds = url.searchParams.getAll('fvid');

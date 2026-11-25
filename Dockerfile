@@ -1,5 +1,5 @@
-# Build with every dependency, then ship only what runs: the server build,
-# public assets and production node_modules.
+# Build with every dependency, then ship only what runs: the client and
+# server builds and production node_modules.
 FROM node:24-bookworm-slim AS build
 WORKDIR /usr/src/app
 COPY package.json yarn.lock ./
@@ -18,7 +18,6 @@ WORKDIR /usr/src/app
 COPY package.json ./
 COPY --from=prod-deps /usr/src/app/node_modules ./node_modules
 COPY --from=build /usr/src/app/build ./build
-COPY --from=build /usr/src/app/public ./public
 
 ENV NODE_ENV=production \
     PORT=3000

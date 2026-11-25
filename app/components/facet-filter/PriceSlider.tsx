@@ -3,7 +3,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Slider } from '../ui/slider';
 import { useEffect, useState } from 'react';
 import { Button } from '../ui/button';
-import { useSearchParams } from '@remix-run/react';
+import { useSearchParams } from 'react-router';
 import { useCurrency } from '~/contexts/currencyContext';
 import { useRootLoader } from '~/utils/use-root-loader';
 import { nprPerUnit } from '~/utils/currency';

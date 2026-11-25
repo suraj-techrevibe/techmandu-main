@@ -1,4 +1,4 @@
-import { Link, useFetcher, useOutletContext } from '@remix-run/react';
+import { Link, useFetcher, useOutletContext } from 'react-router';
 import { Loader2Icon } from 'lucide-react';
 import placeholderImage from '~/assets/images/placeholder.png';
 import filledHeartIcon from '~/assets/svgs/filledHeart.svg';

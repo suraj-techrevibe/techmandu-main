@@ -1,4 +1,3 @@
-import { Jsonify } from '@remix-run/server-runtime/dist/jsonify';
 import { useEffect, useMemo, useState } from 'react';
 import { DetailedProductFragment, ProductQuery } from '~/generated/graphql';
 import { Button } from '../ui/button';
@@ -24,9 +23,9 @@ export function ProductOptionsSelector({
   selectedVariant,
   setSelectedVariantId,
 }: {
-  product: Jsonify<ProductQuery['product']>;
+  product: ProductQuery['product'];
   selectedVariantId: string;
-  selectedVariant: Jsonify<DetailedProductFragment['variants'][number]>;
+  selectedVariant: DetailedProductFragment['variants'][number];
   setSelectedVariantId(value: string): void;
 }) {
   const [selectedOptions, setSelectedOptions] = useState<{

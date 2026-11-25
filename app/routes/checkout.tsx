@@ -5,8 +5,8 @@ import {
   useOutletContext,
   useLoaderData,
   useFetcher,
-} from '@remix-run/react';
-import { json, LoaderFunctionArgs } from '@remix-run/server-runtime';
+} from 'react-router';
+import { data, LoaderFunctionArgs } from 'react-router';
 import { useEffect, useState } from 'react';
 import { CircleAlert, Coins, TicketPercent, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -50,7 +50,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     }
   }
 
-  return json({
+  return data({
     loyaltyCouponCodes,
     activeCustomer,
   });

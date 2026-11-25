@@ -1,4 +1,4 @@
-import { Link } from '@remix-run/react';
+import { Link } from 'react-router';
 import { ActiveChannelQuery, GetBannerQuery } from '~/generated/graphql';
 import placeHolderImage from '~/assets/images/placeholder.png';
 

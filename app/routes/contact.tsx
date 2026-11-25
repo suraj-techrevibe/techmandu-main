@@ -1,8 +1,8 @@
-import { ActionFunctionArgs, json } from '@remix-run/server-runtime';
+import { ActionFunctionArgs, data } from 'react-router';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { createContact } from '~/providers/channel/channel';
 
-import { useFetcher } from '@remix-run/react';
+import { useFetcher } from 'react-router';
 import { useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
@@ -29,16 +29,16 @@ export async function action({ request }: ActionFunctionArgs) {
             message,
         }, { request })
 
-        return json({ success: true, data: response });
+        return data({ success: true, data: response });
     } catch (error) {
         console.error('Error in action:', error);
         if (error instanceof Error) {
-            return json(
+            return data(
                 { success: false, error: error.message || 'Unknown error' },
                 { status: 500 },
             );
         }
-        return json(
+        return data(
             { success: false, error: 'Unknown error' },
             { status: 500 },
         );

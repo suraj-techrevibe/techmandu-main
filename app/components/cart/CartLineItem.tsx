@@ -1,4 +1,4 @@
-import { Link, useOutletContext } from '@remix-run/react';
+import { Link, useOutletContext } from 'react-router';
 import { Trash2 } from 'lucide-react';
 import { DynamicPrice } from '~/components/products/DynamicPrice';
 import { OrderDetailFragment } from '~/generated/graphql';

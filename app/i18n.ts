@@ -1,9 +1,12 @@
+import type { InitOptions } from 'i18next';
+import en from '../public/locales/en.json';
+
+/** The store is English-only; strings are bundled so server and client match. */
 export default {
-  supportedLngs: ['en', 'es', 'pt', 'pt-BR'],
+  supportedLngs: ['en'],
   fallbackLng: 'en',
-  // Disabling suspense is recommended
+  lng: 'en',
+  resources: { en: { translation: en } },
+  interpolation: { escapeValue: false },
   react: { useSuspense: false },
-  backend: {
-    loadPath: '../public/locales/{{lng}}/{{ns}}.json',
-  },
-};
+} satisfies InitOptions;

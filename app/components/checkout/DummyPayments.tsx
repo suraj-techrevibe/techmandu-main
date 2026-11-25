@@ -1,5 +1,5 @@
 import { CreditCardIcon } from '@heroicons/react/24/solid';
-import { Form, useNavigation } from '@remix-run/react';
+import { Form, useNavigation } from 'react-router';
 import { EligiblePaymentMethodsQuery } from '~/generated/graphql';
 import { IneligiblePaymentNote } from './IneligiblePaymentNote';
 import { PaymentMethodOption } from './PaymentMethodOption';

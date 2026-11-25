@@ -1,5 +1,5 @@
-import { useLoaderData } from '@remix-run/react';
-import { LoaderFunctionArgs } from '@remix-run/server-runtime';
+import { useLoaderData } from 'react-router';
+import { LoaderFunctionArgs } from 'react-router';
 import Collections from '~/components/collections/collections';
 import Banners from '~/components/HomePage/Banners';
 import FeaturedProducts from '~/components/HomePage/FeaturedProducts';

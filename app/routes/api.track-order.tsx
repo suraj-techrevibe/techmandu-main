@@ -1,4 +1,4 @@
-import { ActionFunctionArgs, json, redirect } from '@remix-run/server-runtime';
+import { ActionFunctionArgs, data, redirect } from 'react-router';
 import { getOrderByCode } from '~/providers/orders/order';
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -6,13 +6,13 @@ export async function action({ request }: ActionFunctionArgs) {
   const orderId = formData.get('orderId') as string;
 
   if (!orderId) {
-    return json({ error: 'Please provide both Order ID and Billing Email.' });
+    return data({ error: 'Please provide both Order ID and Billing Email.' });
   }
 
   try {
     return redirect(`/track-order?ordercode=${orderId}`);
   } catch (e) {
     console.error(e);
-    return json({ error: 'An error occurred while tracking the order.' });
+    return data({ error: 'An error occurred while tracking the order.' });
   }
 }

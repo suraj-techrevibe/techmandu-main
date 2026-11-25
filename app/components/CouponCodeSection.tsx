@@ -3,7 +3,7 @@ import {
   TagIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
-import { useOutletContext } from '@remix-run/react';
+import { useOutletContext } from 'react-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { GetLoaylityCouponCodesQuery } from '~/generated/graphql';

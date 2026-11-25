@@ -1,6 +1,6 @@
 import { CheckCircleIcon } from '@heroicons/react/24/outline';
-import { Form, useNavigate } from '@remix-run/react';
-import { redirect } from '@remix-run/server-runtime';
+import { Form, useNavigate } from 'react-router';
+import { redirect } from 'react-router';
 import { Button } from '~/components/Button';
 
 export async function action() {

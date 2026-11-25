@@ -1,7 +1,7 @@
-import { withZod } from '@remix-validated-form/with-zod';
+import { withZod } from '@rvf/zod';
 import { z } from 'zod';
 import { RefObject, useEffect, useState, useMemo } from 'react';
-import { ValidatedForm } from 'remix-validated-form';
+import { ValidatedForm } from '@rvf/react-router';
 import { Address, AvailableCountriesQuery } from '~/generated/graphql';
 import { Select } from '~/components/Select';
 import { useTranslation } from 'react-i18next';

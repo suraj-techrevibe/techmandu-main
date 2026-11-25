@@ -1,9 +1,9 @@
-import { useLoaderData } from '@remix-run/react';
-import { DataFunctionArgs } from '@remix-run/server-runtime';
+import { useLoaderData } from 'react-router';
+import { LoaderFunctionArgs } from 'react-router';
 import Container from '~/components/Container';
 import { getStaticPage } from '~/providers/pages/pages';
 
-export async function loader({ params, request }: DataFunctionArgs) {
+export async function loader({ params, request }: LoaderFunctionArgs) {
   const pageDetails = await getStaticPage(params.slug!);
   return {
     pageDetails,

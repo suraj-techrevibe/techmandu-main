@@ -1,6 +1,6 @@
 import { X, Upload, Loader2 } from 'lucide-react';
 import { useState, useRef } from 'react';
-import { useRouteLoaderData } from '@remix-run/react';
+import { useRouteLoaderData } from 'react-router';
 import type { RootLoaderData } from '~/root';
 
 interface ProfilePictureUploadModalProps {

@@ -1,4 +1,4 @@
-import { Link } from '@remix-run/react';
+import { Link } from 'react-router';
 import { ArrowRight, CheckCircle2, Minus, Plus } from 'lucide-react';
 import {
   Accordion,

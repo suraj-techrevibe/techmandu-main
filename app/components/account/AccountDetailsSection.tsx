@@ -1,5 +1,5 @@
 import { Phone } from 'lucide-react';
-import { ValidatedForm } from 'remix-validated-form';
+import { ValidatedForm } from '@rvf/react-router';
 import { FieldsetInput } from './FieldsetInput';
 
 interface AccountDetailsSectionProps {

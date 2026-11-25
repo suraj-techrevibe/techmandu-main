@@ -1,5 +1,5 @@
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
-import { useNavigation } from '@remix-run/react';
+import { useNavigation } from 'react-router';
 import clsx from 'clsx';
 import { ComponentProps } from 'react';
 

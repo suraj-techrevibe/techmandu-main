@@ -3,8 +3,8 @@ import {
   MetaFunction,
   ShouldRevalidateFunction,
   useLoaderData,
-} from '@remix-run/react';
-import { DataFunctionArgs, json } from '@remix-run/server-runtime';
+} from 'react-router';
+import { LoaderFunctionArgs, data } from 'react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Breadcrumbs } from '~/components/Breadcrumbs';
@@ -19,7 +19,7 @@ import {
 } from '~/providers/products/products';
 import { getSessionStorage } from '~/sessions';
 
-export const meta: MetaFunction<typeof loader> = ({ data }) => {
+export const meta: MetaFunction<typeof loader> = ({ loaderData: data }) => {
   return [
     {
       title: data?.product?.name
@@ -29,7 +29,7 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => {
   ];
 };
 
-export async function loader({ params, request }: DataFunctionArgs) {
+export async function loader({ params, request }: LoaderFunctionArgs) {
   const productPromise = getProductBySlug(params.slug!, { request });
   const relatedProductsPromise = getRelatedProducts(params.slug!, { request });
 
@@ -49,7 +49,7 @@ export async function loader({ params, request }: DataFunctionArgs) {
     request?.headers.get('Cookie'),
   );
   const error = session.get('activeOrderError');
-  return json(
+  return data(
     {
       product: product!,
       error,

@@ -1,4 +1,4 @@
-import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
+import { ActionFunctionArgs, LoaderFunctionArgs, data, redirect } from 'react-router';
 import {
   CreateAddressInput,
   CreateCustomerInput,
@@ -84,13 +84,13 @@ async function ensureOrderIsModifiable(
   }
 }
 
-export async function loader({ request }: DataFunctionArgs) {
+export async function loader({ request }: LoaderFunctionArgs) {
   return {
     activeOrder: await getActiveOrder({ request }),
   };
 }
 
-export async function action({ request, params }: DataFunctionArgs) {
+export async function action({ request, params }: ActionFunctionArgs) {
   const body = await request.formData();
   let shouldRedirect = false;
   const formAction = body.get('action');
@@ -350,7 +350,7 @@ export async function action({ request, params }: DataFunctionArgs) {
 
   // Prepare product info for toast if addItemToOrder was successful
 
-  return json(
+  return data(
     {
       activeOrder: activeOrder || (await getActiveOrder({ request })),
       errorMessage: error?.message,

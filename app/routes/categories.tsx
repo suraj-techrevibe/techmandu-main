@@ -1,5 +1,5 @@
-import { json, type LoaderFunctionArgs } from '@remix-run/node';
-import { useLoaderData, Link } from '@remix-run/react';
+import { data, type LoaderFunctionArgs } from 'react-router';
+import { useLoaderData, Link } from 'react-router';
 import { LoadMoreButton } from '~/components/common/LoadMore';
 import { getCollections } from '~/providers/collections/collections';
 
@@ -19,7 +19,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   const hasMoreCollections = collections.length === COLLECTIONS_PER_PAGE;
 
-  return json({
+  return data({
     collections,
     hasMoreCollections,
     page,
