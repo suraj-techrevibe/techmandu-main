@@ -37,6 +37,7 @@ import {
   Rating,
   SearchTrigger,
   SegmentedControl,
+  SelectMenu,
   Sheet,
   Spinner,
   StockIndicator,
@@ -207,6 +208,7 @@ export default function DesignSystem() {
   const [search, setSearch] = useState('iPhone 15');
   const [notes, setNotes] = useState('Please call before delivery.');
   const [delivery, setDelivery] = useState('valley');
+  const [sort, setSort] = useState('relevance');
   const [sheet, setSheet] = useState(false);
   const [step, setStep] = useState(1);
   const [motionKey, setMotionKey] = useState(0);
@@ -517,6 +519,24 @@ export default function DesignSystem() {
                 </div>
               </Specimen>
             </div>
+            <Specimen title="Select menu" note="Custom dropdown; replaces native selects in the chrome.">
+              <div className="flex flex-wrap items-center gap-4">
+                <SelectMenu
+                  label="Sort by"
+                  align="start"
+                  value={sort}
+                  onChange={setSort}
+                  className="h-11 border border-ink-200 bg-white px-4 text-body text-ink-900 shadow-e1 hover:border-ink-300 data-[state=open]:bg-white"
+                  options={[
+                    { value: 'relevance', label: 'Most relevant' },
+                    { value: 'price-asc', label: 'Price: low to high' },
+                    { value: 'price-desc', label: 'Price: high to low' },
+                    { value: 'newest', label: 'Newest first' },
+                  ]}
+                />
+                <span className="text-small text-ink-500">Arrow keys, typeahead and Esc all work.</span>
+              </div>
+            </Specimen>
             <Specimen title="Radio cards" note="For choices with consequences (cost, time).">
               <RadioCards
                 value={delivery}
