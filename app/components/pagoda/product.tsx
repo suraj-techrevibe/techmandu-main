@@ -1,0 +1,426 @@
+import { ArrowLeftRight, BadgeCheck, Check, Heart, PlayCircle, Share2, ShieldCheck, Truck } from 'lucide-react';
+import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
+import { Link, useFetcher, useNavigate, useOutletContext } from 'react-router';
+import { toast } from 'sonner';
+import { AddToCartButton, Badge, Button, Price, QuantityStepper, StockIndicator, Tabs, formatMoney } from '~/components/ds';
+import { PLACEHOLDER_IMAGE } from '~/constants';
+import type { DetailedProductFragment } from '~/generated/graphql';
+import { cn } from '~/lib/utils';
+import type { OutletContext } from '~/types';
+import { useCompare } from '~/utils/use-compare';
+import { useRootLoader } from '~/utils/use-root-loader';
+import { PaymentMarks } from './payment-marks';
+
+type Product = DetailedProductFragment;
+type Variant = Product['variants'][number];
+
+/* ---------------------------------------------------------------- Gallery */
+
+/**
+ * Desktop: hover to zoom where the pointer is; thumbnails below.
+ * Phones: swipe between photos (scroll snap) with dots.
+ */
+export function Gallery({ images, name }: { images: string[]; name: string }) {
+  const list = images.length ? images : [PLACEHOLDER_IMAGE];
+  const [index, setIndex] = useState(0);
+  const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
+  const rail = useRef<HTMLDivElement>(null);
+  useEffect(() => setIndex(0), [images.join()]);
+
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const r = e.currentTarget.getBoundingClientRect();
+    setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      {/* Phones: swipeable */}
+      <div className="relative md:hidden">
+        <div
+          ref={rail}
+          onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+          className="-mx-2 flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]"
+        >
+          {list.map((src, i) => (
+            <div key={src + i} className="aspect-square w-full shrink-0 snap-center px-2">
+              <div className="flex h-full items-center justify-center rounded-sheet bg-ink-50 p-6">
+                <img src={`${src}?preset=large&format=webp`} alt={i === 0 ? name : ''} className="max-h-full w-auto object-contain mix-blend-multiply" loading={i === 0 ? 'eager' : 'lazy'} />
+              </div>
+            </div>
+          ))}
+        </div>
+        {list.length > 1 && (
+          <div className="mt-3 flex justify-center gap-1.5" aria-hidden="true">
+            {list.map((_, i) => (
+              <span key={i} className={cn('h-1.5 rounded-full transition-all duration-slow ease-out-expo', i === index ? 'w-5 bg-ink-900' : 'w-1.5 bg-ink-300')} />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Desktop: zoom + thumbnails */}
+      <div
+        className="relative hidden aspect-square cursor-zoom-in overflow-hidden rounded-sheet bg-ink-50 md:block"
+        onPointerMove={onMove}
+        onPointerLeave={() => setZoom(null)}
+      >
+        {list.map((src, i) => (
+          <img
+            key={src + i}
+            src={`${src}?preset=large&format=webp`}
+            alt={i === index ? name : ''}
+            aria-hidden={i !== index}
+            loading={i === 0 ? 'eager' : 'lazy'}
+            className={cn(
+              'absolute inset-0 h-full w-full object-contain p-10 mix-blend-multiply transition-[opacity,transform] duration-slow ease-out-expo',
+              i === index ? 'opacity-100' : 'opacity-0',
+            )}
+            style={i === index && zoom ? { transform: 'scale(1.9)', transformOrigin: `${zoom.x}% ${zoom.y}%`, transitionProperty: 'opacity' } : undefined}
+          />
+        ))}
+      </div>
+      {list.length > 1 && (
+        <div className="hidden gap-3 md:flex" role="tablist" aria-label="Product photos">
+          {list.slice(0, 6).map((src, i) => (
+            <button
+              key={src + i}
+              type="button"
+              role="tab"
+              aria-selected={i === index}
+              aria-label={`Photo ${i + 1}`}
+              onClick={() => setIndex(i)}
+              onMouseEnter={() => setIndex(i)}
+              className={cn(
+                'h-20 w-20 overflow-hidden rounded-[14px] bg-ink-50 p-2 transition-[box-shadow,transform] duration-base ease-out-expo hover:-translate-y-0.5',
+                i === index ? 'shadow-[0_0_0_2px_theme(colors.brand.700)]' : 'shadow-[0_0_0_1px_theme(colors.ink.200)]',
+              )}
+            >
+              <img src={`${src}?preset=thumb&format=webp`} alt="" className="h-full w-full object-contain mix-blend-multiply" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* --------------------------------------------------------------- Options */
+
+/** Pill options; combinations that don't exist are disabled and struck through. */
+function OptionPicker({ product, variant, onSelect }: { product: Product; variant: Variant; onSelect: (v: Variant) => void }) {
+  if (product.optionGroups.length === 0 || product.variants.length < 2) return null;
+  const selected = Object.fromEntries(variant.options.map((o) => [o.groupId, o.id]));
+  const find = (groupId: string, optionId: string) =>
+    product.variants.find((v) => v.options.every((o) => (o.groupId === groupId ? o.id === optionId : selected[o.groupId] === o.id))) ??
+    product.variants.find((v) => v.options.some((o) => o.id === optionId));
+  return (
+    <div className="grid gap-5">
+      {product.optionGroups.map((g) => (
+        <div key={g.id}>
+          <p className="mb-2.5 text-small font-medium text-ink-600">
+            {g.name}: <span className="font-semibold text-ink-950">{g.options.find((o) => o.id === selected[g.id])?.name}</span>
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {g.options.map((o) => {
+              const match = product.variants.find((v) => v.options.every((vo) => (vo.groupId === g.id ? vo.id === o.id : selected[vo.groupId] === vo.id)));
+              const isSelected = selected[g.id] === o.id;
+              const out = match?.stockLevel === 'OUT_OF_STOCK';
+              return (
+                <button
+                  key={o.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => {
+                    const v = find(g.id, o.id);
+                    if (v) onSelect(v);
+                  }}
+                  className={cn(
+                    'relative h-11 rounded-control border px-4 text-small font-semibold transition-[border-color,background-color,color,box-shadow,transform] duration-base ease-out-expo active:scale-95',
+                    isSelected
+                      ? 'border-brand-700 bg-brand-50 text-brand-800 shadow-[0_0_0_1px_theme(colors.brand.700)]'
+                      : 'border-ink-200 bg-white text-ink-800 hover:border-ink-400',
+                    (!match || out) && !isSelected && 'text-ink-400 line-through decoration-ink-300',
+                  )}
+                >
+                  {o.name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Buy box */
+
+function finalPrice(v: Variant) {
+  const base = v.priceWithTax;
+  const c = v.prices?.[0]?.customFields;
+  if (c?.discountPrice) return { price: Math.max(0, base - c.discountPrice), base };
+  if (c?.discountPercentage) return { price: Math.round(base * (1 - c.discountPercentage / 100)), base };
+  return { price: base, base };
+}
+
+export function BuyBox({ product, variant, onVariant }: { product: Product; variant: Variant; onVariant: (v: Variant) => void }) {
+  const { activeOrderFetcher, activeOrder } = useOutletContext<OutletContext>();
+  const signedIn = !!useRootLoader().activeCustomer?.activeCustomer?.id;
+  const navigate = useNavigate();
+  const wishlist = useFetcher();
+  const { addItem, removeItem, isInCompare } = useCompare();
+  const [qty, setQty] = useState(1);
+  const [saved, setSaved] = useState(!!variant.isInWishlist);
+  useEffect(() => setSaved(!!variant.isInWishlist), [variant.id, variant.isInWishlist]);
+
+  const line = activeOrder?.lines?.find((l) => l.productVariant.id === variant.id);
+  const out = variant.stockLevel === 'OUT_OF_STOCK';
+  const { price, base } = finalPrice(variant);
+  const currency = variant.currencyCode;
+  const brand = product.facetValues.find((f) => f.facet.code === 'brand');
+  const pinned = (variant.customFields?.specification ?? []).filter((s) => s.isPinned);
+  const inCompare = isInCompare(variant.id);
+
+  const add = () =>
+    activeOrderFetcher.submit(
+      line
+        ? { action: 'adjustItem', lineId: line.id, quantity: String(line.quantity + qty) }
+        : { action: 'addItemToOrder', variantId: variant.id, quantity: String(qty) },
+      { method: 'post', action: '/api/active-order' },
+    );
+
+  const share = async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      await navigator.share({ title: product.name, url }).catch(() => undefined);
+    } else {
+      await navigator.clipboard.writeText(url);
+      toast.success('Link copied');
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-7">
+      <div>
+        <div className="flex flex-wrap items-center gap-2">
+          {brand && (
+            <Link to={`/search?fvid=${brand.id}`} className="text-micro uppercase text-flame-600 hover:underline">
+              {brand.name}
+            </Link>
+          )}
+          {price < base && <Badge tone="sale" size="sm">Sale</Badge>}
+        </div>
+        <h1 className="mt-2 font-display text-display-lg text-ink-950">{product.name}</h1>
+        {variant.sku && <p className="mt-2 text-small text-ink-400">SKU {variant.sku}</p>}
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <Price amount={price} compareAt={price < base ? base : undefined} currency={currency} size="xl" />
+        {price < base && <p className="text-small font-semibold text-success-700">You save {formatMoney(base - price, currency)}</p>}
+        <StockIndicator quantity={out ? 0 : variant.stockLevel === 'LOW_STOCK' ? 3 : 99} />
+      </div>
+
+      {pinned.length > 0 && (
+        <ul className="grid grid-cols-2 gap-2">
+          {pinned.slice(0, 4).map((s) => (
+            <li key={s.key} className="rounded-control bg-ink-50 px-3 py-2.5">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-ink-500">{s.key}</p>
+              <p className="text-small font-semibold text-ink-900">{s.value}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <OptionPicker product={product} variant={variant} onSelect={onVariant} />
+
+      <div className="flex flex-col gap-3">
+        <div className="flex gap-3">
+          <QuantityStepper value={qty} onChange={setQty} min={1} max={10} />
+          <div className="flex-1">
+            <AddToCartButton onAdd={add} disabled={out} size="md" />
+          </div>
+        </div>
+        {!out && (
+          <Button
+            variant="flame"
+            size="lg"
+            block
+            onClick={() =>
+              activeOrderFetcher.submit({ action: 'addItemToOrderAndCheckout', variantId: variant.id }, { method: 'post', action: '/api/active-order' })
+            }
+          >
+            Buy now
+          </Button>
+        )}
+        {line && (
+          <p className="flex animate-rise items-center gap-1.5 text-small text-ink-600">
+            <Check className="h-4 w-4 text-success-600" />
+            {line.quantity} already in your cart.
+            <Link to="/cart" className="font-semibold text-brand-700 hover:underline">
+              View cart
+            </Link>
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-wrap gap-2 border-y border-ink-100 py-4">
+        <Button
+          variant="ghost"
+          size="sm"
+          leadingIcon={<Heart className={cn('h-4 w-4 transition-colors', saved && 'fill-flame-500 text-flame-500')} />}
+          onClick={() => {
+            if (!signedIn) return navigate('/sign-in');
+            wishlist.submit({ productId: variant.id, isFavourite: saved ? 'true' : 'false' }, { method: 'post', action: '/api/wishlist' });
+            setSaved((s) => !s);
+          }}
+        >
+          {saved ? 'Saved' : 'Save'}
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          leadingIcon={<ArrowLeftRight className={cn('h-4 w-4', inCompare && 'text-brand-700')} />}
+          onClick={() => (inCompare ? removeItem(variant.id) : addItem({ productSlug: product.slug, productVariantId: variant.id }))}
+        >
+          {inCompare ? 'In compare' : 'Compare'}
+        </Button>
+        <Button variant="ghost" size="sm" leadingIcon={<Share2 className="h-4 w-4" />} onClick={share}>
+          Share
+        </Button>
+      </div>
+
+      <ul className="grid gap-4 rounded-card bg-ink-25 p-5 ring-1 ring-inset ring-ink-100">
+        {[
+          [Truck, 'Delivery across Nepal', 'Inside the valley and beyond. Cost shown at checkout.'],
+          [BadgeCheck, 'Genuine product', 'Original stock with manufacturer warranty.'],
+          [ShieldCheck, 'Easy returns', 'See the Returns tab for this product’s policy.'],
+        ].map(([Icon, title, text]) => {
+          const I = Icon as typeof Truck;
+          return (
+            <li key={title as string} className="flex gap-3">
+              <I className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
+              <span>
+                <span className="block text-small font-semibold text-ink-900">{title as string}</span>
+                <span className="block text-small text-ink-500">{text as string}</span>
+              </span>
+            </li>
+          );
+        })}
+        <li className="border-t border-ink-100 pt-4">
+          <PaymentMarks size="sm" />
+        </li>
+      </ul>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------- Mobile buy bar */
+
+/** Pinned to the bottom on phones once the main button scrolls away. */
+export function MobileBuyBar({ product, variant, watch }: { product: Product; variant: Variant; watch: RefObject<HTMLElement | null> }) {
+  const [show, setShow] = useState(false);
+  const { activeOrderFetcher } = useOutletContext<OutletContext>();
+  useEffect(() => {
+    const el = watch.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setShow(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [watch]);
+  const { price, base } = finalPrice(variant);
+  const out = variant.stockLevel === 'OUT_OF_STOCK';
+  return (
+    <div
+      className={cn(
+        'fixed inset-x-0 bottom-0 z-40 border-t border-ink-100 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 font-text shadow-e4 backdrop-blur transition-transform duration-slow ease-out-expo md:hidden',
+        show ? 'translate-y-0' : 'translate-y-full',
+      )}
+    >
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-small text-ink-600">{product.name}</p>
+          <Price amount={price} compareAt={price < base ? base : undefined} currency={variant.currencyCode} size="sm" showSavings={false} />
+        </div>
+        <div className="w-[52%]">
+          <AddToCartButton
+            size="md"
+            disabled={out}
+            onAdd={() => activeOrderFetcher.submit({ action: 'addItemToOrder', variantId: variant.id, quantity: '1' }, { method: 'post', action: '/api/active-order' })}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* --------------------------------------------------------------- Details */
+
+function youtubeId(url?: string | null) {
+  if (!url) return null;
+  const m = url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+  return m?.[1] ?? null;
+}
+
+export function ProductDetails({ product, variant }: { product: Product; variant: Variant }) {
+  const specs = variant.customFields?.specification ?? [];
+  const video = youtubeId(product.customFields?.youtubeVideoLink);
+  const prose =
+    'max-w-3xl text-body-lg leading-relaxed text-ink-700 [&_a]:text-brand-700 [&_a]:underline [&_h2]:mt-8 [&_h2]:font-display [&_h2]:text-title-lg [&_h2]:text-ink-950 [&_h3]:mt-6 [&_h3]:text-title [&_h3]:text-ink-950 [&_li]:mt-1.5 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mt-4 [&_strong]:text-ink-950 [&_ul]:list-disc [&_ul]:pl-6';
+  const tabs = [
+    {
+      value: 'overview',
+      label: 'Overview',
+      content: product.description ? <div className={prose} dangerouslySetInnerHTML={{ __html: product.description }} /> : <p className="text-body text-ink-500">No description yet.</p>,
+    },
+    ...(specs.length
+      ? [
+          {
+            value: 'specs',
+            label: 'Specifications',
+            count: specs.length,
+            content: (
+              <dl className="max-w-3xl divide-y divide-ink-100 overflow-hidden rounded-card ring-1 ring-ink-100">
+                {specs.map((s, i) => (
+                  <div key={`${s.key ?? ""}-${i}`} className={cn('grid grid-cols-[minmax(120px,0.8fr)_1.2fr] gap-4 px-5 py-3.5', i % 2 === 0 && 'bg-ink-25')}>
+                    <dt className="text-small font-medium text-ink-500">{s.key}</dt>
+                    <dd className="text-small font-semibold text-ink-900">{s.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ),
+          },
+        ]
+      : []),
+    ...(variant.customFields?.return
+      ? [{ value: 'returns', label: 'Returns', content: <div className={prose} dangerouslySetInnerHTML={{ __html: variant.customFields.return }} /> }]
+      : []),
+    ...(video
+      ? [
+          {
+            value: 'video',
+            label: (
+              <span className="inline-flex items-center gap-1.5">
+                <PlayCircle className="h-4 w-4" />
+                Video
+              </span>
+            ),
+            content: (
+              <div className="aspect-video max-w-3xl overflow-hidden rounded-sheet bg-ink-950">
+                <iframe
+                  src={`https://www.youtube-nocookie.com/embed/${video}`}
+                  title={`${product.name} video`}
+                  loading="lazy"
+                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="h-full w-full"
+                />
+              </div>
+            ),
+          },
+        ]
+      : []),
+  ];
+  return <Tabs defaultValue="overview" tabs={tabs} />;
+}
+
