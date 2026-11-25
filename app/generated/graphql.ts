@@ -5371,7 +5371,7 @@ export type TrackMyOrderQueryVariables = Exact<{
 }>;
 
 
-export type TrackMyOrderQuery = { __typename?: 'Query', trackOrder?: { __typename?: 'Order', id: string, state: string, code: string, orderPlacedAt?: any | null, currencyCode: CurrencyCode, totalWithTax: number, subTotal: number, lines: Array<{ __typename?: 'OrderLine', id: string, quantity: number, unitPriceWithTax: number, linePriceWithTax: number, featuredAsset?: { __typename?: 'Asset', preview: string } | null, productVariant: { __typename?: 'ProductVariant', name: string, priceWithTax: number, product: { __typename?: 'Product', slug: string } } }>, customFields?: { __typename?: 'OrderCustomFields', estimatedDeliveryDate?: any | null } | null } | null };
+export type TrackMyOrderQuery = { __typename?: 'Query', trackOrder?: { __typename?: 'Order', id: string, state: string, code: string, orderPlacedAt?: any | null, currencyCode: CurrencyCode, totalWithTax: number, totalQuantity: number, subTotal: number, subTotalWithTax: number, shippingWithTax: number, lines: Array<{ __typename?: 'OrderLine', id: string, quantity: number, unitPriceWithTax: number, linePriceWithTax: number, featuredAsset?: { __typename?: 'Asset', preview: string } | null, productVariant: { __typename?: 'ProductVariant', name: string, priceWithTax: number, product: { __typename?: 'Product', slug: string } } }>, discounts: Array<{ __typename?: 'Discount', description: string, amountWithTax: number }>, shippingAddress?: { __typename?: 'OrderAddress', fullName?: string | null, streetLine1?: string | null, streetLine2?: string | null, city?: string | null, province?: string | null } | null, customFields?: { __typename?: 'OrderCustomFields', estimatedDeliveryDate?: any | null } | null } | null };
 
 export type SetPickUpDateTimeMutationVariables = Exact<{
   input: UpdateOrderInput;
@@ -5478,7 +5478,7 @@ export type RemoveFromWishlistMutation = { __typename?: 'Mutation', removeFromWi
 export type GetWishlistsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetWishlistsQuery = { __typename?: 'Query', wishlists: { __typename?: 'WishlistItemList', totalItems: number, items: Array<{ __typename?: 'WishlistItem', id: string, productVariant: { __typename?: 'ProductVariant', id: string, name: string, priceWithTax: number, stockLevel: string, product: { __typename?: 'Product', featuredAsset?: { __typename?: 'Asset', preview: string, id: string } | null, collections: Array<{ __typename?: 'Collection', id: string, name: string }> }, prices: Array<{ __typename?: 'ProductVariantPrice', currencyCode: string, price: number, discountPrice: number }> } }> } };
+export type GetWishlistsQuery = { __typename?: 'Query', wishlists: { __typename?: 'WishlistItemList', totalItems: number, items: Array<{ __typename?: 'WishlistItem', id: string, productVariant: { __typename?: 'ProductVariant', id: string, name: string, priceWithTax: number, stockLevel: string, product: { __typename?: 'Product', slug: string, featuredAsset?: { __typename?: 'Asset', preview: string, id: string } | null, collections: Array<{ __typename?: 'Collection', id: string, name: string }> }, prices: Array<{ __typename?: 'ProductVariantPrice', currencyCode: string, price: number, discountPrice: number }> } }> } };
 
 export const OrderDetailFragmentDoc = gql`
     fragment OrderDetail on Order {
@@ -6383,6 +6383,7 @@ export const TrackMyOrderDocument = gql`
     orderPlacedAt
     currencyCode
     totalWithTax
+    totalQuantity
     lines {
       id
       featuredAsset {
@@ -6400,6 +6401,19 @@ export const TrackMyOrderDocument = gql`
       linePriceWithTax
     }
     subTotal
+    subTotalWithTax
+    shippingWithTax
+    discounts {
+      description
+      amountWithTax
+    }
+    shippingAddress {
+      fullName
+      streetLine1
+      streetLine2
+      city
+      province
+    }
     customFields {
       estimatedDeliveryDate
     }
@@ -6628,6 +6642,7 @@ export const GetWishlistsDocument = gql`
         id
         name
         product {
+          slug
           featuredAsset {
             preview
             id
