@@ -9,7 +9,6 @@ import {
   ScrollRestoration,
   ShouldRevalidateFunction,
   useLoaderData,
-  useMatches,
   useRouteError,
 } from 'react-router';
 import {
@@ -21,18 +20,16 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast, Toaster } from 'sonner';
 import 'sonner/dist/styles.css';
-import { CartTray } from '~/components/cart/CartTray';
 import { APP_META_DESCRIPTION, APP_META_TITLE } from '~/constants';
 import { activeChannel, getSocialLinks } from '~/providers/channel/channel';
 import { getCollections } from '~/providers/collections/collections';
 import { getActiveCustomer } from '~/providers/customer/customer';
 import { useActiveOrder } from '~/utils/use-active-order';
-import NewFooter from './components/footer/NewFooter';
-import { Header } from './components/header/Header';
 import { CartDrawer } from './components/pagoda/cart-drawer';
 import { PagodaFooter } from './components/pagoda/footer';
 import { PagodaHeader } from './components/pagoda/header';
-import NewsLetter from './components/NewsLetter/NewsLetter';
+import { pagodaFontLinks } from './components/pagoda/fonts';
+import NotFoundPage from './components/NotFoundPage';
 import { OrderDetailFragment, SortOrder } from './generated/graphql';
 import { getStaticPages } from './providers/pages/pages';
 import { CurrencyProvider } from './contexts/currencyContext';
@@ -63,6 +60,7 @@ export const meta: MetaFunction = () => {
 
 export const links: LinksFunction = () => [
   { rel: 'stylesheet', href: stylesheet },
+  ...pagodaFontLinks(),
 ];
 
 // The root data does not change once loaded.
@@ -188,10 +186,6 @@ export default function App() {
     loaderData;
   const { locale } = useLoaderData<typeof loader>();
   const { i18n } = useTranslation();
-  // Routes opt into the new Pagoda header/footer with `handle = { pagoda: true }`.
-  const pagoda = useMatches().some(
-    (m) => (m.handle as { pagoda?: boolean } | undefined)?.pagoda,
-  );
   const {
     activeOrderFetcher,
     activeOrder,
@@ -253,20 +247,13 @@ export default function App() {
         <Meta />
         <Links />
       </head>
-      <body>
+      <body className="bg-white font-text text-ink-900 antialiased">
         <Toaster position="top-left" richColors closeButton />
         <CurrencyProvider currency={loaderData.currency}>
-        {pagoda ? (
-          <PagodaHeader
+        <PagodaHeader
             cartCount={activeOrder?.totalQuantity ?? 0}
             onCartClick={() => setOpen(!open)}
           />
-        ) : (
-          <Header
-            onCartIconClick={() => setOpen(!open)}
-            cartQuantity={activeOrder?.totalQuantity ?? 0}
-          />
-        )}
         <main className="">
           <Outlet
             context={{
@@ -277,33 +264,16 @@ export default function App() {
             }}
           />
         </main>
-        {pagoda ? (
-          <CartDrawer
+        <CartDrawer
             open={open}
             onClose={setOpen}
             activeOrder={activeOrder as OrderDetailFragment}
             adjustOrderLine={adjustOrderLine}
             removeItem={removeItem}
           />
-        ) : (
-          <CartTray
-            open={open}
-            onClose={setOpen}
-            activeOrder={activeOrder as OrderDetailFragment}
-            adjustOrderLine={adjustOrderLine}
-            removeItem={removeItem}
-          />
-        )}
         <ScrollRestoration />
         <Scripts />
-        {pagoda ? (
-          <PagodaFooter />
-        ) : (
-          <>
-            <NewsLetter />
-            <NewFooter staticPages={staticPages} socialLinks={socialLinks} />
-          </>
-        )}
+        <PagodaFooter />
         <CompareFloatingButton />
         </CurrencyProvider>
       </body>
@@ -337,26 +307,8 @@ function DefaultSparseErrorPage({
         <Meta />
         <Links />
       </head>
-      <body>
-        <main className="flex flex-col items-center px-4 py-16 sm:py-32 text-center">
-          <span className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
-            {tagline}
-          </span>
-          <h1 className="mt-2 font-bold text-gray-900 tracking-tight text-4xl sm:text-5xl">
-            {headline}
-          </h1>
-          <p className="mt-4 text-base text-gray-500 max-w-full break-words">
-            {description}
-          </p>
-          <div className="mt-6">
-            <Link
-              to="/"
-              className="text-base font-medium text-primary-600 hover:text-primary-500 inline-flex gap-2"
-            >
-              Go back home
-            </Link>
-          </div>
-        </main>
+      <body className="bg-white font-text text-ink-900 antialiased">
+        <NotFoundPage code={tagline} title={headline} message={description} />
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -368,15 +320,20 @@ function DefaultSparseErrorPage({
  * As mentioned in the jsdoc for `DefaultSparseErrorPage` you should replace this to suit your needs.
  */
 export function ErrorBoundary() {
-  let tagline = 'Oopsy daisy';
-  let headline = 'Unexpected error';
-  let description = "We couldn't handle your request. Please try again later.";
+  let tagline = 'Oops';
+  let headline = 'Something went wrong';
+  let description = "We couldn't load this page. Please try again in a moment.";
 
   const error = useRouteError();
   if (isRouteErrorResponse(error)) {
-    tagline = `${error.status} error`;
-    headline = error.statusText;
-    description = error.data;
+    tagline = String(error.status);
+    if (error.status === 404) {
+      headline = 'We couldn’t find that page';
+      description = 'The link may be old, or the page may have moved. Try a search, or head back to the shop.';
+    } else {
+      headline = error.statusText || headline;
+      description = typeof error.data === 'string' && error.data ? error.data : description;
+    }
   }
 
   return (

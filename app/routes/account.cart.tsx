@@ -1,258 +1,227 @@
-
+import { ArrowRight, ShoppingBag, Tag, Trash2, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link, useLoaderData, useOutletContext } from 'react-router';
 import { LoaderFunctionArgs, data, redirect } from 'react-router';
-import { ChevronLeft } from 'lucide-react';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { CartLineItem } from '~/components/cart/CartLineItem';
-import { DynamicPrice } from '~/components/products/DynamicPrice';
+import { Alert, Button, EmptyState, Input, Price, QuantityStepper, formatMoney } from '~/components/ds';
+import { SummaryRow } from '~/components/pagoda/account/order';
+import { AccountHeading } from '~/components/pagoda/account/shell';
+import { Surface } from '~/components/pagoda/page';
+import { PLACEHOLDER_IMAGE } from '~/constants';
 import { OrderDetailFragment } from '~/generated/graphql';
+import { cn } from '~/lib/utils';
 import { getActiveCustomerDetails } from '~/providers/customer/customer';
 import { getActiveOrder } from '~/providers/orders/order';
-
-
+import type { OutletContext } from '~/types';
 
 export async function loader({ request }: LoaderFunctionArgs) {
-    const { activeCustomer } = await getActiveCustomerDetails({ request });
-    if (!activeCustomer) {
-        return redirect('/sign-in');
-    }
+  const { activeCustomer } = await getActiveCustomerDetails({ request });
+  if (!activeCustomer) {
+    return redirect('/sign-in');
+  }
 
-    const activeOrder = await getActiveOrder({ request });
+  const activeOrder = await getActiveOrder({ request });
 
-    return data({
-        activeCustomer,
-        activeOrder,
-    });
+  return data({
+    activeCustomer,
+    activeOrder,
+  });
 }
 
 export default function AccountCart() {
-    const { activeOrder: loaderActiveOrder } = useLoaderData<typeof loader>();
-    const { t } = useTranslation();
-    const context = useOutletContext<any>();
+  const { activeOrder: loaderActiveOrder } = useLoaderData<typeof loader>();
+  const context = useOutletContext<Partial<OutletContext> | undefined>();
 
-    // Retrieve shared state/methods from context, falling back to local loader data for SSR
-    const activeOrderFetcher = context?.activeOrderFetcher;
-    const activeOrder = (context?.activeOrder ?? loaderActiveOrder) as OrderDetailFragment | undefined;
-    const adjustOrderLine = context?.adjustOrderLine;
-    const removeItem = context?.removeItem;
+  // Shared cart state from root, falling back to this loader's data for SSR.
+  const activeOrderFetcher = context?.activeOrderFetcher;
+  const activeOrder = (context?.activeOrder ?? loaderActiveOrder) as OrderDetailFragment | undefined | null;
+  const adjustOrderLine = context?.adjustOrderLine;
+  const removeItem = context?.removeItem;
 
-    const [couponCode, setCouponCode] = useState('');
+  const [couponCode, setCouponCode] = useState('');
+  const [couponSent, setCouponSent] = useState(false);
 
+  const busy = !!activeOrderFetcher && activeOrderFetcher.state !== 'idle';
+  const pendingLine = busy ? activeOrderFetcher?.formData?.get('lineId') : null;
+  const couponPending = busy && !!activeOrderFetcher?.formData?.get('couponCode');
+  const couponError =
+    couponSent && !busy ? ((activeOrderFetcher?.data as { errorMessage?: string } | undefined)?.errorMessage ?? undefined) : undefined;
 
+  useEffect(() => {
+    if (!busy && couponSent && !couponError) setCouponSent(false);
+  }, [busy, couponSent, couponError]);
 
-    // Local adjustOrderLine and removeItem removed in favor of context methods
+  const applyCoupon = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (couponCode.trim() && activeOrderFetcher) {
+      activeOrderFetcher.submit(
+        { action: 'applyCouponCode', couponCode: couponCode.trim() },
+        { method: 'post', action: '/api/coupon-code' },
+      );
+      setCouponSent(true);
+    }
+    setCouponCode('');
+  };
 
-    const applyCoupon = () => {
-        if (couponCode.trim() && activeOrderFetcher) {
-            activeOrderFetcher.submit(
-                {
-                    action: 'applyCouponCode',
-                    couponCode: couponCode.trim(),
-                },
-                {
-                    method: 'post',
-                    action: '/api/coupon-code',
-                },
-            );
-        }
-        setCouponCode('')
-    };
+  const removeCoupon = (code: string) => {
+    if (code.trim() && activeOrderFetcher) {
+      activeOrderFetcher.submit(
+        { action: 'removeCouponCode', couponCode: code.trim() },
+        { method: 'post', action: '/api/coupon-code' },
+      );
+    }
+  };
 
-    const removeCoupon = (code: string) => {
-        if (code.trim() && activeOrderFetcher) {
-            activeOrderFetcher.submit(
-                {
-                    action: 'removeCouponCode',
-                    couponCode: code.trim(),
-                },
-                {
-                    method: 'post',
-                    action: '/api/coupon-code',
-                },
-            );
-        }
-    };
+  const lines = activeOrder?.lines ?? [];
+  const currency = activeOrder?.currencyCode ?? 'NPR';
+  const money = (n: number) => formatMoney(n, currency);
 
-    const isEmpty = !activeOrder || activeOrder.lines.length === 0;
-    const isLoading = activeOrderFetcher?.state !== 'idle' && activeOrderFetcher?.state !== undefined;
-
+  if (!activeOrder || lines.length === 0) {
     return (
-        <div className="space-y-6">
-            {/* Header account settings  */}
-            <h1 className="text-xl font-semibold text-gray-900">
-                Shopping Cart {!isEmpty && `(${activeOrder?.totalQuantity} Items)`}
-            </h1>
-
-            {isEmpty ? (
-                <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-                    <div className="w-24 h-24 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">
-                        <svg
-                            className="w-12 h-12 text-gray-400"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
-                            />
-                        </svg>
-                    </div>
-                    <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                        Your cart is empty
-                    </h3>
-                    <p className="text-gray-600 mb-6">
-                        Add items to your cart to see them here
-                    </p>
-                    <Link
-                        to="/"
-                        className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-white font-medium rounded-xl hover:bg-[#1a2654] transition-colors"
-                    >
-                        <ChevronLeft className="w-5 h-5" />
-                        Return to Shop
-                    </Link>
-                </div>
-            ) : (
-                <div className="space-y-6">
-                    {/* Cart Items - Component is used here. */}
-                    <div className="space-y-4">
-                        {activeOrder?.lines.map((line) => (
-                            <CartLineItem
-                                key={line.id}
-                                line={line}
-                                isLoading={isLoading}
-                                removeItem={removeItem}
-                            />
-                        ))}
-                    </div>
-
-                    {/* Action Buttons - Full Width */}
-                    <div className="grid">
-                        <Link
-                            to="/"
-                            className="flex items-center justify-center gap-2 py-3 px-4 bg-white border-2 border-primary text-primary font-medium rounded-xl hover:bg-gray-50 transition-colors"
-                        >
-                            <ChevronLeft className="w-5 h-5" />
-                            Return to Shop
-                        </Link>
-                    </div>
-
-                    {/* Bottom Section - Cart Totals & Coupon Code Side by Side */}
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        {/* Cart Totals */}
-                        <div className="bg-white rounded-lg border border-gray-200 p-6">
-                            <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                                Card Totals
-                            </h3>
-
-                            <div className="space-y-3 text-sm">
-                                <div className="flex justify-between">
-                                    <span className="text-gray-600">Sub-total</span>
-                                    <span className="font-medium text-gray-900">
-                                        <DynamicPrice priceWithTax={activeOrder?.subTotalWithTax} />
-                                    </span>
-                                </div>
-
-                                <div className="flex justify-between">
-                                    <span className="text-gray-600">Shipping</span>
-                                    <span className="font-medium text-gray-900">
-                                        {activeOrder?.shippingWithTax ? (
-                                            <DynamicPrice priceWithTax={activeOrder.shippingWithTax} />
-                                        ) : (
-                                            'Free'
-                                        )}
-                                    </span>
-                                </div>
-
-                                {activeOrder?.discounts && activeOrder.discounts.length > 0 && (
-                                    <div className="flex justify-between">
-                                        <span className="text-gray-600">Discount</span>
-                                        <span className="font-medium text-green-600">
-                                            <DynamicPrice priceWithTax={Math.abs(activeOrder.discounts[0].amountWithTax)} />
-                                        </span>
-                                    </div>
-                                )}
-
-                                <div className="flex justify-between">
-                                    <span className="text-gray-600">Tax</span>
-                                    <span className="font-medium text-gray-900">
-                                        <DynamicPrice priceWithTax={activeOrder?.totalWithTax! - activeOrder?.subTotalWithTax!} />
-                                    </span>
-                                </div>
-
-                                <div className="border-t border-gray-200 pt-3 mt-3">
-                                    <div className="flex justify-between items-center">
-                                        <span className="text-base font-semibold text-gray-900">Total</span>
-                                        <span className="text-lg font-bold text-gray-900">
-                                            <DynamicPrice priceWithTax={activeOrder?.totalWithTax} />
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <Link
-                                to="/checkout"
-                                className="mt-6 block w-full py-3 px-4 bg-primary text-white text-center font-semibold rounded-xl hover:bg-[#1a2654] transition-colors"
-                            >
-                                Proceed to Check Out
-                            </Link>
-                        </div>
-
-                        {/* Coupon Code */}
-                        <div className="bg-white rounded-lg border border-gray-200 p-6">
-                            <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                                Coupon Code
-                            </h3>
-
-                            <input
-                                type="text"
-                                value={couponCode}
-                                onChange={(e) => setCouponCode(e.target.value)}
-                                placeholder="Enter a Coupon Code"
-                                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
-                            />
-
-                            <button
-                                type="button"
-                                onClick={applyCoupon}
-                                className="mt-3 w-full py-3 px-4 bg-primary text-white font-semibold rounded-xl hover:bg-[#1a2654] transition-colors"
-                            >
-                                Apply Coupon
-                            </button>
-
-                            <div>
-                                {activeOrder?.couponCodes && activeOrder.couponCodes.length > 0 && (
-                                    <div className="mt-4">
-                                        <h4 className="text-md font-medium text-gray-900 mb-2">
-                                            Applied Coupons:
-                                        </h4>
-                                        <ul className="space-y-2">
-                                            {activeOrder.couponCodes.map((code) => (
-                                                <li
-                                                    key={code}
-                                                    className="flex items-center justify-between bg-gray-100 px-4 py-2 rounded-lg"
-                                                >
-                                                    <span className="text-gray-900">{code}</span>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => removeCoupon(code)}
-                                                        className="text-sm text-red-600 hover:underline"
-                                                    >
-                                                        Remove
-                                                    </button>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            )}
+      <div>
+        <AccountHeading title="Cart" />
+        <div className="rounded-card bg-white shadow-e1 ring-1 ring-ink-100">
+          <EmptyState
+            icon={<ShoppingBag />}
+            title="Your cart is empty"
+            action={
+              <Button asChild>
+                <Link to="/">Return to shop</Link>
+              </Button>
+            }
+          >
+            Add items to your cart to see them here.
+          </EmptyState>
         </div>
+      </div>
     );
+  }
+
+  return (
+    <div>
+      <AccountHeading
+        title="Cart"
+        lede={`${activeOrder.totalQuantity} item${activeOrder.totalQuantity === 1 ? '' : 's'} ready for checkout.`}
+      />
+
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
+        <Surface className="p-0 sm:p-0">
+          <ul className="divide-y divide-ink-100">
+            {lines.map((line, i) => {
+              const pending = pendingLine === line.id;
+              const href = `/products/${line.productVariant.product.slug}`;
+              return (
+                <li
+                  key={line.id}
+                  className={cn('flex animate-rise gap-4 p-4 transition-opacity duration-base sm:p-5', pending && 'pointer-events-none opacity-50')}
+                  style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
+                >
+                  <Link to={href} className="h-20 w-20 shrink-0 rounded-[12px] bg-ink-50 p-2 sm:h-24 sm:w-24">
+                    <img
+                      src={line.featuredAsset?.preview ? `${line.featuredAsset.preview}?preset=thumb&format=webp` : PLACEHOLDER_IMAGE}
+                      alt=""
+                      className="h-full w-full object-contain mix-blend-multiply"
+                    />
+                  </Link>
+                  <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <Link to={href} className="line-clamp-2 text-body font-medium text-ink-900 hover:text-brand-700">
+                          {line.productVariant.name}
+                        </Link>
+                        <p className="ds-tabular mt-0.5 text-small text-ink-500">{money(line.unitPriceWithTax)} each</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeItem?.(line.id)}
+                        aria-label={`Remove ${line.productVariant.name}`}
+                        className="-mr-2 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-400 transition-colors hover:bg-danger-50 hover:text-danger-600"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <div className="mt-auto flex items-center justify-between gap-2">
+                      <QuantityStepper value={line.quantity} min={1} onChange={(q) => adjustOrderLine?.(line.id, q)} />
+                      <Price amount={line.linePriceWithTax} currency={currency} size="sm" showSavings={false} />
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </Surface>
+
+        <div className="space-y-5 xl:sticky xl:top-28">
+          <Surface>
+            <h2 className="mb-4 font-display text-title text-ink-950">Summary</h2>
+            <dl className="space-y-2.5">
+              <SummaryRow label="Subtotal" value={money(activeOrder.subTotalWithTax)} />
+              {activeOrder.discounts?.map((d, i) => (
+                <SummaryRow key={i} label={d.description || 'Discount'} value={`−${money(Math.abs(d.amountWithTax))}`} tone="success" />
+              ))}
+              {activeOrder.shippingWithTax > 0 && <SummaryRow label="Delivery" value={money(activeOrder.shippingWithTax)} />}
+              <div className="border-t border-ink-100 pt-3">
+                <SummaryRow label="Total" value={money(activeOrder.totalWithTax)} strong />
+              </div>
+            </dl>
+            <p className="mt-3 text-small text-ink-500">Taxes included. Delivery is calculated at checkout.</p>
+            <Button asChild block size="lg" className="mt-5">
+              <Link to="/checkout">
+                Checkout
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+            <Button asChild block variant="ghost" className="mt-2">
+              <Link to="/">Keep shopping</Link>
+            </Button>
+          </Surface>
+
+          <Surface>
+            <h2 className="mb-4 font-display text-title text-ink-950">Coupon code</h2>
+            <form onSubmit={applyCoupon} className="flex items-start gap-2">
+              <Input
+                aria-label="Coupon code"
+                name="couponCode"
+                value={couponCode}
+                onChange={(e) => setCouponCode(e.target.value)}
+                placeholder="Enter a code"
+                autoComplete="off"
+                autoCapitalize="characters"
+                leadingIcon={<Tag />}
+                fieldClassName="flex-1"
+                className="uppercase"
+              />
+              <Button type="submit" variant="secondary" loading={couponPending} disabled={!couponCode.trim()}>
+                Apply
+              </Button>
+            </form>
+            {couponError && (
+              <div className="mt-3">
+                <Alert tone="danger" title="That code didn't work">
+                  {couponError}
+                </Alert>
+              </div>
+            )}
+            {activeOrder.couponCodes?.length > 0 && (
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {activeOrder.couponCodes.map((code) => (
+                  <li key={code} className="flex h-10 items-center gap-1 rounded-full bg-success-50 pl-3.5 pr-0.5 text-small font-semibold text-success-700 ring-1 ring-success-100">
+                    <Tag className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="uppercase">{code}</span>
+                    <button
+                      type="button"
+                      onClick={() => removeCoupon(code)}
+                      aria-label={`Remove coupon ${code}`}
+                      className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-success-100"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Surface>
+        </div>
+      </div>
+    </div>
+  );
 }

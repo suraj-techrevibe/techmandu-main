@@ -1,12 +1,9 @@
 import type { LoaderFunctionArgs, MetaFunction } from 'react-router';
 import { useLoaderData } from 'react-router';
-import { pagodaFontLinks } from '~/components/pagoda/fonts';
 import { ProductListing } from '~/components/pagoda/listing';
 import { APP_META_TITLE } from '~/constants';
 import { filteredSearchLoaderFromPagination } from '~/utils/filtered-search-loader.server';
 
-export const handle = { pagoda: true };
-export const links = pagodaFontLinks;
 
 export const meta: MetaFunction<typeof loader> = ({ loaderData }) => [
   { title: loaderData?.term ? `“${loaderData.term}” - ${APP_META_TITLE}` : `All products - ${APP_META_TITLE}` },

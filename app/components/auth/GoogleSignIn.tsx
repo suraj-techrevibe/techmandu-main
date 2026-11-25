@@ -215,7 +215,7 @@ export function GoogleSignIn({
       document.body.appendChild(script);
 
       script.onload = () => {
-        if (window.google) {
+        if ((window as Window & { google?: unknown }).google) {
           // @ts-ignore
           window.google.accounts.id.initialize({
             client_id: GOOGLE_CLIENT_ID,

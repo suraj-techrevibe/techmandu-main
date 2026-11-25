@@ -1,4 +1,3 @@
-import { ArrowPathIcon } from '@heroicons/react/24/outline';
 import {
   Link,
   useLoaderData,
@@ -8,15 +7,17 @@ import {
   useSearchParams,
 } from 'react-router';
 import { LoaderFunctionArgs, redirect } from 'react-router';
-import { ChevronLeft } from 'lucide-react';
+import { ArrowRight, ShoppingBag, Store, Truck, UserCheck } from 'lucide-react';
 import React, { useEffect } from 'react';
-import { CheckoutStepWrapper } from '~/components/checkout/CheckoutStepsWrapper';
-import { CustomerForBillingForm } from '~/components/checkout/CustomerForBillingForm';
-import { CustomerForOrderForm } from '~/components/checkout/CustomerForOrderForm';
-import { ShippingAddressForm } from '~/components/checkout/ShippingAddressForm';
-import { ShippingMethodSelector } from '~/components/checkout/ShippingMethodSelector';
+import { Badge, Button, EmptyState, formatMoney, RadioCards, Spinner } from '~/components/ds';
+import {
+  AddressStep,
+  CheckoutSection,
+  CustomerForm,
+  formatAddress,
+  useAreaNames,
+} from '~/components/pagoda/checkout/forms';
 import { DateTimeSelector } from '~/components/DateTimeSelector';
-import { Button } from '~/components/ui/button';
 import {
   EligibleShippingMethodsQuery,
   OrderDetailFragment,
@@ -85,6 +86,7 @@ export default function CheckoutShipping() {
   const shippingAddress = activeOrder?.shippingAddress;
   const billingAddress = activeOrder?.billingAddress;
   const isSignedIn = Boolean(activeCustomer?.id);
+  const areaNames = useAreaNames(deliveryAreas);
 
   useEffect(() => {
     if (activeOrder.customFields?.pickupTime) {
@@ -112,32 +114,20 @@ export default function CheckoutShipping() {
 
   const isCustomerFormComplete = Boolean(activeOrder?.customer);
 
-  const isShippingAddressFormComplete = (() => {
-    if (!shippingAddress) {
+  const isAddressComplete = (address: typeof shippingAddress) => {
+    if (!address) {
       return false;
     }
-
     for (const field of REQUIRED_SHIPPING_ADDRESS_FIELDS) {
-      if (!shippingAddress[field]) {
+      if (!address[field]) {
         return false;
       }
     }
     return true;
-  })();
-
-  const isBillingAddressFormComplete = (() => {
-    if (!billingAddress) {
-      return false;
-    }
-
-    // REQUIRED_SHIPPING_ADDRESS_FIELDS can be reused as billing address has same fields as shipping address
-    for (const field of REQUIRED_SHIPPING_ADDRESS_FIELDS) {
-      if (!billingAddress[field]) {
-        return false;
-      }
-    }
-    return true;
-  })();
+  };
+  const isShippingAddressFormComplete = isAddressComplete(shippingAddress);
+  // Billing has the same fields as shipping, so the same check applies.
+  const isBillingAddressFormComplete = isAddressComplete(billingAddress);
 
   const selectedShippingMethod = activeOrder?.shippingLines[0]?.shippingMethod;
 
@@ -145,54 +135,14 @@ export default function CheckoutShipping() {
     ?.toLocaleLowerCase()
     .includes('pickup');
 
-  const customerInfoSummary = (() => {
-    if (activeOrder?.customer) {
-      return `${activeOrder?.customer?.firstName} ${activeOrder?.customer?.lastName}`;
-    }
-    return null;
-  })();
-
-  const shippingAddressSummary = (() => {
-    const summaryArray: string[] = [];
-    if (shippingAddress?.streetLine1) {
-      summaryArray.push(shippingAddress?.streetLine1);
-    }
-    if (shippingAddress?.city) {
-      summaryArray.push(shippingAddress?.city);
-    }
-    if (shippingAddress?.province) {
-      summaryArray.push(shippingAddress?.province);
-    }
-    if (shippingAddress?.countryCode) {
-      summaryArray.push(shippingAddress?.countryCode);
-    }
-
-    return summaryArray.join(', ');
-  })();
-
-  const billingAddressSummary = (() => {
-    const summaryArray: string[] = [];
-    if (billingAddress?.streetLine1) {
-      summaryArray.push(billingAddress?.streetLine1);
-    }
-    if (billingAddress?.city) {
-      summaryArray.push(billingAddress?.city);
-    }
-    if (billingAddress?.province) {
-      summaryArray.push(billingAddress?.province);
-    }
-    if (billingAddress?.countryCode) {
-      summaryArray.push(billingAddress?.countryCode);
-    }
-
-    return summaryArray.join(', ');
-  })();
-
-  const shippingMethodSummary = (() => {
-    if (activeOrder?.shippingLines[0]?.shippingMethod) {
-      return activeOrder?.shippingLines[0]?.shippingMethod?.name;
-    }
-  })();
+  const customerInfoSummary = activeOrder?.customer ? (
+    <>
+      <span className="block">
+        {`${activeOrder.customer.firstName} ${activeOrder.customer.lastName}`.trim()}
+      </span>
+      <span className="block truncate">{activeOrder.customer.emailAddress}</span>
+    </>
+  ) : null;
 
   const goBackToSpecificStep = (step: StepTypes) => {
     window.location.href = `/checkout?step=${step}`;
@@ -215,174 +165,184 @@ export default function CheckoutShipping() {
     );
   };
 
+  const fetcherAction =
+    activeOrderFetcher.state !== 'idle'
+      ? activeOrderFetcher.formData?.get('action')
+      : null;
+  const pendingMethodId =
+    fetcherAction === 'setShippingMethod'
+      ? String(activeOrderFetcher.formData?.get('shippingMethodId') ?? '')
+      : null;
+  const isCheckingOutPickup = fetcherAction === 'setShippingMethodAndCheckout';
+  const currency = activeOrder?.currencyCode ?? 'NPR';
+
   if (activeOrder?.lines.length === 0) {
     return (
-      <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-        <div className="w-24 h-24 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">
-          <svg
-            className="w-12 h-12 text-gray-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
-            />
-          </svg>
-        </div>
-        <h3 className="text-xl font-semibold text-gray-900 mb-2">
-          Your cart is empty
-        </h3>
-        <p className="text-gray-600 mb-6">
-          Add items to your cart to see them here
-        </p>
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-white font-medium rounded-xl hover:bg-[#1a2654] transition-colors"
+      <div className="rounded-card bg-white shadow-e1 ring-1 ring-ink-100">
+        <EmptyState
+          icon={<ShoppingBag />}
+          title="Your cart is empty"
+          action={
+            <Button asChild size="lg">
+              <Link to="/">Start shopping</Link>
+            </Button>
+          }
         >
-          <ChevronLeft className="w-5 h-5" />
-          Return to Shop
-        </Link>
+          Add items to your cart to check out.
+        </EmptyState>
       </div>
     );
   }
 
   return (
-    <div className="space-y-3">
-      <CheckoutStepWrapper
+    <div className="space-y-4">
+      <CheckoutSection
         index={1}
-        title="Customer Information"
-        subtitle={customerInfoSummary || ''}
-        onClick={() => {
-          if (currentStep !== CHECKOUT_STEPS.CUSTOMER && !isSignedIn) {
-            goBackToSpecificStep(CHECKOUT_STEPS.CUSTOMER);
-          }
-        }}
+        title="Contact"
+        summary={customerInfoSummary}
         complete={isCustomerFormComplete}
-        disabled={isSignedIn || currentStep === CHECKOUT_STEPS.CUSTOMER}
-      >
-        {currentStep === CHECKOUT_STEPS.CUSTOMER && !isSignedIn && (
-          <CustomerForOrderForm
-            activeOrder={activeOrder as OrderDetailFragment}
-            activeCustomer={activeCustomer}
-          />
-        )}
-        {isSignedIn && (
-          <span className="absolute right-2 bottom-2 px-2 py-1 bg-primary-100 text-primary-500 rounded-lg text-sm border border-primary-300">
-            Signed In
-          </span>
-        )}
-      </CheckoutStepWrapper>
-
-      <CheckoutStepWrapper
-        index={2}
-        title="Billing Address"
-        subtitle={billingAddressSummary || ''}
-        onClick={() => {
-          if (currentStep !== CHECKOUT_STEPS.BILLING) {
-            setSearchParams({ step: CHECKOUT_STEPS.BILLING });
-          }
-        }}
-        complete={isBillingAddressFormComplete}
-        disabled={
-          !isCustomerFormComplete || currentStep === CHECKOUT_STEPS.BILLING
+        open={currentStep === CHECKOUT_STEPS.CUSTOMER && !isSignedIn}
+        locked={isSignedIn}
+        onEdit={() => goBackToSpecificStep(CHECKOUT_STEPS.CUSTOMER)}
+        badge={
+          isSignedIn ? (
+            <Badge tone="brand" icon={<UserCheck className="h-3.5 w-3.5" />}>
+              Signed in
+            </Badge>
+          ) : undefined
         }
       >
-        {currentStep === CHECKOUT_STEPS.BILLING && (
-          <CustomerForBillingForm
-            activeOrder={activeOrder as OrderDetailFragment}
-            availableCountries={availableCountries}
-            addresses={activeCustomer?.addresses}
-            deliveryAreas={deliveryAreas}
-          />
-        )}
-      </CheckoutStepWrapper>
+        <CustomerForm activeOrder={activeOrder as OrderDetailFragment} />
+        <p className="mt-4 text-center text-small text-ink-500">
+          Have an account?{' '}
+          <Link to="/sign-in" className="font-semibold text-brand-700 hover:underline">
+            Sign in
+          </Link>{' '}
+          for saved addresses and Tech Coins.
+        </p>
+      </CheckoutSection>
+
+      <CheckoutSection
+        index={2}
+        title="Billing address"
+        summary={formatAddress(billingAddress, areaNames)}
+        complete={isBillingAddressFormComplete}
+        open={currentStep === CHECKOUT_STEPS.BILLING}
+        locked={!isCustomerFormComplete}
+        onEdit={() => setSearchParams({ step: CHECKOUT_STEPS.BILLING })}
+      >
+        <AddressStep
+          key="billing"
+          formAction="setOrderBillingAddress"
+          nextStep={CHECKOUT_STEPS.ADDRESS}
+          address={billingAddress}
+          activeOrder={activeOrder as OrderDetailFragment}
+          availableCountries={availableCountries}
+          addresses={activeCustomer?.addresses}
+          deliveryAreas={deliveryAreas}
+          submitLabel="Continue to shipping address"
+        />
+      </CheckoutSection>
 
       {/* Address comes before the delivery method: shipping rates (e.g. NCM)
           are calculated from the shipping address. */}
-      <CheckoutStepWrapper
+      <CheckoutSection
         index={3}
-        title="Shipping Address"
-        subtitle={shippingAddressSummary || ''}
-        onClick={() => {
-          if (currentStep !== CHECKOUT_STEPS.ADDRESS) {
-            setSearchParams({ step: CHECKOUT_STEPS.ADDRESS });
-          }
-        }}
+        title="Shipping address"
+        summary={formatAddress(shippingAddress, areaNames)}
         complete={isShippingAddressFormComplete}
-        disabled={
-          !isBillingAddressFormComplete ||
-          currentStep === CHECKOUT_STEPS.ADDRESS
-        }
+        open={currentStep === CHECKOUT_STEPS.ADDRESS}
+        locked={!isBillingAddressFormComplete}
+        onEdit={() => setSearchParams({ step: CHECKOUT_STEPS.ADDRESS })}
       >
-        {currentStep === CHECKOUT_STEPS.ADDRESS && (
-          <ShippingAddressForm
-            activeOrder={activeOrder as OrderDetailFragment}
-            availableCountries={availableCountries}
-            addresses={activeCustomer?.addresses}
-            deliveryAreas={deliveryAreas}
-          />
-        )}
-      </CheckoutStepWrapper>
+        <AddressStep
+          key="shipping"
+          formAction="setCheckoutShipping"
+          nextStep={CHECKOUT_STEPS.SHIPPING}
+          address={shippingAddress}
+          fallbackAddress={billingAddress}
+          activeOrder={activeOrder as OrderDetailFragment}
+          availableCountries={availableCountries}
+          addresses={activeCustomer?.addresses}
+          deliveryAreas={deliveryAreas}
+          submitLabel="Continue to delivery"
+        />
+      </CheckoutSection>
 
-      <CheckoutStepWrapper
+      <CheckoutSection
         index={4}
-        title="Delivery Method"
-        subtitle={shippingMethodSummary || ''}
-        onClick={() => {
-          if (currentStep !== CHECKOUT_STEPS.SHIPPING) {
-            setSearchParams({ step: CHECKOUT_STEPS.SHIPPING });
-          }
-        }}
+        title="Delivery method"
+        summary={selectedShippingMethod?.name}
         complete={Boolean(selectedShippingMethod)}
-        disabled={
-          !isShippingAddressFormComplete ||
-          currentStep === CHECKOUT_STEPS.SHIPPING
-        }
+        open={currentStep === CHECKOUT_STEPS.SHIPPING}
+        locked={!isShippingAddressFormComplete}
+        onEdit={() => setSearchParams({ step: CHECKOUT_STEPS.SHIPPING })}
       >
-        {currentStep === CHECKOUT_STEPS.SHIPPING && (
-          <>
-            <ShippingMethodSelector
-              eligibleShippingMethods={eligibleShippingMethods}
-              currencyCode={activeOrder?.currencyCode}
-              shippingMethodId={
-                activeOrder?.shippingLines[0]?.shippingMethod.id ?? ''
-              }
-              onChange={submitSelectedShippingMethod}
-            />
-
-            {isPickupSelected && (
-              <DateTimeSelector date={date} setDate={setDate} />
-            )}
-
-            <Button
-              className="mt-3 w-full"
-              disabled={!selectedShippingMethod}
-              onClick={() => {
-                if (!Boolean(selectedShippingMethod)) {
-                  return;
-                }
-                if (isPickupSelected && selectedShippingMethod) {
-                  submitSelectedShippingMethod(
-                    selectedShippingMethod as EligibleShippingMethodsQuery['eligibleShippingMethods'][0],
-                    'setShippingMethodAndCheckout',
-                  );
-                } else {
-                  navigate('/checkout/payment');
-                }
+        <div className="space-y-4">
+          {eligibleShippingMethods.length === 0 ? (
+            <EmptyState icon={<Truck />} title="No delivery options yet">
+              We couldn&rsquo;t find a delivery method for this address. Check the address, or contact us to complete your order.
+            </EmptyState>
+          ) : (
+            <RadioCards
+              aria-label="Delivery method"
+              value={selectedShippingMethod?.id ?? ''}
+              onValueChange={(id) => {
+                const method = eligibleShippingMethods.find((m) => m.id === id);
+                if (method) submitSelectedShippingMethod(method);
               }}
-            >
-              Proceed To Payment
-              {isNavigating && (
-                <ArrowPathIcon className="w-5 h-5 animate-spin" />
-              )}
-            </Button>
-          </>
-        )}
-      </CheckoutStepWrapper>
+              options={eligibleShippingMethods.map((m) => {
+                const pickup = m.name.toLowerCase().includes('pickup');
+                return {
+                  value: m.id,
+                  label: m.name,
+                  description: pickup ? 'Collect it from our store at a time that suits you' : undefined,
+                  icon: pickup ? <Store className="h-5 w-5" /> : <Truck className="h-5 w-5" />,
+                  aside:
+                    pendingMethodId === m.id ? (
+                      <Spinner className="h-4 w-4 text-brand-700" />
+                    ) : m.priceWithTax === 0 ? (
+                      <span className="text-success-700">Free</span>
+                    ) : (
+                      formatMoney(m.priceWithTax, currency)
+                    ),
+                };
+              })}
+            />
+          )}
+
+          {isPickupSelected && (
+            <div className="rounded-control bg-ink-50 p-4 ring-1 ring-ink-100">
+              <p className="mb-3 text-small font-medium text-ink-800">When would you like to pick it up?</p>
+              <DateTimeSelector date={date} setDate={setDate} />
+            </div>
+          )}
+
+          <Button
+            type="button"
+            size="lg"
+            block
+            disabled={!selectedShippingMethod || pendingMethodId !== null}
+            loading={isNavigating || isCheckingOutPickup}
+            trailingIcon={<ArrowRight className="h-4 w-4" />}
+            onClick={() => {
+              if (!Boolean(selectedShippingMethod)) {
+                return;
+              }
+              if (isPickupSelected && selectedShippingMethod) {
+                submitSelectedShippingMethod(
+                  selectedShippingMethod as EligibleShippingMethodsQuery['eligibleShippingMethods'][0],
+                  'setShippingMethodAndCheckout',
+                );
+              } else {
+                navigate('/checkout/payment');
+              }
+            }}
+          >
+            Continue to payment
+          </Button>
+        </div>
+      </CheckoutSection>
     </div>
   );
 }

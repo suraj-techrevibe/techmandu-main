@@ -1,46 +1,34 @@
-import { Form, useNavigate } from 'react-router';
-import { CheckCircleIcon } from 'lucide-react';
-import { redirect } from 'react-router';
-import { Button } from '~/components/Button';
+import { ArrowRight } from 'lucide-react';
+import { Link, redirect, type MetaFunction } from 'react-router';
+import { Button } from '~/components/ds';
+import { ResultPanel } from '~/components/pagoda/page';
+import { APP_META_TITLE } from '~/constants';
+
+export const meta: MetaFunction = () => [{ title: `Registration received - ${APP_META_TITLE}` }];
 
 export async function action() {
   return redirect('/');
 }
 
-const SellerRegistrationSuccessPage = () => {
-  const SuccessMessage =
-    'You Response have been recorded successfully. Admin will verify and send further information.';
-  const navigate = useNavigate();
+export default function SellerRegistrationSuccessPage() {
   return (
-    <div className="flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md border-2 rounded-md border-primary">
-        <div className="bg-white pt-3 pb-8 px-4 shadow sm:rounded-lg sm:px-10">
-          <Form className="space-y-6" method="post">
-            <div className="flex flex-col gap-3 justify-center items-center">
-              <div className="flex justify-center">
-                <div className="flex-grow">
-                  <CheckCircleIcon
-                    className="h-20 w-20 m-auto mb-2 text-primary"
-                    aria-hidden="true"
-                  />
-                </div>
-              </div>
-              <p className=" mb-5">{SuccessMessage}</p>
-              <Button
-                className="w-full"
-                type="submit"
-                onClick={() => {
-                  navigate('/');
-                }}
-              >
-                Go Home
-              </Button>
-            </div>
-          </Form>
-        </div>
-      </div>
-    </div>
+    <ResultPanel
+      title="Registration received"
+      actions={
+        <>
+          <Button asChild size="lg" variant="primary">
+            <Link to="/">
+              Go Home
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link to="/contact">Contact us</Link>
+          </Button>
+        </>
+      }
+    >
+      Your response has been recorded successfully. Admin will verify and send further information.
+    </ResultPanel>
   );
-};
-
-export default SellerRegistrationSuccessPage;
+}

@@ -1,7 +1,9 @@
 import { AlertCircle, CheckCircle2, Eye, EyeOff, X } from 'lucide-react';
 import {
   forwardRef,
+  useEffect,
   useId,
+  useRef,
   useState,
   type InputHTMLAttributes,
   type ReactNode,
@@ -89,9 +91,19 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     const [reveal, setReveal] = useState(false);
     const isPassword = type === 'password';
     const hasValue = props.value !== undefined && props.value !== '';
+    // Shake once per new error without remounting the input (a `key` remount
+    // would wipe whatever the user typed into an uncontrolled field).
+    const shakeRef = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+      if (!error || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      shakeRef.current?.animate(
+        [0, -6, 5, -3, 2, 0].map((x) => ({ transform: `translateX(${x}px)` })),
+        { duration: 360, easing: 'ease-out' },
+      );
+    }, [error]);
     return (
       <Field id={inputId} label={label} hint={hint} error={error} success={success} optional={optional} className={fieldClassName}>
-        <div key={error} className={cn('relative', error && 'animate-shake')}>
+        <div ref={shakeRef} className="relative">
           {leadingIcon && (
             <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ink-400 [&_svg]:h-[18px] [&_svg]:w-[18px]">
               {leadingIcon}
