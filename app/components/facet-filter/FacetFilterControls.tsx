@@ -231,6 +231,8 @@ export default function FacetFilterControls({
                             defaultValue={value.id}
                             type="checkbox"
                             checked={value.selected}
+                            // Toggling submits the surrounding form, which updates the URL and `selected`.
+                            readOnly
                             className="h-4 w-4 rounded outline-none text-primary-600 focus:ring-primary-500"
                           />
                           <label
