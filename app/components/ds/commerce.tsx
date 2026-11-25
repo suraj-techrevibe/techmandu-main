@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Heart, Minus, Plus, ShoppingBag, Star } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigation } from 'react-router';
 import { cn } from '~/lib/utils';
 import { Spinner } from './spinner';
 
@@ -87,7 +87,7 @@ export function Price({
     xl: 'font-display text-display-lg',
   };
   return (
-    <div className={cn('ds-tabular flex flex-wrap items-baseline gap-x-2 gap-y-1', className)}>
+    <div className={cn('ds-tabular ds-price flex flex-wrap items-baseline gap-x-2 gap-y-1', className)}>
       <span className={cn('font-semibold text-ink-950', sizes[size], onSale && 'text-flame-600')}>
         {formatMoney(amount, currency)}
       </span>
@@ -397,8 +397,11 @@ export function ProductCard({
   const toggleSave = onToggleSave ?? (() => setSavedLocal((s) => !s));
   const [primary, secondary] = product.images;
   const out = product.stock !== undefined && product.stock <= 0;
+  // The card the visitor tapped acknowledges it while its page loads.
+  const navigation = useNavigation();
+  const opening = navigation.state === 'loading' && !!product.href && navigation.location?.pathname === product.href.split('?')[0];
   return (
-    <article className="group/card relative flex flex-col gap-3">
+    <article className={cn('group/card relative flex flex-col gap-3 transition-transform duration-base ease-out-expo', opening && 'scale-[0.98]')}>
       <div className="relative aspect-square overflow-hidden rounded-card bg-ink-50">
         <img
           src={primary}
@@ -424,6 +427,13 @@ export function ProductCard({
           {out ? <Badge tone="neutral">Sold out</Badge> : product.badge && <Badge tone={product.badge.tone}>{product.badge.label}</Badge>}
         </div>
         <WishlistButton saved={saved} onToggle={toggleSave} className="absolute right-3 top-3 z-10" />
+        {opening && (
+          <div className="absolute inset-0 z-20 flex animate-rise items-center justify-center bg-white/50 backdrop-blur-[2px]">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-e2">
+              <Spinner className="h-5 w-5 text-brand-700" />
+            </span>
+          </div>
+        )}
         {onQuickAdd && !out && (
           <div className="absolute inset-x-3 bottom-3 z-10 transition-[opacity,transform] duration-slow ease-out-expo [@media(hover:hover)]:translate-y-3 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within/card:translate-y-0 [@media(hover:hover)]:group-focus-within/card:opacity-100 [@media(hover:hover)]:group-hover/card:translate-y-0 [@media(hover:hover)]:group-hover/card:opacity-100">
             <AddToCartButton onAdd={onQuickAdd} size="md" label="Quick add" />
@@ -463,15 +473,22 @@ export function ProductCardSkeleton() {
 /* ----------------------------------------------------- Cart count badge */
 
 /** The header bag icon; the count pops whenever it changes. */
-export function CartIndicator({ count, onClick }: { count: number; onClick?: () => void }) {
+export function CartIndicator({ count, onClick, busy }: { count: number; onClick?: () => void; busy?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      aria-busy={busy || undefined}
       aria-label={`Cart, ${count} item${count === 1 ? '' : 's'}`}
       className="relative flex h-11 w-11 items-center justify-center rounded-full text-ink-800 transition-[background-color,transform] duration-fast hover:bg-ink-100 active:scale-90 focus-visible:outline-none focus-visible:shadow-focus"
     >
       <ShoppingBag className="h-[22px] w-[22px]" />
+      {/* A ring traces round the bag while the cart is updating. */}
+      {busy && (
+        <svg viewBox="0 0 44 44" className="absolute inset-0 h-full w-full animate-spin text-flame-500 [animation-duration:900ms]" aria-hidden="true">
+          <circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray="30 100" />
+        </svg>
+      )}
       {count > 0 && (
         <span
           key={count}

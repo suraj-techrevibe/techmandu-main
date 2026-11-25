@@ -288,8 +288,6 @@ export function ProductListing({
 
   return (
     <div className="font-text text-ink-900 antialiased">
-      {/* Top progress bar while results load */}
-      <div className={cn('fixed inset-x-0 top-0 z-[70] h-0.5 origin-left bg-flame-500 transition-[transform,opacity] duration-slower ease-out-expo', loading ? 'scale-x-75 opacity-100' : 'scale-x-100 opacity-0')} aria-hidden="true" />
 
       <section className="border-b border-ink-100 bg-ink-25">
         <div className="container py-8 sm:py-10">
