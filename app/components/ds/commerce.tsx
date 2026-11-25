@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import { Heart, Minus, Plus, ShoppingBag, Star } from 'lucide-react';
+import { Heart, Minus, Plus, ShoppingBag, Star, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigation } from 'react-router';
 import { cn } from '~/lib/utils';
@@ -178,12 +178,15 @@ export function QuantityStepper({
   min = 1,
   max = 99,
   size = 'md',
+  pending,
 }: {
   value: number;
   onChange: (v: number) => void;
   min?: number;
   max?: number;
   size?: 'sm' | 'md' | 'lg';
+  /** The new quantity is being saved: the number becomes a spinner. */
+  pending?: boolean;
 }) {
   const [dir, setDir] = useState<'up' | 'down'>('up');
   const [bump, setBump] = useState(0);
@@ -207,15 +210,21 @@ export function QuantityStepper({
   return (
     <div className="inline-flex flex-col gap-1">
       <div key={bump} className={cn('inline-flex items-center rounded-control border border-ink-200 bg-white p-0.5', h, bump > 0 && 'animate-shake')}>
-        <button type="button" className={btn} onClick={() => change(-1)} aria-label="Decrease quantity" disabled={value <= min}>
+        <button type="button" className={btn} onClick={() => change(-1)} aria-label="Decrease quantity" disabled={pending || value <= min}>
           <Minus className="h-4 w-4" />
         </button>
         <span className={cn('ds-tabular relative overflow-hidden text-center font-semibold text-ink-950', size === 'lg' ? 'w-10 text-body-lg' : 'w-9 text-body')} aria-live="polite">
-          <span key={value} className={cn('block', dir === 'up' ? 'animate-roll-up' : 'animate-roll-down')}>
-            {value}
-          </span>
+          {pending ? (
+            <span className="flex h-full items-center justify-center" role="status" aria-label="Updating quantity">
+              <Spinner className="h-4 w-4 text-brand-700" />
+            </span>
+          ) : (
+            <span key={value} className={cn('block', dir === 'up' ? 'animate-roll-up' : 'animate-roll-down')}>
+              {value}
+            </span>
+          )}
         </span>
-        <button type="button" className={btn} onClick={() => change(1)} aria-label="Increase quantity">
+        <button type="button" className={btn} onClick={() => change(1)} aria-label="Increase quantity" disabled={pending}>
           <Plus className="h-4 w-4" />
         </button>
       </div>
@@ -315,18 +324,23 @@ export function WishlistButton({
   saved,
   onToggle,
   className,
+  pending,
 }: {
   saved: boolean;
   onToggle: () => void;
   className?: string;
+  /** Saving to the server: a spinner rings the heart until it's stored. */
+  pending?: boolean;
 }) {
   const [burst, setBurst] = useState(0);
   return (
     <button
       type="button"
       aria-pressed={saved}
+      aria-busy={pending || undefined}
       aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
       onClick={() => {
+        if (pending) return;
         if (!saved) setBurst((b) => b + 1);
         onToggle();
       }}
@@ -342,6 +356,11 @@ export function WishlistButton({
         className={cn('h-[18px] w-[18px] transition-colors duration-base', saved ? 'animate-pop fill-flame-500 text-flame-500' : 'text-ink-700')}
         aria-hidden="true"
       />
+      {pending && (
+        <svg viewBox="0 0 40 40" className="absolute inset-0 h-full w-full animate-spin text-flame-500 [animation-duration:800ms]" aria-hidden="true">
+          <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray="28 100" />
+        </svg>
+      )}
       {burst > 0 && saved && (
         <span key={`b${burst}`} aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2">
           {Array.from({ length: 8 }, (_, i) => (
@@ -382,6 +401,7 @@ export function ProductCard({
   onQuickAdd,
   saved: savedProp,
   onToggleSave,
+  savePending,
   priority,
 }: {
   product: CardProduct;
@@ -389,6 +409,8 @@ export function ProductCard({
   /** Controlled wishlist state; omit to let the card manage it locally. */
   saved?: boolean;
   onToggleSave?: () => void;
+  /** The wishlist change is being saved. */
+  savePending?: boolean;
   /** Load the image eagerly (above-the-fold cards). */
   priority?: boolean;
 }) {
@@ -426,7 +448,7 @@ export function ProductCard({
         <div className="absolute left-3 top-3 flex flex-col gap-1.5">
           {out ? <Badge tone="neutral">Sold out</Badge> : product.badge && <Badge tone={product.badge.tone}>{product.badge.label}</Badge>}
         </div>
-        <WishlistButton saved={saved} onToggle={toggleSave} className="absolute right-3 top-3 z-10" />
+        <WishlistButton saved={saved} onToggle={toggleSave} pending={savePending} className="absolute right-3 top-3 z-10" />
         {opening && (
           <div className="absolute inset-0 z-20 flex animate-rise items-center justify-center bg-white/50 backdrop-blur-[2px]">
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-e2">
@@ -496,6 +518,52 @@ export function CartIndicator({ count, onClick, busy }: { count: number; onClick
         >
           {count}
         </span>
+      )}
+    </button>
+  );
+}
+
+/* --------------------------------------------------------- Remove button */
+
+/**
+ * The round "remove" control for cart lines, coupons, saved items and
+ * addresses. While its request runs the icon becomes a spinner right where
+ * the visitor tapped; nothing else on the page changes.
+ */
+export function RemoveButton({
+  label,
+  onClick,
+  pending,
+  icon = 'trash',
+  size = 'md',
+  className,
+}: {
+  label: string;
+  onClick: () => void;
+  pending?: boolean;
+  icon?: 'trash' | 'x';
+  size?: 'sm' | 'md';
+  className?: string;
+}) {
+  const Icon = icon === 'trash' ? Trash2 : X;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={pending}
+      aria-busy={pending || undefined}
+      aria-label={label}
+      className={cn(
+        'flex shrink-0 items-center justify-center rounded-full text-ink-400 transition-[background-color,color,transform] duration-fast',
+        'hover:bg-danger-50 hover:text-danger-600 active:scale-90 focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-progress',
+        size === 'sm' ? 'h-7 w-7' : 'h-10 w-10',
+        className,
+      )}
+    >
+      {pending ? (
+        <Spinner className={cn('text-danger-600', size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4')} />
+      ) : (
+        <Icon className={size === 'sm' ? 'h-3.5 w-3.5' : 'h-[18px] w-[18px]'} aria-hidden="true" />
       )}
     </button>
   );

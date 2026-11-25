@@ -76,6 +76,7 @@ export function StoreProductCard({ product, priority }: { product: StoreCard; pr
       product={product}
       priority={priority}
       saved={saved}
+      savePending={wishlist.state !== 'idle'}
       onToggleSave={() => {
         if (!signedIn) return navigate('/sign-in');
         if (!product.variantId) return;

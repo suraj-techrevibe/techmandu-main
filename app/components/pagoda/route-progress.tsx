@@ -1,22 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { useFetchers, useNavigation } from 'react-router';
+import { useNavigation } from 'react-router';
 import { useCurrency } from '~/contexts/currencyContext';
 
-/** Fetchers too quick or too local to deserve the global bar. */
-const QUIET = ['/api/search', '/api/wishlist', '/api/newsletter'];
-
 /**
- * A slim bar across the top for anything the visitor is waiting on: page
- * changes, cart updates, currency switches. It waits 120ms before appearing
+ * A slim bar across the top while the next page loads. In-place actions
+ * (cart lines, wishlist, coupons, currency) are not here: each shows its own
+ * spinner on the control that was tapped. It waits 120ms before appearing
  * (fast work never flashes), creeps towards 90% while busy, then fills and
  * fades out.
  */
 export function RouteProgress() {
   const navigation = useNavigation();
-  const fetchers = useFetchers();
-  const busy =
-    navigation.state !== 'idle' ||
-    fetchers.some((f) => f.state !== 'idle' && f.formMethod && !QUIET.some((q) => f.formAction?.startsWith(q)));
+  // Only page changes. A fetcher that redirects (e.g. Buy now) becomes a
+  // navigation and shows up here too.
+  const busy = navigation.state !== 'idle';
 
   const [phase, setPhase] = useState<'idle' | 'start' | 'creep' | 'done'>('idle');
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);

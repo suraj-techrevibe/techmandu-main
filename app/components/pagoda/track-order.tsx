@@ -10,18 +10,25 @@ import { cn } from '~/lib/utils';
 export function TrackOrderForm({
   defaultCode,
   defaultEmail,
+  askEmail = true,
   action = '/track-order',
   className,
 }: {
   defaultCode?: string;
   defaultEmail?: string;
+  /** Guests prove ownership with the order email; signed-in customers don't need to. */
+  askEmail?: boolean;
   action?: string;
   className?: string;
 }) {
   const navigation = useNavigation();
   const busy = navigation.state !== 'idle' && navigation.location?.pathname === action;
   return (
-    <Form method="get" action={action} className={cn('grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-start', className)}>
+    <Form
+      method="get"
+      action={action}
+      className={cn('grid gap-3 sm:items-start', askEmail ? 'sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]' : 'sm:grid-cols-[minmax(0,1fr)_auto]', className)}
+    >
       <Input
         label="Order code"
         name="ordercode"
@@ -33,11 +40,13 @@ export function TrackOrderForm({
         leadingIcon={<Search />}
         className="uppercase tracking-wide"
       />
-      <Input label="Email" name="email" type="email" defaultValue={defaultEmail} autoComplete="email" required />
+      {askEmail && <Input label="Email" name="email" type="email" defaultValue={defaultEmail} autoComplete="email" required />}
       <Button type="submit" loading={busy} className="sm:mt-[26px]">
         Track order
       </Button>
-      <p className="text-small text-ink-500 sm:col-span-3">Both are in your order confirmation email.</p>
+      <p className={cn('text-small text-ink-500', askEmail ? 'sm:col-span-3' : 'sm:col-span-2')}>
+        {askEmail ? 'Both are in your order confirmation email.' : 'It’s in your order confirmation email.'}
+      </p>
     </Form>
   );
 }
