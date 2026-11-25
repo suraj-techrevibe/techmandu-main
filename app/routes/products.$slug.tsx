@@ -55,11 +55,11 @@ export async function loader({ params, request }: LoaderFunctionArgs) {
       error,
       relatedProducts: relatedProducts.relatedProducts,
     },
-    {
-      headers: {
-        'Set-Cookie': await sessionStorage.commitSession(session),
-      },
-    },
+    // Only write the cookie to clear a flashed error; rewriting it on every
+    // view could race other responses that carry a fresh session token.
+    error
+      ? { headers: { 'Set-Cookie': await sessionStorage.commitSession(session) } }
+      : undefined,
   );
 }
 
