@@ -183,7 +183,7 @@ export function QuantityStepper({
   onChange: (v: number) => void;
   min?: number;
   max?: number;
-  size?: 'sm' | 'md';
+  size?: 'sm' | 'md' | 'lg';
 }) {
   const [dir, setDir] = useState<'up' | 'down'>('up');
   const [bump, setBump] = useState(0);
@@ -199,7 +199,7 @@ export function QuantityStepper({
     setDir(delta > 0 ? 'up' : 'down');
     onChange(next);
   };
-  const h = size === 'sm' ? 'h-9' : 'h-11';
+  const h = size === 'sm' ? 'h-9' : size === 'lg' ? 'h-[52px] rounded-[12px]' : 'h-11';
   const btn = cn(
     'flex aspect-square h-full items-center justify-center rounded-[8px] text-ink-700 transition-[background-color,transform] duration-fast',
     'hover:bg-ink-100 active:scale-90 focus-visible:outline-none focus-visible:shadow-focus disabled:opacity-35',
@@ -210,7 +210,7 @@ export function QuantityStepper({
         <button type="button" className={btn} onClick={() => change(-1)} aria-label="Decrease quantity" disabled={value <= min}>
           <Minus className="h-4 w-4" />
         </button>
-        <span className="ds-tabular relative w-9 overflow-hidden text-center text-body font-semibold text-ink-950" aria-live="polite">
+        <span className={cn('ds-tabular relative overflow-hidden text-center font-semibold text-ink-950', size === 'lg' ? 'w-10 text-body-lg' : 'w-9 text-body')} aria-live="polite">
           <span key={value} className={cn('block', dir === 'up' ? 'animate-roll-up' : 'animate-roll-down')}>
             {value}
           </span>
@@ -239,12 +239,15 @@ export function AddToCartButton({
   size = 'lg',
   block = true,
   label = 'Add to cart',
+  tone = 'solid',
 }: {
   onAdd: () => Promise<unknown> | void;
   disabled?: boolean;
   size?: 'md' | 'lg';
   block?: boolean;
   label?: string;
+  /** `outline` when it sits beside a stronger primary action (Buy now). */
+  tone?: 'solid' | 'outline';
 }) {
   const [state, setState] = useState<CartState>('idle');
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -267,12 +270,16 @@ export function AddToCartButton({
       disabled={disabled}
       aria-live="polite"
       className={cn(
-        'relative inline-flex select-none items-center justify-center overflow-hidden font-text font-semibold text-white shadow-e1',
+        'relative inline-flex select-none items-center justify-center overflow-hidden font-text font-semibold shadow-e1',
         'transition-[transform,background-color,box-shadow] duration-base ease-out-expo active:scale-[0.97]',
         'focus-visible:outline-none focus-visible:shadow-focus disabled:pointer-events-none disabled:bg-ink-300 disabled:shadow-none',
         size === 'lg' ? 'h-[52px] rounded-[12px] px-6 text-body-lg' : 'h-11 rounded-control px-4 text-body',
         block && 'w-full',
-        state === 'added' ? 'bg-success-600' : 'bg-brand-700 hover:bg-brand-800 hover:shadow-glow-brand',
+        state === 'added'
+          ? 'bg-success-600 text-white'
+          : tone === 'outline'
+            ? 'bg-white text-brand-800 shadow-[inset_0_0_0_1.5px_theme(colors.brand.700)] hover:bg-brand-50 disabled:text-white'
+            : 'bg-brand-700 text-white hover:bg-brand-800 hover:shadow-glow-brand',
       )}
     >
       <span key={state} className="inline-flex animate-rise items-center gap-2">

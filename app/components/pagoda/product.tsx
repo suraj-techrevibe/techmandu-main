@@ -1,4 +1,5 @@
-import { ArrowLeftRight, BadgeCheck, Check, Heart, PlayCircle, Share2, ShieldCheck, Truck } from 'lucide-react';
+import { ArrowLeftRight, BadgeCheck, Check, ChevronLeft, ChevronRight, Expand, Heart, PlayCircle, Share2, ShieldCheck, Truck, X, Zap } from 'lucide-react';
+import { Dialog } from 'radix-ui';
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
 import { Link, useFetcher, useNavigate, useOutletContext } from 'react-router';
 import { toast } from 'sonner';
@@ -25,6 +26,7 @@ export function Gallery({ images, name }: { images: string[]; name: string }) {
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
   const rail = useRef<HTMLDivElement>(null);
+  const [viewer, setViewer] = useState(false);
   useEffect(() => setIndex(0), [images.join()]);
 
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
@@ -44,9 +46,14 @@ export function Gallery({ images, name }: { images: string[]; name: string }) {
         >
           {list.map((src, i) => (
             <div key={src + i} className="aspect-square w-full shrink-0 snap-center px-2">
-              <div className="flex h-full items-center justify-center rounded-sheet bg-ink-50 p-6">
+              <button
+                type="button"
+                onClick={() => setViewer(true)}
+                aria-label={`Open photo ${i + 1} full screen`}
+                className="flex h-full w-full items-center justify-center rounded-sheet bg-ink-50 p-6"
+              >
                 <img src={`${src}?preset=large&format=webp`} alt={i === 0 ? name : ''} className="max-h-full w-auto object-contain mix-blend-multiply" loading={i === 0 ? 'eager' : 'lazy'} />
-              </div>
+              </button>
             </div>
           ))}
         </div>
@@ -61,10 +68,19 @@ export function Gallery({ images, name }: { images: string[]; name: string }) {
 
       {/* Desktop: zoom + thumbnails */}
       <div
-        className="relative hidden aspect-square cursor-zoom-in overflow-hidden rounded-sheet bg-ink-50 md:block"
+        className="group/stage relative hidden aspect-square cursor-zoom-in overflow-hidden rounded-sheet bg-ink-50 md:block"
         onPointerMove={onMove}
         onPointerLeave={() => setZoom(null)}
+        onClick={() => setViewer(true)}
+        role="button"
+        tabIndex={0}
+        aria-label="Open photos full screen"
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setViewer(true))}
       >
+        <span className="pointer-events-none absolute right-4 top-4 z-10 flex h-10 items-center gap-2 rounded-full bg-white/90 px-3.5 text-small font-semibold text-ink-800 opacity-0 shadow-e2 ring-1 ring-ink-100 backdrop-blur transition-opacity duration-base group-hover/stage:opacity-100">
+          <Expand className="h-4 w-4" aria-hidden="true" />
+          View full screen
+        </span>
         {list.map((src, i) => (
           <img
             key={src + i}
@@ -101,7 +117,168 @@ export function Gallery({ images, name }: { images: string[]; name: string }) {
           ))}
         </div>
       )}
+      <Lightbox images={list} name={name} open={viewer} start={index} onOpenChange={setViewer} />
     </div>
+  );
+}
+
+/* --------------------------------------------------------------- Lightbox */
+
+/**
+ * Full-screen photo viewer. Swipe (or arrows / ← →) between photos; click or
+ * tap a photo to zoom in where you pointed, move to pan, click again to zoom
+ * out. White stage, because product shots are shot on white.
+ */
+function Lightbox({
+  images,
+  name,
+  open,
+  start,
+  onOpenChange,
+}: {
+  images: string[];
+  name: string;
+  open: boolean;
+  start: number;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const [index, setIndex] = useState(start);
+  const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
+  const rail = useRef<HTMLDivElement>(null);
+  const thumbs = useRef<HTMLDivElement>(null);
+
+  // Jump (without animation) to the photo that was clicked.
+  useEffect(() => {
+    if (!open) return;
+    setIndex(start);
+    setZoom(null);
+    const id = requestAnimationFrame(() => {
+      const el = rail.current;
+      if (el) el.scrollTo({ left: start * el.clientWidth, behavior: 'instant' as ScrollBehavior });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [open, start]);
+
+  useEffect(() => {
+    thumbs.current?.children[index]?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }, [index]);
+
+  const go = (i: number) => {
+    const el = rail.current;
+    if (!el) return;
+    const next = (i + images.length) % images.length;
+    setZoom(null);
+    el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' });
+  };
+
+  const toggleZoom = (e: React.MouseEvent<HTMLElement>) => {
+    if (zoom) return setZoom(null);
+    const r = e.currentTarget.getBoundingClientRect();
+    setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
+  };
+  const pan = (e: React.PointerEvent<HTMLElement>) => {
+    if (!zoom) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
+  };
+
+  const arrow =
+    'absolute top-1/2 z-10 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink-900 shadow-e3 ring-1 ring-ink-100 transition-[transform,background-color] duration-fast ease-out-expo hover:bg-ink-50 active:scale-95 focus-visible:outline-none focus-visible:shadow-focus md:flex';
+
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-[80] bg-white data-[state=closed]:animate-overlay-out data-[state=open]:animate-overlay-in" />
+        <Dialog.Content
+          className="fixed inset-0 z-[81] flex flex-col font-text text-ink-900 outline-none data-[state=closed]:animate-overlay-out data-[state=open]:animate-overlay-in"
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowRight') go(index + 1);
+            if (e.key === 'ArrowLeft') go(index - 1);
+          }}
+          aria-describedby={undefined}
+        >
+          <Dialog.Title className="sr-only">{name} photos</Dialog.Title>
+
+          <div className="flex h-16 shrink-0 items-center gap-4 px-4 pt-[env(safe-area-inset-top)] sm:px-6">
+            <p className="ds-tabular text-small font-semibold text-ink-500">
+              {index + 1} / {images.length}
+            </p>
+            <p className="min-w-0 flex-1 truncate text-center text-small font-medium text-ink-700">{name}</p>
+            <Dialog.Close
+              aria-label="Close photos"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-ink-100 text-ink-900 transition-[background-color,transform] duration-fast hover:bg-ink-200 active:scale-95 focus-visible:outline-none focus-visible:shadow-focus"
+            >
+              <X className="h-5 w-5" />
+            </Dialog.Close>
+          </div>
+
+          <div className="relative min-h-0 flex-1">
+            <div
+              ref={rail}
+              onScroll={(e) => {
+                const i = Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth);
+                if (i !== index) {
+                  setIndex(i);
+                  setZoom(null);
+                }
+              }}
+              className={cn('flex h-full snap-x snap-mandatory [scrollbar-width:none]', zoom ? 'overflow-hidden' : 'overflow-x-auto')}
+            >
+              {images.map((src, i) => (
+                <div key={src + i} className="flex h-full w-full shrink-0 snap-center items-center justify-center overflow-hidden px-4 sm:px-20">
+                  <img
+                    src={`${src}?format=webp`}
+                    alt={i === index ? name : ''}
+                    loading={Math.abs(i - start) <= 1 ? 'eager' : 'lazy'}
+                    draggable={false}
+                    onClick={toggleZoom}
+                    onPointerMove={pan}
+                    className={cn(
+                      'max-h-full max-w-full select-none object-contain transition-transform duration-slow ease-out-expo',
+                      i === index && zoom ? 'scale-[2.2] cursor-zoom-out' : 'cursor-zoom-in',
+                    )}
+                    style={i === index && zoom ? { transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
+                  />
+                </div>
+              ))}
+            </div>
+            {images.length > 1 && (
+              <>
+                <button type="button" aria-label="Previous photo" onClick={() => go(index - 1)} className={cn(arrow, 'left-6')}>
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <button type="button" aria-label="Next photo" onClick={() => go(index + 1)} className={cn(arrow, 'right-6')}>
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </>
+            )}
+          </div>
+
+          {images.length > 1 && (
+            <div
+              ref={thumbs}
+              className="flex shrink-0 justify-start gap-2 overflow-x-auto px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-4 [scrollbar-width:none] sm:justify-center"
+            >
+              {images.map((src, i) => (
+                <button
+                  key={src + i}
+                  type="button"
+                  aria-label={`Photo ${i + 1}`}
+                  aria-current={i === index}
+                  onClick={() => go(i)}
+                  className={cn(
+                    'h-16 w-16 shrink-0 overflow-hidden rounded-[12px] bg-ink-50 p-1.5 transition-[box-shadow,opacity] duration-base',
+                    i === index ? 'shadow-[0_0_0_2px_theme(colors.brand.700)]' : 'opacity-60 shadow-[0_0_0_1px_theme(colors.ink.200)] hover:opacity-100',
+                  )}
+                >
+                  <img src={`${src}?preset=thumb&format=webp`} alt="" className="h-full w-full object-contain mix-blend-multiply" />
+                </button>
+              ))}
+            </div>
+          )}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 
@@ -181,6 +358,7 @@ export function BuyBox({ product, variant, onVariant }: { product: Product; vari
   const brand = product.facetValues.find((f) => f.facet.code === 'brand');
   const pinned = (variant.customFields?.specification ?? []).filter((s) => s.isPinned);
   const inCompare = isInCompare(variant.id);
+  const buyingNow = activeOrderFetcher.state !== 'idle' && activeOrderFetcher.formData?.get('action') === 'addItemToOrderAndCheckout';
 
   const add = () =>
     activeOrderFetcher.submit(
@@ -234,24 +412,36 @@ export function BuyBox({ product, variant, onVariant }: { product: Product; vari
 
       <OptionPicker product={product} variant={variant} onSelect={onVariant} />
 
+      {/* Purchase: quantity and add to cart share a row at one height; Buy
+          now is the single strong action underneath. */}
       <div className="flex flex-col gap-3">
-        <div className="flex gap-3">
-          <QuantityStepper value={qty} onChange={setQty} min={1} max={10} />
-          <div className="flex-1">
-            <AddToCartButton onAdd={add} disabled={out} size="md" />
-          </div>
-        </div>
-        {!out && (
-          <Button
-            variant="flame"
-            size="lg"
-            block
-            onClick={() =>
-              activeOrderFetcher.submit({ action: 'addItemToOrderAndCheckout', variantId: variant.id }, { method: 'post', action: '/api/active-order' })
-            }
-          >
-            Buy now
-          </Button>
+        {out ? (
+          <AddToCartButton onAdd={add} disabled size="lg" />
+        ) : (
+          <>
+            <div className="flex items-stretch gap-3">
+              <QuantityStepper value={qty} onChange={setQty} min={1} max={10} size="lg" />
+              <div className="min-w-0 flex-1">
+                <AddToCartButton onAdd={add} size="lg" tone="outline" />
+              </div>
+            </div>
+            <Button
+              variant="flame"
+              size="lg"
+              block
+              loading={buyingNow}
+              leadingIcon={<Zap className="h-[18px] w-[18px]" aria-hidden="true" />}
+              onClick={() =>
+                activeOrderFetcher.submit(
+                  { action: 'addItemToOrderAndCheckout', variantId: variant.id, quantity: String(qty) },
+                  { method: 'post', action: '/api/active-order' },
+                )
+              }
+            >
+              Buy now
+              <span className="ds-tabular font-medium opacity-80">· {formatMoney(price * qty, currency)}</span>
+            </Button>
+          </>
         )}
         {line && (
           <p className="flex animate-rise items-center gap-1.5 text-small text-ink-600">
