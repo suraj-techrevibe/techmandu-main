@@ -1,7 +1,7 @@
 import { ArrowRight, Coins, Heart, LayoutGrid, Menu, Truck, User } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router';
-import { Accordion, CartIndicator, SegmentedControl, SelectMenu, Sheet } from '~/components/ds';
+import { Link, useFetcher, useLocation } from 'react-router';
+import { Accordion, CartIndicator, SegmentedControl, SelectMenu, Sheet, Spinner } from '~/components/ds';
 import { useCurrency } from '~/contexts/currencyContext';
 import type { CurrencyCode } from '~/generated/graphql';
 import { cn } from '~/lib/utils';
@@ -39,7 +39,7 @@ const currencyMeta: Record<string, { symbol: string; name: string }> = {
 
 /** Currency picker: symbol, name and today's rate against NPR for each option. */
 function CurrencyMenu({ className }: { className?: string }) {
-  const { currency, updateCurrency } = useCurrency();
+  const { currency, updateCurrency, isChanging } = useCurrency();
   const { currencies } = useRootLoader();
   const meta = (code: string) => currencyMeta[code] ?? { symbol: code.slice(0, 2), name: code };
   return (
@@ -50,7 +50,7 @@ function CurrencyMenu({ className }: { className?: string }) {
       className={className}
       trigger={
         <>
-          <span className="text-brand-300">{meta(currency).symbol}</span>
+          {isChanging ? <Spinner className="h-3 w-3 text-brand-300" /> : <span className="text-brand-300">{meta(currency).symbol}</span>}
           {currency}
         </>
       }
@@ -81,6 +81,8 @@ export function PagodaHeader({ cartCount, onCartClick }: { cartCount: number; on
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const { currency, updateCurrency } = useCurrency();
+  // Cart actions (add, change quantity, remove) share this fetcher.
+  const cartBusy = useFetcher({ key: 'active-order' }).state === 'submitting';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -165,7 +167,7 @@ export function PagodaHeader({ cartCount, onCartClick }: { cartCount: number; on
               )}
               <span className="hidden lg:block">{customer ? `Hi, ${customer.firstName}` : 'Sign in'}</span>
             </Link>
-            <CartIndicator count={cartCount} onClick={onCartClick} />
+            <CartIndicator count={cartCount} onClick={onCartClick} busy={cartBusy} />
           </nav>
         </div>
 
