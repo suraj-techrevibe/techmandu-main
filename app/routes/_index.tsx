@@ -1,18 +1,38 @@
+import type { LinksFunction, LoaderFunctionArgs, MetaFunction } from 'react-router';
 import { useLoaderData } from 'react-router';
-import { LoaderFunctionArgs } from 'react-router';
-import Collections from '~/components/collections/collections';
-import Banners from '~/components/HomePage/Banners';
-import FeaturedProducts from '~/components/HomePage/FeaturedProducts';
-import Hero from '~/components/HomePage/Hero/Hero';
-import NewArrivals from '~/components/HomePage/NewArrivals';
-import PopularProducts from '~/components/HomePage/PopularProducts';
-import ProductsOnSale from '~/components/HomePage/ProductsOnSale';
-import SubContainer from '~/components/HomePage/SubContainer';
-import TrackOrder from '~/components/TrackOrder/TrackOrder';
+import {
+  CategoryGrid,
+  DealsRail,
+  Hero,
+  ProductTabs,
+  Promos,
+  TrustStrip,
+  type CategoryTile,
+} from '~/components/pagoda/home';
+import { fromListProduct, fromSearchProduct } from '~/components/pagoda/store-product';
+import { APP_META_DESCRIPTION } from '~/constants';
 import { SearchQuery, SortOrder } from '~/generated/graphql';
 import { getBanner } from '~/providers/channel/channel';
 import { getFacets } from '~/providers/facets/facets';
 import { getProducts, search } from '~/providers/products/products';
+import { useRootLoader } from '~/utils/use-root-loader';
+
+/** Use the new Pagoda header and footer on this page. */
+export const handle = { pagoda: true };
+
+export const meta: MetaFunction = () => [
+  { title: 'TechMandu: genuine phones, laptops and accessories in Nepal' },
+  { name: 'description', content: APP_META_DESCRIPTION },
+];
+
+export const links: LinksFunction = () => [
+  { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+  { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
+  {
+    rel: 'stylesheet',
+    href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap',
+  },
+];
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const facets = await getFacets(
@@ -100,55 +120,34 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export default function Index() {
-  const {
-    banners,
-    featuredProducts,
-    popularProducts,
-    newArrivalProducts,
-    productsOnSale,
-  } = useLoaderData<typeof loader>();
+  const { featuredProducts, popularProducts, newArrivalProducts, productsOnSale } =
+    useLoaderData<typeof loader>();
+  const { allCollections } = useRootLoader();
+
+  const featured = (featuredProducts?.items ?? []).map(fromListProduct);
+  const popular = (popularProducts?.items ?? []).map(fromListProduct);
+  const fresh = (newArrivalProducts?.items ?? []).map(fromListProduct);
+  const deals = (productsOnSale ?? []).map(fromSearchProduct);
+
+  // Categories with a photo, below the top level (Mobile Phones, Laptops…).
+  const categories: CategoryTile[] = allCollections
+    .filter((c) => c.featuredAsset && c.parent?.name && c.parent.name !== '__root_collection__')
+    .map((c) => ({ name: c.name, slug: c.slug, image: c.featuredAsset?.preview }));
 
   return (
-    <div>
-      <section className="mx-4 lg:mx-10 my-5 lg:my-10 rounded-md">
-        <Hero />
-      </section>
-
-      <section>
-        <Collections />
-      </section>
-
-      <section>
-        <FeaturedProducts products={featuredProducts?.items ?? []} />
-      </section>
-
-      {/* Banner Remaining */}
-      <section>
-        <Banners banners={banners} />
-      </section>
-
-      <section>
-        <PopularProducts products={popularProducts.items} />
-      </section>
-
-      <section
-        id="track-order"
-        className="container my-5 md:my-10 scroll-mt-20 md:scroll-mt-60"
-      >
-        <TrackOrder />
-      </section>
-
-      <section>
-        <NewArrivals products={newArrivalProducts.items} />
-      </section>
-
-      <section>
-        <SubContainer />
-      </section>
-
-      <section className="container">
-        <ProductsOnSale productsOnSale={productsOnSale} />
-      </section>
+    <div className="font-text text-ink-900 antialiased">
+      <Hero spotlight={featured.length ? featured : popular} />
+      <TrustStrip />
+      <CategoryGrid categories={categories} />
+      <ProductTabs
+        shelves={[
+          { value: 'featured', label: 'Featured', products: featured, to: '/search' },
+          { value: 'popular', label: 'Popular', products: popular, to: '/search' },
+          { value: 'new', label: 'New arrivals', products: fresh, to: '/search' },
+        ]}
+      />
+      <DealsRail products={deals} />
+      <Promos />
     </div>
   );
 }
