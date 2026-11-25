@@ -1,6 +1,3 @@
-import { QrCode } from 'lucide-react';
-import applePay from '~/assets/svgs/payment-methods/apple-pay.svg';
-import googlePay from '~/assets/svgs/payment-methods/google-pay.svg';
 import khalti from '~/assets/svgs/payment-methods/khalti.svg';
 import mastercard from '~/assets/svgs/payment-methods/mastercard.svg';
 import visa from '~/assets/svgs/payment-methods/visa.svg';
@@ -10,11 +7,13 @@ const marks = [
   { name: 'Khalti', src: khalti, className: 'h-[22px]' },
   { name: 'Visa', src: visa, className: 'h-3' },
   { name: 'Mastercard', src: mastercard, className: 'h-[18px]' },
-  { name: 'Apple Pay', src: applePay, className: 'h-[18px]' },
-  { name: 'Google Pay', src: googlePay, className: 'h-[18px]' },
 ];
 
-/** Accepted payment methods as their real marks, each on a white chip. */
+/**
+ * Accepted payment methods as their real marks, each on a white chip. Keep
+ * in step with the payment methods enabled in Vendure (Khalti, and cards via
+ * Stripe).
+ */
 export function PaymentMarks({ className, size = 'md' }: { className?: string; size?: 'sm' | 'md' }) {
   const chip = cn(
     'flex items-center justify-center rounded-[8px] bg-white shadow-e1 ring-1 ring-black/5',
@@ -27,10 +26,6 @@ export function PaymentMarks({ className, size = 'md' }: { className?: string; s
           <img src={m.src} alt={m.name} className={cn('w-auto', m.className)} loading="lazy" />
         </li>
       ))}
-      <li className={cn(chip, 'gap-1 text-[11px] font-bold text-ink-800')}>
-        <QrCode className="h-4 w-4" aria-hidden="true" />
-        QR
-      </li>
     </ul>
   );
 }

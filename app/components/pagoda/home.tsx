@@ -261,7 +261,7 @@ export function TrustStrip() {
   const items = [
     [BadgeCheck, 'Genuine products', 'Original stock with warranty'],
     [Truck, 'Delivery across Nepal', 'Inside the valley and beyond'],
-    [Wallet, 'Pay your way', 'Khalti, cards or QR payment'],
+    [Wallet, 'Pay your way', 'Khalti, Visa or Mastercard'],
     [Headphones, 'Real support', 'People in Kathmandu, not bots'],
   ] as const;
   return (
