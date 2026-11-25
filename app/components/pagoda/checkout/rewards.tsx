@@ -1,7 +1,7 @@
 import { Coins, TicketPercent, X } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Alert, Button, Input } from '~/components/ds';
+import { Alert, Button, Input, RemoveButton } from '~/components/ds';
 
 function Block({ icon, title, aside, children }: { icon: ReactNode; title: string; aside?: ReactNode; children: ReactNode }) {
   return (
@@ -77,15 +77,14 @@ export function CouponField({
             <li key={c} className="inline-flex h-9 animate-rise items-center gap-1.5 rounded-full bg-success-50 pl-3 pr-1 text-small font-semibold text-success-700 ring-1 ring-success-100">
               <TicketPercent className="h-4 w-4" />
               {c}
-              <button
-                type="button"
+              <RemoveButton
+                icon="x"
+                size="sm"
+                label={`Remove coupon ${c}`}
                 onClick={() => onRemove(c)}
-                disabled={pending === 'remove'}
-                aria-label={`Remove coupon ${c}`}
-                className="flex h-7 w-7 items-center justify-center rounded-full transition-colors hover:bg-success-100 focus-visible:outline-none focus-visible:shadow-focus disabled:opacity-50"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
+                pending={pending === 'remove'}
+                className="text-success-700 hover:bg-success-100 hover:text-success-800"
+              />
             </li>
           ))}
         </ul>

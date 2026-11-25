@@ -1,21 +1,22 @@
-import { ArrowRight, Lock, ShoppingBag, TicketPercent, Trash2, X } from 'lucide-react';
+import { ArrowRight, Lock, ShoppingBag, TicketPercent } from 'lucide-react';
 import { useState } from 'react';
 import type { MetaFunction } from 'react-router';
-import { Link, useFetcher, useOutletContext } from 'react-router';
-import { Button, EmptyState, formatMoney, Input, Price, QuantityStepper } from '~/components/ds';
+import { Link, useOutletContext } from 'react-router';
+import { Button, EmptyState, formatMoney, Input, Price, QuantityStepper, RemoveButton } from '~/components/ds';
 import { PageHeader, Surface } from '~/components/pagoda/page';
 import { PaymentMarks } from '~/components/pagoda/payment-marks';
 import { APP_META_TITLE, PLACEHOLDER_IMAGE } from '~/constants';
 import { cn } from '~/lib/utils';
 import type { OutletContext } from '~/types';
+import { useCartPending } from '~/utils/use-cart-pending';
 
 export const meta: MetaFunction = () => [{ title: `Your cart - ${APP_META_TITLE}` }, { name: 'robots', content: 'noindex' }];
 
 export default function CartPage() {
   const { activeOrderFetcher, activeOrder, adjustOrderLine, removeItem } = useOutletContext<OutletContext>();
-  const fetcher = useFetcher({ key: 'active-order' });
-  const busy = activeOrderFetcher?.state !== 'idle';
-  const pendingLine = fetcher.state !== 'idle' ? fetcher.formData?.get('lineId') : null;
+  const cart = useCartPending();
+  const couponAction = activeOrderFetcher.state !== 'idle' ? activeOrderFetcher.formData?.get('action') : null;
+  const couponCodeBusy = activeOrderFetcher.state !== 'idle' ? activeOrderFetcher.formData?.get('couponCode') : null;
   const lines = activeOrder?.lines ?? [];
   const count = activeOrder?.totalQuantity ?? 0;
   const currency = activeOrder?.currencyCode ?? 'NPR';
@@ -64,14 +65,12 @@ export default function CartPage() {
             <section aria-label="Items in your cart" className="min-w-0">
               <ul className="divide-y divide-ink-100 overflow-hidden rounded-card bg-white ring-1 ring-ink-100">
                 {lines.map((line, i) => {
-                  const pending = pendingLine === line.id;
                   const href = `/products/${line.productVariant.product.slug}`;
                   return (
                     <li
                       key={line.id}
                       className={cn(
                         'flex animate-rise gap-4 p-4 transition-opacity duration-base sm:gap-6 sm:p-6',
-                        pending && 'pointer-events-none opacity-50',
                       )}
                       style={{ animationDelay: `${i * 40}ms` }}
                     >
@@ -92,17 +91,15 @@ export default function CartPage() {
                               {formatMoney(line.unitPriceWithTax, currency)} each
                             </p>
                           </div>
-                          <button
-                            type="button"
+                          <RemoveButton
+                            label={`Remove ${line.productVariant.name}`}
                             onClick={() => removeItem(line.id)}
-                            aria-label={`Remove ${line.productVariant.name}`}
-                            className="-mr-2 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-400 transition-colors hover:bg-danger-50 hover:text-danger-600"
-                          >
-                            <Trash2 className="h-[18px] w-[18px]" />
-                          </button>
+                            pending={cart.removing(line.id)}
+                            className="-mr-2 -mt-1"
+                          />
                         </div>
                         <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
-                          <QuantityStepper value={line.quantity} min={1} onChange={(q) => adjustOrderLine(line.id, q)} />
+                          <QuantityStepper value={line.quantity} min={1} onChange={(q) => adjustOrderLine(line.id, q)} pending={cart.adjusting(line.id)} />
                           <Price amount={line.linePriceWithTax} currency={currency} showSavings={false} />
                         </div>
                       </div>
@@ -174,7 +171,7 @@ export default function CartPage() {
                       fieldClassName="flex-1"
                       className="uppercase tracking-wide"
                     />
-                    <Button type="submit" variant="outline" disabled={!coupon.trim()} loading={busy && activeOrderFetcher.formAction === '/api/coupon-code'}>
+                    <Button type="submit" variant="outline" disabled={!coupon.trim()} loading={couponAction === 'applyCouponCode'}>
                       Apply
                     </Button>
                   </div>
@@ -189,14 +186,14 @@ export default function CartPage() {
                     {activeOrder!.couponCodes.map((code) => (
                       <li key={code} className="inline-flex animate-pop items-center gap-1 rounded-full bg-success-50 py-1 pl-3 pr-1 text-small font-semibold text-success-700 ring-1 ring-success-100">
                         {code}
-                        <button
-                          type="button"
+                        <RemoveButton
+                          icon="x"
+                          size="sm"
+                          label={`Remove coupon ${code}`}
                           onClick={() => submitCoupon('removeCouponCode', code)}
-                          aria-label={`Remove coupon ${code}`}
-                          className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-success-100"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
+                          pending={couponAction === 'removeCouponCode' && couponCodeBusy === code}
+                          className="text-success-700 hover:bg-success-100 hover:text-success-800"
+                        />
                       </li>
                     ))}
                   </ul>
