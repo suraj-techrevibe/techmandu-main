@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { FileUploadZone } from '~/components/seller-registration/FileUploadZone';
 import { SellerBenefits } from '~/components/seller-registration/SellerBenefits';
 import { SellerFAQ } from '~/components/seller-registration/SellerFAQ';
-import { SELLER_REGISTRATION_ENDPOINT } from '~/constants';
+import { internalBackendUrl } from '~/env.server';
 import {
   TEN_DIGIT_PHONE_ERROR,
   TEN_DIGIT_PHONE_REGEX,
@@ -49,7 +49,7 @@ export async function action({ request }: DataFunctionArgs) {
       outgoing.append('file', file);
     });
 
-    const externalRes = await fetch(SELLER_REGISTRATION_ENDPOINT, {
+    const externalRes = await fetch(internalBackendUrl('/seller-registration/register'), {
       method: 'POST',
       body: outgoing,
     });
