@@ -1,7 +1,7 @@
 import { ChevronDown, Coins, Heart, LayoutGrid, Menu, Truck, User } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
-import { Accordion, CartIndicator, SegmentedControl, Sheet } from '~/components/ds';
+import { Accordion, CartIndicator, SegmentedControl, SelectMenu, Sheet } from '~/components/ds';
 import { useCurrency } from '~/contexts/currencyContext';
 import type { CurrencyCode } from '~/generated/graphql';
 import { cn } from '~/lib/utils';
@@ -25,28 +25,44 @@ function navCollections(data: RootLoaderData): NavCollection[] {
   );
 }
 
-function CurrencyMenu({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
+const currencyMeta: Record<string, { symbol: string; name: string }> = {
+  NPR: { symbol: 'Rs', name: 'Nepalese rupee' },
+  USD: { symbol: '$', name: 'US dollar' },
+  AUD: { symbol: 'A$', name: 'Australian dollar' },
+  EUR: { symbol: '€', name: 'Euro' },
+  GBP: { symbol: '£', name: 'British pound' },
+  INR: { symbol: '₹', name: 'Indian rupee' },
+};
+
+/** Currency picker: symbol, name and today's rate against NPR for each option. */
+function CurrencyMenu({ className }: { className?: string }) {
   const { currency, updateCurrency } = useCurrency();
   const { currencies } = useRootLoader();
+  const meta = (code: string) => currencyMeta[code] ?? { symbol: code.slice(0, 2), name: code };
   return (
-    <label className="relative inline-flex items-center">
-      <span className="sr-only">Currency</span>
-      <select
-        value={currency}
-        onChange={(e) => updateCurrency(e.target.value as CurrencyCode)}
-        className={cn(
-          'h-7 cursor-pointer appearance-none rounded-full border-0 bg-transparent py-0 pl-2.5 pr-6 text-small font-semibold focus:outline-none focus-visible:shadow-focus',
-          tone === 'dark' ? 'text-white hover:bg-white/10 [&>option]:text-ink-900' : 'text-ink-800 hover:bg-ink-100',
-        )}
-      >
-        {currencies.map((c) => (
-          <option key={c.currencyCode} value={c.currencyCode}>
-            {c.currencyCode}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-1.5 h-3.5 w-3.5 opacity-70" aria-hidden="true" />
-    </label>
+    <SelectMenu
+      label="Currency"
+      value={currency}
+      onChange={(v) => updateCurrency(v as CurrencyCode)}
+      className={className}
+      trigger={
+        <>
+          <span className="text-brand-300">{meta(currency).symbol}</span>
+          {currency}
+        </>
+      }
+      options={currencies.map((c) => ({
+        value: c.currencyCode,
+        leading: meta(c.currencyCode).symbol,
+        label: (
+          <>
+            {c.currencyCode} <span className="font-normal text-ink-500">· {meta(c.currencyCode).name}</span>
+          </>
+        ),
+        description:
+          c.currencyCode === 'NPR' ? 'Store currency' : `1 ${c.currencyCode} ≈ Rs. ${c.nprPerUnit.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`,
+      }))}
+    />
   );
 }
 
@@ -96,7 +112,7 @@ export function PagodaHeader({ cartCount, onCartClick }: { cartCount: number; on
             <Link to="/contact" className="hidden rounded-full px-2.5 py-1 text-brand-100 transition-colors hover:bg-white/10 hover:text-white lg:inline-flex">
               Help
             </Link>
-            <CurrencyMenu />
+            <CurrencyMenu className="text-white hover:bg-white/10" />
           </nav>
         </div>
       </div>
