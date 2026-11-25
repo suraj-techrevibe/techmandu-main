@@ -43,6 +43,7 @@ import stylesheet from './tailwind.css';
 import { CompareFloatingButton } from '~/components/compare/CompareFloatingButton';
 import { getActiveOrder } from './providers/orders/order';
 import { transitionOrderToState } from './providers/checkout/checkout';
+import { vendurePublicUrl } from './env.server';
 
 // Cart actions whose errors (e.g. out of stock) are shown as a toast. Checkout
 // and coupon actions display their errors inline, so they're not listed here.
@@ -107,6 +108,8 @@ export type RootLoaderData = {
   staticPages: Awaited<ReturnType<typeof getStaticPages>>;
   socialLinks: Awaited<ReturnType<typeof getSocialLinks>>;
   locale: string;
+  /** Public backend origin, for uploads the browser sends straight to Vendure. */
+  backendUrl: string;
 };
 
 export async function loader({ request }: DataFunctionArgs) {
@@ -161,6 +164,7 @@ export async function loader({ request }: DataFunctionArgs) {
     socialLinks: socialLinks,
     locale,
     allCollections: collections,
+    backendUrl: vendurePublicUrl(),
   };
 
   const headers = new Headers(activeCustomer._headers);

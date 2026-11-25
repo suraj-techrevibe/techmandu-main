@@ -1,6 +1,7 @@
 import { X, Upload, Loader2 } from 'lucide-react';
 import { useState, useRef } from 'react';
-import { PROFILE_PICTURE_UPLOAD_URL } from '~/constants';
+import { useRouteLoaderData } from '@remix-run/react';
+import type { RootLoaderData } from '~/root';
 
 interface ProfilePictureUploadModalProps {
   isOpen: boolean;
@@ -20,6 +21,7 @@ export function ProfilePictureUploadModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { backendUrl } = useRouteLoaderData('root') as RootLoaderData;
 
   if (!isOpen) return null;
 
@@ -51,7 +53,7 @@ export function ProfilePictureUploadModal({
     formData.append('files', file);
 
     try {
-      const response = await fetch(`${PROFILE_PICTURE_UPLOAD_URL}/${userId}`, {
+      const response = await fetch(`${backendUrl}/dp/upload/${userId}`, {
         method: 'POST',
         body: formData,
       });

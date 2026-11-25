@@ -1,5 +1,5 @@
 import { DocumentNode, print } from 'graphql';
-import { API_URL } from './constants';
+import { vendureApiUrl } from './env.server';
 import { getSdk } from './generated/graphql';
 import { getSessionStorage } from './sessions';
 import { resolveCurrency } from './utils/currency.server';
@@ -41,7 +41,7 @@ async function sendQuery<Response, Variables = {}>(options: {
   // Vendure prices everything (catalog, active order, shipping, payment) in
   // the currency passed via `?currencyCode=`.
   const { currency } = await resolveCurrency(options.request);
-  const url = new URL(API_URL);
+  const url = new URL(vendureApiUrl());
   url.searchParams.set('currencyCode', currency);
 
   return fetch(url.toString(), {
@@ -90,7 +90,6 @@ function requester<R, V>(
         headers['Set-Cookie'] = await sessionStorage.commitSession(session);
       }
     }
-    headers['x-vendure-api-url'] = API_URL;
     if (response.errors) {
       console.log(
         response.errors[0].extensions?.exception?.stacktrace.join('\n') ??
