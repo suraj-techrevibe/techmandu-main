@@ -51,7 +51,7 @@ const DetailsTabsComponent = ({
       {/* Tab Content */}
       <div className="space-y-6">
         {activeTab === 'description' && (
-          <p
+          <div
             dangerouslySetInnerHTML={{
               __html: description || 'No Information.',
             }}
@@ -82,7 +82,7 @@ const DetailsTabsComponent = ({
         {activeTab === 'return' && (
           <div>
             {
-              <p
+              <div
                 dangerouslySetInnerHTML={{
                   __html: returns || 'No Returns Information.',
                 }}
