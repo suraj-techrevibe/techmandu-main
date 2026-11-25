@@ -165,26 +165,30 @@ export function SearchTrigger({ onClick, placeholder = 'Search phones, laptops, 
  * sparingly to divide hero sections; never inside dense UI.
  */
 export function CircuitDivider({ className }: { className?: string }) {
+  const dots = [
+    { left: '40.5%', cls: 'h-1.5 w-1.5 bg-brand-500' },
+    { left: '50%', cls: 'h-2 w-2 bg-flame-500' },
+    { left: '59.5%', cls: 'h-1.5 w-1.5 bg-brand-500' },
+  ];
   return (
-    <svg viewBox="0 0 400 24" preserveAspectRatio="none" className={cn('h-6 w-full', className)} aria-hidden="true">
-      <path
-        d="M0 12h150l12-8h76l12 8h150"
-        fill="none"
-        className="stroke-ink-200"
-        strokeWidth="1.5"
-      />
-      <path
-        d="M0 12h150l12-8h76l12 8h150"
-        fill="none"
-        className="stroke-flame-500 animate-trace"
-        strokeWidth="1.5"
-        pathLength={100}
-        strokeDasharray="18 100"
-        strokeLinecap="round"
-      />
-      <circle cx="162" cy="4" r="3" className="fill-brand-700" />
-      <circle cx="200" cy="4" r="3.5" className="fill-flame-500" />
-      <circle cx="238" cy="4" r="3" className="fill-brand-700" />
-    </svg>
+    <div className={cn('relative h-6 w-full', className)} aria-hidden="true">
+      {/* The line stretches with the container; the dots are HTML so they stay round. */}
+      <svg viewBox="0 0 400 24" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+        <path d="M0 12h150l12-8h76l12 8h150" fill="none" className="stroke-ink-200" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        <path
+          d="M0 12h150l12-8h76l12 8h150"
+          fill="none"
+          className="stroke-flame-500 animate-trace"
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          pathLength={100}
+          strokeDasharray="18 100"
+          strokeLinecap="round"
+        />
+      </svg>
+      {dots.map((d) => (
+        <span key={d.left} className={cn('absolute top-[16.6%] -translate-x-1/2 -translate-y-1/2 rounded-full', d.cls)} style={{ left: d.left }} />
+      ))}
+    </div>
   );
 }
