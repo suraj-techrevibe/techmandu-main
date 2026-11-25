@@ -3516,6 +3516,11 @@ export type PriceRange = {
   min: Scalars['Money'];
 };
 
+export type PriceRangeInput = {
+  max: Scalars['Int'];
+  min: Scalars['Int'];
+};
+
 export type Product = Node & {
   __typename?: 'Product';
   assets: Array<Asset>;
@@ -4377,6 +4382,8 @@ export type SearchInput = {
   facetValueFilters?: InputMaybe<Array<FacetValueFilterInput>>;
   groupByProduct?: InputMaybe<Scalars['Boolean']>;
   inStock?: InputMaybe<Scalars['Boolean']>;
+  priceRange?: InputMaybe<PriceRangeInput>;
+  priceRangeWithTax?: InputMaybe<PriceRangeInput>;
   skip?: InputMaybe<Scalars['Int']>;
   sort?: InputMaybe<SearchResultSortParameter>;
   take?: InputMaybe<Scalars['Int']>;
@@ -5217,11 +5224,6 @@ export type CreateKhaltiPaymentUrlMutationVariables = Exact<{ [key: string]: nev
 
 export type CreateKhaltiPaymentUrlMutation = { __typename?: 'Mutation', createKhaltiPaymentUrl: string };
 
-export type GenerateBraintreeClientTokenQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type GenerateBraintreeClientTokenQuery = { __typename?: 'Query', generateBraintreeClientToken?: string | null };
-
 export type AddQrPaymentProofMutationVariables = Exact<{
   assetId: Scalars['ID'];
   orderCode: Scalars['String'];
@@ -5243,7 +5245,7 @@ export type CollectionQueryVariables = Exact<{
 }>;
 
 
-export type CollectionQuery = { __typename?: 'Query', collection?: { __typename?: 'Collection', id: string, name: string, slug: string, breadcrumbs: Array<{ __typename?: 'CollectionBreadcrumb', id: string, name: string, slug: string }>, children?: Array<{ __typename?: 'Collection', id: string, name: string, slug: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null }> | null } | null };
+export type CollectionQuery = { __typename?: 'Query', collection?: { __typename?: 'Collection', id: string, name: string, slug: string, breadcrumbs: Array<{ __typename?: 'CollectionBreadcrumb', id: string, name: string, slug: string }>, children?: Array<{ __typename?: 'Collection', id: string, name: string, slug: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, children?: Array<{ __typename?: 'Collection', slug: string, children?: Array<{ __typename?: 'Collection', slug: string }> | null }> | null }> | null } | null };
 
 export type SyncActiveOrderCurrencyMutationVariables = Exact<{ [key: string]: never; }>;
 
@@ -5369,7 +5371,7 @@ export type TrackMyOrderQueryVariables = Exact<{
 }>;
 
 
-export type TrackMyOrderQuery = { __typename?: 'Query', trackOrder?: { __typename?: 'Order', id: string, state: string, code: string, orderPlacedAt?: any | null, currencyCode: CurrencyCode, totalWithTax: number, subTotal: number, lines: Array<{ __typename?: 'OrderLine', id: string, quantity: number, unitPriceWithTax: number, linePriceWithTax: number, featuredAsset?: { __typename?: 'Asset', preview: string } | null, productVariant: { __typename?: 'ProductVariant', name: string, priceWithTax: number, product: { __typename?: 'Product', slug: string } } }>, customFields?: { __typename?: 'OrderCustomFields', estimatedDeliveryDate?: any | null } | null } | null };
+export type TrackMyOrderQuery = { __typename?: 'Query', trackOrder?: { __typename?: 'Order', id: string, state: string, code: string, orderPlacedAt?: any | null, currencyCode: CurrencyCode, totalWithTax: number, totalQuantity: number, subTotal: number, subTotalWithTax: number, shippingWithTax: number, lines: Array<{ __typename?: 'OrderLine', id: string, quantity: number, unitPriceWithTax: number, linePriceWithTax: number, featuredAsset?: { __typename?: 'Asset', preview: string } | null, productVariant: { __typename?: 'ProductVariant', name: string, priceWithTax: number, product: { __typename?: 'Product', slug: string } } }>, discounts: Array<{ __typename?: 'Discount', description: string, amountWithTax: number }>, shippingAddress?: { __typename?: 'OrderAddress', fullName?: string | null, streetLine1?: string | null, streetLine2?: string | null, city?: string | null, province?: string | null } | null, customFields?: { __typename?: 'OrderCustomFields', estimatedDeliveryDate?: any | null } | null } | null };
 
 export type SetPickUpDateTimeMutationVariables = Exact<{
   input: UpdateOrderInput;
@@ -5476,7 +5478,7 @@ export type RemoveFromWishlistMutation = { __typename?: 'Mutation', removeFromWi
 export type GetWishlistsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetWishlistsQuery = { __typename?: 'Query', wishlists: { __typename?: 'WishlistItemList', totalItems: number, items: Array<{ __typename?: 'WishlistItem', id: string, productVariant: { __typename?: 'ProductVariant', id: string, name: string, priceWithTax: number, stockLevel: string, product: { __typename?: 'Product', featuredAsset?: { __typename?: 'Asset', preview: string, id: string } | null, collections: Array<{ __typename?: 'Collection', id: string, name: string }> }, prices: Array<{ __typename?: 'ProductVariantPrice', currencyCode: string, price: number, discountPrice: number }> } }> } };
+export type GetWishlistsQuery = { __typename?: 'Query', wishlists: { __typename?: 'WishlistItemList', totalItems: number, items: Array<{ __typename?: 'WishlistItem', id: string, productVariant: { __typename?: 'ProductVariant', id: string, name: string, priceWithTax: number, stockLevel: string, product: { __typename?: 'Product', slug: string, featuredAsset?: { __typename?: 'Asset', preview: string, id: string } | null, collections: Array<{ __typename?: 'Collection', id: string, name: string }> }, prices: Array<{ __typename?: 'ProductVariantPrice', currencyCode: string, price: number, discountPrice: number }> } }> } };
 
 export const OrderDetailFragmentDoc = gql`
     fragment OrderDetail on Order {
@@ -6009,11 +6011,6 @@ export const CreateKhaltiPaymentUrlDocument = gql`
   createKhaltiPaymentUrl
 }
     `;
-export const GenerateBraintreeClientTokenDocument = gql`
-    query generateBraintreeClientToken {
-  generateBraintreeClientToken
-}
-    `;
 export const AddQrPaymentProofDocument = gql`
     mutation addQrPaymentProof($assetId: ID!, $orderCode: String!) {
   addQrPaymentProof(assetId: $assetId, orderCode: $orderCode) {
@@ -6074,6 +6071,12 @@ export const CollectionDocument = gql`
       featuredAsset {
         id
         preview
+      }
+      children {
+        slug
+        children {
+          slug
+        }
       }
     }
   }
@@ -6380,6 +6383,7 @@ export const TrackMyOrderDocument = gql`
     orderPlacedAt
     currencyCode
     totalWithTax
+    totalQuantity
     lines {
       id
       featuredAsset {
@@ -6397,6 +6401,19 @@ export const TrackMyOrderDocument = gql`
       linePriceWithTax
     }
     subTotal
+    subTotalWithTax
+    shippingWithTax
+    discounts {
+      description
+      amountWithTax
+    }
+    shippingAddress {
+      fullName
+      streetLine1
+      streetLine2
+      city
+      province
+    }
     customFields {
       estimatedDeliveryDate
     }
@@ -6625,6 +6642,7 @@ export const GetWishlistsDocument = gql`
         id
         name
         product {
+          slug
           featuredAsset {
             preview
             id
@@ -6732,9 +6750,6 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     createKhaltiPaymentUrl(variables?: CreateKhaltiPaymentUrlMutationVariables, options?: C): Promise<CreateKhaltiPaymentUrlMutation> {
       return requester<CreateKhaltiPaymentUrlMutation, CreateKhaltiPaymentUrlMutationVariables>(CreateKhaltiPaymentUrlDocument, variables, options) as Promise<CreateKhaltiPaymentUrlMutation>;
-    },
-    generateBraintreeClientToken(variables?: GenerateBraintreeClientTokenQueryVariables, options?: C): Promise<GenerateBraintreeClientTokenQuery> {
-      return requester<GenerateBraintreeClientTokenQuery, GenerateBraintreeClientTokenQueryVariables>(GenerateBraintreeClientTokenDocument, variables, options) as Promise<GenerateBraintreeClientTokenQuery>;
     },
     addQrPaymentProof(variables: AddQrPaymentProofMutationVariables, options?: C): Promise<AddQrPaymentProofMutation> {
       return requester<AddQrPaymentProofMutation, AddQrPaymentProofMutationVariables>(AddQrPaymentProofDocument, variables, options) as Promise<AddQrPaymentProofMutation>;

@@ -1,11 +1,14 @@
+import { ArrowRight, BadgeCheck, LinkIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { useLoaderData, useSearchParams } from 'react-router';
-import { ActionFunctionArgs, redirect } from 'react-router';
-import { CheckCircleIcon, XCircleIcon } from '@heroicons/react/24/outline';
-import { verifyCustomerAccount } from '~/providers/account/account';
 import { useTranslation } from 'react-i18next';
+import { ActionFunctionArgs, Link, LoaderFunctionArgs, redirect, useLoaderData, useSearchParams } from 'react-router';
+import { Button } from '~/components/ds';
+import { authMeta } from '~/components/pagoda/auth/auth-kit';
+import { ResultPanel } from '~/components/pagoda/page';
 import { getFixedT } from '~/i18next.server';
-import { LoaderFunctionArgs } from 'react-router';
+import { verifyCustomerAccount } from '~/providers/account/account';
+
+export const meta = () => authMeta('Verify your account');
 
 type LoaderReturnType = {
   success: boolean;
@@ -66,63 +69,48 @@ export default function VerifyTokenPage() {
     }
 
     const submitBtn = btnRef.current;
-    setTimeout(() => submitBtn.click(), 5000);
+    const timer = setTimeout(() => submitBtn.click(), 5000);
+    return () => clearTimeout(timer);
   }, [result]);
 
+  if (!result.success) {
+    return (
+      <ResultPanel
+        tone="danger"
+        icon={<LinkIcon />}
+        title="We couldn’t verify your account"
+        actions={
+          <>
+            <Button asChild size="lg">
+              <Link to="/sign-in">Go to sign in</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link to="/">Go home</Link>
+            </Button>
+          </>
+        }
+      >
+        <p>{result.error}</p>
+      </ResultPanel>
+    );
+  }
+
   return (
-    <div className="flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
-          {result.success ? (
-            <div className="rounded-md bg-green-100 p-4">
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <CheckCircleIcon
-                    className="h-5 w-5 text-green-600"
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="ml-3">
-                  <p className="text-sm text-green-700">
-                    {t('account.verifyMessage')}
-                  </p>
-                </div>
-                <form method="post">
-                  <input
-                    type="hidden"
-                    name="redirect"
-                    value={searchParams.get('redirectTo') || '/'}
-                  />
-                  <input
-                    type="hidden"
-                    name="headers"
-                    value={result.headersJson}
-                  />
-                  <button
-                    ref={btnRef}
-                    type="submit"
-                    style={{ display: 'none ' }}
-                  />
-                </form>
-              </div>
-            </div>
-          ) : (
-            <div className="rounded-md bg-red-50 p-4">
-              <div className="flex">
-                <div className="flex-shrink-0">
-                  <XCircleIcon
-                    className="h-5 w-5 text-red-400"
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="ml-3">
-                  <p className="text-sm text-red-700">{result.error}</p>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+    <ResultPanel
+      icon={<BadgeCheck />}
+      title="You’re verified"
+      actions={
+        // A plain form post so the session cookie from the action lands on a full page load.
+        <form method="post" className="w-full sm:w-auto">
+          <input type="hidden" name="redirect" value={searchParams.get('redirectTo') || '/'} />
+          <input type="hidden" name="headers" value={result.headersJson} />
+          <Button ref={btnRef} type="submit" size="lg" block trailingIcon={<ArrowRight className="h-4 w-4" />}>
+            Continue now
+          </Button>
+        </form>
+      }
+    >
+      <p>{t('account.verifyMessage')}</p>
+    </ResultPanel>
   );
 }

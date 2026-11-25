@@ -363,6 +363,7 @@ gql`
       orderPlacedAt
       currencyCode
       totalWithTax
+      totalQuantity
       lines {
         id
         featuredAsset {
@@ -380,6 +381,19 @@ gql`
         linePriceWithTax
       }
       subTotal
+      subTotalWithTax
+      shippingWithTax
+      discounts {
+        description
+        amountWithTax
+      }
+      shippingAddress {
+        fullName
+        streetLine1
+        streetLine2
+        city
+        province
+      }
       customFields {
         estimatedDeliveryDate
       }

@@ -1,7 +1,12 @@
-import { data, LoaderFunctionArgs } from 'react-router';
-import { useLoaderData, useNavigate } from 'react-router';
+import { MailCheck, MailX } from 'lucide-react';
 import { useEffect } from 'react';
+import { Link, LoaderFunctionArgs, useLoaderData, useNavigate } from 'react-router';
+import { Button } from '~/components/ds';
+import { authMeta } from '~/components/pagoda/auth/auth-kit';
+import { ResultPanel } from '~/components/pagoda/page';
 import { unSubscribeNewsLetter } from '~/providers/channel/channel';
+
+export const meta = () => authMeta('Newsletter');
 
 type LoaderData = {
     success: boolean;
@@ -48,35 +53,31 @@ export async function loader({
 }
 
 export default function UnsubscribePage() {
-    const { success, message, alreadyUnsubscribed } = useLoaderData<LoaderData>();
-    const navigate = useNavigate();
+  const { success, message, alreadyUnsubscribed } = useLoaderData<LoaderData>();
+  const navigate = useNavigate();
 
-    useEffect(() => {
-        const timer = setTimeout(() => navigate('/'), 5000);
-        return () => clearTimeout(timer);
-    }, [navigate]);
+  useEffect(() => {
+    const timer = setTimeout(() => navigate('/'), 5000);
+    return () => clearTimeout(timer);
+  }, [navigate]);
 
-    let heading = 'Unsubscribed';
-    if (success && alreadyUnsubscribed) heading = 'Already Unsubscribed';
-    if (!success) heading = 'Oops!';
+  let heading = 'You’re unsubscribed';
+  if (success && alreadyUnsubscribed) heading = 'Already unsubscribed';
+  if (!success) heading = 'Something went wrong';
 
-    return (
-        <div className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
-            <div className="bg-white shadow-lg rounded-xl max-w-md w-full p-8 text-center">
-                <h1 className="text-2xl font-bold text-gray-900 mb-4">{heading}</h1>
-                <p className="text-gray-700 mb-6">{message}</p>
-
-                <p className="text-gray-400 text-sm mb-6">
-                    You will be redirected to the homepage shortly.
-                </p>
-
-                <button
-                    onClick={() => navigate('/')}
-                    className="px-6 py-2 bg-primary text-white font-semibold rounded-lg hover:bg-blue-700 transition"
-                >
-                    Go to Homepage
-                </button>
-            </div>
-        </div>
-    );
+  return (
+    <ResultPanel
+      tone={success ? (alreadyUnsubscribed ? 'brand' : 'success') : 'danger'}
+      icon={success ? <MailCheck /> : <MailX />}
+      title={heading}
+      actions={
+        <Button asChild size="lg">
+          <Link to="/">Go to the homepage</Link>
+        </Button>
+      }
+    >
+      <p>{message}</p>
+      <p className="mt-3 text-small text-ink-500">We’ll take you to the homepage in a few seconds.</p>
+    </ResultPanel>
+  );
 }

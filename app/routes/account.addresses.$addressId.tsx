@@ -1,25 +1,11 @@
-import { ActionFunctionArgs,
-  useActionData,
-  useLoaderData,
-  useNavigate,
-  useSubmit,
-  useNavigation,
-} from 'react-router';
+import { ActionFunctionArgs, useActionData, useLoaderData } from 'react-router';
 import { LoaderFunctionArgs, data, redirect } from 'react-router';
-import { type RefObject, useRef, useEffect } from 'react';
 import { validationError } from '@rvf/react-router';
-import { Button } from '~/components/Button';
-import Modal from '~/components/modal/Modal';
-import { HighlightedButton } from '~/components/HighlightedButton';
+import { addressValidator as validator, AddressSheet } from '~/components/pagoda/account/address';
 import { Address } from '~/generated/graphql';
-import useToggleState from '~/utils/use-toggle-state';
-import CustomerAddressForm, {
-  validator,
-} from '~/components/account/CustomerAddressForm';
 import { updateCustomerAddress } from '~/providers/account/account';
 import { getAvailableCountries } from '~/providers/checkout/checkout';
 import { getActiveCustomerAddresses } from '~/providers/customer/customer';
-import { useTranslation } from 'react-i18next';
 import { getDeliveryAreas } from '~/providers/orders/order';
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
@@ -68,57 +54,17 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function EditAddress() {
-  const { address, availableCountries, deliveryAreas } =
-    useLoaderData<typeof loader>();
-  const actionData = useActionData();
-  const navigation = useNavigation();
-  const navigate = useNavigate();
-  const { state, close } = useToggleState(true);
-  const formRef = useRef<HTMLFormElement>(null);
-  const { t } = useTranslation();
-
-  const submit = useSubmit();
-
-  useEffect(() => {
-    if (actionData && 'saved' in actionData && actionData.saved) {
-      close();
-    }
-  }, [actionData]);
-
-  const submitForm = () => {
-    submit(formRef.current);
-  };
-
-  const afterClose = () => {
-    navigate(-1);
-  };
+  const { address, availableCountries, deliveryAreas } = useLoaderData<typeof loader>();
+  const actionData = useActionData<typeof action>();
 
   return (
-    <div>
-      <Modal isOpen={state} close={close} afterClose={afterClose}>
-        <Modal.Title>{t('address.edit')}</Modal.Title>
-        <Modal.Body>
-          <CustomerAddressForm
-            address={address as Address}
-            availableCountries={availableCountries}
-            formRef={formRef as RefObject<HTMLFormElement>}
-            submit={submitForm}
-            deliveryAreas={deliveryAreas}
-          ></CustomerAddressForm>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button type="button" onClick={close}>
-            {t('common.cancel')}
-          </Button>
-          <HighlightedButton
-            isSubmitting={navigation.state === 'submitting'}
-            type="submit"
-            onClick={submitForm}
-          >
-            Save Changes
-          </HighlightedButton>
-        </Modal.Footer>
-      </Modal>
-    </div>
+    <AddressSheet
+      key={address.id}
+      title="Edit address"
+      address={address as Address}
+      availableCountries={availableCountries}
+      deliveryAreas={deliveryAreas}
+      saved={!!actionData && 'saved' in actionData && actionData.saved}
+    />
   );
 }

@@ -1,30 +1,50 @@
-import { PhotoIcon } from '@heroicons/react/24/solid';
-import {
-  MetaFunction,
-  ShouldRevalidateFunction,
-  useLoaderData,
-} from 'react-router';
-import { LoaderFunctionArgs, data } from 'react-router';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Breadcrumbs } from '~/components/Breadcrumbs';
-import DetailsTabsComponent from '~/components/products/DetailsTabsComponent';
-import ProductDetail from '~/components/products/ProductDetail';
-import RelatedProducts from '~/components/products/RelatedProducts';
+import type { LoaderFunctionArgs, MetaFunction, ShouldRevalidateFunction } from 'react-router';
+import { data, useLoaderData, useSearchParams } from 'react-router';
+import { useRef } from 'react';
+import { Breadcrumbs } from '~/components/ds';
+import { ProductRail } from '~/components/pagoda/home';
+import { BuyBox, Gallery, MobileBuyBar, ProductDetails } from '~/components/pagoda/product';
+import { fromListProduct } from '~/components/pagoda/store-product';
 import { APP_META_TITLE } from '~/constants';
-import { ErrorCode, ErrorResult } from '~/generated/graphql';
-import {
-  getProductBySlug,
-  getRelatedProducts,
-} from '~/providers/products/products';
+import type { ProductsQuery } from '~/generated/graphql';
+import { getProductBySlug, getRelatedProducts } from '~/providers/products/products';
 import { getSessionStorage } from '~/sessions';
+import { pickPurchasableVariant } from '~/utils/stock';
 
-export const meta: MetaFunction<typeof loader> = ({ loaderData: data }) => {
+
+const plain = (html?: string | null) => (html ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
+  const product = loaderData?.product;
+  if (!product) return [{ title: APP_META_TITLE }];
+  const description = plain(product.description).slice(0, 160) || `Buy ${product.name} at TechMandu.`;
+  const image = product.featuredAsset?.preview;
+  const brand = product.facetValues.find((f) => f.facet.code === 'brand')?.name;
   return [
+    { title: `${product.name} - ${APP_META_TITLE}` },
+    { name: 'description', content: description },
+    { property: 'og:title', content: product.name },
+    { property: 'og:description', content: description },
+    { property: 'og:type', content: 'product' },
+    ...(image ? [{ property: 'og:image', content: `${image}?preset=large` }] : []),
+    // Product structured data (price, stock, brand) for search engines.
     {
-      title: data?.product?.name
-        ? `${data.product.name} - ${APP_META_TITLE}`
-        : APP_META_TITLE,
+      'script:ld+json': {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: product.name,
+        image: product.assets.map((a) => a.preview),
+        description: description,
+        sku: product.variants[0]?.sku,
+        ...(brand ? { brand: { '@type': 'Brand', name: brand } } : {}),
+        offers: product.variants.map((v) => ({
+          '@type': 'Offer',
+          sku: v.sku,
+          price: (v.priceWithTax / 100).toFixed(2),
+          priceCurrency: v.currencyCode,
+          availability: v.stockLevel === 'OUT_OF_STOCK' ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+        })),
+      },
     },
   ];
 };
@@ -66,100 +86,47 @@ export async function loader({ params, request }: LoaderFunctionArgs) {
 export const shouldRevalidate: ShouldRevalidateFunction = () => true;
 
 export default function ProductSlug() {
-  const { product, relatedProducts, error } = useLoaderData<typeof loader>();
-  const assets = product.assets.map((a) => a.preview);
-  const [selectedVariantId, setSelectedVariantId] = useState(
-    product.variants[0]?.id || '',
-  );
-
-  const selectedVariant =
-    product.variants.find((v) => v.id === selectedVariantId) ||
-    product.variants[0];
-
-  return (
-    <div key={product.id} className="container mt-2">
-      <Breadcrumbs
-        items={[
-          ...(product.collections[product.collections.length - 1]
-            ?.breadcrumbs ?? []),
-          { name: product.name, id: product.id },
-        ]}
-      ></Breadcrumbs>
-
-      <section className="mt-[58px]">
-        <ProductDetail
-          images={assets}
-          variants={product.variants}
-          selectedVariantId={selectedVariantId}
-          setSelectedVariantId={setSelectedVariantId}
-          selectedVariant={selectedVariant}
-          product={product}
-        />
-      </section>
-
-      <section>
-        <DetailsTabsComponent
-          description={product.description}
-          specifications={selectedVariant.customFields?.specification}
-          returns={selectedVariant.customFields?.return}
-        />
-      </section>
-
-      <section className="my-12">
-        {relatedProducts.length > 0 && (
-          <RelatedProducts products={relatedProducts} />
-        )}
-      </section>
-    </div>
-  );
-}
-
-export function CatchBoundary() {
-  const { t } = useTranslation();
+  const { product, relatedProducts } = useLoaderData<typeof loader>();
+  const [params, setParams] = useSearchParams();
+  // Default to a variant that can be bought, so the page opens ready to add to cart.
+  const variant = product.variants.find((v) => v.id === params.get('variant')) ?? pickPurchasableVariant(product.variants) ?? product.variants[0];
+  const buyRef = useRef<HTMLDivElement>(null);
+  const images = (variant.assets?.length ? variant.assets : product.assets).map((a) => a.preview);
+  const crumbs = (product.collections[product.collections.length - 1]?.breadcrumbs ?? []).filter((b) => b.name !== '__root_collection__');
+  const related = (relatedProducts as unknown as ProductsQuery['products']['items']).map(fromListProduct);
 
   return (
-    <div className="max-w-6xl mx-auto px-4">
-      <h2 className="text-3xl sm:text-5xl font-light tracking-tight text-gray-900 my-8">
-        {t('product.notFound')}
-      </h2>
-      <div className="lg:grid lg:grid-cols-2 lg:gap-x-8 lg:items-start mt-4 md:mt-12">
-        {/* Image gallery */}
-        <div className="w-full max-w-2xl mx-auto sm:block lg:max-w-none">
-          <span className="rounded-md overflow-hidden">
-            <div className="w-full h-96 bg-slate-200 rounded-lg flex content-center justify-center">
-              <PhotoIcon className="w-48 text-white"></PhotoIcon>
-            </div>
-          </span>
-        </div>
-
-        {/* Product info */}
-        <div className="mt-10 px-4 sm:px-0 sm:mt-16 lg:mt-0">
-          <div className="">{t('product.notFoundInfo')}</div>
-          <div className="flex-1 space-y-3 py-1">
-            <div className="h-2 bg-slate-200 rounded"></div>
-            <div className="space-y-3">
-              <div className="grid grid-cols-3 gap-4">
-                <div className="h-2 bg-slate-200 rounded col-span-2"></div>
-                <div className="h-2 bg-slate-200 rounded col-span-1"></div>
-              </div>
-              <div className="h-2 bg-slate-200 rounded"></div>
-            </div>
+    <div key={product.id} className="font-text text-ink-900 antialiased">
+      <div className="container pb-24 pt-6 md:pb-10">
+        <Breadcrumbs
+          items={[{ label: 'Home', href: '/' }, ...crumbs.map((b) => ({ label: b.name, href: `/collections/${b.slug}` })), { label: product.name }]}
+        />
+        <div className="mt-6 grid gap-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
+          <div className="md:sticky md:top-[200px] md:self-start">
+            <Gallery images={images} name={product.name} />
+          </div>
+          <div ref={buyRef}>
+            <BuyBox
+              product={product}
+              variant={variant}
+              onVariant={(v) =>
+                setParams(
+                  (p) => {
+                    p.set('variant', v.id);
+                    return p;
+                  },
+                  { replace: true, preventScrollReset: true },
+                )
+              }
+            />
           </div>
         </div>
+        <section className="mt-16 lg:mt-24">
+          <ProductDetails product={product} variant={variant} />
+        </section>
       </div>
+      {related.length > 0 && <ProductRail eyebrow="Keep exploring" title="You may also like" products={related} />}
+      <MobileBuyBar product={product} variant={variant} watch={buyRef} />
     </div>
   );
-}
-
-function getAddItemToOrderError(error?: ErrorResult): string | undefined {
-  if (!error || !error.errorCode) {
-    return undefined;
-  }
-  switch (error.errorCode) {
-    case ErrorCode.OrderModificationError:
-    case ErrorCode.OrderLimitError:
-    case ErrorCode.NegativeQuantityError:
-    case ErrorCode.InsufficientStockError:
-      return error.message;
-  }
 }
