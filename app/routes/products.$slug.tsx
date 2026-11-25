@@ -2,7 +2,6 @@ import type { LoaderFunctionArgs, MetaFunction, ShouldRevalidateFunction } from 
 import { data, useLoaderData, useSearchParams } from 'react-router';
 import { useRef } from 'react';
 import { Breadcrumbs } from '~/components/ds';
-import { pagodaFontLinks } from '~/components/pagoda/fonts';
 import { ProductRail } from '~/components/pagoda/home';
 import { BuyBox, Gallery, MobileBuyBar, ProductDetails } from '~/components/pagoda/product';
 import { fromListProduct } from '~/components/pagoda/store-product';
@@ -12,8 +11,6 @@ import { getProductBySlug, getRelatedProducts } from '~/providers/products/produ
 import { getSessionStorage } from '~/sessions';
 import { pickPurchasableVariant } from '~/utils/stock';
 
-export const handle = { pagoda: true };
-export const links = pagodaFontLinks;
 
 const plain = (html?: string | null) => (html ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 

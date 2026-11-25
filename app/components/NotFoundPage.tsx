@@ -1,82 +1,55 @@
-import { ArrowLeftIcon, HomeIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline'
-import { Link } from 'react-router'
-import ErrorImage from '~/assets/images/errorPage.png'
+import { ArrowLeft, Home, Search } from 'lucide-react';
+import { Form, Link } from 'react-router';
+import { Button } from '~/components/ds';
 
-const NotFoundPage = () => {
-    return (
-        <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center px-4 sm:px-6 lg:px-8">
-            <div className="max-w-lg w-full text-center">
-                {/* Animated 404 Illustration */}
-                <div className="mb-8">
-                    <div className="relative">
-                        <img
-                            src={ErrorImage}
-                            alt="404 Error"
-                            className="w-80 h-80 mx-auto object-contain"
-                        />
-                    </div>
-                </div>
+/** 404 body, rendered inside the normal header and footer. */
+export default function NotFoundPage({
+  title = 'We couldn’t find that page',
+  message = 'The link may be old, or the page may have moved. Try a search, or head back to the shop.',
+  code = '404',
+}: {
+  title?: string;
+  message?: string;
+  code?: string;
+}) {
+  return (
+    <div className="relative overflow-hidden bg-ink-25 font-text text-ink-900 antialiased">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_60%_at_50%_0%,theme(colors.brand.100),transparent_70%)]" />
+      <div className="container relative flex flex-col items-center py-16 text-center sm:py-24">
+        <p className="ds-tabular animate-rise bg-gradient-to-b from-brand-700 to-brand-400 bg-clip-text font-display text-[clamp(5rem,18vw,10rem)] font-bold leading-none text-transparent">
+          {code}
+        </p>
+        <h1 className="mt-4 animate-rise font-display text-display-lg text-ink-950 [animation-delay:60ms]">{title}</h1>
+        <p className="mt-3 max-w-md animate-rise text-body-lg text-ink-600 [animation-delay:120ms]">{message}</p>
 
-                {/* Error Message */}
-                <div className="mb-8">
-                    <h1 className="text-4xl font-bold text-gray-900 mb-4">
-                        Oops! Page Not Found
-                    </h1>
-                    <p className="text-lg text-gray-600 mb-2">
-                        The page you're looking for seems to have wandered off into cyberspace.
-                    </p>
-                    <p className="text-sm text-gray-500">
-                        Don't worry, it happens to the best of us!
-                    </p>
-                </div>
+        <Form action="/search" method="get" role="search" className="mt-8 flex w-full max-w-md animate-rise gap-2 [animation-delay:180ms]">
+          <label className="relative flex-1">
+            <span className="sr-only">Search products</span>
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-400" />
+            <input
+              name="q"
+              type="search"
+              placeholder="Search products"
+              className="h-12 w-full rounded-control border border-ink-200 bg-white pl-10 pr-3 text-body shadow-e1 transition-[border-color,box-shadow] duration-base placeholder:text-ink-400 focus:border-brand-500 focus:shadow-focus focus:outline-none focus:ring-0"
+            />
+          </label>
+          <Button type="submit" size="lg" className="h-12">
+            Search
+          </Button>
+        </Form>
 
-                {/* Action Buttons */}
-                <div className="space-y-4 sm:space-y-0 sm:space-x-4 sm:flex sm:justify-center">
-                    <Link
-                        to="/"
-                        className="inline-flex items-center justify-center w-full sm:w-auto px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors duration-200"
-                    >
-                        <HomeIcon className="w-5 h-5 mr-2" />
-                        Go Home
-                    </Link>
-
-                    <button
-                        onClick={() => window.history.back()}
-                        className="inline-flex items-center justify-center w-full sm:w-auto px-6 py-3 border border-gray-300 text-base font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors duration-200"
-                    >
-                        <ArrowLeftIcon className="w-5 h-5 mr-2" />
-                        Go Back
-                    </button>
-                </div>
-
-                {/* Search Suggestion */}
-                <div className="mt-8 pt-8 border-t border-gray-200">
-                    <p className="text-sm text-gray-500 mb-4">
-                        Or try searching for what you need:
-                    </p>
-                    <div className="relative max-w-xs mx-auto">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <MagnifyingGlassIcon className="h-5 w-5 text-gray-400" />
-                        </div>
-                        <input
-                            type="text"
-                            placeholder="Search products..."
-                            className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-primary focus:border-primary"
-                            onKeyPress={(e) => {
-                                if (e.key === 'Enter') {
-                                    const target = e.target as HTMLInputElement;
-                                    if (target.value.trim()) {
-                                        window.location.href = `/search?q=${encodeURIComponent(target.value)}`;
-                                    }
-                                }
-                            }}
-                        />
-                    </div>
-                </div>
-
-            </div>
+        <div className="mt-6 flex animate-rise flex-wrap justify-center gap-2 [animation-delay:240ms]">
+          <Button asChild variant="outline">
+            <Link to="/">
+              <Home className="h-4 w-4" />
+              Home
+            </Link>
+          </Button>
+          <Button variant="ghost" onClick={() => window.history.back()} leadingIcon={<ArrowLeft className="h-4 w-4" />}>
+            Go back
+          </Button>
         </div>
-    )
+      </div>
+    </div>
+  );
 }
-
-export default NotFoundPage

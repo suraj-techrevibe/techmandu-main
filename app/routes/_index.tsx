@@ -9,7 +9,6 @@ import {
   TrustStrip,
   type CategoryTile,
 } from '~/components/pagoda/home';
-import { pagodaFontLinks } from '~/components/pagoda/fonts';
 import { fromListProduct, fromSearchProduct } from '~/components/pagoda/store-product';
 import { APP_META_DESCRIPTION } from '~/constants';
 import { SearchQuery, SortOrder } from '~/generated/graphql';
@@ -19,14 +18,12 @@ import { getProducts, search } from '~/providers/products/products';
 import { useRootLoader } from '~/utils/use-root-loader';
 
 /** Use the new Pagoda header and footer on this page. */
-export const handle = { pagoda: true };
 
 export const meta: MetaFunction = () => [
   { title: 'TechMandu: genuine phones, laptops and accessories in Nepal' },
   { name: 'description', content: APP_META_DESCRIPTION },
 ];
 
-export const links = pagodaFontLinks;
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const facets = await getFacets(
