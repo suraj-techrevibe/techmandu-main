@@ -1,4 +1,4 @@
-import type { LinksFunction, LoaderFunctionArgs, MetaFunction } from 'react-router';
+import type { LoaderFunctionArgs, MetaFunction } from 'react-router';
 import { useLoaderData } from 'react-router';
 import {
   CategoryGrid,
@@ -9,6 +9,7 @@ import {
   TrustStrip,
   type CategoryTile,
 } from '~/components/pagoda/home';
+import { pagodaFontLinks } from '~/components/pagoda/fonts';
 import { fromListProduct, fromSearchProduct } from '~/components/pagoda/store-product';
 import { APP_META_DESCRIPTION } from '~/constants';
 import { SearchQuery, SortOrder } from '~/generated/graphql';
@@ -25,14 +26,7 @@ export const meta: MetaFunction = () => [
   { name: 'description', content: APP_META_DESCRIPTION },
 ];
 
-export const links: LinksFunction = () => [
-  { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-  { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
-  {
-    rel: 'stylesheet',
-    href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap',
-  },
-];
+export const links = pagodaFontLinks;
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const facets = await getFacets(

@@ -21,7 +21,18 @@ export function filteredSearchLoaderFromPagination(
 
   return {
     validator: searchPaginationSchema,
-    filteredSearchLoader: async ({ params, request }: Pick<LoaderFunctionArgs, 'params' | 'request'>) => {
+    filteredSearchLoader: async (
+      { params, request }: Pick<LoaderFunctionArgs, 'params' | 'request'>,
+      /**
+       * Search these collections instead of `params.slug`. Parent collections
+       * (e.g. Mobile Phones) have no products of their own, so a category page
+       * passes itself plus every descendant.
+       */
+      collectionSlugs?: string[],
+    ) => {
+      const collectionFilter = collectionSlugs?.length
+        ? { collectionSlugs }
+        : { collectionSlug: params.slug };
       const url = new URL(request.url);
       const term = url.searchParams.get('q');
       const facetValueIds = url.searchParams.getAll('fvid');
@@ -64,7 +75,7 @@ export function filteredSearchLoaderFromPagination(
             groupByProduct: true,
             term,
             facetValueFilters: [{ or: facetValueIds }],
-            collectionSlug: params.slug,
+            ...collectionFilter,
             take: zodResult.data.limit,
             skip: (zodResult.data.page - 1) * zodResult.data.limit,
             ...(sortPrice ? { sort: { price: sortOrder } } : {}),
@@ -81,7 +92,7 @@ export function filteredSearchLoaderFromPagination(
             input: {
               groupByProduct: true,
               term,
-              collectionSlug: params.slug,
+              ...collectionFilter,
             },
           },
           { request },
