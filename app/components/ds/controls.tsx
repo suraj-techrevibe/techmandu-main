@@ -1,5 +1,5 @@
 import { Check, Minus, X } from 'lucide-react';
-import { Checkbox as RCheckbox, RadioGroup as RRadioGroup, Switch as RSwitch } from 'radix-ui';
+import { Checkbox as RCheckbox, RadioGroup as RRadioGroup, Slider as RSlider, Switch as RSwitch } from 'radix-ui';
 import { useId, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '~/lib/utils';
 
@@ -232,5 +232,43 @@ export function Chip({
         </button>
       )}
     </span>
+  );
+}
+
+/**
+ * Two-thumb range slider. The track fill and thumbs follow the pointer
+ * live; `onValueCommit` fires once on release, which is when a listing
+ * should refetch.
+ */
+export function RangeSlider({
+  label,
+  className,
+  formatValue = String,
+  ...props
+}: ComponentProps<typeof RSlider.Root> & { label: string; formatValue?: (n: number) => string }) {
+  return (
+    <RSlider.Root
+      className={cn('relative flex h-6 w-full touch-none select-none items-center', className)}
+      minStepsBetweenThumbs={1}
+      {...props}
+    >
+      <RSlider.Track className="relative h-1.5 grow overflow-hidden rounded-full bg-ink-100">
+        <RSlider.Range className="absolute h-full rounded-full bg-brand-700" />
+      </RSlider.Track>
+      {(props.value ?? props.defaultValue ?? []).map((v, i) => (
+        <RSlider.Thumb
+          key={i}
+          aria-label={`${label} ${i === 0 ? 'minimum' : 'maximum'}`}
+          aria-valuetext={formatValue(v)}
+          className={cn(
+            'block h-6 w-6 cursor-grab rounded-full border-2 border-brand-700 bg-white shadow-e2',
+            'transition-[transform,box-shadow] duration-fast ease-out-expo',
+            'hover:scale-110 active:scale-110 active:cursor-grabbing focus-visible:outline-none focus-visible:shadow-focus',
+            // A bigger invisible hit area for fingers.
+            'relative before:absolute before:-inset-2.5 before:content-[""]',
+          )}
+        />
+      ))}
+    </RSlider.Root>
   );
 }
