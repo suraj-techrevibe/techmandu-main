@@ -1,4 +1,4 @@
-import { API_URL } from '~/constants';
+import { vendureApiUrl } from '~/env.server';
 import { CurrencyCode } from '~/generated/graphql';
 import {
   BASE_CURRENCY,
@@ -25,7 +25,7 @@ async function fetchStorefrontCurrencies(): Promise<StorefrontCurrency[]> {
   try {
     // Sent directly, not through the SDK: the SDK resolves the visitor's
     // currency for every request, which needs this list.
-    const res = await fetch(API_URL, {
+    const res = await fetch(vendureApiUrl(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ query: '{ storefrontCurrencies { currencyCode nprPerUnit } }' }),

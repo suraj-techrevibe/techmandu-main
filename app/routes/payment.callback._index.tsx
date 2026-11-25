@@ -1,10 +1,10 @@
 import { useLoaderData, useNavigate } from '@remix-run/react';
 import { Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { KHALTI_CALLBACK_URL } from '~/constants';
+import { publicBackendUrl } from '~/env.server';
 
 export async function loader() {
-  return { khaltiUrl: KHALTI_CALLBACK_URL };
+  return { khaltiUrl: publicBackendUrl('/payment/callback') };
 }
 
 export default function KhaltiVerification() {

@@ -24,7 +24,7 @@ import { getActiveOrder } from '~/providers/orders/order';
 import { getSessionStorage } from '~/sessions';
 import { useTranslation } from 'react-i18next';
 import { KhaltiPayments } from '~/components/checkout/KhaltiPayments';
-import { STRIPE_PUBLISHABLE_KEY } from '~/constants';
+import { stripePublishableKey as configuredStripeKey } from '~/env.server';
 
 export async function loader({ params, request }: DataFunctionArgs) {
   const session = await getSessionStorage().then((sessionStorage) =>
@@ -56,7 +56,7 @@ export async function loader({ params, request }: DataFunctionArgs) {
       (method) => method.isEligible && method.code.includes('stripe'),
     )
   ) {
-    if (!STRIPE_PUBLISHABLE_KEY) {
+    if (!configuredStripeKey()) {
       stripeError = 'Stripe publishable key is not configured';
     } else
       try {
@@ -65,7 +65,7 @@ export async function loader({ params, request }: DataFunctionArgs) {
         });
         stripePaymentIntent =
           stripePaymentIntentResult.createStripePaymentIntent ?? undefined;
-        stripePublishableKey = STRIPE_PUBLISHABLE_KEY;
+        stripePublishableKey = configuredStripeKey();
       } catch (e: any) {
         stripeError = e.message;
       }
