@@ -1,6 +1,6 @@
 import { Dialog, Transition } from '@headlessui/react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
-import { Link, useFetcher, useLocation } from '@remix-run/react';
+import { Link, useFetcher, useLocation } from 'react-router';
 import { ChevronRightIcon, ShoppingBag, Trash2 } from 'lucide-react';
 import { Fragment } from 'react';
 import { PLACEHOLDER_IMAGE } from '~/constants';
@@ -59,7 +59,7 @@ export function CartTray({
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
-            <Dialog.Overlay className="absolute inset-0 bg-gray-900/50 transition-opacity" />
+            <div aria-hidden="true" className="absolute inset-0 bg-gray-900/50 transition-opacity" />
           </Transition.Child>
 
           <div className="fixed inset-y-0 right-0 pl-6 sm:pl-10 max-w-full flex">
@@ -72,7 +72,7 @@ export function CartTray({
               leaveFrom="translate-x-0"
               leaveTo="translate-x-full"
             >
-              <div className="w-screen max-w-md min-w-0">
+              <Dialog.Panel className="w-screen max-w-md min-w-0">
                 <div className="h-full flex flex-col bg-white shadow-2xl">
                   {/* Header */}
                   <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-4 sm:px-6 sm:py-5">
@@ -175,7 +175,7 @@ export function CartTray({
                     </div>
                   )}
                 </div>
-              </div>
+              </Dialog.Panel>
             </Transition.Child>
           </div>
         </div>
