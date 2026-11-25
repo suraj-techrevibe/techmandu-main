@@ -29,6 +29,7 @@ import { getActiveCustomer } from '~/providers/customer/customer';
 import { useActiveOrder } from '~/utils/use-active-order';
 import NewFooter from './components/footer/NewFooter';
 import { Header } from './components/header/Header';
+import { CartDrawer } from './components/pagoda/cart-drawer';
 import { PagodaFooter } from './components/pagoda/footer';
 import { PagodaHeader } from './components/pagoda/header';
 import NewsLetter from './components/NewsLetter/NewsLetter';
@@ -114,8 +115,9 @@ export type RootLoaderData = {
 };
 
 export async function loader({ request }: LoaderFunctionArgs) {
+  // Enough to give every nav category and subcategory its image (mega menu).
   const collections = await getCollections(request, {
-    take: 20,
+    take: 60,
     sort: {
       popularityScore: SortOrder.Desc,
     },
@@ -275,13 +277,23 @@ export default function App() {
             }}
           />
         </main>
-        <CartTray
-          open={open}
-          onClose={setOpen}
-          activeOrder={activeOrder as OrderDetailFragment}
-          adjustOrderLine={adjustOrderLine}
-          removeItem={removeItem}
-        />
+        {pagoda ? (
+          <CartDrawer
+            open={open}
+            onClose={setOpen}
+            activeOrder={activeOrder as OrderDetailFragment}
+            adjustOrderLine={adjustOrderLine}
+            removeItem={removeItem}
+          />
+        ) : (
+          <CartTray
+            open={open}
+            onClose={setOpen}
+            activeOrder={activeOrder as OrderDetailFragment}
+            adjustOrderLine={adjustOrderLine}
+            removeItem={removeItem}
+          />
+        )}
         <ScrollRestoration />
         <Scripts />
         {pagoda ? (
