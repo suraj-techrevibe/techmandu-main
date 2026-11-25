@@ -3516,6 +3516,11 @@ export type PriceRange = {
   min: Scalars['Money'];
 };
 
+export type PriceRangeInput = {
+  max: Scalars['Int'];
+  min: Scalars['Int'];
+};
+
 export type Product = Node & {
   __typename?: 'Product';
   assets: Array<Asset>;
@@ -4377,6 +4382,8 @@ export type SearchInput = {
   facetValueFilters?: InputMaybe<Array<FacetValueFilterInput>>;
   groupByProduct?: InputMaybe<Scalars['Boolean']>;
   inStock?: InputMaybe<Scalars['Boolean']>;
+  priceRange?: InputMaybe<PriceRangeInput>;
+  priceRangeWithTax?: InputMaybe<PriceRangeInput>;
   skip?: InputMaybe<Scalars['Int']>;
   sort?: InputMaybe<SearchResultSortParameter>;
   take?: InputMaybe<Scalars['Int']>;
@@ -5217,11 +5224,6 @@ export type CreateKhaltiPaymentUrlMutationVariables = Exact<{ [key: string]: nev
 
 export type CreateKhaltiPaymentUrlMutation = { __typename?: 'Mutation', createKhaltiPaymentUrl: string };
 
-export type GenerateBraintreeClientTokenQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type GenerateBraintreeClientTokenQuery = { __typename?: 'Query', generateBraintreeClientToken?: string | null };
-
 export type AddQrPaymentProofMutationVariables = Exact<{
   assetId: Scalars['ID'];
   orderCode: Scalars['String'];
@@ -5243,7 +5245,7 @@ export type CollectionQueryVariables = Exact<{
 }>;
 
 
-export type CollectionQuery = { __typename?: 'Query', collection?: { __typename?: 'Collection', id: string, name: string, slug: string, breadcrumbs: Array<{ __typename?: 'CollectionBreadcrumb', id: string, name: string, slug: string }>, children?: Array<{ __typename?: 'Collection', id: string, name: string, slug: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null }> | null } | null };
+export type CollectionQuery = { __typename?: 'Query', collection?: { __typename?: 'Collection', id: string, name: string, slug: string, breadcrumbs: Array<{ __typename?: 'CollectionBreadcrumb', id: string, name: string, slug: string }>, children?: Array<{ __typename?: 'Collection', id: string, name: string, slug: string, featuredAsset?: { __typename?: 'Asset', id: string, preview: string } | null, children?: Array<{ __typename?: 'Collection', slug: string, children?: Array<{ __typename?: 'Collection', slug: string }> | null }> | null }> | null } | null };
 
 export type SyncActiveOrderCurrencyMutationVariables = Exact<{ [key: string]: never; }>;
 
@@ -6009,11 +6011,6 @@ export const CreateKhaltiPaymentUrlDocument = gql`
   createKhaltiPaymentUrl
 }
     `;
-export const GenerateBraintreeClientTokenDocument = gql`
-    query generateBraintreeClientToken {
-  generateBraintreeClientToken
-}
-    `;
 export const AddQrPaymentProofDocument = gql`
     mutation addQrPaymentProof($assetId: ID!, $orderCode: String!) {
   addQrPaymentProof(assetId: $assetId, orderCode: $orderCode) {
@@ -6074,6 +6071,12 @@ export const CollectionDocument = gql`
       featuredAsset {
         id
         preview
+      }
+      children {
+        slug
+        children {
+          slug
+        }
       }
     }
   }
@@ -6732,9 +6735,6 @@ export function getSdk<C, E>(requester: Requester<C, E>) {
     },
     createKhaltiPaymentUrl(variables?: CreateKhaltiPaymentUrlMutationVariables, options?: C): Promise<CreateKhaltiPaymentUrlMutation> {
       return requester<CreateKhaltiPaymentUrlMutation, CreateKhaltiPaymentUrlMutationVariables>(CreateKhaltiPaymentUrlDocument, variables, options) as Promise<CreateKhaltiPaymentUrlMutation>;
-    },
-    generateBraintreeClientToken(variables?: GenerateBraintreeClientTokenQueryVariables, options?: C): Promise<GenerateBraintreeClientTokenQuery> {
-      return requester<GenerateBraintreeClientTokenQuery, GenerateBraintreeClientTokenQueryVariables>(GenerateBraintreeClientTokenDocument, variables, options) as Promise<GenerateBraintreeClientTokenQuery>;
     },
     addQrPaymentProof(variables: AddQrPaymentProofMutationVariables, options?: C): Promise<AddQrPaymentProofMutation> {
       return requester<AddQrPaymentProofMutation, AddQrPaymentProofMutationVariables>(AddQrPaymentProofDocument, variables, options) as Promise<AddQrPaymentProofMutation>;
