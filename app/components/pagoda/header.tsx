@@ -1,26 +1,29 @@
-import { ChevronDown, Coins, Heart, LayoutGrid, Menu, Truck, User } from 'lucide-react';
+import { Coins, Heart, Menu, Truck, User } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { Accordion, CartIndicator, SegmentedControl, SelectMenu, Sheet } from '~/components/ds';
 import { useCurrency } from '~/contexts/currencyContext';
 import type { CurrencyCode } from '~/generated/graphql';
 import { cn } from '~/lib/utils';
 import type { RootLoaderData } from '~/root';
 import { useRootLoader } from '~/utils/use-root-loader';
+import { MegaMenu, type MegaCategory } from './mega-menu';
 import { PagodaSearch } from './search';
 import logo from '~/assets/images/navLogo.png';
 
-type NavCollection = { name: string; slug: string; children: { name: string; slug: string }[] };
-
-/** Second-level collections (Mobile Phones, Laptops…) with their children, as the nav shows them. */
-function navCollections(data: RootLoaderData): NavCollection[] {
+/** Second-level collections (Mobile Phones, Laptops…) with their children and photos, as the nav shows them. */
+function navCollections(data: RootLoaderData): MegaCategory[] {
+  const images = new Map(data.allCollections.map((c) => [c.slug, c.featuredAsset?.preview]));
   return data.topLevelCollections.flatMap((top) =>
     (top.children ?? [])
       .filter((c) => c.customFields?.showInNavBar !== false)
       .map((c) => ({
         name: c.name,
         slug: c.slug,
-        children: (c.children ?? []).filter((g) => g.customFields?.showInNavBar !== false).map((g) => ({ name: g.name, slug: g.slug })),
+        image: images.get(c.slug) ?? undefined,
+        children: (c.children ?? [])
+          .filter((g) => g.customFields?.showInNavBar !== false)
+          .map((g) => ({ name: g.name, slug: g.slug, image: images.get(g.slug) ?? undefined })),
       })),
   );
 }
@@ -171,62 +174,7 @@ export function PagodaHeader({ cartCount, onCartClick }: { cartCount: number; on
           <PagodaSearch />
         </div>
 
-        {/* Category row */}
-        <nav aria-label="Categories" className="hidden border-t border-ink-100 lg:block">
-          <ul className="container flex h-12 items-center gap-1">
-            <li>
-              <button
-                type="button"
-                onClick={() => setMenuOpen(true)}
-                className="mr-2 flex h-9 items-center gap-2 rounded-full bg-ink-950 pl-3 pr-4 text-small font-semibold text-white transition-[background-color,transform] duration-fast hover:bg-brand-800 active:scale-95"
-              >
-                <LayoutGrid className="h-4 w-4" aria-hidden="true" />
-                All categories
-              </button>
-            </li>
-            {collections.slice(0, 8).map((c) => (
-              <li key={c.slug} className="group/nav relative">
-                <NavLink
-                  to={`/collections/${c.slug}`}
-                  prefetch="intent"
-                  className={({ isActive }) =>
-                    cn(
-                      'relative flex h-12 items-center gap-1 px-3 text-small font-medium transition-colors duration-base',
-                      isActive ? 'text-brand-700' : 'text-ink-700 hover:text-ink-950',
-                    )
-                  }
-                >
-                  {c.name}
-                  {c.children.length > 0 && <ChevronDown className="h-3.5 w-3.5 text-ink-400 transition-transform duration-base group-hover/nav:rotate-180" aria-hidden="true" />}
-                  <span className="absolute inset-x-3 bottom-0 h-0.5 origin-center scale-x-0 rounded-full bg-flame-500 transition-transform duration-slow ease-out-expo group-hover/nav:scale-x-100" />
-                </NavLink>
-                {c.children.length > 0 && (
-                  <div className="invisible absolute left-0 top-full z-50 pt-2 opacity-0 transition-[opacity,visibility,transform] delay-75 duration-base ease-out-expo group-focus-within/nav:visible group-focus-within/nav:opacity-100 group-hover/nav:visible group-hover/nav:opacity-100 [transform:translateY(4px)] group-hover/nav:[transform:translateY(0)]">
-                    <ul className="min-w-[220px] rounded-card border border-ink-100 bg-white p-2 shadow-e3">
-                      {c.children.map((g) => (
-                        <li key={g.slug}>
-                          <Link to={`/collections/${g.slug}`} prefetch="intent" className="flex rounded-control px-3 py-2 text-small text-ink-700 transition-colors hover:bg-ink-50 hover:text-ink-950">
-                            {g.name}
-                          </Link>
-                        </li>
-                      ))}
-                      <li className="mt-1 border-t border-ink-100 pt-1">
-                        <Link to={`/collections/${c.slug}`} className="flex rounded-control px-3 py-2 text-small font-semibold text-brand-700 hover:bg-brand-50">
-                          All {c.name.toLowerCase()} →
-                        </Link>
-                      </li>
-                    </ul>
-                  </div>
-                )}
-              </li>
-            ))}
-            <li className="ml-auto">
-              <Link to="/itsolutions" className="flex h-9 items-center rounded-full px-3 text-small font-semibold text-flame-600 transition-colors hover:bg-flame-50">
-                IT Solutions
-              </Link>
-            </li>
-          </ul>
-        </nav>
+        <MegaMenu categories={collections} onAllCategories={() => setMenuOpen(true)} />
       </header>
 
       {/* Menu sheet (mobile, and "All categories" on desktop) */}
