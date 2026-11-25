@@ -143,35 +143,6 @@ export function OrderCard({ order, className, style }: { order: OrderCardData; c
   );
 }
 
-/** Compact one-line order for the overview. */
-export function OrderRow({ order }: { order: OrderCardData }) {
-  const items = order.lines.reduce((n, l) => n + l.quantity, 0);
-  const first = order.lines[0];
-  return (
-    <Link
-      to={`/account/history/${order.code}`}
-      prefetch="intent"
-      className="group/row -mx-2 flex items-center gap-4 rounded-control px-2 py-3 transition-colors hover:bg-ink-25 focus-visible:outline-none focus-visible:shadow-focus"
-    >
-      <span className="h-14 w-14 shrink-0 rounded-[12px] bg-ink-50 p-1.5">
-        <img src={thumb(first?.featuredAsset?.preview)} alt="" loading="lazy" className="h-full w-full object-contain mix-blend-multiply" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="font-display text-body font-semibold text-ink-950">#{order.code}</span>
-          <OrderStatusBadge state={order.state} size="sm" />
-        </span>
-        <span className="mt-0.5 block truncate text-small text-ink-500">
-          {formatDate(order.orderPlacedAt)} · {items} item{items === 1 ? '' : 's'}
-          <span className="hidden sm:inline">{first ? ` · ${first.productVariant.name}` : ''}</span>
-        </span>
-      </span>
-      <span className="ds-tabular shrink-0 text-right text-body font-semibold text-ink-950">{formatMoney(order.totalWithTax, order.currencyCode)}</span>
-      <ChevronRight className="hidden h-4 w-4 shrink-0 text-ink-400 transition-transform duration-base group-hover/row:translate-x-0.5 sm:block" aria-hidden="true" />
-    </Link>
-  );
-}
-
 /* ------------------------------------------------------------ Address box */
 
 export type AddressLike = {

@@ -1,6 +1,5 @@
 import {
   ActionFunctionArgs,
-  Link,
   useActionData,
   useFetcher,
   useLoaderData,
@@ -8,12 +7,10 @@ import {
 } from 'react-router';
 import { LoaderFunctionArgs, data, redirect } from 'react-router';
 import { withZod } from '@rvf/zod';
-import { ChevronRight, Heart, KeyRound, MapPin, PackageSearch, ReceiptText, UserRound } from 'lucide-react';
+import { KeyRound, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { validationError } from '@rvf/react-router';
 import { z } from 'zod';
-import { Button, EmptyState } from '~/components/ds';
-import { OrderRow } from '~/components/pagoda/account/order';
 import {
   AvatarSheet,
   DeleteAccountCard,
@@ -23,15 +20,13 @@ import {
   ProfileCard,
   Section,
 } from '~/components/pagoda/account/profile';
-import { Avatar } from '~/components/pagoda/account/shell';
-import { SortOrder } from '~/generated/graphql';
+import { AccountHeading, Avatar } from '~/components/pagoda/account/shell';
 import {
   requestUpdateCustomerEmailAddress,
   updateCustomer,
   updateCustomerPassword,
 } from '~/providers/account/account';
-import { getActiveCustomerDetails, getActiveCustomerOrderList } from '~/providers/customer/customer';
-import { useRootLoader } from '~/utils/use-root-loader';
+import { getActiveCustomerDetails } from '~/providers/customer/customer';
 
 enum FormIntent {
   UpdateDetails = 'updateDetails',
@@ -81,17 +76,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   if (!activeCustomer) {
     return redirect('/sign-in');
   }
-  // Latest orders for the overview; a failure here shouldn't break the page.
-  const recent = await getActiveCustomerOrderList(
-    { take: 3, sort: { createdAt: SortOrder.Desc }, filter: { active: { eq: false } } },
-    { request },
-  ).catch(() => null);
-  const orders = recent?.activeCustomer?.orders;
-  return data({
-    activeCustomer,
-    recentOrders: orders?.items ?? [],
-    orderCount: orders?.totalItems ?? 0,
-  });
+  return data({ activeCustomer });
 }
 
 type FormError = {
@@ -226,9 +211,8 @@ export async function action({ request }: ActionFunctionArgs) {
 }
 
 export default function AccountDetails() {
-  const { activeCustomer, recentOrders, orderCount } = useLoaderData<typeof loader>();
+  const { activeCustomer } = useLoaderData<typeof loader>();
   const actionDataHook = useActionData<typeof action>();
-  const coins = useRootLoader()?.activeCustomer?.activeCustomer?.availableLoyaltyPoints;
 
   const { firstName, lastName, phoneNumber, emailAddress, id, customFields } =
     activeCustomer;
@@ -296,102 +280,12 @@ export default function AccountDetails() {
     console.log('Delete account requested');
   };
 
-  const quickLinks = [
-    { to: '/account/history', label: 'Orders', note: orderCount ? `${orderCount} placed` : 'None yet', icon: ReceiptText },
-    { to: '/account/track-order', label: 'Track an order', note: 'By order code', icon: PackageSearch },
-    { to: '/account/wishlist', label: 'Wishlist', note: 'Saved for later', icon: Heart },
-    { to: '/account/addresses', label: 'Addresses', note: 'For faster checkout', icon: MapPin },
-  ];
-
   return (
     <div className="space-y-6">
-      {/* Greeting */}
-      <section className="relative overflow-hidden rounded-card bg-brand-950 p-6 text-white shadow-e2 sm:p-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_90%_at_100%_0%,theme(colors.flame.500/0.3),transparent_60%),radial-gradient(60%_80%_at_0%_100%,theme(colors.brand.500/0.4),transparent_60%)]"
-        />
-        <div className="relative flex flex-wrap items-end justify-between gap-6">
-          <div className="min-w-0">
-            <p className="text-micro uppercase text-flame-300">My account</p>
-            <h1 className="mt-1 font-display text-display-lg text-white">Namaste, {firstName || fullName}</h1>
-            <p className="mt-2 text-body-lg text-brand-100">Your orders, saved items and details, all in one place.</p>
-          </div>
-          <dl className="flex gap-3">
-            <div className="min-w-[112px] rounded-control bg-white/10 px-4 py-3 ring-1 ring-white/10 backdrop-blur">
-              <dt className="text-micro uppercase text-brand-200">Orders</dt>
-              <dd className="ds-tabular mt-0.5 font-display text-title-lg text-white">{orderCount.toLocaleString('en-IN')}</dd>
-            </div>
-            {coins != null && (
-              <Link to="/tech-coins" className="min-w-[112px] rounded-control bg-white/10 px-4 py-3 ring-1 ring-white/10 backdrop-blur transition-colors hover:bg-white/15">
-                <dt className="text-micro uppercase text-flame-300">Tech Coins</dt>
-                <dd className="ds-tabular mt-0.5 font-display text-title-lg text-white">{coins.toLocaleString('en-IN')}</dd>
-              </Link>
-            )}
-          </dl>
-        </div>
-      </section>
-
-      {/* Recent orders */}
-      <Section
-        icon={<ReceiptText />}
-        title="Recent orders"
-        aside={
-          recentOrders.length > 0 ? (
-            <Link to="/account/history" className="flex h-10 items-center gap-1 text-small font-semibold text-brand-700 hover:underline">
-              See all <ChevronRight className="h-4 w-4" />
-            </Link>
-          ) : undefined
-        }
-      >
-        {recentOrders.length === 0 ? (
-          <EmptyState
-            icon={<ReceiptText />}
-            title="No orders yet"
-            action={
-              <Button asChild variant="outline">
-                <Link to="/">Start shopping</Link>
-              </Button>
-            }
-          >
-            When you place an order, you can follow it here.
-          </EmptyState>
-        ) : (
-          <ul className="-my-1 divide-y divide-ink-100">
-            {recentOrders.map((o, i) => (
-              <li key={o.code} className="animate-rise" style={{ animationDelay: `${i * 50}ms` }}>
-                <OrderRow order={o} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
-
-      {/* Quick links */}
-      <nav aria-label="Shortcuts">
-        <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {quickLinks.map(({ to, label, note, icon: Icon }) => (
-            <li key={to}>
-              <Link
-                to={to}
-                prefetch="intent"
-                className="group/q flex h-full flex-col gap-3 rounded-card bg-white p-4 shadow-e1 ring-1 ring-ink-100 transition-[box-shadow,transform] duration-base ease-out-expo hover:-translate-y-0.5 hover:shadow-e2"
-              >
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700 transition-colors group-hover/q:bg-brand-700 group-hover/q:text-white">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <span>
-                  <span className="block text-body font-semibold text-ink-950">{label}</span>
-                  <span className="block text-small text-ink-500">{note}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <AccountHeading title="Profile" lede="Your details, email and password." />
 
       {/* Profile */}
-      <Section icon={<UserRound />} title="Profile">
+      <Section icon={<UserRound />} title="Personal details">
         <ProfileCard
           name={fullName}
           email={emailAddress}
