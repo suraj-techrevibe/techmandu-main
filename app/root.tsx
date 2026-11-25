@@ -29,6 +29,7 @@ import { CartDrawer } from './components/pagoda/cart-drawer';
 import { PagodaFooter } from './components/pagoda/footer';
 import { PagodaHeader } from './components/pagoda/header';
 import { pagodaFontLinks } from './components/pagoda/fonts';
+import { RouteProgress } from './components/pagoda/route-progress';
 import NotFoundPage from './components/NotFoundPage';
 import { OrderDetailFragment, SortOrder } from './generated/graphql';
 import { getStaticPages } from './providers/pages/pages';
@@ -250,6 +251,7 @@ export default function App() {
       <body className="bg-white font-text text-ink-900 antialiased">
         <Toaster position="top-left" richColors closeButton />
         <CurrencyProvider currency={loaderData.currency}>
+        <RouteProgress />
         <PagodaHeader
             cartCount={activeOrder?.totalQuantity ?? 0}
             onCartClick={() => setOpen(!open)}
