@@ -188,7 +188,7 @@ export function PaymentMethods({
             value: m.code,
             label: (
               <span className="flex flex-wrap items-center gap-2">
-                {k === 'stripe' ? 'Credit / debit card' : m.name}
+                {k === 'stripe' ? 'Credit / debit card' : k === 'khalti' ? 'Khalti' : m.name}
                 {!m.isEligible && <span className="rounded-full bg-ink-100 px-2 py-0.5 text-[11px] font-semibold text-ink-600">Unavailable</span>}
               </span>
             ),
