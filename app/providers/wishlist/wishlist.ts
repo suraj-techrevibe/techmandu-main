@@ -52,6 +52,7 @@ query GetWishlists {
         id
         name
 				       product{
+                 slug
                  featuredAsset{
                   preview
                   id
