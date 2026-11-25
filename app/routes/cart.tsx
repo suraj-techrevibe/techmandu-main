@@ -1,266 +1,236 @@
-import { Link, useOutletContext } from 'react-router';
-import {
-  ArrowRight,
-  ChevronLeft,
-  ShoppingBag,
-  TicketPercent,
-  X,
-} from 'lucide-react';
+import { ArrowRight, Lock, ShoppingBag, TicketPercent, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
-import { CartLineItem } from '~/components/cart/CartLineItem';
-import { CheckoutProgress } from '~/components/checkout/CheckoutProgress';
-import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
-import { DynamicPrice } from '~/components/products/DynamicPrice';
-import { OutletContext } from '~/types';
+import type { MetaFunction } from 'react-router';
+import { Link, useFetcher, useOutletContext } from 'react-router';
+import { Button, EmptyState, formatMoney, Input, Price, QuantityStepper } from '~/components/ds';
+import { PageHeader, Surface } from '~/components/pagoda/page';
+import { PaymentMarks } from '~/components/pagoda/payment-marks';
+import { APP_META_TITLE, PLACEHOLDER_IMAGE } from '~/constants';
+import { cn } from '~/lib/utils';
+import type { OutletContext } from '~/types';
 
-const cart = () => {
-  const outletContext = useOutletContext<OutletContext>();
-  const { activeOrderFetcher, activeOrder } = outletContext;
-  const isEmpty = !activeOrder || activeOrder.lines.length === 0;
-  const isLoading =
-    activeOrderFetcher?.state !== 'idle' &&
-    activeOrderFetcher?.state !== undefined;
+export const meta: MetaFunction = () => [{ title: `Your cart - ${APP_META_TITLE}` }, { name: 'robots', content: 'noindex' }];
 
-  const [couponCode, setCouponCode] = useState('');
+export default function CartPage() {
+  const { activeOrderFetcher, activeOrder, adjustOrderLine, removeItem } = useOutletContext<OutletContext>();
+  const fetcher = useFetcher({ key: 'active-order' });
+  const busy = activeOrderFetcher?.state !== 'idle';
+  const pendingLine = fetcher.state !== 'idle' ? fetcher.formData?.get('lineId') : null;
+  const lines = activeOrder?.lines ?? [];
+  const count = activeOrder?.totalQuantity ?? 0;
+  const currency = activeOrder?.currencyCode ?? 'NPR';
 
-  const applyCoupon = () => {
-    if (couponCode.trim() && activeOrderFetcher) {
-      activeOrderFetcher.submit(
-        {
-          action: 'applyCouponCode',
-          couponCode: couponCode.trim(),
-        },
-        {
-          method: 'post',
-          action: '/api/coupon-code',
-        },
-      );
-    }
-    setCouponCode('');
+  const [coupon, setCoupon] = useState('');
+  // Coupon responses carry an errorMessage but no formAction (cart actions do).
+  const fetched = activeOrderFetcher?.data as { errorMessage?: string; formAction?: string } | undefined;
+  const couponError = fetched && !fetched.formAction ? fetched.errorMessage : undefined;
+
+  const submitCoupon = (action: 'applyCouponCode' | 'removeCouponCode', code: string) => {
+    if (!code.trim()) return;
+    activeOrderFetcher.submit({ action, couponCode: code.trim() }, { method: 'post', action: '/api/coupon-code' });
+    if (action === 'applyCouponCode') setCoupon('');
   };
 
-  const removeCoupon = (code: string) => {
-    if (code.trim() && activeOrderFetcher) {
-      activeOrderFetcher.submit(
-        {
-          action: 'removeCouponCode',
-          couponCode: code.trim(),
-        },
-        {
-          method: 'post',
-          action: '/api/coupon-code',
-        },
-      );
-    }
-  };
-
-  const itemCount = activeOrder?.totalQuantity ?? 0;
-  const discountTotal = (activeOrder?.discounts ?? []).reduce(
-    (sum, discount) => sum + Math.abs(discount.amountWithTax),
-    0,
-  );
+  const discount = (activeOrder?.discounts ?? []).reduce((sum, d) => sum + Math.abs(d.amountWithTax), 0);
 
   return (
-    <div className="container mt-2 pb-12">
-      <CustomBreadCrumb items={[{ name: 'My Cart', href: '/cart' }]} />
+    <div className="font-text text-ink-900 antialiased">
+      <PageHeader
+        crumbs={[{ label: 'Cart' }]}
+        title="Your cart"
+        lede={count ? `${count} item${count === 1 ? '' : 's'} ready when you are.` : undefined}
+      />
 
-      <CheckoutProgress current="cart" className="py-6 sm:py-10" />
-
-      {isEmpty ? (
-        <div className="mx-auto max-w-lg rounded-2xl border border-gray-200 bg-white px-6 py-12 text-center sm:p-12">
-          <div className="mx-auto mb-6 flex size-20 items-center justify-center rounded-full bg-gray-100 sm:size-24">
-            <ShoppingBag className="size-10 text-gray-400 sm:size-12" />
-          </div>
-          <h3 className="mb-2 text-xl font-semibold text-gray-900">
-            Your cart is empty
-          </h3>
-          <p className="mb-6 text-gray-600">
-            Add items to your cart to see them here
-          </p>
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 font-medium text-white transition-colors hover:bg-[#1a2654]"
-          >
-            <ChevronLeft className="size-5" />
-            Return to Shop
-          </Link>
-        </div>
-      ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px] xl:gap-8">
-          {/* Cart items */}
-          <section aria-labelledby="cart-heading" className="min-w-0">
-            <div className="mb-4 flex items-baseline justify-between gap-4">
-              <h1
-                id="cart-heading"
-                className="text-lg font-semibold text-gray-900 sm:text-xl"
-              >
-                Shopping cart
-              </h1>
-              <span className="text-sm text-gray-500">
-                {itemCount} {itemCount === 1 ? 'item' : 'items'}
-              </span>
-            </div>
-
-            <div className="space-y-3 sm:space-y-4">
-              {activeOrder?.lines.map((line) => (
-                <CartLineItem
-                  key={line.id}
-                  line={line}
-                  isLoading={isLoading}
-                  removeItem={outletContext.removeItem}
-                />
-              ))}
-            </div>
-
-            <Link
-              to="/"
-              className="mt-6 hidden items-center gap-2 text-sm font-medium text-primary hover:underline lg:inline-flex"
+      <div className={cn('container py-8 sm:py-10', lines.length > 0 && 'pb-28 lg:pb-10')}>
+        {lines.length === 0 ? (
+          <Surface className="mx-auto max-w-xl">
+            <EmptyState
+              icon={<ShoppingBag />}
+              title="Your cart is empty"
+              action={
+                <Button asChild size="lg">
+                  <Link to="/">
+                    Start shopping
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+              }
             >
-              <ChevronLeft className="size-4" />
-              Continue shopping
-            </Link>
-          </section>
-
-          {/* Summary + coupon */}
-          <aside className="space-y-4 sm:space-y-6">
-            <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
-              <h2 className="mb-4 text-lg font-semibold text-gray-900">
-                Order summary
-              </h2>
-
-              <dl className="space-y-3 text-sm">
-                <div className="flex justify-between gap-4">
-                  <dt className="text-gray-600">
-                    Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'items'})
-                  </dt>
-                  <dd className="font-medium text-gray-900">
-                    <DynamicPrice priceWithTax={activeOrder?.subTotalWithTax} />
-                  </dd>
-                </div>
-
-                <div className="flex justify-between gap-4">
-                  <dt className="text-gray-600">Shipping</dt>
-                  <dd className="text-right font-medium text-gray-900">
-                    {activeOrder?.shippingWithTax ? (
-                      <DynamicPrice
-                        priceWithTax={activeOrder.shippingWithTax}
-                      />
-                    ) : (
-                      <span className="font-normal text-gray-500">
-                        Calculated at checkout
-                      </span>
-                    )}
-                  </dd>
-                </div>
-
-                {discountTotal > 0 && (
-                  <div className="flex justify-between gap-4">
-                    <dt className="text-gray-600">Discount</dt>
-                    <dd className="font-medium text-green-600">
-                      −<DynamicPrice priceWithTax={discountTotal} />
-                    </dd>
-                  </div>
-                )}
-
-                {(activeOrder?.surcharges ?? []).map((surcharge) => (
-                  <div
-                    key={surcharge.id}
-                    className="flex justify-between gap-4"
-                  >
-                    <dt className="text-gray-600">{surcharge.description}</dt>
-                    <dd className="font-medium text-gray-900">
-                      <DynamicPrice priceWithTax={surcharge.priceWithTax} />
-                    </dd>
-                  </div>
-                ))}
-
-                <div className="flex items-center justify-between gap-4 border-t border-gray-200 pt-3">
-                  <dt className="text-base font-semibold text-gray-900">
-                    Total
-                  </dt>
-                  <dd className="text-lg font-bold text-gray-900">
-                    <DynamicPrice priceWithTax={activeOrder?.totalWithTax} />
-                  </dd>
-                </div>
-              </dl>
-
-              <Link
-                to="/checkout"
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-center font-semibold text-white transition-colors hover:bg-[#1a2654]"
-              >
-                Proceed to Checkout
-                <ArrowRight className="size-4" />
-              </Link>
-              <Link
-                to="/"
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 lg:hidden"
-              >
-                <ChevronLeft className="size-4" />
-                Continue shopping
+              Find something you love and it will wait for you here.
+            </EmptyState>
+          </Surface>
+        ) : (
+          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px] xl:gap-12">
+            <section aria-label="Items in your cart" className="min-w-0">
+              <ul className="divide-y divide-ink-100 overflow-hidden rounded-card bg-white ring-1 ring-ink-100">
+                {lines.map((line, i) => {
+                  const pending = pendingLine === line.id;
+                  const href = `/products/${line.productVariant.product.slug}`;
+                  return (
+                    <li
+                      key={line.id}
+                      className={cn(
+                        'flex animate-rise gap-4 p-4 transition-opacity duration-base sm:gap-6 sm:p-6',
+                        pending && 'pointer-events-none opacity-50',
+                      )}
+                      style={{ animationDelay: `${i * 40}ms` }}
+                    >
+                      <Link to={href} prefetch="intent" className="h-24 w-24 shrink-0 rounded-[12px] bg-ink-50 p-2 sm:h-28 sm:w-28">
+                        <img
+                          src={line.featuredAsset?.preview ? `${line.featuredAsset.preview}?preset=small&format=webp` : PLACEHOLDER_IMAGE}
+                          alt=""
+                          className="h-full w-full object-contain mix-blend-multiply"
+                        />
+                      </Link>
+                      <div className="flex min-w-0 flex-1 flex-col gap-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <Link to={href} prefetch="intent" className="line-clamp-2 text-body-lg font-medium text-ink-900 hover:text-brand-700">
+                              {line.productVariant.name}
+                            </Link>
+                            <p className="ds-tabular mt-1 text-small text-ink-500">
+                              {formatMoney(line.unitPriceWithTax, currency)} each
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeItem(line.id)}
+                            aria-label={`Remove ${line.productVariant.name}`}
+                            className="-mr-2 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-400 transition-colors hover:bg-danger-50 hover:text-danger-600"
+                          >
+                            <Trash2 className="h-[18px] w-[18px]" />
+                          </button>
+                        </div>
+                        <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
+                          <QuantityStepper value={line.quantity} min={1} onChange={(q) => adjustOrderLine(line.id, q)} />
+                          <Price amount={line.linePriceWithTax} currency={currency} showSavings={false} />
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+              <Link to="/" className="mt-6 inline-flex h-10 items-center text-small font-semibold text-brand-700 hover:underline">
+                ← Continue shopping
               </Link>
             </section>
 
-            <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
-              <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-gray-900">
-                <TicketPercent className="size-5 text-primary" />
-                Coupon code
-              </h2>
+            <aside className="space-y-4 lg:sticky lg:top-28">
+              <Surface>
+                <h2 className="font-display text-title-lg text-ink-950">Order summary</h2>
+                <dl className="ds-tabular mt-5 space-y-3 text-body">
+                  <Row label={`Subtotal (${count} item${count === 1 ? '' : 's'})`}>{formatMoney(activeOrder?.subTotalWithTax ?? 0, currency)}</Row>
+                  <Row label="Delivery">
+                    {activeOrder?.shippingWithTax ? (
+                      formatMoney(activeOrder.shippingWithTax, currency)
+                    ) : (
+                      <span className="text-small text-ink-500">Calculated at checkout</span>
+                    )}
+                  </Row>
+                  {discount > 0 && (
+                    <Row label="Discount" className="text-success-700">
+                      −{formatMoney(discount, currency)}
+                    </Row>
+                  )}
+                  {(activeOrder?.surcharges ?? []).map((s) => (
+                    <Row key={s.id} label={s.description}>
+                      {formatMoney(s.priceWithTax, currency)}
+                    </Row>
+                  ))}
+                  <div className="flex items-baseline justify-between gap-4 border-t border-ink-100 pt-4">
+                    <dt className="text-body-lg font-semibold text-ink-950">Total</dt>
+                    <dd className="font-display text-title-lg text-ink-950">{formatMoney(activeOrder?.totalWithTax ?? 0, currency)}</dd>
+                  </div>
+                </dl>
+                <p className="mt-1 text-small text-ink-500">Taxes included.</p>
 
-              <form
-                className="flex gap-2"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  applyCoupon();
-                }}
-              >
-                <label htmlFor="cart-coupon" className="sr-only">
-                  Coupon code
-                </label>
-                <input
-                  id="cart-coupon"
-                  type="text"
-                  value={couponCode}
-                  onChange={(e) => setCouponCode(e.target.value)}
-                  placeholder="Enter a coupon code"
-                  autoComplete="off"
-                  className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary"
-                />
-                <button
-                  type="submit"
-                  disabled={!couponCode.trim() || isLoading}
-                  className="flex-shrink-0 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1a2654] disabled:cursor-not-allowed disabled:opacity-50"
+                <Button asChild block size="lg" className="mt-6">
+                  <Link to="/checkout">
+                    <Lock className="h-4 w-4" />
+                    Checkout securely
+                  </Link>
+                </Button>
+                <PaymentMarks size="sm" className="mt-5 justify-center" />
+              </Surface>
+
+              <Surface className="sm:p-6">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    submitCoupon('applyCouponCode', coupon);
+                  }}
                 >
-                  Apply
-                </button>
-              </form>
-
-              {activeOrder?.couponCodes &&
-                activeOrder.couponCodes.length > 0 && (
+                  <p className="mb-2 flex items-center gap-2 text-small font-semibold text-ink-900">
+                    <TicketPercent className="h-[18px] w-[18px] text-flame-600" />
+                    Have a coupon?
+                  </p>
+                  <div className="flex items-start gap-2">
+                    <Input
+                      aria-label="Coupon code"
+                      value={coupon}
+                      onChange={(e) => setCoupon(e.target.value.toUpperCase())}
+                      placeholder="Enter code"
+                      autoComplete="off"
+                      fieldClassName="flex-1"
+                      className="uppercase tracking-wide"
+                    />
+                    <Button type="submit" variant="outline" disabled={!coupon.trim()} loading={busy && activeOrderFetcher.formAction === '/api/coupon-code'}>
+                      Apply
+                    </Button>
+                  </div>
+                  {couponError && (
+                    <p role="alert" className="mt-2 text-small text-danger-600">
+                      {couponError}
+                    </p>
+                  )}
+                </form>
+                {(activeOrder?.couponCodes ?? []).length > 0 && (
                   <ul className="mt-4 flex flex-wrap gap-2">
-                    {activeOrder.couponCodes.map((code) => (
-                      <li
-                        key={code}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-green-200 bg-green-50 py-1 pl-3 pr-1 text-sm font-medium text-green-700"
-                      >
+                    {activeOrder!.couponCodes.map((code) => (
+                      <li key={code} className="inline-flex animate-pop items-center gap-1 rounded-full bg-success-50 py-1 pl-3 pr-1 text-small font-semibold text-success-700 ring-1 ring-success-100">
                         {code}
                         <button
                           type="button"
-                          onClick={() => removeCoupon(code)}
+                          onClick={() => submitCoupon('removeCouponCode', code)}
                           aria-label={`Remove coupon ${code}`}
-                          className="flex size-6 items-center justify-center rounded-full text-green-700 hover:bg-green-100"
+                          className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-success-100"
                         >
-                          <X className="size-3.5" />
+                          <X className="h-3.5 w-3.5" />
                         </button>
                       </li>
                     ))}
                   </ul>
                 )}
-            </section>
-          </aside>
-        </div>
-      )}
+              </Surface>
+            </aside>
+
+            {/* Phones: total and checkout always in reach. */}
+            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-ink-100 bg-white/95 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 shadow-e3 backdrop-blur lg:hidden">
+              <div className="flex items-center gap-4">
+                <div className="min-w-0">
+                  <p className="text-micro uppercase text-ink-500">Total</p>
+                  <p className="ds-tabular font-display text-title text-ink-950">{formatMoney(activeOrder?.totalWithTax ?? 0, currency)}</p>
+                </div>
+                <Button asChild size="lg" className="flex-1">
+                  <Link to="/checkout">
+                    <Lock className="h-4 w-4" />
+                    Checkout
+                  </Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
-};
+}
 
-export default cart;
+function Row({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn('flex items-baseline justify-between gap-4', className)}>
+      <dt className="text-ink-600">{label}</dt>
+      <dd className="text-right font-medium text-ink-900">{children}</dd>
+    </div>
+  );
+}
