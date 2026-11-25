@@ -9,6 +9,7 @@ import {
   ScrollRestoration,
   ShouldRevalidateFunction,
   useLoaderData,
+  useMatches,
   useRouteError,
 } from 'react-router';
 import {
@@ -28,6 +29,8 @@ import { getActiveCustomer } from '~/providers/customer/customer';
 import { useActiveOrder } from '~/utils/use-active-order';
 import NewFooter from './components/footer/NewFooter';
 import { Header } from './components/header/Header';
+import { PagodaFooter } from './components/pagoda/footer';
+import { PagodaHeader } from './components/pagoda/header';
 import NewsLetter from './components/NewsLetter/NewsLetter';
 import { OrderDetailFragment, SortOrder } from './generated/graphql';
 import { getStaticPages } from './providers/pages/pages';
@@ -183,6 +186,10 @@ export default function App() {
     loaderData;
   const { locale } = useLoaderData<typeof loader>();
   const { i18n } = useTranslation();
+  // Routes opt into the new Pagoda header/footer with `handle = { pagoda: true }`.
+  const pagoda = useMatches().some(
+    (m) => (m.handle as { pagoda?: boolean } | undefined)?.pagoda,
+  );
   const {
     activeOrderFetcher,
     activeOrder,
@@ -247,10 +254,17 @@ export default function App() {
       <body>
         <Toaster position="top-left" richColors closeButton />
         <CurrencyProvider currency={loaderData.currency}>
-        <Header
-          onCartIconClick={() => setOpen(!open)}
-          cartQuantity={activeOrder?.totalQuantity ?? 0}
-        />
+        {pagoda ? (
+          <PagodaHeader
+            cartCount={activeOrder?.totalQuantity ?? 0}
+            onCartClick={() => setOpen(!open)}
+          />
+        ) : (
+          <Header
+            onCartIconClick={() => setOpen(!open)}
+            cartQuantity={activeOrder?.totalQuantity ?? 0}
+          />
+        )}
         <main className="">
           <Outlet
             context={{
@@ -270,8 +284,14 @@ export default function App() {
         />
         <ScrollRestoration />
         <Scripts />
-        <NewsLetter />
-        <NewFooter staticPages={staticPages} socialLinks={socialLinks} />
+        {pagoda ? (
+          <PagodaFooter />
+        ) : (
+          <>
+            <NewsLetter />
+            <NewFooter staticPages={staticPages} socialLinks={socialLinks} />
+          </>
+        )}
         <CompareFloatingButton />
         </CurrencyProvider>
       </body>
