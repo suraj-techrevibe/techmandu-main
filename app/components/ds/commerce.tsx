@@ -1,6 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Heart, Minus, Plus, ShoppingBag, Star } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
 import { cn } from '~/lib/utils';
 import { Spinner } from './spinner';
 
@@ -372,11 +373,21 @@ export type CardProduct = {
 export function ProductCard({
   product,
   onQuickAdd,
+  saved: savedProp,
+  onToggleSave,
+  priority,
 }: {
   product: CardProduct;
   onQuickAdd?: () => Promise<unknown> | void;
+  /** Controlled wishlist state; omit to let the card manage it locally. */
+  saved?: boolean;
+  onToggleSave?: () => void;
+  /** Load the image eagerly (above-the-fold cards). */
+  priority?: boolean;
 }) {
-  const [saved, setSaved] = useState(false);
+  const [savedLocal, setSavedLocal] = useState(false);
+  const saved = savedProp ?? savedLocal;
+  const toggleSave = onToggleSave ?? (() => setSavedLocal((s) => !s));
   const [primary, secondary] = product.images;
   const out = product.stock !== undefined && product.stock <= 0;
   return (
@@ -385,7 +396,7 @@ export function ProductCard({
         <img
           src={primary}
           alt={product.name}
-          loading="lazy"
+          loading={priority ? 'eager' : 'lazy'}
           className={cn(
             'absolute inset-0 h-full w-full object-contain p-6 mix-blend-multiply transition-[opacity,transform] duration-slower ease-out-expo',
             'group-hover/card:scale-[1.04]',
@@ -405,9 +416,9 @@ export function ProductCard({
         <div className="absolute left-3 top-3 flex flex-col gap-1.5">
           {out ? <Badge tone="neutral">Sold out</Badge> : product.badge && <Badge tone={product.badge.tone}>{product.badge.label}</Badge>}
         </div>
-        <WishlistButton saved={saved} onToggle={() => setSaved((s) => !s)} className="absolute right-3 top-3" />
+        <WishlistButton saved={saved} onToggle={toggleSave} className="absolute right-3 top-3 z-10" />
         {onQuickAdd && !out && (
-          <div className="absolute inset-x-3 bottom-3 transition-[opacity,transform] duration-slow ease-out-expo [@media(hover:hover)]:translate-y-3 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within/card:translate-y-0 [@media(hover:hover)]:group-focus-within/card:opacity-100 [@media(hover:hover)]:group-hover/card:translate-y-0 [@media(hover:hover)]:group-hover/card:opacity-100">
+          <div className="absolute inset-x-3 bottom-3 z-10 transition-[opacity,transform] duration-slow ease-out-expo [@media(hover:hover)]:translate-y-3 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within/card:translate-y-0 [@media(hover:hover)]:group-focus-within/card:opacity-100 [@media(hover:hover)]:group-hover/card:translate-y-0 [@media(hover:hover)]:group-hover/card:opacity-100">
             <AddToCartButton onAdd={onQuickAdd} size="md" label="Quick add" />
           </div>
         )}
@@ -415,9 +426,13 @@ export function ProductCard({
       <div className="flex flex-col gap-1.5 px-0.5">
         {product.brand && <span className="text-micro uppercase text-ink-500">{product.brand}</span>}
         <h3 className="line-clamp-2 min-h-[2lh] text-body font-medium text-ink-900">
-          <a href={product.href ?? '#'} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none group-has-[a:focus-visible]/card:underline">
+          <Link
+            to={product.href ?? '#'}
+            prefetch="intent"
+            className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none group-has-[a:focus-visible]/card:underline"
+          >
             {product.name}
-          </a>
+          </Link>
         </h3>
         {product.rating !== undefined && <Rating value={product.rating} count={product.reviews} />}
         <Price amount={product.price} compareAt={product.compareAt} currency={product.currency} size="sm" />
