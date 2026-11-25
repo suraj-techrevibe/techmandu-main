@@ -432,7 +432,7 @@ export function ProductRail({
         <ul
           ref={rail}
           onScroll={update}
-          className="-mx-2 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-2 pb-4 [scrollbar-width:none] sm:mx-0 sm:px-0"
+          className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 pb-4 [scrollbar-width:none] sm:mx-0 sm:px-0"
         >
           {products.map((p) => (
             <li key={p.href} className="w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[23.5%]">

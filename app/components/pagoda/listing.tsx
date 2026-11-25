@@ -290,7 +290,7 @@ export function ProductListing({
             </p>
           </div>
           {subcategories.length > 0 && (
-            <ul className="-mx-2 mt-7 flex snap-x gap-3 overflow-x-auto px-2 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
+            <ul className="-mx-4 mt-7 flex snap-x gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
               {subcategories.map((s) => (
                 <li key={s.slug} className="snap-start">
                   <Link
