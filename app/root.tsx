@@ -51,7 +51,10 @@ const CART_TOAST_ERROR_ACTIONS = [
 ];
 
 export const meta: MetaFunction = () => {
-  return [{ title: APP_META_TITLE }, { description: APP_META_DESCRIPTION }];
+  return [
+    { title: APP_META_TITLE },
+    { name: 'description', content: APP_META_DESCRIPTION },
+  ];
 };
 
 export const links: LinksFunction = () => [
