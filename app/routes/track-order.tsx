@@ -1,10 +1,11 @@
 import { CalendarClock, MapPin, PackageSearch } from 'lucide-react';
 import type { LoaderFunctionArgs, MetaFunction } from 'react-router';
-import { Link, useLoaderData } from 'react-router';
+import { Link, redirect, useLoaderData } from 'react-router';
 import { Alert, Badge, formatMoney } from '~/components/ds';
 import { PageHeader, Surface } from '~/components/pagoda/page';
 import { orderStateLabel, OrderTimeline, TrackOrderForm } from '~/components/pagoda/track-order';
 import { APP_META_TITLE, PLACEHOLDER_IMAGE } from '~/constants';
+import { getActiveCustomer } from '~/providers/customer/customer';
 import { getOrderByCode, getTrackMyOrder } from '~/providers/orders/order';
 
 export const meta: MetaFunction = () => [{ title: `Track your order - ${APP_META_TITLE}` }, { name: 'robots', content: 'noindex' }];
@@ -13,42 +14,45 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const params = new URL(request.url).searchParams;
   const code = (params.get('ordercode') || '').trim().toUpperCase();
   const email = (params.get('email') || '').trim();
-  if (!code) return { code, email, order: null, error: null };
+  const signedIn = !!(await getActiveCustomer({ request })).activeCustomer;
+  // Signed-in customers already have all their orders tracked in the account.
+  if (!code && signedIn) throw redirect('/account/track-order');
+  if (!code) return { code, email, signedIn, order: null, error: null };
 
   // Guests prove ownership with the order's email. Signed-in customers can
   // look up their own orders by code alone.
   if (email) {
     try {
       const { trackOrder } = await getTrackMyOrder(code, email, { request });
-      return { code, email, order: trackOrder ?? null, error: trackOrder ? null : ('not-found' as const) };
+      return { code, email, signedIn, order: trackOrder ?? null, error: trackOrder ? null : ('not-found' as const) };
     } catch (e) {
-      return { code, email, order: null, error: String(e).includes('not found') ? ('not-found' as const) : ('failed' as const) };
+      return { code, email, signedIn, order: null, error: String(e).includes('not found') ? ('not-found' as const) : ('failed' as const) };
     }
   }
   try {
     const order = await getOrderByCode(code, { request });
-    if (order) return { code, email, order, error: null };
+    if (order) return { code, email, signedIn, order, error: null };
   } catch {
     // Not this visitor's order: fall through and ask for the email.
   }
-  return { code, email, order: null, error: 'need-email' as const };
+  return { code, email, signedIn, order: null, error: signedIn ? ('not-found' as const) : ('need-email' as const) };
 }
 
 const dateFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const timeFmt = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit' });
 
 export default function TrackOrderPage() {
-  const { code, email, order, error } = useLoaderData<typeof loader>();
+  const { code, email, signedIn, order, error } = useLoaderData<typeof loader>();
 
   return (
     <div className="font-text text-ink-900 antialiased">
       <PageHeader
         crumbs={[{ label: 'Track order' }]}
         title="Track your order"
-        lede="Enter your order code and the email you ordered with to see where your order is."
+        lede={signedIn ? 'Enter the order code to see where it is.' : 'Enter your order code and the email you ordered with to see where your order is.'}
       >
         <div className="mt-6 max-w-2xl">
-          <TrackOrderForm defaultCode={code} defaultEmail={email} />
+          <TrackOrderForm defaultCode={code} defaultEmail={email} askEmail={!signedIn} />
         </div>
       </PageHeader>
 
