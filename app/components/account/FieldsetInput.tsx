@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import React from 'react';
-import { useField } from 'remix-validated-form';
+import { useField } from '@rvf/react-router';
 
 interface FieldsetInputProps {
   name: string;
@@ -24,7 +24,9 @@ export function FieldsetInput({
   className,
   ...rest
 }: FieldsetInputProps & React.InputHTMLAttributes<HTMLInputElement>) {
-  const { error, getInputProps } = useField(name);
+  const field = useField(name);
+  const error = field.error() ?? undefined;
+  const getInputProps = field.getInputProps;
 
   return (
     <div>

@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import React from 'react';
-import { useField } from 'remix-validated-form';
+import { useField } from '@rvf/react-router';
 import FormElement from './FormElement';
 
 type InputProps = Omit<
@@ -13,7 +13,9 @@ type InputProps = Omit<
 
 export const ValidatedInput = React.forwardRef<HTMLInputElement, InputProps>(
   ({ name, label, required, title, ...props }, ref) => {
-    const { error, getInputProps } = useField(name);
+    const field = useField(name);
+  const error = field.error() ?? undefined;
+  const getInputProps = field.getInputProps;
     const { onChange: formOnChange, ...formProps } = getInputProps();
     const { onChange: distinctOnChange, ...rest } = props;
 
