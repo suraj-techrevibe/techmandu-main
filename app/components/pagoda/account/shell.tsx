@@ -7,7 +7,6 @@ import {
   MapPin,
   PackageSearch,
   ReceiptText,
-  ShoppingCart,
   type LucideIcon,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
@@ -21,7 +20,6 @@ export const accountNav: NavItem[] = [
   { to: '/account', label: 'Profile', icon: UserRound, end: true },
   { to: '/account/history', label: 'Orders', icon: ReceiptText },
   { to: '/account/track-order', label: 'Track order', short: 'Track', icon: PackageSearch },
-  { to: '/account/cart', label: 'Cart', icon: ShoppingCart },
   { to: '/account/wishlist', label: 'Wishlist', icon: Heart },
   { to: '/account/addresses', label: 'Addresses', icon: MapPin },
 ];
@@ -29,7 +27,6 @@ export const accountNav: NavItem[] = [
 const crumbFor: Record<string, string> = {
   '/account/history': 'Orders',
   '/account/track-order': 'Track order',
-  '/account/cart': 'Cart',
   '/account/wishlist': 'Wishlist',
   '/account/addresses': 'Addresses',
   '/account/password': 'Password',
