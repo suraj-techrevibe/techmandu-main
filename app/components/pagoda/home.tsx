@@ -13,6 +13,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Badge, Button, Price, Tabs } from '~/components/ds';
 import { cn } from '~/lib/utils';
+import { PaymentMarks } from './payment-marks';
 import { StoreProductCard, type StoreCard } from './store-product';
 
 /* --------------------------------------------------------------- Section */
@@ -242,18 +243,10 @@ export function Hero({ spotlight }: { spotlight: StoreCard[] }) {
               <Link to="/categories" prefetch="intent">Browse categories</Link>
             </Button>
           </div>
-          <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-white/10 pt-6">
-            {[
-              ['Genuine', 'Official stock'],
-              ['Nationwide', 'Delivery'],
-              ['Khalti · Card · QR', 'Pay your way'],
-            ].map(([t, d]) => (
-              <div key={t}>
-                <dt className="text-body font-semibold text-white">{t}</dt>
-                <dd className="text-small text-brand-200">{d}</dd>
-              </div>
-            ))}
-          </dl>
+          <div className="mt-12 max-w-lg border-t border-white/10 pt-6">
+            <p className="mb-3 text-small text-brand-200">Pay your way</p>
+            <PaymentMarks size="sm" />
+          </div>
         </div>
         <Spotlight products={spotlight} />
       </div>

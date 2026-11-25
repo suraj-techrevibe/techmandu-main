@@ -1,7 +1,7 @@
 import { ArrowRight, Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Twitter, Youtube } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useFetcher } from 'react-router';
-import { CircuitDivider } from '~/components/ds';
+import { PaymentMarks } from './payment-marks';
 import { COMPANY_ADDRESS, COMPANY_EMAIL, COMPANY_PHONE } from '~/constants';
 import { cn } from '~/lib/utils';
 import { useRootLoader } from '~/utils/use-root-loader';
@@ -93,7 +93,7 @@ export function PagodaFooter() {
           <Newsletter />
         </div>
 
-        <CircuitDivider className="my-12 [&_.stroke-ink-200]:stroke-white/15" />
+        <hr className="my-12 border-white/10" />
 
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.2fr]">
           {columns.map((col) => (
@@ -152,11 +152,7 @@ export function PagodaFooter() {
 
         <div className={cn('mt-14 flex flex-col justify-between gap-4 border-t border-white/10 pt-6 text-small text-brand-300 sm:flex-row')}>
           <p>© {new Date().getFullYear()} TechMandu. Made in Kathmandu.</p>
-          <p className="flex gap-4">
-            <span>Khalti</span>
-            <span>Visa · Mastercard</span>
-            <span>QR payment</span>
-          </p>
+          <PaymentMarks size="sm" />
         </div>
       </div>
     </footer>
