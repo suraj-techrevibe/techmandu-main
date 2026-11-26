@@ -52,6 +52,18 @@ export default function CheckoutConfirmation() {
   const retriesExhausted = retries >= maxRetries;
   const retryTimeout = 2500;
 
+  // Card payments settle by webhook, a moment after the customer lands
+  // here: keep checking until the order is placed.
+  const [polls, setPolls] = useState(0);
+  useEffect(() => {
+    if (!order?.active || polls >= 24) return;
+    const id = window.setTimeout(() => {
+      setPolls((n) => n + 1);
+      revalidator.revalidate();
+    }, 2500);
+    return () => window.clearTimeout(id);
+  }, [order?.active, polls]);
+
   const retry = () => {
     if (!window) return;
     setRetries(retries + 1);
@@ -126,13 +138,7 @@ export default function CheckoutConfirmation() {
     );
   }
 
-  const deliveryDateRange = getDeliveryDateRange(order!.orderPlacedAt);
+  const deliveryDateRange = getDeliveryDateRange(order!.orderPlacedAt ?? new Date().toISOString());
 
-  return (
-    <OrderConfirmation
-      order={order!}
-      deliveryDateRange={deliveryDateRange}
-      paymentPendingMessage={order!.active ? t('checkout.paymentMessage') : undefined}
-    />
-  );
+  return <OrderConfirmation order={order!} deliveryDateRange={deliveryDateRange} confirming={order!.active} />;
 }

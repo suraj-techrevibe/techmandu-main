@@ -68,7 +68,7 @@ export function MegaMenu({ categories }: { categories: MegaCategory[] }) {
               to="/categories"
               prefetch="intent"
               onMouseEnter={close}
-              className="mr-2 flex h-9 items-center gap-2 rounded-full bg-ink-950 pl-3 pr-4 text-small font-semibold text-white transition-[background-color,transform] duration-fast hover:bg-brand-800 active:scale-95"
+              className="mr-2 flex h-9 items-center gap-2 rounded-full bg-brand-700 pl-3 pr-4 text-small font-semibold text-white shadow-e1 transition-[background-color,transform,box-shadow] duration-fast hover:bg-brand-800 hover:shadow-glow-brand active:scale-95"
             >
               <LayoutGrid className="h-4 w-4" aria-hidden="true" />
               All categories

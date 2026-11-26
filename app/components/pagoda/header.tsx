@@ -183,7 +183,7 @@ export function PagodaHeader({ cartCount, onCartClick }: { cartCount: number; on
       <Sheet open={menuOpen} onOpenChange={setMenuOpen} side="left" title="Shop by category" description="Everything we sell, in one place.">
         <Link
           to="/categories"
-          className="mb-4 flex h-12 items-center gap-3 rounded-control bg-ink-950 px-4 text-body font-semibold text-white transition-colors hover:bg-brand-800"
+          className="mb-4 flex h-12 items-center gap-3 rounded-control bg-brand-700 px-4 text-body font-semibold text-white transition-colors hover:bg-brand-800"
         >
           <LayoutGrid className="h-[18px] w-[18px]" aria-hidden="true" />
           All categories

@@ -221,7 +221,7 @@ function Pagination({ page, pages }: { page: number; pages: number }) {
       {nums.map((n, i) => (
         <span key={n} className="flex items-center gap-1">
           {i > 0 && n - nums[i - 1] > 1 && <span className="px-1 text-ink-400">…</span>}
-          <Link to={href(n)} aria-current={n === page ? 'page' : undefined} className={cn(item, 'ds-tabular', n === page ? 'bg-ink-950 text-white' : 'text-ink-700 hover:bg-ink-100')}>
+          <Link to={href(n)} aria-current={n === page ? 'page' : undefined} className={cn(item, 'ds-tabular', n === page ? 'bg-brand-700 text-white' : 'text-ink-700 hover:bg-ink-100')}>
             {n}
           </Link>
         </span>

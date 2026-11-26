@@ -1,4 +1,5 @@
 import { Elements, ExpressCheckoutElement, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
+import type { StripeElementsOptions } from '@stripe/stripe-js';
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
 import { Banknote, Lock, QrCode, Wallet } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
@@ -72,6 +73,55 @@ function getStripe(publishableKey: string) {
   return _stripe;
 }
 
+/**
+ * Stripe's fields restyled to match our own inputs (DS `Input`): Inter, 44px
+ * fields, ink borders, the brand focus ring and our label style.
+ */
+const stripeAppearance: StripeElementsOptions['appearance'] = {
+  theme: 'flat',
+  labels: 'above',
+  variables: {
+    fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif',
+    fontSizeBase: '15px',
+    fontWeightNormal: '400',
+    fontWeightMedium: '500',
+    colorPrimary: '#253574',
+    colorText: '#0C0F17',
+    colorTextSecondary: '#4E566A',
+    colorTextPlaceholder: '#9AA2B4',
+    colorBackground: '#FFFFFF',
+    colorDanger: '#D92D20',
+    colorSuccess: '#039855',
+    colorIcon: '#6B7489',
+    borderRadius: '10px',
+    spacingUnit: '4px',
+    gridRowSpacing: '18px',
+    gridColumnSpacing: '12px',
+    focusOutline: 'none',
+  },
+  rules: {
+    '.Label': { fontSize: '14px', fontWeight: '500', color: '#252B3A', marginBottom: '6px' },
+    '.Input': {
+      backgroundColor: '#FFFFFF',
+      border: '1px solid #E1E4EC',
+      boxShadow: 'none',
+      padding: '11px 14px',
+      lineHeight: '20px',
+      transition: 'border-color 150ms ease, box-shadow 150ms ease',
+    },
+    '.Input:hover': { borderColor: '#C9CEDA' },
+    '.Input:focus': { borderColor: '#3E56A6', boxShadow: '0 0 0 4px rgba(62, 86, 166, 0.16)' },
+    '.Input--invalid': { borderColor: '#F04438', boxShadow: 'none', color: '#0C0F17' },
+    '.Input--invalid:focus': { boxShadow: '0 0 0 4px rgba(240, 68, 56, 0.16)' },
+    '.Error': { fontSize: '13px', marginTop: '6px' },
+    '.AccordionItem': { border: 'none', boxShadow: 'none', padding: '0', backgroundColor: 'transparent' },
+    '.Block': { border: '1px solid #E1E4EC', boxShadow: 'none', borderRadius: '12px', backgroundColor: '#FBFBFD' },
+    '.CheckboxInput': { border: '1.5px solid #C9CEDA', boxShadow: 'none' },
+    '.CheckboxInput--checked': { backgroundColor: '#253574', borderColor: '#253574' },
+    '.TermsText': { fontSize: '12px', color: '#6B7489' },
+  },
+};
+
 function StripeCardForm({ orderCode, total }: { orderCode: string; total: string }) {
   const stripe = useStripe();
   const elements = useElements();
@@ -127,8 +177,15 @@ function StripeCardForm({ orderCode, total }: { orderCode: string; total: string
           <span className="h-px flex-1 bg-ink-100" />
         </div>
       )}
-      {/* Wallets live in the express buttons above, not twice. */}
-      <PaymentElement options={{ wallets: { applePay: 'never', googlePay: 'never' } }} />
+      <PaymentElement
+        options={{
+          // Wallets live in the express buttons above, not twice.
+          wallets: { applePay: 'never', googlePay: 'never' },
+          // One method only, so no tab header: just the fields.
+          layout: { type: 'accordion', defaultCollapsed: false, radios: 'never', spacedAccordionItems: false },
+          defaultValues: { billingDetails: { address: { country: 'NP' } } },
+        }}
+      />
       {errorMessage && (
         <Alert tone="danger" title="Card payment didn't go through">
           {errorMessage}
@@ -248,10 +305,8 @@ export function PaymentMethods({
                 stripe={getStripe(stripe.publishableKey)}
                 options={{
                   clientSecret: stripe.clientSecret,
-                  appearance: {
-                    theme: 'stripe',
-                    variables: { colorPrimary: '#253574', colorDanger: '#D92D20', borderRadius: '10px', colorText: '#0C0F17' },
-                  },
+                  appearance: stripeAppearance,
+                  fonts: [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap' }],
                 }}
               >
                 <StripeCardForm orderCode={orderCode} total={total} />
