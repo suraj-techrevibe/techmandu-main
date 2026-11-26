@@ -165,6 +165,8 @@ export type SelectMenuOption<T extends string> = {
   description?: ReactNode;
   /** Leading visual: a symbol, flag or icon. */
   leading?: ReactNode;
+  /** Render `leading` as is, without the tinted tile (e.g. a flag). */
+  bareLeading?: boolean;
 };
 
 /**
@@ -226,7 +228,8 @@ export function SelectMenu<T extends string>({
                   'transition-colors duration-fast data-[highlighted]:bg-ink-50 data-[state=checked]:text-ink-950',
                 )}
               >
-                {o.leading && (
+                {o.leading && o.bareLeading && <span className="flex shrink-0">{o.leading}</span>}
+                {o.leading && !o.bareLeading && (
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-ink-100 text-small font-bold text-ink-700 transition-colors duration-fast group-data-[state=checked]/opt:bg-brand-700 group-data-[state=checked]/opt:text-white">
                     {o.leading}
                   </span>

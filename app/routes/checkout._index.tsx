@@ -30,39 +30,49 @@ import { getActiveCustomerAddresses } from '~/providers/customer/customer';
 import {
   getActiveOrder,
   getDeliveryAreas,
+  setOrderBillingAddress,
+  setOrderShippingAddress,
   setPickUpDateTime,
 } from '~/providers/orders/order';
 import { CHECKOUT_STEPS, OutletContext, StepTypes } from '~/types';
+import { toOrderAddressInput } from '~/utils/address';
 import { REQUIRED_SHIPPING_ADDRESS_FIELDS } from '~/utils/validation';
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const availableCountriesPromise = getAvailableCountries({ request });
-  const eligibleShippingMethodsPromise = getEligibleShippingMethods({
-    request,
-  });
-  const activeCustomerPromise = getActiveCustomerAddresses({ request });
-
-  const activeOrderPromise = getActiveOrder({ request });
-
-  const deliveryAreasPromise = getDeliveryAreas();
-
-  const [
-    activeOrder,
-    { availableCountries },
-    { eligibleShippingMethods },
-    { activeCustomer },
-    deliveryAreas,
-  ] = await Promise.all([
-    activeOrderPromise,
-    availableCountriesPromise,
-    eligibleShippingMethodsPromise,
-    activeCustomerPromise,
-    deliveryAreasPromise,
+  const [initialOrder, { activeCustomer }, { availableCountries }, deliveryAreas] = await Promise.all([
+    getActiveOrder({ request }),
+    getActiveCustomerAddresses({ request }),
+    getAvailableCountries({ request }),
+    getDeliveryAreas(),
   ]);
 
-  if (!activeOrder) {
+  if (!initialOrder) {
     return redirect('/');
   }
+
+  // Signed-in shoppers with saved addresses shouldn't type them again: put
+  // their default billing and delivery addresses on the order up front.
+  let activeOrder = initialOrder;
+  const saved = activeCustomer?.addresses ?? [];
+  if (saved.length && activeOrder.state === 'AddingItems') {
+    const billing = saved.find((a) => a.defaultBillingAddress) ?? saved.find((a) => a.defaultShippingAddress) ?? saved[0];
+    const shipping = saved.find((a) => a.defaultShippingAddress) ?? billing;
+    try {
+      if (!activeOrder.billingAddress?.streetLine1) {
+        const res = await setOrderBillingAddress(toOrderAddressInput(billing), { request });
+        if (res.setOrderBillingAddress.__typename === 'Order') activeOrder = res.setOrderBillingAddress;
+      }
+      if (!activeOrder.shippingAddress?.streetLine1) {
+        const res = await setOrderShippingAddress(toOrderAddressInput(shipping), { request });
+        if (res.setOrderShippingAddress.__typename === 'Order') activeOrder = res.setOrderShippingAddress;
+      }
+    } catch {
+      // Prefilling is a convenience; the shopper can still enter addresses.
+    }
+  }
+
+  // Delivery options depend on the shipping address, so fetch them last.
+  const { eligibleShippingMethods } = await getEligibleShippingMethods({ request });
 
   return {
     availableCountries,
@@ -94,17 +104,6 @@ export default function CheckoutShipping() {
     }
   }, [activeOrder.customFields?.pickupTime]);
 
-  function getCurrentStep() {
-    const step = searchParams.get('step') as StepTypes;
-    if (step) {
-      return step;
-    }
-    if (isSignedIn) {
-      return CHECKOUT_STEPS.BILLING;
-    }
-    return CHECKOUT_STEPS.CUSTOMER;
-  }
-  const currentStep: StepTypes = getCurrentStep();
 
   const { activeOrderFetcher } = useOutletContext<OutletContext>();
 
@@ -128,6 +127,18 @@ export default function CheckoutShipping() {
   const isShippingAddressFormComplete = isAddressComplete(shippingAddress);
   // Billing has the same fields as shipping, so the same check applies.
   const isBillingAddressFormComplete = isAddressComplete(billingAddress);
+
+  // Open the first step that still needs something; with saved addresses
+  // prefilled, signed-in shoppers land straight on the delivery method.
+  function getCurrentStep(): StepTypes {
+    const step = searchParams.get('step') as StepTypes;
+    if (step) return step;
+    if (!isSignedIn && !isCustomerFormComplete) return CHECKOUT_STEPS.CUSTOMER;
+    if (!isBillingAddressFormComplete) return CHECKOUT_STEPS.BILLING;
+    if (!isShippingAddressFormComplete) return CHECKOUT_STEPS.ADDRESS;
+    return CHECKOUT_STEPS.SHIPPING;
+  }
+  const currentStep = getCurrentStep();
 
   const selectedShippingMethod = activeOrder?.shippingLines[0]?.shippingMethod;
 
@@ -241,6 +252,7 @@ export default function CheckoutShipping() {
           addresses={activeCustomer?.addresses}
           deliveryAreas={deliveryAreas}
           submitLabel="Continue to shipping address"
+          canSave={isSignedIn}
         />
       </CheckoutSection>
 
@@ -266,6 +278,7 @@ export default function CheckoutShipping() {
           addresses={activeCustomer?.addresses}
           deliveryAreas={deliveryAreas}
           submitLabel="Continue to delivery"
+          canSave={isSignedIn}
         />
       </CheckoutSection>
 
