@@ -62,8 +62,6 @@ function CurrencyMenu({ className }: { className?: string }) {
             {c.currencyCode} <span className="font-normal text-ink-500">· {meta(c.currencyCode).name}</span>
           </>
         ),
-        description:
-          c.currencyCode === 'NPR' ? 'Store currency' : `1 ${c.currencyCode} ≈ Rs. ${c.nprPerUnit.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`,
       }))}
     />
   );
