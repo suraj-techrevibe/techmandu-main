@@ -149,6 +149,8 @@ export type AddressLike = {
   fullName?: string | null;
   company?: string | null;
   streetLine1?: string | null;
+  /** Readable name for the area id held in streetLine1. */
+  areaName?: string;
   streetLine2?: string | null;
   city?: string | null;
   province?: string | null;
@@ -160,7 +162,7 @@ export type AddressLike = {
 
 export function addressLines(a: AddressLike) {
   return [
-    [a.streetLine1, a.streetLine2].filter(hasAddressValue).join(', '),
+    [a.areaName ?? a.streetLine1, a.streetLine2].filter(hasAddressValue).join(', '),
     [a.city, a.province, a.postalCode].filter(hasAddressValue).join(', '),
     typeof a.country === 'string' ? a.country : (a.country?.name ?? undefined),
   ].filter(hasAddressValue);

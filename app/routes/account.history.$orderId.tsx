@@ -1,3 +1,4 @@
+import { withAreaNames } from '~/utils/area-names.server';
 import { CalendarClock, CreditCard, MapPin, Package, Receipt, Truck } from 'lucide-react';
 import { Link, useLoaderData } from 'react-router';
 import { LoaderFunctionArgs, data, redirect } from 'react-router';
@@ -30,7 +31,8 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       return redirect('/account/history');
     }
 
-    return data({ order });
+    const [shippingAddress, billingAddress] = await withAreaNames([order.shippingAddress ?? {}, order.billingAddress ?? {}]);
+    return data({ order: { ...order, shippingAddress: order.shippingAddress && shippingAddress, billingAddress: order.billingAddress && billingAddress } });
   } catch (error) {
     return redirect('/account/history');
   }

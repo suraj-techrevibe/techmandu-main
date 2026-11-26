@@ -12,10 +12,14 @@ import {
   updateCustomerAddress,
 } from '~/providers/account/account';
 import { getActiveCustomerAddresses } from '~/providers/customer/customer';
+import { withAreaNames } from '~/utils/area-names.server';
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const res = await getActiveCustomerAddresses({ request });
-  const activeCustomerAddresses = res.activeCustomer;
+  const activeCustomerAddresses = res.activeCustomer && {
+    ...res.activeCustomer,
+    addresses: await withAreaNames(res.activeCustomer.addresses ?? []),
+  };
   return data({ activeCustomerAddresses });
 }
 
