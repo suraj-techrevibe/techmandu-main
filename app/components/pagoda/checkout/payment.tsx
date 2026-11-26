@@ -198,32 +198,36 @@ function StripeCardForm({ orderCode, total }: { orderCode: string; total: string
   );
 }
 
-/* ------------------------------------------------------ Ineligible note */
+/* ------------------------------------------------- Currency-only methods */
+
+/** The currency a method would take this order in, when currency is its only blocker. */
+function currencyFix(method: Method, orderCurrency?: string) {
+  return orderCurrency && !(method.availableCurrencies as string[]).includes(orderCurrency) ? method.availableCurrencies[0] : undefined;
+}
 
 /**
- * Why a method can't be used. When it's only the order's currency (Khalti on
- * a USD order), offers to switch the store and cart to a currency it takes.
+ * Methods that only need a different currency (Khalti on a USD cart) aren't
+ * offered as choices; one quiet line says how to get them instead.
  */
-function IneligibleNote({ method }: { method: Method }) {
-  const { activeOrder } = useOutletContext<OutletContext>();
+function SwitchCurrencyHint({ methods, currency }: { methods: Method[]; currency: string }) {
   const { updateCurrency, isChanging } = useCurrency();
-  const orderCurrency = activeOrder?.currencyCode;
-  const switchTo =
-    orderCurrency && !method.availableCurrencies.includes(orderCurrency) ? method.availableCurrencies[0] : undefined;
+  const names = methods.map((m) => (kindOf(m) === 'khalti' ? 'Khalti' : m.name));
   return (
-    <Alert
-      tone="warning"
-      title={switchTo ? `Available when paying in ${switchTo}` : 'Not available for this order'}
-      action={
-        switchTo ? (
-          <Button type="button" size="sm" variant="outline" loading={isChanging} onClick={() => updateCurrency(switchTo as CurrencyCode)}>
-            Pay in {switchTo}
-          </Button>
-        ) : undefined
-      }
-    >
-      {!switchTo ? method.eligibilityMessage ?? undefined : undefined}
-    </Alert>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-ink-25 px-4 py-3 ring-1 ring-ink-100">
+      <span className="flex min-w-0 items-center gap-3 text-small text-ink-700">
+        <span className="flex shrink-0 -space-x-1">
+          {methods.map((m) => (
+            <MethodLogo key={m.code} kind={kindOf(m)} />
+          ))}
+        </span>
+        <span>
+          {names.join(' and ')} {methods.length === 1 ? 'is' : 'are'} available when paying in {currency}.
+        </span>
+      </span>
+      <Button type="button" size="sm" variant="outline" loading={isChanging} onClick={() => updateCurrency(currency as CurrencyCode)}>
+        Pay in {currency}
+      </Button>
+    </div>
   );
 }
 
@@ -237,7 +241,7 @@ function SubmitMethod({ method, kind, total }: { method: Method; kind: Kind; tot
   return (
     <Form method="post" className="space-y-3">
       <input type="hidden" name="paymentMethodCode" value={method.code} />
-      <Button type="submit" size="lg" block disabled={!method.isEligible} loading={isSubmitting}>
+      <Button type="submit" size="lg" block loading={isSubmitting}>
         {label}
       </Button>
       {kind === 'khalti' && <p className="text-center text-small text-ink-500">You&rsquo;ll come back here once Khalti confirms the payment.</p>}
@@ -256,26 +260,42 @@ export function PaymentMethods({
   total: string;
   stripe: { clientSecret?: string; publishableKey?: string; error?: string; errorTitle: ReactNode };
 }) {
-  const [selected, setSelected] = useState(() => (methods.find((m) => m.isEligible) ?? methods[0])?.code ?? '');
-  const method = methods.find((m) => m.code === selected);
+  const { activeOrder } = useOutletContext<OutletContext>();
+  // Only offer what can actually be used. Methods that would work in another
+  // currency get a one-line hint below; anything else ineligible is hidden.
+  const usable = methods.filter((m) => m.isEligible);
+  const byCurrency = new Map<string, Method[]>();
+  for (const m of methods) {
+    const fix = !m.isEligible ? currencyFix(m, activeOrder?.currencyCode) : undefined;
+    if (fix) byCurrency.set(fix, [...(byCurrency.get(fix) ?? []), m]);
+  }
+  const [selected, setSelected] = useState(() => usable[0]?.code ?? '');
+  const method = usable.find((m) => m.code === selected) ?? usable[0];
   const kind = method ? kindOf(method) : 'other';
+  const hints = [...byCurrency].map(([currency, ms]) => <SwitchCurrencyHint key={currency} methods={ms} currency={currency} />);
+
+  if (usable.length === 0) {
+    return (
+      <div className="space-y-3">
+        <Alert tone="warning" title="No payment method is available for this order">
+          {hints.length ? 'Switch currency to pay with one of these:' : 'Please contact us and we\u2019ll help you complete it.'}
+        </Alert>
+        {hints}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">
       <RadioCards
         aria-label="Payment method"
-        value={selected}
+        value={method?.code ?? ''}
         onValueChange={setSelected}
-        options={methods.map((m) => {
+        options={usable.map((m) => {
           const k = kindOf(m);
           return {
             value: m.code,
-            label: (
-              <span className="flex flex-wrap items-center gap-2">
-                {k === 'stripe' ? 'Credit / debit card' : k === 'khalti' ? 'Khalti' : m.name}
-                {!m.isEligible && <span className="rounded-full bg-ink-100 px-2 py-0.5 text-[11px] font-semibold text-ink-600">Unavailable</span>}
-              </span>
-            ),
+            label: k === 'stripe' ? 'Credit / debit card' : k === 'khalti' ? 'Khalti' : m.name,
             description: describe(m, k),
             icon: <MethodLogo kind={k} />,
           };
@@ -284,12 +304,7 @@ export function PaymentMethods({
 
       {method && (
         <div key={method.code} className="animate-rise rounded-card bg-ink-25 p-4 ring-1 ring-ink-100 sm:p-5">
-          {!method.isEligible ? (
-            <div className="space-y-3">
-              <IneligibleNote method={method} />
-              {kind !== 'stripe' && <SubmitMethod method={method} kind={kind} total={total} />}
-            </div>
-          ) : kind === 'stripe' ? (
+          {kind === 'stripe' ? (
             stripe.error ? (
               <Alert tone="danger" title={stripe.errorTitle}>
                 {stripe.error}
@@ -321,6 +336,7 @@ export function PaymentMethods({
           )}
         </div>
       )}
+      {hints}
     </div>
   );
 }
