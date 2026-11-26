@@ -1,7 +1,7 @@
-import { Coins, Heart, Menu, Truck, User } from 'lucide-react';
+import { ArrowRight, Coins, Heart, LayoutGrid, Menu, Truck, User } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router';
-import { Accordion, CartIndicator, SegmentedControl, SelectMenu, Sheet } from '~/components/ds';
+import { Link, useFetcher, useLocation } from 'react-router';
+import { Accordion, CartIndicator, SegmentedControl, SelectMenu, Sheet, Spinner } from '~/components/ds';
 import { useCurrency } from '~/contexts/currencyContext';
 import type { CurrencyCode } from '~/generated/graphql';
 import { cn } from '~/lib/utils';
@@ -39,7 +39,7 @@ const currencyMeta: Record<string, { symbol: string; name: string }> = {
 
 /** Currency picker: symbol, name and today's rate against NPR for each option. */
 function CurrencyMenu({ className }: { className?: string }) {
-  const { currency, updateCurrency } = useCurrency();
+  const { currency, updateCurrency, isChanging } = useCurrency();
   const { currencies } = useRootLoader();
   const meta = (code: string) => currencyMeta[code] ?? { symbol: code.slice(0, 2), name: code };
   return (
@@ -50,7 +50,7 @@ function CurrencyMenu({ className }: { className?: string }) {
       className={className}
       trigger={
         <>
-          <span className="text-brand-300">{meta(currency).symbol}</span>
+          {isChanging ? <Spinner className="h-3 w-3 text-brand-300" /> : <span className="text-brand-300">{meta(currency).symbol}</span>}
           {currency}
         </>
       }
@@ -81,6 +81,8 @@ export function PagodaHeader({ cartCount, onCartClick }: { cartCount: number; on
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const { currency, updateCurrency } = useCurrency();
+  // Cart actions (add, change quantity, remove) share this fetcher.
+  const cartBusy = useFetcher({ key: 'active-order' }).state === 'submitting';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -102,7 +104,7 @@ export function PagodaHeader({ cartCount, onCartClick }: { cartCount: number; on
             <span className="font-semibold text-white">Genuine products</span>
             <span className="mx-2 text-brand-400">·</span>Delivered across Nepal
             <span className="mx-2 hidden text-brand-400 sm:inline">·</span>
-            <span className="hidden sm:inline">Pay with Khalti, card or QR</span>
+            <span className="hidden sm:inline">Pay with Khalti or card</span>
           </p>
           <nav aria-label="Utility" className="flex shrink-0 items-center gap-1">
             <Link to="/track-order" className="hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-brand-100 transition-colors hover:bg-white/10 hover:text-white md:inline-flex">
@@ -165,7 +167,7 @@ export function PagodaHeader({ cartCount, onCartClick }: { cartCount: number; on
               )}
               <span className="hidden lg:block">{customer ? `Hi, ${customer.firstName}` : 'Sign in'}</span>
             </Link>
-            <CartIndicator count={cartCount} onClick={onCartClick} />
+            <CartIndicator count={cartCount} onClick={onCartClick} busy={cartBusy} />
           </nav>
         </div>
 
@@ -174,11 +176,19 @@ export function PagodaHeader({ cartCount, onCartClick }: { cartCount: number; on
           <PagodaSearch />
         </div>
 
-        <MegaMenu categories={collections} onAllCategories={() => setMenuOpen(true)} />
+        <MegaMenu categories={collections} />
       </header>
 
-      {/* Menu sheet (mobile, and "All categories" on desktop) */}
+      {/* Menu sheet (phones) */}
       <Sheet open={menuOpen} onOpenChange={setMenuOpen} side="left" title="Shop by category" description="Everything we sell, in one place.">
+        <Link
+          to="/categories"
+          className="mb-4 flex h-12 items-center gap-3 rounded-control bg-brand-700 px-4 text-body font-semibold text-white transition-colors hover:bg-brand-800"
+        >
+          <LayoutGrid className="h-[18px] w-[18px]" aria-hidden="true" />
+          All categories
+          <ArrowRight className="ml-auto h-4 w-4" aria-hidden="true" />
+        </Link>
         <Accordion
           items={collections.map((c) => ({
             value: c.slug,

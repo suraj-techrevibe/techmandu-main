@@ -256,7 +256,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     }
     case 'addItemToOrderAndCheckout': {
       const variantId = body.get('variantId')?.toString();
-      const quantity = 1;
+      const quantity = Number(body.get('quantity') ?? 1) || 1;
       if (!variantId || !(quantity > 0)) {
         throw new Error(
           `Invalid input: variantId ${variantId}, quantity ${quantity}`,

@@ -18,7 +18,7 @@ export const loader = (args: LoaderFunctionArgs) =>
   filteredSearchLoaderFromPagination(allowedPaginationLimits, PAGE_SIZE).filteredSearchLoader(args);
 
 export default function Search() {
-  const { result, resultWithoutFacetValueFilters, term, facetValueIds, appliedPaginationPage, appliedPaginationLimit } =
+  const { result, resultWithoutFacetValueFilters, term, facetValueIds, appliedPaginationPage, appliedPaginationLimit, priceBounds } =
     useLoaderData<typeof loader>();
   return (
     <ProductListing
@@ -31,6 +31,7 @@ export default function Search() {
       facetTotal={resultWithoutFacetValueFilters.totalItems}
       page={appliedPaginationPage}
       limit={appliedPaginationLimit}
+      priceBounds={priceBounds}
     />
   );
 }

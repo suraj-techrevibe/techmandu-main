@@ -41,7 +41,7 @@ export async function loader({ params, request }: LoaderFunctionArgs) {
 }
 
 export default function CollectionSlug() {
-  const { collection, result, resultWithoutFacetValueFilters, facetValueIds, appliedPaginationPage, appliedPaginationLimit } =
+  const { collection, result, resultWithoutFacetValueFilters, facetValueIds, appliedPaginationPage, appliedPaginationLimit, priceBounds } =
     useLoaderData<typeof loader>();
   const crumbs = collection.breadcrumbs.filter((b) => b.name !== '__root_collection__');
 
@@ -60,6 +60,7 @@ export default function CollectionSlug() {
       facetTotal={resultWithoutFacetValueFilters.totalItems}
       page={appliedPaginationPage}
       limit={appliedPaginationLimit}
+      priceBounds={priceBounds}
     />
   );
 }

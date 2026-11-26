@@ -261,7 +261,7 @@ export function TrustStrip() {
   const items = [
     [BadgeCheck, 'Genuine products', 'Original stock with warranty'],
     [Truck, 'Delivery across Nepal', 'Inside the valley and beyond'],
-    [Wallet, 'Pay your way', 'Khalti, cards or QR payment'],
+    [Wallet, 'Pay your way', 'Khalti, cards, Apple Pay or Google Pay'],
     [Headphones, 'Real support', 'People in Kathmandu, not bots'],
   ] as const;
   return (
@@ -467,7 +467,7 @@ export function Promos() {
     <section className="container grid gap-4 py-20 lg:grid-cols-3">
       <Link
         to="/itsolutions"
-        className="group/promo relative isolate flex min-h-[300px] flex-col justify-between overflow-hidden rounded-sheet bg-ink-950 p-8 text-white lg:col-span-2"
+        className="group/promo relative isolate flex min-h-[300px] flex-col justify-between overflow-hidden rounded-sheet bg-brand-950 p-8 text-white lg:col-span-2"
       >
         <svg className="absolute inset-0 -z-10 h-full w-full opacity-[0.08]" aria-hidden="true">
           <defs>

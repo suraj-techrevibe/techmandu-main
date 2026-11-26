@@ -1,4 +1,5 @@
-import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
+import { Elements, ExpressCheckoutElement, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
+import type { StripeElementsOptions } from '@stripe/stripe-js';
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
 import { Banknote, Lock, QrCode, Wallet } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
@@ -72,11 +73,70 @@ function getStripe(publishableKey: string) {
   return _stripe;
 }
 
+/**
+ * Stripe's fields restyled to match our own inputs (DS `Input`): Inter, 44px
+ * fields, ink borders, the brand focus ring and our label style.
+ */
+const stripeAppearance: StripeElementsOptions['appearance'] = {
+  theme: 'flat',
+  labels: 'above',
+  variables: {
+    fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif',
+    fontSizeBase: '15px',
+    fontWeightNormal: '400',
+    fontWeightMedium: '500',
+    colorPrimary: '#253574',
+    colorText: '#0C0F17',
+    colorTextSecondary: '#4E566A',
+    colorTextPlaceholder: '#9AA2B4',
+    colorBackground: '#FFFFFF',
+    colorDanger: '#D92D20',
+    colorSuccess: '#039855',
+    colorIcon: '#6B7489',
+    borderRadius: '10px',
+    spacingUnit: '4px',
+    gridRowSpacing: '18px',
+    gridColumnSpacing: '12px',
+    focusOutline: 'none',
+  },
+  rules: {
+    '.Label': { fontSize: '14px', fontWeight: '500', color: '#252B3A', marginBottom: '6px' },
+    '.Input': {
+      backgroundColor: '#FFFFFF',
+      border: '1px solid #E1E4EC',
+      boxShadow: 'none',
+      padding: '11px 14px',
+      lineHeight: '20px',
+      transition: 'border-color 150ms ease, box-shadow 150ms ease',
+    },
+    '.Input:hover': { borderColor: '#C9CEDA' },
+    '.Input:focus': { borderColor: '#3E56A6', boxShadow: '0 0 0 4px rgba(62, 86, 166, 0.16)' },
+    '.Input--invalid': { borderColor: '#F04438', boxShadow: 'none', color: '#0C0F17' },
+    '.Input--invalid:focus': { boxShadow: '0 0 0 4px rgba(240, 68, 56, 0.16)' },
+    '.Error': { fontSize: '13px', marginTop: '6px' },
+    '.AccordionItem': { border: 'none', boxShadow: 'none', padding: '0', backgroundColor: 'transparent' },
+    '.Block': { border: '1px solid #E1E4EC', boxShadow: 'none', borderRadius: '12px', backgroundColor: '#FBFBFD' },
+    '.CheckboxInput': { border: '1.5px solid #C9CEDA', boxShadow: 'none' },
+    '.CheckboxInput--checked': { backgroundColor: '#253574', borderColor: '#253574' },
+    '.TermsText': { fontSize: '12px', color: '#6B7489' },
+  },
+};
+
 function StripeCardForm({ orderCode, total }: { orderCode: string; total: string }) {
   const stripe = useStripe();
   const elements = useElements();
   const [errorMessage, setErrorMessage] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
+  // Apple Pay / Google Pay buttons only render where the device has a wallet.
+  const [hasWallet, setHasWallet] = useState(false);
+  const returnUrl = () => location.origin + `/checkout/confirmation/${orderCode}`;
+
+  const confirmWallet = async () => {
+    if (!stripe || !elements) return;
+    setErrorMessage(undefined);
+    const result = await stripe.confirmPayment({ elements, confirmParams: { return_url: returnUrl() } });
+    if (result.error) setErrorMessage(result.error.message);
+  };
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -89,7 +149,7 @@ function StripeCardForm({ orderCode, total }: { orderCode: string; total: string
     const result = await stripe.confirmPayment({
       elements,
       confirmParams: {
-        return_url: location.origin + `/checkout/confirmation/${orderCode}`,
+        return_url: returnUrl(),
       },
     });
     // On success the customer is redirected to return_url, so we only get here on error.
@@ -101,7 +161,31 @@ function StripeCardForm({ orderCode, total }: { orderCode: string; total: string
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <PaymentElement />
+      <ExpressCheckoutElement
+        options={{
+          buttonHeight: 52,
+          buttonType: { applePay: 'buy', googlePay: 'buy' },
+          paymentMethods: { applePay: 'always', googlePay: 'always', link: 'never', paypal: 'never', amazonPay: 'never', klarna: 'never' },
+        }}
+        onReady={({ availablePaymentMethods }) => setHasWallet(!!availablePaymentMethods && Object.values(availablePaymentMethods).some(Boolean))}
+        onConfirm={confirmWallet}
+      />
+      {hasWallet && (
+        <div className="flex items-center gap-3 text-micro uppercase text-ink-400">
+          <span className="h-px flex-1 bg-ink-100" />
+          or pay by card
+          <span className="h-px flex-1 bg-ink-100" />
+        </div>
+      )}
+      <PaymentElement
+        options={{
+          // Wallets live in the express buttons above, not twice.
+          wallets: { applePay: 'never', googlePay: 'never', link: 'never' },
+          // One method only, so no tab header: just the fields.
+          layout: { type: 'accordion', defaultCollapsed: false, radios: 'never', spacedAccordionItems: false },
+          defaultValues: { billingDetails: { address: { country: 'NP' } } },
+        }}
+      />
       {errorMessage && (
         <Alert tone="danger" title="Card payment didn't go through">
           {errorMessage}
@@ -212,13 +296,17 @@ export function PaymentMethods({
               </Alert>
             ) : stripe.clientSecret && stripe.publishableKey ? (
               <Elements
+                // Stripe can't swap the payment under a mounted form. When the
+                // order's total or currency changes (coupon, Tech Coins, a
+                // currency switch) the loader creates a new PaymentIntent, and
+                // this key remounts the form on it. Without it the card is
+                // charged the old amount in the old currency.
+                key={stripe.clientSecret}
                 stripe={getStripe(stripe.publishableKey)}
                 options={{
                   clientSecret: stripe.clientSecret,
-                  appearance: {
-                    theme: 'stripe',
-                    variables: { colorPrimary: '#253574', colorDanger: '#D92D20', borderRadius: '10px', colorText: '#0C0F17' },
-                  },
+                  appearance: stripeAppearance,
+                  fonts: [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap' }],
                 }}
               >
                 <StripeCardForm orderCode={orderCode} total={total} />

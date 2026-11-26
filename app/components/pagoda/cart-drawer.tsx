@@ -1,9 +1,10 @@
-import { ArrowRight, ShoppingBag, Trash2 } from 'lucide-react';
-import { Link, useFetcher, useLocation } from 'react-router';
-import { Button, EmptyState, Price, QuantityStepper, Sheet } from '~/components/ds';
+import { ArrowRight, ShoppingBag } from 'lucide-react';
+import { Link, useLocation } from 'react-router';
+import { Button, EmptyState, Price, QuantityStepper, RemoveButton, Sheet } from '~/components/ds';
 import { PLACEHOLDER_IMAGE } from '~/constants';
 import { cn } from '~/lib/utils';
 import type { CartLoaderData } from '~/routes/api.active-order';
+import { useCartPending } from '~/utils/use-cart-pending';
 
 /**
  * The cart as a side sheet. Lines being updated dim in place; quantity and
@@ -25,8 +26,7 @@ export function CartDrawer({
 }) {
   const location = useLocation();
   const editable = !location.pathname.startsWith('/checkout');
-  const fetcher = useFetcher({ key: 'active-order' });
-  const pendingLine = fetcher.state !== 'idle' ? fetcher.formData?.get('lineId') : null;
+  const cart = useCartPending();
   const lines = activeOrder?.lines ?? [];
   const count = activeOrder?.totalQuantity ?? 0;
   const currency = activeOrder?.currencyCode ?? 'NPR';
@@ -77,12 +77,11 @@ export function CartDrawer({
       ) : (
         <ul className="-my-2 divide-y divide-ink-100">
           {lines.map((line, i) => {
-            const pending = pendingLine === line.id;
             const href = `/products/${line.productVariant.product.slug}`;
             return (
               <li
                 key={line.id}
-                className={cn('flex animate-rise gap-4 py-4 transition-opacity duration-base', pending && 'pointer-events-none opacity-50')}
+                className="flex animate-rise gap-4 py-4"
                 style={{ animationDelay: `${i * 40}ms` }}
               >
                 <Link to={href} onClick={() => onClose(false)} className="h-20 w-20 shrink-0 rounded-[12px] bg-ink-50 p-2">
@@ -98,19 +97,17 @@ export function CartDrawer({
                       {line.productVariant.name}
                     </Link>
                     {editable && (
-                      <button
-                        type="button"
+                      <RemoveButton
+                        label={`Remove ${line.productVariant.name}`}
                         onClick={() => removeItem?.(line.id)}
-                        aria-label={`Remove ${line.productVariant.name}`}
-                        className="-mr-2 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-400 transition-colors hover:bg-danger-50 hover:text-danger-600"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                        pending={cart.removing(line.id)}
+                        className="-mr-2 -mt-1"
+                      />
                     )}
                   </div>
                   <div className="mt-auto flex items-center justify-between gap-2">
                     {editable ? (
-                      <QuantityStepper size="sm" value={line.quantity} min={1} onChange={(q) => adjustOrderLine?.(line.id, q)} />
+                      <QuantityStepper size="sm" value={line.quantity} min={1} onChange={(q) => adjustOrderLine?.(line.id, q)} pending={cart.adjusting(line.id)} />
                     ) : (
                       <span className="text-small text-ink-500">Qty {line.quantity}</span>
                     )}

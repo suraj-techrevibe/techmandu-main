@@ -1,10 +1,11 @@
-import { ChevronDown, ShoppingBag, Trash2 } from 'lucide-react';
+import { ChevronDown, ShoppingBag } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
-import { Link, useFetcher } from 'react-router';
-import { formatMoney, QuantityStepper } from '~/components/ds';
+import { Link } from 'react-router';
+import { formatMoney, QuantityStepper, RemoveButton } from '~/components/ds';
 import { PLACEHOLDER_IMAGE } from '~/constants';
 import type { OrderDetailFragment } from '~/generated/graphql';
 import { cn } from '~/lib/utils';
+import { useCartPending } from '~/utils/use-cart-pending';
 
 type Order = Pick<
   OrderDetailFragment,
@@ -27,8 +28,7 @@ export function SummaryLines({
   removeItem?: (lineId: string) => void;
   adjustOrderLine?: (lineId: string, quantity: number) => void;
 }) {
-  const fetcher = useFetcher({ key: 'active-order' });
-  const pendingLine = fetcher.state !== 'idle' ? fetcher.formData?.get('lineId') : null;
+  const cart = useCartPending();
   const currency = order?.currencyCode ?? 'NPR';
   const lines = order?.lines ?? [];
   if (!lines.length) {
@@ -37,10 +37,9 @@ export function SummaryLines({
   return (
     <ul className="divide-y divide-ink-100">
       {lines.map((line) => {
-        const pending = pendingLine === line.id;
         const href = `/products/${line.productVariant.product.slug}`;
         return (
-          <li key={line.id} className={cn('flex gap-3.5 py-3.5 transition-opacity duration-base first:pt-0', pending && 'pointer-events-none opacity-50')}>
+          <li key={line.id} className={cn('flex gap-3.5 py-3.5 transition-opacity duration-base first:pt-0')}>
             <Link to={href} className="relative h-16 w-16 shrink-0 rounded-[12px] bg-ink-50 p-1.5 ring-1 ring-ink-100">
               <img src={thumb(line.featuredAsset?.preview)} alt="" className="h-full w-full object-contain mix-blend-multiply" loading="lazy" />
               {!editable && (
@@ -58,15 +57,8 @@ export function SummaryLines({
               </div>
               {editable ? (
                 <div className="flex items-center justify-between gap-2">
-                  <QuantityStepper size="sm" value={line.quantity} min={1} onChange={(q) => adjustOrderLine?.(line.id, q)} />
-                  <button
-                    type="button"
-                    onClick={() => removeItem?.(line.id)}
-                    aria-label={`Remove ${line.productVariant.name}`}
-                    className="flex h-10 w-10 items-center justify-center rounded-full text-ink-400 transition-colors hover:bg-danger-50 hover:text-danger-600 focus-visible:outline-none focus-visible:shadow-focus"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  <QuantityStepper size="sm" value={line.quantity} min={1} onChange={(q) => adjustOrderLine?.(line.id, q)} pending={cart.adjusting(line.id)} />
+                  <RemoveButton label={`Remove ${line.productVariant.name}`} onClick={() => removeItem?.(line.id)} pending={cart.removing(line.id)} />
                 </div>
               ) : (
                 <span className="ds-tabular text-micro font-medium normal-case tracking-normal text-ink-500">

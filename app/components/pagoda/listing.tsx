@@ -1,12 +1,10 @@
 import { ArrowLeft, ArrowRight, PackageSearch, SlidersHorizontal } from 'lucide-react';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useNavigation, useSearchParams } from 'react-router';
-import { Breadcrumbs, Button, Checkbox, Chip, EmptyState, formatMoney, SelectMenu, Sheet } from '~/components/ds';
+import { Breadcrumbs, Button, Checkbox, Chip, EmptyState, formatMoney, RangeSlider, SelectMenu, Sheet } from '~/components/ds';
 import { useCurrency } from '~/contexts/currencyContext';
 import type { SearchFacetValuesQuery, SearchQuery } from '~/generated/graphql';
 import { cn } from '~/lib/utils';
-import { nprPerUnit } from '~/utils/currency';
-import { useRootLoader } from '~/utils/use-root-loader';
 import { fromSearchProduct, StoreProductCard } from './store-product';
 
 type FacetValues = SearchFacetValuesQuery['search']['facetValues'];
@@ -29,16 +27,6 @@ function groupFacets(values: FacetValues, selected: string[], total: number): Fa
     .map((g) => ({ ...g, values: g.values.sort((a, b) => b.count - a.count) }))
     .filter((g) => g.values.length > 1 || g.values.some((v) => v.selected));
 }
-
-/** Price bands that make sense for Nepal, in NPR (upper bound null = no limit). */
-const PRICE_BANDS_NPR: [number, number | null][] = [
-  [0, 5000],
-  [5000, 20000],
-  [20000, 50000],
-  [50000, 100000],
-  [100000, null],
-];
-const OPEN_MAX = 100_000_000;
 
 function useListingParams() {
   const [params] = useSearchParams();
@@ -80,95 +68,119 @@ function FacetGroupList({ group, onToggle }: { group: FacetGroup; onToggle: (id:
   );
 }
 
-/** Rounds a converted price to a friendly figure (30, 150, 2,500…). */
-function niceNumber(n: number) {
-  if (n <= 0) return 0;
-  const magnitude = 10 ** Math.floor(Math.log10(n));
-  const step = [1, 1.5, 2, 2.5, 3, 4, 5, 7.5, 10].find((s) => s * magnitude >= n * 0.92) ?? 10;
-  return Math.round(step * magnitude);
+export type PriceBounds = { min: number; max: number } | null;
+
+/** A slider step that lands on round figures (1, 5, 10, 50, 100…). */
+function niceStep(span: number) {
+  const raw = span / 100;
+  const mag = 10 ** Math.floor(Math.log10(Math.max(raw, 1)));
+  return [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? mag * 10;
 }
 
-function PriceFilter() {
+/**
+ * Price as a range slider between the cheapest and dearest match, with
+ * editable min/max boxes. Dragging updates the labels live; the listing
+ * refetches once, on release.
+ */
+function PriceFilter({ bounds }: { bounds: PriceBounds }) {
   const { params, update } = useListingParams();
   const { currency } = useCurrency();
-  const { currencies } = useRootLoader();
-  const rate = nprPerUnit(currency, currencies) ?? 1;
-  // NPR bands stay exact; converted bands are rounded to friendly figures.
-  const toLocal = (npr: number) => (currency === 'NPR' ? npr : niceNumber(npr / rate));
-  const min = params.get('minPrice');
-  const max = params.get('maxPrice');
-  const [from, setFrom] = useState(min ?? '');
-  const [to, setTo] = useState(max && Number(max) < toLocal(OPEN_MAX) ? max : '');
-  useEffect(() => {
-    setFrom(min ?? '');
-    setTo(max && Number(max) < toLocal(OPEN_MAX) ? max : '');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [min, max]);
+  const minParam = params.get('minPrice');
+  const maxParam = params.get('maxPrice');
 
-  const apply = (lo: number, hi: number | null) =>
+  const step = bounds ? niceStep(bounds.max - bounds.min) : 1;
+  const floor = bounds ? Math.floor(bounds.min / step) * step : 0;
+  const ceil = bounds ? Math.ceil(bounds.max / step) * step : 0;
+  const clamp = (n: number) => Math.min(ceil, Math.max(floor, n));
+  const fromParams = (): [number, number] => [
+    clamp(minParam ? Number(minParam) : floor),
+    clamp(maxParam ? Number(maxParam) : ceil),
+  ];
+
+  const [range, setRange] = useState<[number, number]>(fromParams);
+  useEffect(() => {
+    setRange(fromParams());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [minParam, maxParam, floor, ceil]);
+
+  if (!bounds) return null;
+
+  const commit = ([lo, hi]: number[]) =>
     update((p) => {
-      p.set('minPrice', String(lo));
-      p.set('maxPrice', String(hi ?? toLocal(OPEN_MAX)));
+      if (lo <= floor && hi >= ceil) {
+        p.delete('minPrice');
+        p.delete('maxPrice');
+      } else {
+        p.set('minPrice', String(lo));
+        p.set('maxPrice', String(hi));
+      }
     });
-  const money = (npr: number) => formatMoney(toLocal(npr) * 100, currency);
+  const money = (n: number) => formatMoney(n * 100, currency);
 
   return (
     <div role="group" aria-labelledby="facet-price" className="pb-5">
-      <h3 id="facet-price" className="mb-3 text-body font-semibold text-ink-950">
-        Price
-      </h3>
-      <div className="flex flex-wrap gap-2">
-        {PRICE_BANDS_NPR.map(([lo, hi]) => {
-          const selected = min === String(toLocal(lo)) && max === String(hi === null ? toLocal(OPEN_MAX) : toLocal(hi));
-          return (
-            <Chip
-              key={lo}
-              selected={selected}
-              onToggle={() =>
-                selected
-                  ? update((p) => {
-                      p.delete('minPrice');
-                      p.delete('maxPrice');
-                    })
-                  : apply(toLocal(lo), hi === null ? null : toLocal(hi))
-              }
-            >
-              {lo === 0 ? `Under ${money(hi!)}` : hi === null ? `${money(lo)}+` : `${money(lo)} – ${money(hi)}`}
-            </Chip>
-          );
-        })}
+      <div className="mb-4 flex items-baseline justify-between gap-3">
+        <h3 id="facet-price" className="text-body font-semibold text-ink-950">
+          Price
+        </h3>
+        {(minParam || maxParam) && (
+          <button type="button" onClick={() => commit([floor, ceil])} className="text-small font-semibold text-brand-700 hover:underline">
+            Reset
+          </button>
+        )}
+      </div>
+      <div className="px-3">
+        <RangeSlider
+          label="Price"
+          min={floor}
+          max={ceil}
+          step={step}
+          value={range}
+          formatValue={money}
+          onValueChange={(v) => setRange([v[0], v[1]])}
+          onValueCommit={commit}
+        />
       </div>
       <form
-        className="mt-4 flex items-center gap-2"
+        className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2"
         onSubmit={(e) => {
           e.preventDefault();
-          apply(Number(from) || 0, to ? Number(to) : null);
+          const lo = clamp(Math.min(range[0], range[1]));
+          const hi = clamp(Math.max(range[0], range[1]));
+          commit([lo, hi]);
         }}
       >
-        {[
-          ['Min', from, setFrom],
-          ['Max', to, setTo],
-        ].map(([label, value, set]) => (
-          <label key={label as string} className="flex h-10 min-w-0 flex-1 items-center gap-1 rounded-control border border-ink-200 bg-white px-2.5 focus-within:border-brand-500 focus-within:shadow-focus">
-            <span className="text-small text-ink-400">{label as string}</span>
-            <input
-              inputMode="numeric"
-              value={value as string}
-              onChange={(e) => (set as (v: string) => void)(e.target.value.replace(/\D/g, ''))}
-              className="ds-tabular h-full w-full min-w-0 border-0 bg-transparent p-0 text-small text-ink-900 focus:outline-none focus:ring-0"
-              aria-label={`${label} price`}
-            />
-          </label>
+        {(['Min', 'Max'] as const).map((label, i) => (
+          <Fragment key={label}>
+            {i === 1 && <span className="text-ink-300">–</span>}
+            <label className="flex h-10 min-w-0 items-center gap-1 rounded-control border border-ink-200 bg-white px-2.5 transition-[border-color,box-shadow] focus-within:border-brand-500 focus-within:shadow-focus">
+              <span className="text-micro uppercase text-ink-400">{label}</span>
+              <input
+                inputMode="numeric"
+                value={range[i]}
+                onChange={(e) => {
+                  const n = Number(e.target.value.replace(/\D/g, '')) || 0;
+                  setRange((r) => (i === 0 ? [n, r[1]] : [r[0], n]));
+                }}
+                onBlur={(e) => e.currentTarget.form?.requestSubmit()}
+                className="ds-tabular h-full w-full min-w-0 border-0 bg-transparent p-0 text-right text-small font-medium text-ink-900 focus:outline-none focus:ring-0"
+                aria-label={`${label}imum price`}
+              />
+            </label>
+          </Fragment>
         ))}
-        <Button type="submit" size="sm" variant="secondary" className="h-10">
-          Go
-        </Button>
+        <button type="submit" className="sr-only">
+          Apply price
+        </button>
       </form>
+      <p className="ds-tabular mt-2 text-small text-ink-500">
+        {money(range[0])} – {money(range[1])}
+      </p>
     </div>
   );
 }
 
-function FilterPanel({ groups }: { groups: FacetGroup[] }) {
+function FilterPanel({ groups, bounds }: { groups: FacetGroup[]; bounds: PriceBounds }) {
   const { update } = useListingParams();
   const toggle = (id: string) =>
     update((p) => {
@@ -178,7 +190,7 @@ function FilterPanel({ groups }: { groups: FacetGroup[] }) {
     });
   return (
     <div>
-      <PriceFilter />
+      <PriceFilter bounds={bounds} />
       {groups.map((g) => (
         <FacetGroupList key={g.id} group={g} onToggle={toggle} />
       ))}
@@ -209,7 +221,7 @@ function Pagination({ page, pages }: { page: number; pages: number }) {
       {nums.map((n, i) => (
         <span key={n} className="flex items-center gap-1">
           {i > 0 && n - nums[i - 1] > 1 && <span className="px-1 text-ink-400">…</span>}
-          <Link to={href(n)} aria-current={n === page ? 'page' : undefined} className={cn(item, 'ds-tabular', n === page ? 'bg-ink-950 text-white' : 'text-ink-700 hover:bg-ink-100')}>
+          <Link to={href(n)} aria-current={n === page ? 'page' : undefined} className={cn(item, 'ds-tabular', n === page ? 'bg-brand-700 text-white' : 'text-ink-700 hover:bg-ink-100')}>
             {n}
           </Link>
         </span>
@@ -235,6 +247,7 @@ export function ProductListing({
   facetTotal,
   page,
   limit,
+  priceBounds = null,
 }: {
   eyebrow?: string;
   title: ReactNode;
@@ -248,6 +261,8 @@ export function ProductListing({
   facetTotal: number;
   page: number;
   limit: number;
+  /** Cheapest and dearest match, in whole units of the visitor's currency. */
+  priceBounds?: PriceBounds;
 }) {
   const { params, update } = useListingParams();
   const navigation = useNavigation();
@@ -273,8 +288,6 @@ export function ProductListing({
 
   return (
     <div className="font-text text-ink-900 antialiased">
-      {/* Top progress bar while results load */}
-      <div className={cn('fixed inset-x-0 top-0 z-[70] h-0.5 origin-left bg-flame-500 transition-[transform,opacity] duration-slower ease-out-expo', loading ? 'scale-x-75 opacity-100' : 'scale-x-100 opacity-0')} aria-hidden="true" />
 
       <section className="border-b border-ink-100 bg-ink-25">
         <div className="container py-8 sm:py-10">
@@ -326,7 +339,7 @@ export function ProductListing({
                 </button>
               )}
             </div>
-            <FilterPanel groups={groups} />
+            <FilterPanel groups={groups} bounds={priceBounds} />
           </div>
         </aside>
 
@@ -431,7 +444,7 @@ export function ProductListing({
           </div>
         }
       >
-        <FilterPanel groups={groups} />
+        <FilterPanel groups={groups} bounds={priceBounds} />
       </Sheet>
     </div>
   );

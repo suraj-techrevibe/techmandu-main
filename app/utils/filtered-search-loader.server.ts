@@ -99,9 +99,38 @@ export function filteredSearchLoaderFromPagination(
         ),
       ];
 
-      const [result, resultWithoutFacetValueFilters] = await Promise.all(
-        resultPromises,
-      );
+      // The price slider's ends: the cheapest and dearest match for the same
+      // term, category and facets (ignoring the price filter itself).
+      const boundQuery = (order: SortOrder) =>
+        search(
+          {
+            input: {
+              groupByProduct: true,
+              term,
+              facetValueFilters: [{ or: facetValueIds }],
+              ...collectionFilter,
+              take: 1,
+              sort: { price: order },
+            },
+          },
+          { request },
+        ).catch(() => null);
+
+      const [[result, resultWithoutFacetValueFilters], low, high] = await Promise.all([
+        Promise.all(resultPromises),
+        boundQuery(SortOrder.Asc),
+        boundQuery(SortOrder.Desc),
+      ]);
+      const priceOf = (r: Awaited<ReturnType<typeof boundQuery>>, end: 'min' | 'max') => {
+        const p = r?.search.items[0]?.priceWithTax;
+        if (!p) return undefined;
+        return p.__typename === 'PriceRange' ? p[end] : 'value' in p ? p.value : undefined;
+      };
+      const lo = priceOf(low, 'min');
+      const hi = priceOf(high, 'max');
+      // Whole units in the visitor's currency, like minPrice/maxPrice.
+      const priceBounds =
+        lo != null && hi != null && hi > lo ? { min: Math.floor(lo / 100), max: Math.ceil(hi / 100) } : null;
       return {
         term,
         facetValueIds,
@@ -109,6 +138,7 @@ export function filteredSearchLoaderFromPagination(
         resultWithoutFacetValueFilters: resultWithoutFacetValueFilters.search,
         appliedPaginationLimit: zodResult.data.limit,
         appliedPaginationPage: zodResult.data.page,
+        priceBounds,
       };
     },
   };

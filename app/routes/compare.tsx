@@ -2,8 +2,8 @@ import { LoaderFunctionArgs, data, redirect, type MetaFunction } from 'react-rou
 import { useLoaderData, useOutletContext, Link } from 'react-router';
 import { getProductBySlug } from '~/providers/products/products';
 import { useState } from 'react';
-import { GitCompareArrows, ShoppingCart, Trash2, X } from 'lucide-react';
-import { Badge, Button, Price, Switch } from '~/components/ds';
+import { GitCompareArrows, ShoppingCart, Trash2 } from 'lucide-react';
+import { Badge, Button, Price, RemoveButton, Switch } from '~/components/ds';
 import { PageHeader } from '~/components/pagoda/page';
 import { applyDiscount } from '~/components/pagoda/store-product';
 import { APP_META_TITLE, PLACEHOLDER_IMAGE } from '~/constants';
@@ -83,9 +83,11 @@ export default function ComparePage() {
   const { removeItem: forget, clearCompare } = useCompare();
   const { activeOrderFetcher } = useOutletContext<OutletContext>();
   const [diffOnly, setDiffOnly] = useState(false);
+  const [removingId, setRemovingId] = useState<string | null>(null);
   const adding = activeOrderFetcher.state !== 'idle' ? activeOrderFetcher.formData?.get('variantId') : null;
 
   const remove = (variantId: string) => {
+    setRemovingId(variantId);
     forget(variantId);
     const rest = comparisons.filter((c) => c.variant.id !== variantId);
     if (rest.length < 2) return void (window.location.href = '/');
@@ -150,14 +152,13 @@ export default function ComparePage() {
                 const img = c.variant.featuredAsset?.preview || c.product.featuredAsset?.preview;
                 return (
                   <div role="columnheader" key={c.variant.id} className="relative flex flex-col gap-3 border-l border-ink-100 p-4">
-                    <button
-                      type="button"
+                    <RemoveButton
+                      icon="x"
+                      label={`Remove ${c.variant.name} from compare`}
                       onClick={() => remove(c.variant.id)}
-                      aria-label={`Remove ${c.variant.name} from compare`}
-                      className="absolute right-2 top-2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-ink-400 shadow-e1 ring-1 ring-ink-100 transition-colors hover:text-danger-600"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
+                      pending={removingId === c.variant.id}
+                      className="absolute right-2 top-2 z-10 bg-white/90 shadow-e1 ring-1 ring-ink-100"
+                    />
                     <Link to={`/products/${c.product.slug}?variant=${c.variant.id}`} prefetch="intent" className="group/cmp block">
                       <span className="flex h-40 items-center justify-center rounded-[12px] bg-ink-50 p-4">
                         <img src={img ? `${img}?preset=medium&format=webp` : PLACEHOLDER_IMAGE} alt="" className="h-full w-full object-contain mix-blend-multiply transition-transform duration-slow ease-spring group-hover/cmp:scale-105" />
