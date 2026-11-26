@@ -204,13 +204,12 @@ export default function App() {
     refresh,
   } = useActiveOrder();
   useEffect(() => {
-    // When the loader has run, this implies we should refresh the contents
-    // of the activeOrder as the user may have signed in or out.
-    // We only refresh if the activeOrderFetcher is idle and doesn't have action data
-    if (
-      activeOrderFetcher.state === 'idle' &&
-      !(activeOrderFetcher.data as any)?.success
-    ) {
+    // The root loader runs on every navigation and revalidation: sign in/out,
+    // and an order being placed (Khalti return, card confirmation, pickup).
+    // Refresh the cart each time so a placed order's items don't linger.
+    // Skipped only while a cart action is still in flight; its result toast
+    // has already been shown by then (see below), so replacing data is safe.
+    if (activeOrderFetcher.state === 'idle') {
       refresh();
     }
   }, [loaderData]);
