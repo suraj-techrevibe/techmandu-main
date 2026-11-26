@@ -22,6 +22,8 @@ import {
   setPickUpDateTime,
 } from '~/providers/orders/order';
 import { getRequestSession } from '~/graphqlWrapper';
+import { createCustomerAddress, updateCustomerAddress } from '~/providers/account/account';
+import { getActiveCustomerAddresses } from '~/providers/customer/customer';
 import { shippingFormDataIsValid } from '~/utils/validation';
 
 export type CartLoaderData = Awaited<ReturnType<typeof loader>>;
@@ -84,6 +86,64 @@ async function ensureOrderIsModifiable(
   }
 }
 
+/** Only the address fields, without the form's own (action, flags). */
+function toAddressInput(f: CreateAddressInput): CreateAddressInput {
+  return {
+    city: f.city,
+    company: f.company,
+    countryCode: f.countryCode,
+    customFields: f.customFields,
+    fullName: f.fullName,
+    phoneNumber: f.phoneNumber,
+    postalCode: f.postalCode,
+    province: f.province,
+    streetLine1: f.streetLine1,
+    streetLine2: f.streetLine2,
+  };
+}
+
+/**
+ * After a checkout address is set: remember it as the signed-in customer's
+ * default (billing or delivery), so next time checkout fills it in.
+ * Best effort: a failure here must not block checkout.
+ */
+async function rememberCheckoutAddress(
+  request: Request,
+  body: FormData,
+  input: CreateAddressInput,
+  kind: 'billing' | 'shipping',
+) {
+  const flag = kind === 'billing' ? 'defaultBillingAddress' : 'defaultShippingAddress';
+  try {
+    const existingId = body.get('defaultAddressId');
+    if (typeof existingId === 'string' && existingId) {
+      await updateCustomerAddress({ id: existingId, [flag]: true }, { request });
+      return;
+    }
+    if (body.get('saveAsDefault') !== '1') return;
+    const { activeCustomer } = await getActiveCustomerAddresses({ request });
+    if (!activeCustomer) return;
+    const saved = activeCustomer.addresses ?? [];
+    const match = saved.find(
+      (a) =>
+        a.streetLine1 === input.streetLine1 &&
+        (a.city ?? '') === (input.city ?? '') &&
+        (a.fullName ?? '') === (input.fullName ?? '') &&
+        (a.phoneNumber ?? '') === (input.phoneNumber ?? ''),
+    );
+    // The first address also becomes the default for the other kind.
+    const alsoOther = !saved.some((a) => (kind === 'billing' ? a.defaultShippingAddress : a.defaultBillingAddress));
+    const flags = {
+      [flag]: true,
+      ...(alsoOther ? { [kind === 'billing' ? 'defaultShippingAddress' : 'defaultBillingAddress']: true } : {}),
+    };
+    if (match) await updateCustomerAddress({ id: match.id, ...flags }, { request });
+    else await createCustomerAddress({ ...input, ...flags }, { request });
+  } catch {
+    // Saving to the address book is a convenience only.
+  }
+}
+
 export async function loader({ request }: LoaderFunctionArgs) {
   return {
     activeOrder: await getActiveOrder({ request }),
@@ -114,22 +174,12 @@ export async function action({ request, params }: ActionFunctionArgs) {
           body.entries(),
         ) as CreateAddressInput;
         const result = await setOrderShippingAddress(
-          {
-            city: shippingFormData.city,
-            company: shippingFormData.company,
-            countryCode: shippingFormData.countryCode,
-            customFields: shippingFormData.customFields,
-            fullName: shippingFormData.fullName,
-            phoneNumber: shippingFormData.phoneNumber,
-            postalCode: shippingFormData.postalCode,
-            province: shippingFormData.province,
-            streetLine1: shippingFormData.streetLine1,
-            streetLine2: shippingFormData.streetLine2,
-          },
+          toAddressInput(shippingFormData),
           { request },
         );
         if (result.setOrderShippingAddress.__typename === 'Order') {
           activeOrder = result.setOrderShippingAddress;
+          await rememberCheckoutAddress(request, body, toAddressInput(shippingFormData), 'shipping');
         } else {
           error = result.setOrderShippingAddress;
         }
@@ -141,22 +191,12 @@ export async function action({ request, params }: ActionFunctionArgs) {
           body.entries(),
         ) as CreateAddressInput;
         const result = await setOrderBillingAddress(
-          {
-            city: billingFormData.city,
-            company: billingFormData.company,
-            countryCode: billingFormData.countryCode,
-            customFields: billingFormData.customFields,
-            fullName: billingFormData.fullName,
-            phoneNumber: billingFormData.phoneNumber,
-            postalCode: billingFormData.postalCode,
-            province: billingFormData.province,
-            streetLine1: billingFormData.streetLine1,
-            streetLine2: billingFormData.streetLine2,
-          },
+          toAddressInput(billingFormData),
           { request },
         );
         if (result.setOrderBillingAddress.__typename === 'Order') {
           activeOrder = result.setOrderBillingAddress;
+          await rememberCheckoutAddress(request, body, toAddressInput(billingFormData), 'billing');
         } else {
           error = result.setOrderBillingAddress;
         }
