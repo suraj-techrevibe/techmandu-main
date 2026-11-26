@@ -239,6 +239,12 @@ export function PaymentMethods({
               </Alert>
             ) : stripe.clientSecret && stripe.publishableKey ? (
               <Elements
+                // Stripe can't swap the payment under a mounted form. When the
+                // order's total or currency changes (coupon, Tech Coins, a
+                // currency switch) the loader creates a new PaymentIntent, and
+                // this key remounts the form on it. Without it the card is
+                // charged the old amount in the old currency.
+                key={stripe.clientSecret}
                 stripe={getStripe(stripe.publishableKey)}
                 options={{
                   clientSecret: stripe.clientSecret,
