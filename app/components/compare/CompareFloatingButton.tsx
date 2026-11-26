@@ -20,7 +20,7 @@ export function CompareFloatingButton() {
       <Link
         to={href}
         aria-label={`Compare ${valid.length} products`}
-        className="flex h-12 items-center gap-2.5 rounded-full bg-ink-950 pl-4 pr-2 font-text text-small font-semibold text-white shadow-e4 transition-[transform,background-color] duration-base ease-out-expo hover:-translate-y-0.5 hover:bg-brand-900 active:scale-[0.97]"
+        className="flex h-12 items-center gap-2.5 rounded-full bg-brand-700 pl-4 pr-2 font-text text-small font-semibold text-white shadow-e4 transition-[transform,background-color] duration-base ease-out-expo hover:-translate-y-0.5 hover:bg-brand-800 active:scale-[0.97]"
       >
         <GitCompareArrows className="h-[18px] w-[18px]" />
         Compare

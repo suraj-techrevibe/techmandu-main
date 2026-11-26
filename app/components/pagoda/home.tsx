@@ -467,7 +467,7 @@ export function Promos() {
     <section className="container grid gap-4 py-20 lg:grid-cols-3">
       <Link
         to="/itsolutions"
-        className="group/promo relative isolate flex min-h-[300px] flex-col justify-between overflow-hidden rounded-sheet bg-ink-950 p-8 text-white lg:col-span-2"
+        className="group/promo relative isolate flex min-h-[300px] flex-col justify-between overflow-hidden rounded-sheet bg-brand-950 p-8 text-white lg:col-span-2"
       >
         <svg className="absolute inset-0 -z-10 h-full w-full opacity-[0.08]" aria-hidden="true">
           <defs>

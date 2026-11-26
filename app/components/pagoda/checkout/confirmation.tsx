@@ -1,12 +1,11 @@
-import { ArrowRight, Check, Copy, CreditCard, Mail, MapPin, PackageSearch, Truck } from 'lucide-react';
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { ArrowRight, Check, Copy, PackageSearch } from 'lucide-react';
+import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { Alert, Button } from '~/components/ds';
-import { OrderTimeline, orderStateLabel } from '~/components/pagoda/track-order';
+import { Button, PagodaLoader } from '~/components/ds';
+import { OrderColumns, OrderDetailsCard, OrderItemsCard, OrderStatusCard } from '~/components/pagoda/order-overview';
 import type { OrderDetailFragment } from '~/generated/graphql';
 import { cn } from '~/lib/utils';
 import { hasAddressValue } from '~/utils/address';
-import { SummaryLines, SummaryTotals } from './summary';
 
 type Order = OrderDetailFragment & { orderPlacedAt?: string | null };
 
@@ -67,18 +66,6 @@ function CopyCode({ code }: { code: string }) {
   );
 }
 
-function Detail({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
-  return (
-    <div className="flex gap-3">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink-50 text-ink-600 [&_svg]:h-[18px] [&_svg]:w-[18px]">{icon}</span>
-      <div className="min-w-0">
-        <p className="text-micro uppercase text-ink-500">{title}</p>
-        <div className="mt-0.5 text-body text-ink-900 [overflow-wrap:anywhere]">{children}</div>
-      </div>
-    </div>
-  );
-}
-
 function methodLabel(method: string) {
   const m = method.toLowerCase();
   if (m.includes('stripe')) return 'Card (Stripe)';
@@ -90,104 +77,127 @@ function methodLabel(method: string) {
 export function OrderConfirmation({
   order,
   deliveryDateRange,
-  paymentPendingMessage,
+  confirming,
 }: {
   order: Order;
   deliveryDateRange: string;
-  paymentPendingMessage?: string;
+  /** The order is still active: the payment hasn't been confirmed yet. */
+  confirming?: boolean;
 }) {
   const address = order.shippingAddress;
-  const addressLines = [address?.fullName, address?.city, address?.province, address?.phoneNumber]
+  const addressLines = [
+    address?.fullName,
+    [address?.streetLine2, address?.city].filter(hasAddressValue).join(', '),
+    address?.province,
+    address?.phoneNumber,
+  ]
     .filter(hasAddressValue)
     .filter((v) => v !== 'default');
   const shippingMethod = order.shippingLines?.[0]?.shippingMethod?.name;
-  const payments = (order.payments ?? []).map((p) => methodLabel(p.method));
+  const payments = (order.payments ?? []).filter((p) => p.state !== 'Declined' && p.state !== 'Cancelled').map((p) => methodLabel(p.method));
   const firstName = order.customer?.firstName;
+  const currency = order.currencyCode;
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <section className="relative overflow-hidden rounded-sheet bg-white px-6 py-10 text-center shadow-e2 ring-1 ring-ink-100 sm:px-10 sm:py-12">
+      {/* Hero: compact and horizontal, so the order itself stays above the fold. */}
+      <section className="relative overflow-hidden rounded-sheet bg-white p-6 shadow-e2 ring-1 ring-ink-100 sm:p-8">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_70%_at_50%_0%,theme(colors.success.50),transparent_70%)]"
+          className={cn(
+            'pointer-events-none absolute inset-0',
+            confirming
+              ? 'bg-[radial-gradient(50%_120%_at_0%_0%,theme(colors.brand.50),transparent_70%)]'
+              : 'bg-[radial-gradient(50%_120%_at_0%_0%,theme(colors.success.50),transparent_70%)]',
+          )}
         />
-        <div className="relative animate-rise">
-          <SuccessMark />
-          <p className="mt-7 text-micro uppercase text-flame-600">{orderStateLabel(order.state)}</p>
-          <h2 className="mt-1 font-display text-display-xl text-ink-950">
-            {firstName ? `Thank you, ${firstName}!` : 'Thank you!'}
-          </h2>
-          <p className="mx-auto mt-3 max-w-md text-body-lg text-ink-600">
-            Your order has been placed successfully. Get delivery by{' '}
-            <span className="ds-tabular font-semibold text-ink-900">{deliveryDateRange}</span>.
-          </p>
-          <div className="mt-6 flex justify-center">
-            <CopyCode code={order.code} />
+        <div className="relative flex animate-rise flex-col gap-6 md:flex-row md:items-center">
+          {confirming ? (
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-brand-50 ring-8 ring-brand-50/60">
+              <PagodaLoader />
+            </div>
+          ) : (
+            <div className="shrink-0">
+              <SuccessMark />
+            </div>
+          )}
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display text-display-lg text-ink-950">
+              {confirming ? 'Confirming your payment…' : firstName ? `Thank you, ${firstName}!` : 'Thank you for your order!'}
+            </h1>
+            <p className="mt-2 max-w-xl text-body-lg text-ink-600">
+              {confirming ? (
+                'This usually takes a few seconds. Please keep this page open.'
+              ) : (
+                <>
+                  Your order is confirmed. Expected delivery{' '}
+                  <span className="ds-tabular font-semibold text-ink-900">{deliveryDateRange}</span>.
+                </>
+              )}
+            </p>
+            <div className="mt-4">
+              <CopyCode code={order.code} />
+            </div>
           </div>
-          <div className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" block>
-              <Link to={`/track-order?ordercode=${encodeURIComponent(order.code)}`}>
-                <PackageSearch className="h-[18px] w-[18px]" />
-                Track my order
-              </Link>
-            </Button>
-            <Button asChild size="lg" block variant="outline">
-              <Link to="/">
-                Continue shopping
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
+          {!confirming && (
+            <div className="grid shrink-0 gap-3 sm:grid-cols-2 md:w-64 md:grid-cols-1">
+              <Button asChild size="lg" block>
+                <Link to={`/track-order?ordercode=${encodeURIComponent(order.code)}`}>
+                  <PackageSearch className="h-[18px] w-[18px]" />
+                  Track order
+                </Link>
+              </Button>
+              <Button asChild size="lg" block variant="outline">
+                <Link to="/">
+                  Keep shopping
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
+          )}
         </div>
       </section>
 
-      {paymentPendingMessage && <Alert tone="info" title="Payment processing">{paymentPendingMessage}</Alert>}
+      <OrderStatusCard code={order.code} state={order.state} placedAt={order.orderPlacedAt} eta={confirming ? null : deliveryDateRange} />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
-        <div className="space-y-6">
-          <section className="rounded-card bg-white p-5 shadow-e1 ring-1 ring-ink-100 sm:p-7">
-            <h3 className="mb-6 font-display text-title-lg text-ink-950">Order status</h3>
-            <OrderTimeline state={order.state} />
-          </section>
-
-          <section className="rounded-card bg-white p-5 shadow-e1 ring-1 ring-ink-100 sm:p-7">
-            <h3 className="mb-5 font-display text-title-lg text-ink-950">Delivery details</h3>
-            <div className="grid gap-5 sm:grid-cols-2">
-              {addressLines.length > 0 && (
-                <Detail icon={<MapPin />} title="Ship to">
-                  {addressLines.join(', ')}
-                </Detail>
-              )}
-              {shippingMethod && (
-                <Detail icon={<Truck />} title="Delivery">
-                  {shippingMethod}
-                </Detail>
-              )}
-              {payments.length > 0 && (
-                <Detail icon={<CreditCard />} title="Payment">
-                  {payments.join(', ')}
-                </Detail>
-              )}
-              {order.customer?.emailAddress && (
-                <Detail icon={<Mail />} title="Contact">
-                  {order.customer.emailAddress}
-                </Detail>
-              )}
-            </div>
-          </section>
-        </div>
-
-        <section aria-label="Order summary" className="rounded-card bg-white p-5 shadow-e1 ring-1 ring-ink-100 sm:p-6">
-          <div className="mb-5 flex items-center justify-between">
-            <h3 className="font-display text-title-lg text-ink-950">Your order</h3>
-            <span className="ds-tabular text-small text-ink-500">
-              {order.totalQuantity} item{order.totalQuantity === 1 ? '' : 's'}
-            </span>
-          </div>
-          <SummaryLines order={order} />
-          <SummaryTotals order={order} className="mt-5 border-t border-ink-100 pt-5" />
-        </section>
-      </div>
+      <OrderColumns>
+        <OrderItemsCard
+          currency={currency}
+          lines={order.lines.map((l) => ({
+            id: l.id,
+            name: l.productVariant.name,
+            slug: l.productVariant.product.slug,
+            image: l.featuredAsset?.preview,
+            quantity: l.quantity,
+            unitPrice: l.unitPriceWithTax,
+            linePrice: l.linePriceWithTax,
+          }))}
+          totals={{
+            subtotal: order.subTotalWithTax,
+            shipping: order.shippingWithTax,
+            adjustments: [
+              ...order.discounts.map((d) => ({ label: d.description, amount: -Math.abs(d.amountWithTax) })),
+              ...(order.surcharges ?? []).map((x) => ({ label: x.description, amount: x.priceWithTax })),
+            ],
+            total: order.totalWithTax,
+          }}
+        />
+        <OrderDetailsCard
+          address={addressLines}
+          shippingMethod={shippingMethod}
+          payment={payments.join(', ') || null}
+          email={order.customer?.emailAddress}
+          footer={
+            <p className="text-small text-ink-500">
+              We&rsquo;ll email updates to you as your order moves. Questions?{' '}
+              <Link to="/contact" className="font-semibold text-brand-700 hover:underline">
+                Contact us
+              </Link>
+              .
+            </p>
+          }
+        />
+      </OrderColumns>
     </div>
   );
 }

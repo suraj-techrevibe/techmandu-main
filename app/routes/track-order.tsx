@@ -1,10 +1,11 @@
-import { CalendarClock, MapPin, PackageSearch } from 'lucide-react';
+import { PackageSearch } from 'lucide-react';
 import type { LoaderFunctionArgs, MetaFunction } from 'react-router';
 import { Link, redirect, useLoaderData } from 'react-router';
-import { Alert, Badge, formatMoney } from '~/components/ds';
+import { Alert } from '~/components/ds';
+import { OrderColumns, OrderDetailsCard, OrderItemsCard, OrderStatusCard } from '~/components/pagoda/order-overview';
 import { PageHeader, Surface } from '~/components/pagoda/page';
-import { orderStateLabel, OrderTimeline, TrackOrderForm } from '~/components/pagoda/track-order';
-import { APP_META_TITLE, PLACEHOLDER_IMAGE } from '~/constants';
+import { TrackOrderForm } from '~/components/pagoda/track-order';
+import { APP_META_TITLE } from '~/constants';
 import { getActiveCustomer } from '~/providers/customer/customer';
 import { getOrderByCode, getTrackMyOrder } from '~/providers/orders/order';
 
@@ -38,8 +39,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
   return { code, email, signedIn, order: null, error: signedIn ? ('not-found' as const) : ('need-email' as const) };
 }
 
-const dateFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-const timeFmt = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit' });
 
 export default function TrackOrderPage() {
   const { code, email, signedIn, order, error } = useLoaderData<typeof loader>();
@@ -99,104 +98,55 @@ export default function TrackOrderPage() {
 type Order = NonNullable<Awaited<ReturnType<typeof loader>>['order']>;
 
 function OrderResult({ order }: { order: Order }) {
-  const placed = order.orderPlacedAt ? new Date(order.orderPlacedAt) : null;
-  const eta = order.customFields?.estimatedDeliveryDate ? new Date(order.customFields.estimatedDeliveryDate) : null;
   const address = order.shippingAddress;
-  const currency = order.currencyCode;
-
+  // streetLine1 holds the delivery-area id; show the readable parts only.
+  const addressLines = [address?.fullName, [address?.streetLine2, address?.city].filter(Boolean).join(', '), address?.province].filter(
+    (v): v is string => !!v && v !== 'default',
+  );
+  const full = order as Order & {
+    shippingLines?: { shippingMethod?: { name?: string } | null }[];
+    surcharges?: { description: string; priceWithTax: number }[];
+    payments?: { method: string; state: string }[];
+  };
   return (
-    <div className="mx-auto grid max-w-5xl animate-rise items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <div className="space-y-6">
-        <Surface>
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <p className="text-micro uppercase text-ink-500">Order</p>
-              <p className="ds-tabular mt-1 font-display text-title-lg text-ink-950">#{order.code}</p>
-              {placed && (
-                <p className="mt-1 text-small text-ink-500">
-                  Placed {dateFmt.format(placed)} at {timeFmt.format(placed)}
-                </p>
-              )}
-            </div>
-            <Badge tone={order.state === 'Cancelled' ? 'danger' : order.state === 'Delivered' ? 'success' : 'brand'}>{orderStateLabel(order.state)}</Badge>
-          </div>
-          <OrderTimeline state={order.state} className="mt-8" />
-          {eta && order.state !== 'Delivered' && order.state !== 'Cancelled' && (
-            <p className="mt-8 flex items-center gap-2 rounded-control bg-brand-50/60 px-4 py-3 text-body text-brand-900">
-              <CalendarClock className="h-5 w-5 shrink-0 text-brand-700" />
-              Estimated delivery <strong className="font-semibold">{dateFmt.format(eta)}</strong>
+    <div className="mx-auto max-w-5xl animate-rise space-y-6">
+      <OrderStatusCard code={order.code} state={order.state} placedAt={order.orderPlacedAt} eta={order.customFields?.estimatedDeliveryDate} />
+      <OrderColumns>
+        <OrderItemsCard
+          currency={order.currencyCode}
+          lines={order.lines.map((l) => ({
+            id: l.id,
+            name: l.productVariant.name,
+            slug: l.productVariant.product.slug,
+            image: l.featuredAsset?.preview,
+            quantity: l.quantity,
+            unitPrice: l.unitPriceWithTax,
+            linePrice: l.linePriceWithTax,
+          }))}
+          totals={{
+            subtotal: order.subTotalWithTax,
+            shipping: order.shippingWithTax,
+            adjustments: [
+              ...order.discounts.map((d) => ({ label: d.description, amount: -Math.abs(d.amountWithTax) })),
+              ...(full.surcharges ?? []).map((x) => ({ label: x.description, amount: x.priceWithTax })),
+            ],
+            total: order.totalWithTax,
+          }}
+        />
+        <OrderDetailsCard
+          address={addressLines}
+          shippingMethod={full.shippingLines?.[0]?.shippingMethod?.name}
+          footer={
+            <p className="text-small text-ink-500">
+              Something not right?{' '}
+              <Link to="/contact" className="font-semibold text-brand-700 hover:underline">
+                Contact us
+              </Link>{' '}
+              with your order code.
             </p>
-          )}
-        </Surface>
-
-        <Surface className="p-0 sm:p-0">
-          <h2 className="px-5 pt-5 font-display text-title text-ink-950 sm:px-7 sm:pt-6">
-            {order.totalQuantity} item{order.totalQuantity === 1 ? '' : 's'}
-          </h2>
-          <ul className="mt-2 divide-y divide-ink-100">
-            {order.lines.map((line) => (
-              <li key={line.id} className="flex items-center gap-4 px-5 py-4 sm:px-7">
-                <span className="h-16 w-16 shrink-0 rounded-[12px] bg-ink-50 p-1.5">
-                  <img
-                    src={line.featuredAsset?.preview ? `${line.featuredAsset.preview}?preset=thumb&format=webp` : PLACEHOLDER_IMAGE}
-                    alt=""
-                    className="h-full w-full object-contain mix-blend-multiply"
-                  />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <Link to={`/products/${line.productVariant.product.slug}`} className="line-clamp-2 text-body font-medium text-ink-900 hover:text-brand-700">
-                    {line.productVariant.name}
-                  </Link>
-                  <p className="ds-tabular mt-0.5 text-small text-ink-500">
-                    {line.quantity} × {formatMoney(line.unitPriceWithTax, currency)}
-                  </p>
-                </div>
-                <p className="ds-tabular text-body font-semibold text-ink-900">{formatMoney(line.linePriceWithTax, currency)}</p>
-              </li>
-            ))}
-          </ul>
-        </Surface>
-      </div>
-
-      <aside className="space-y-4 lg:sticky lg:top-28">
-        <Surface className="sm:p-6">
-          <h2 className="font-display text-title text-ink-950">Summary</h2>
-          <dl className="ds-tabular mt-4 space-y-2.5 text-body">
-            <div className="flex justify-between gap-4">
-              <dt className="text-ink-600">Subtotal</dt>
-              <dd>{formatMoney(order.subTotalWithTax, currency)}</dd>
-            </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-ink-600">Delivery</dt>
-              <dd>{formatMoney(order.shippingWithTax, currency)}</dd>
-            </div>
-            {order.discounts.map((d) => (
-              <div key={d.description} className="flex justify-between gap-4 text-success-700">
-                <dt>{d.description}</dt>
-                <dd>−{formatMoney(Math.abs(d.amountWithTax), currency)}</dd>
-              </div>
-            ))}
-            <div className="flex items-baseline justify-between gap-4 border-t border-ink-100 pt-3">
-              <dt className="font-semibold text-ink-950">Total</dt>
-              <dd className="font-display text-title-lg text-ink-950">{formatMoney(order.totalWithTax, currency)}</dd>
-            </div>
-          </dl>
-        </Surface>
-        {address?.streetLine1 && (
-          <Surface className="sm:p-6">
-            <h2 className="flex items-center gap-2 font-display text-title text-ink-950">
-              <MapPin className="h-5 w-5 text-flame-600" />
-              Delivering to
-            </h2>
-            <address className="mt-3 text-body not-italic leading-relaxed text-ink-700">
-              {address.fullName && <span className="block font-semibold text-ink-900">{address.fullName}</span>}
-              {[address.streetLine1, address.streetLine2].filter(Boolean).join(', ')}
-              <br />
-              {[address.city, address.province].filter(Boolean).join(', ')}
-            </address>
-          </Surface>
-        )}
-      </aside>
+          }
+        />
+      </OrderColumns>
     </div>
   );
 }

@@ -60,7 +60,7 @@ export function Gallery({ images, name }: { images: string[]; name: string }) {
         {list.length > 1 && (
           <div className="mt-3 flex justify-center gap-1.5" aria-hidden="true">
             {list.map((_, i) => (
-              <span key={i} className={cn('h-1.5 rounded-full transition-all duration-slow ease-out-expo', i === index ? 'w-5 bg-ink-900' : 'w-1.5 bg-ink-300')} />
+              <span key={i} className={cn('h-1.5 rounded-full transition-all duration-slow ease-out-expo', i === index ? 'w-5 bg-brand-700' : 'w-1.5 bg-ink-300')} />
             ))}
           </div>
         )}
