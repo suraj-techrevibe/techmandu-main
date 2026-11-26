@@ -1,4 +1,4 @@
-import { Link, useLoaderData, useRevalidator } from 'react-router';
+import { Link, useLoaderData, useRevalidator, useFetcher } from 'react-router';
 import { LoaderFunctionArgs } from 'react-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -66,6 +66,16 @@ export default function CheckoutConfirmation() {
     }, 2500);
     return () => window.clearTimeout(id);
   }, [order?.active, polls]);
+
+  // Once the order is placed it is no longer the active order: reload the
+  // shared cart so the header count and drawer empty without a page reload.
+  // (Arriving from the Khalti callback doesn't re-run the root loader.)
+  const cart = useFetcher({ key: 'active-order' });
+  const placed = !!order && !order.active;
+  useEffect(() => {
+    if (placed) cart.load('/api/active-order');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placed]);
 
   const retry = () => {
     if (!window) return;
