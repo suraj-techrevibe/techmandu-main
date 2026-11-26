@@ -2,7 +2,7 @@ import { useField } from '@rvf/react-router';
 import { CheckCircle2, ShieldCheck, Sparkles, Truck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Breadcrumbs, Input, Textarea, type InputProps, type TextareaProps } from '~/components/ds';
+import { Breadcrumbs, Input, Select, Textarea, type InputProps, type SelectProps, type TextareaProps } from '~/components/ds';
 import { cn } from '~/lib/utils';
 
 /* ------------------------------------------------------------ Page header */
@@ -247,46 +247,14 @@ export function FormTextarea({ name, ...props }: TextareaProps & { name: string 
   return <Textarea {...props} {...field.getInputProps()} name={name} error={field.error() ?? props.error} />;
 }
 
-/** A native select styled as a DS control, for forms that must post a value. */
-export function NativeSelect({
-  label,
-  error,
-  hint,
-  id,
-  name,
-  children,
-  className,
-  ...props
-}: React.SelectHTMLAttributes<HTMLSelectElement> & { label?: ReactNode; error?: string; hint?: ReactNode; name: string }) {
-  const sid = id ?? name;
-  return (
-    <div className="flex flex-col gap-1.5">
-      {label && (
-        <label htmlFor={sid} className="text-small font-medium text-ink-800">
-          {label}
-        </label>
-      )}
-      <select
-        id={sid}
-        name={name}
-        aria-invalid={!!error || undefined}
-        className={cn(
-          'h-11 w-full appearance-none rounded-control border bg-white bg-[length:16px] bg-[right_12px_center] bg-no-repeat pl-3.5 pr-10 font-text text-body text-ink-950',
-          "bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")]",
-          'transition-[border-color,box-shadow] duration-base ease-out-expo hover:border-ink-300 focus:border-brand-500 focus:shadow-focus focus:outline-none focus:ring-0',
-          error ? 'border-danger-500' : 'border-ink-200',
-          className,
-        )}
-        {...props}
-      >
-        {children}
-      </select>
-      {error ? <p className="text-small text-danger-600">{error}</p> : hint ? <p className="text-small text-ink-500">{hint}</p> : null}
-    </div>
-  );
-}
+/**
+ * The form select: the DS custom `Select` (searchable list, keyboard support)
+ * over a hidden native select that posts the value. Same props as a native
+ * select with `<option>` children.
+ */
+export const NativeSelect = Select;
 
-export function FormSelect({ name, ...props }: Omit<Parameters<typeof NativeSelect>[0], 'name'> & { name: string }) {
+export function FormSelect({ name, ...props }: Omit<SelectProps, 'name'> & { name: string }) {
   const field = useField(name);
   return <NativeSelect {...props} {...field.getInputProps()} name={name} error={field.error() ?? props.error} />;
 }

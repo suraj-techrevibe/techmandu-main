@@ -72,7 +72,7 @@ export const ShippingAdressFormSchema = z.object({
     : z.string().optional(),
 
   streetLine1: REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('streetLine1')
-    ? z.string().min(1, { message: 'Street line 1 is required' })
+    ? z.string().min(1, { message: 'Please choose your area' })
     : z.string().optional(),
 
   phoneNumber: REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('phoneNumber')
