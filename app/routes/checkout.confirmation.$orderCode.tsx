@@ -2,7 +2,8 @@ import { Link, useLoaderData, useRevalidator } from 'react-router';
 import { LoaderFunctionArgs } from 'react-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getOrderByCode } from '~/providers/orders/order';
+import { getActiveOrder, getOrderByCode } from '~/providers/orders/order';
+import type { OrderDetailFragment } from '~/generated/graphql';
 import { SearchX, XCircle } from 'lucide-react';
 import { Button, EmptyState, PagodaLoader } from '~/components/ds';
 import { OrderConfirmation } from '~/components/pagoda/checkout/confirmation';
@@ -28,15 +29,17 @@ function getDeliveryDateRange(orderDate: string): string {
 export async function loader({ params, request }: LoaderFunctionArgs) {
   try {
     const order = await getOrderByCode(params.orderCode!, { request });
-    return {
-      order,
-      error: false,
-    };
+    return { order, error: false };
   } catch (ex) {
-    return {
-      order: null,
-      error: true,
-    };
+    // Card payments settle by webhook a moment after the redirect, and
+    // Vendure won't look up an unplaced order by code. If it's this shopper's
+    // own active order, show it in the "confirming" state; the page polls
+    // until the payment lands and the order is placed.
+    const active = await getActiveOrder({ request }).catch(() => null);
+    if (active?.code === params.orderCode) {
+      return { order: { ...(active as OrderDetailFragment), orderPlacedAt: null as string | null }, error: false };
+    }
+    return { order: null, error: true };
   }
 }
 
