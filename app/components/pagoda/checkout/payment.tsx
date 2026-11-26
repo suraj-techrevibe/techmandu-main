@@ -180,7 +180,7 @@ function StripeCardForm({ orderCode, total }: { orderCode: string; total: string
       <PaymentElement
         options={{
           // Wallets live in the express buttons above, not twice.
-          wallets: { applePay: 'never', googlePay: 'never' },
+          wallets: { applePay: 'never', googlePay: 'never', link: 'never' },
           // One method only, so no tab header: just the fields.
           layout: { type: 'accordion', defaultCollapsed: false, radios: 'never', spacedAccordionItems: false },
           defaultValues: { billingDetails: { address: { country: 'NP' } } },
