@@ -158,7 +158,7 @@ export function OrderConfirmation({
         </div>
       </section>
 
-      <OrderStatusCard code={order.code} state={order.state} placedAt={order.orderPlacedAt} eta={confirming ? null : deliveryDateRange} />
+      <OrderStatusCard code={order.code} state={confirming ? 'ArrangingPayment' : order.state} placedAt={order.orderPlacedAt} eta={confirming ? null : deliveryDateRange} />
 
       <OrderColumns>
         <OrderItemsCard
