@@ -27,31 +27,3 @@ export function appendAddressFields(
     }
   });
 }
-
-type SavedAddress = {
-  fullName?: string | null;
-  company?: string | null;
-  streetLine1: string;
-  streetLine2?: string | null;
-  city?: string | null;
-  province?: string | null;
-  postalCode?: string | null;
-  phoneNumber?: string | null;
-  country: { code: string };
-};
-
-/** A saved customer address as input for an order's billing/shipping address. */
-export function toOrderAddressInput(a: SavedAddress) {
-  const clean = (v: unknown) => (hasAddressValue(v) ? v : undefined);
-  return {
-    fullName: clean(a.fullName),
-    company: clean(a.company),
-    streetLine1: a.streetLine1,
-    streetLine2: clean(a.streetLine2),
-    city: clean(a.city),
-    province: clean(a.province),
-    postalCode: clean(a.postalCode),
-    phoneNumber: clean(a.phoneNumber),
-    countryCode: a.country.code,
-  };
-}

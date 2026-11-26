@@ -239,9 +239,10 @@ export function AddressStep({
     return Math.max(defaultIndex, 0);
   });
   const [manual, setManual] = useState(false);
-  // Most people deliver to their billing address, so start with that ticked.
+  // Saved addresses: start on the default delivery address. Guests: most
+  // deliver to their billing address, so start with "same as billing" ticked.
   const [sameAsBilling, setSameAsBilling] = useState(
-    () => !!fallbackAddress?.streetLine1 && (!address?.streetLine1 || sameAddress(address, fallbackAddress)),
+    () => !hasSaved && !!fallbackAddress?.streetLine1 && (!address?.streetLine1 || sameAddress(address, fallbackAddress)),
   );
   const [saveAsDefault, setSaveAsDefault] = useState(true);
   const [makeDefault, setMakeDefault] = useState(false);
@@ -337,8 +338,8 @@ export function AddressStep({
               .join(', '),
           }))}
         />
-        <Button type="button" variant="ghost" size="sm" onClick={() => setManual(true)} leadingIcon={<Plus className="h-4 w-4" />} className="h-10">
-          Use a new address
+        <Button type="button" variant="outline" size="sm" onClick={() => setManual(true)} leadingIcon={<Plus className="h-4 w-4" />} className="h-10">
+          Add a new address
         </Button>
         {!selectedIsDefault && (
           <Checkbox
