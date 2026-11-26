@@ -1,7 +1,7 @@
 import { ArrowRight, Coins, Heart, LayoutGrid, Menu, Truck, User } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import { Link, useFetcher, useLocation } from 'react-router';
-import { Accordion, CartIndicator, SegmentedControl, SelectMenu, Sheet, Spinner } from '~/components/ds';
+import { Accordion, CartIndicator, CurrencyFlag, SegmentedControl, SelectMenu, Sheet, Spinner } from '~/components/ds';
 import { useCurrency } from '~/contexts/currencyContext';
 import type { CurrencyCode } from '~/generated/graphql';
 import { cn } from '~/lib/utils';
@@ -37,7 +37,7 @@ const currencyMeta: Record<string, { symbol: string; name: string }> = {
   INR: { symbol: '₹', name: 'Indian rupee' },
 };
 
-/** Currency picker: symbol, name and today's rate against NPR for each option. */
+/** Currency picker: flag, code, symbol and name for each option. */
 function CurrencyMenu({ className }: { className?: string }) {
   const { currency, updateCurrency, isChanging } = useCurrency();
   const { currencies } = useRootLoader();
@@ -50,20 +50,20 @@ function CurrencyMenu({ className }: { className?: string }) {
       className={className}
       trigger={
         <>
-          {isChanging ? <Spinner className="h-3 w-3 text-brand-300" /> : <span className="text-brand-300">{meta(currency).symbol}</span>}
+          {isChanging ? <Spinner className="h-4 w-4 text-brand-300" /> : <CurrencyFlag code={currency} className="h-4 w-4 ring-white/30" />}
           {currency}
         </>
       }
       options={currencies.map((c) => ({
         value: c.currencyCode,
-        leading: meta(c.currencyCode).symbol,
+        leading: <CurrencyFlag code={c.currencyCode} className="h-8 w-8" />,
+        bareLeading: true,
         label: (
           <>
-            {c.currencyCode} <span className="font-normal text-ink-500">· {meta(c.currencyCode).name}</span>
+            {c.currencyCode} <span className="ml-1 font-normal text-ink-400">{meta(c.currencyCode).symbol}</span>
           </>
         ),
-        description:
-          c.currencyCode === 'NPR' ? 'Store currency' : `1 ${c.currencyCode} ≈ Rs. ${c.nprPerUnit.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`,
+        description: meta(c.currencyCode).name,
       }))}
     />
   );
@@ -230,7 +230,15 @@ export function PagodaHeader({ cartCount, onCartClick }: { cartCount: number; on
             label="Currency"
             value={currency}
             onChange={(v) => updateCurrency(v as CurrencyCode)}
-            options={data.currencies.map((c) => ({ value: c.currencyCode, label: c.currencyCode }))}
+            options={data.currencies.map((c) => ({
+              value: c.currencyCode,
+              label: (
+                <span className="flex items-center gap-1.5">
+                  <CurrencyFlag code={c.currencyCode} className="h-4 w-4" />
+                  {c.currencyCode}
+                </span>
+              ),
+            }))}
           />
         </div>
       </Sheet>

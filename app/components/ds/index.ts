@@ -5,3 +5,5 @@ export * from './feedback';
 export * from './field';
 export * from './overlay';
 export * from './spinner';
+export * from './select';
+export * from './currency-flag';

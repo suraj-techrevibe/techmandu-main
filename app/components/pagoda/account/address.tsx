@@ -35,7 +35,7 @@ export const addressValidator = withZod(
 type CardAddress = Pick<
   Address,
   'id' | 'fullName' | 'company' | 'streetLine1' | 'streetLine2' | 'city' | 'province' | 'postalCode' | 'phoneNumber' | 'defaultShippingAddress' | 'defaultBillingAddress'
-> & { country?: { name?: string | null } | null };
+> & { country?: { name?: string | null } | null; areaName?: string };
 
 export function AddressCard({ address, className, style }: { address: CardAddress; className?: string; style?: React.CSSProperties }) {
   const remove = useFetcher<ErrorResult | null>();

@@ -183,6 +183,10 @@ export function CustomerForm({ activeOrder }: { activeOrder: OrderDetailFragment
 
 /* ----------------------------------------------------- Address form */
 
+function sameAddress(a: NonNullable<OrderAddress>, b: NonNullable<OrderAddress>) {
+  return a.fullName === b.fullName && a.streetLine1 === b.streetLine1 && a.city === b.city && a.phoneNumber === b.phoneNumber;
+}
+
 /**
  * Billing and shipping share this form. Signed-in customers pick a saved
  * address first; "Use a new address" opens the full form.
@@ -197,8 +201,11 @@ export function AddressStep({
   activeOrder,
   deliveryAreas,
   submitLabel,
+  canSave = false,
 }: {
   formAction: 'setOrderBillingAddress' | 'setCheckoutShipping';
+  /** Signed in: offer to save the address as the account's default. */
+  canSave?: boolean;
   nextStep: StepTypes;
   address?: OrderAddress;
   /** Shipping only: the billing address, for "same as billing". */
@@ -214,6 +221,7 @@ export function AddressStep({
   const isSubmitting = fetcher.state !== 'idle';
   const areaNames = useAreaNames(deliveryAreas);
   const hasSaved = !!addresses && addresses.length > 0;
+  const isBilling = formAction === 'setOrderBillingAddress';
 
   const [selectedAddressIndex, setSelectedAddressIndex] = useState(() => {
     if (address && addresses) {
@@ -224,12 +232,23 @@ export function AddressStep({
           a.city === address.city &&
           a.streetLine1 === address.streetLine1,
       );
-      return Math.max(matchedIndex, 0);
+      if (matchedIndex >= 0) return matchedIndex;
     }
-    return 0;
+    // Otherwise start on the account's default for this step.
+    const defaultIndex = addresses?.findIndex((a) => (isBilling ? a.defaultBillingAddress : a.defaultShippingAddress)) ?? -1;
+    return Math.max(defaultIndex, 0);
   });
   const [manual, setManual] = useState(false);
-  const [sameAsBilling, setSameAsBilling] = useState(false);
+  // Saved addresses: start on the default delivery address. Guests: most
+  // deliver to their billing address, so start with "same as billing" ticked.
+  const [sameAsBilling, setSameAsBilling] = useState(
+    () => !hasSaved && !!fallbackAddress?.streetLine1 && (!address?.streetLine1 || sameAddress(address, fallbackAddress)),
+  );
+  const [saveAsDefault, setSaveAsDefault] = useState(true);
+  const [makeDefault, setMakeDefault] = useState(false);
+  const selectedSaved = addresses?.[selectedAddressIndex];
+  const selectedIsDefault = !!selectedSaved && (isBilling ? selectedSaved.defaultBillingAddress : selectedSaved.defaultShippingAddress);
+  const defaultLabel = isBilling ? 'billing' : 'delivery';
 
   const [province, setProvince] = useState<string | undefined>(address?.province ?? '');
   const [city, setCity] = useState<string | undefined>(address?.city ?? '');
@@ -258,10 +277,11 @@ export function AddressStep({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetcher.data]);
 
-  const submitAddress = (source: Record<string, unknown>, countryCode?: string) => {
+  const submitAddress = (source: Record<string, unknown>, countryCode?: string, defaultAddressId?: string) => {
     const formData = new FormData();
     formData.append('action', formAction);
     if (countryCode) formData.append('countryCode', countryCode);
+    if (defaultAddressId) formData.append('defaultAddressId', defaultAddressId);
     appendAddressFields(formData, source);
     fetcher.submit(formData, { method: 'post', action: '/api/active-order' });
   };
@@ -318,13 +338,21 @@ export function AddressStep({
               .join(', '),
           }))}
         />
-        <Button type="button" variant="ghost" size="sm" onClick={() => setManual(true)} leadingIcon={<Plus className="h-4 w-4" />} className="h-10">
-          Use a new address
+        <Button type="button" variant="outline" size="sm" onClick={() => setManual(true)} leadingIcon={<Plus className="h-4 w-4" />} className="h-10">
+          Add a new address
         </Button>
+        {!selectedIsDefault && (
+          <Checkbox
+            id={`${formAction}-make-default`}
+            checked={makeDefault}
+            onCheckedChange={(v) => setMakeDefault(v === true)}
+            label={`Make this my default ${defaultLabel} address`}
+          />
+        )}
         {error}
         {submitButton(() => {
-          const selected = addresses?.[selectedAddressIndex];
-          if (selected) submitAddress(selected, selected.country.code);
+          if (selectedSaved)
+            submitAddress(selectedSaved, selectedSaved.country.code, makeDefault && !selectedIsDefault ? selectedSaved.id : undefined);
         })}
       </div>
     );
@@ -414,6 +442,18 @@ export function AddressStep({
             ))}
           </AddressSelect>
         </div>
+        {canSave && (
+          <>
+            {saveAsDefault && <input type="hidden" name="saveAsDefault" value="1" />}
+            <Checkbox
+              id={`${formAction}-save-default`}
+              checked={saveAsDefault}
+              onCheckedChange={(v) => setSaveAsDefault(v === true)}
+              label={`Save as my default ${defaultLabel} address`}
+              description="We'll fill it in for you next time."
+            />
+          </>
+        )}
         {error}
         {submitButton()}
       </ValidatedForm>

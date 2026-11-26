@@ -36,28 +36,12 @@ import { CHECKOUT_STEPS, OutletContext, StepTypes } from '~/types';
 import { REQUIRED_SHIPPING_ADDRESS_FIELDS } from '~/utils/validation';
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const availableCountriesPromise = getAvailableCountries({ request });
-  const eligibleShippingMethodsPromise = getEligibleShippingMethods({
-    request,
-  });
-  const activeCustomerPromise = getActiveCustomerAddresses({ request });
-
-  const activeOrderPromise = getActiveOrder({ request });
-
-  const deliveryAreasPromise = getDeliveryAreas();
-
-  const [
-    activeOrder,
-    { availableCountries },
-    { eligibleShippingMethods },
-    { activeCustomer },
-    deliveryAreas,
-  ] = await Promise.all([
-    activeOrderPromise,
-    availableCountriesPromise,
-    eligibleShippingMethodsPromise,
-    activeCustomerPromise,
-    deliveryAreasPromise,
+  const [activeOrder, { availableCountries }, { eligibleShippingMethods }, { activeCustomer }, deliveryAreas] = await Promise.all([
+    getActiveOrder({ request }),
+    getAvailableCountries({ request }),
+    getEligibleShippingMethods({ request }),
+    getActiveCustomerAddresses({ request }),
+    getDeliveryAreas(),
   ]);
 
   if (!activeOrder) {
@@ -94,17 +78,6 @@ export default function CheckoutShipping() {
     }
   }, [activeOrder.customFields?.pickupTime]);
 
-  function getCurrentStep() {
-    const step = searchParams.get('step') as StepTypes;
-    if (step) {
-      return step;
-    }
-    if (isSignedIn) {
-      return CHECKOUT_STEPS.BILLING;
-    }
-    return CHECKOUT_STEPS.CUSTOMER;
-  }
-  const currentStep: StepTypes = getCurrentStep();
 
   const { activeOrderFetcher } = useOutletContext<OutletContext>();
 
@@ -128,6 +101,14 @@ export default function CheckoutShipping() {
   const isShippingAddressFormComplete = isAddressComplete(shippingAddress);
   // Billing has the same fields as shipping, so the same check applies.
   const isBillingAddressFormComplete = isAddressComplete(billingAddress);
+
+  // Every step is walked through; saved addresses are preselected in them.
+  function getCurrentStep(): StepTypes {
+    const step = searchParams.get('step') as StepTypes;
+    if (step) return step;
+    return isSignedIn ? CHECKOUT_STEPS.BILLING : CHECKOUT_STEPS.CUSTOMER;
+  }
+  const currentStep = getCurrentStep();
 
   const selectedShippingMethod = activeOrder?.shippingLines[0]?.shippingMethod;
 
@@ -241,6 +222,7 @@ export default function CheckoutShipping() {
           addresses={activeCustomer?.addresses}
           deliveryAreas={deliveryAreas}
           submitLabel="Continue to shipping address"
+          canSave={isSignedIn}
         />
       </CheckoutSection>
 
@@ -266,6 +248,7 @@ export default function CheckoutShipping() {
           addresses={activeCustomer?.addresses}
           deliveryAreas={deliveryAreas}
           submitLabel="Continue to delivery"
+          canSave={isSignedIn}
         />
       </CheckoutSection>
 
