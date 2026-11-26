@@ -59,6 +59,9 @@ export const meta: MetaFunction = () => {
   ];
 };
 
+/** Where a customer lands while a payment is still being confirmed. */
+const PAYMENT_PATHS = ['/checkout/payment', '/checkout/confirmation', '/payment/callback', '/qr-payment'];
+
 export const links: LinksFunction = () => [
   { rel: 'stylesheet', href: stylesheet },
   ...pagodaFontLinks(),
@@ -132,11 +135,17 @@ export async function loader({ request }: LoaderFunctionArgs) {
   // This section is to ensure that if user redeems techcoins and redirects to any other page from /checkout/payment, the order is set to AddingItems and User can still add / remove items.
 
   const url = new URL(request.url);
-  const pathname = url.pathname;
+  // Data requests (revalidation, client navigation) come in as `/page.data`
+  // (and `/_root.data` for the home page): normalise to the page path.
+  const pathname = url.pathname.replace(/\.data$/, '').replace(/^\/_root$/, '/');
   const activeOrder = await getActiveOrder({ request });
+  // Never reset on the pages a payment lands on: the Stripe webhook or the
+  // Khalti callback may still be settling the order, and pulling it back to
+  // AddingItems there strands a paid order in the cart.
+  const paymentLanding = PAYMENT_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   if (
     activeOrder &&
-    pathname !== '/checkout/payment' &&
+    !paymentLanding &&
     activeOrder.state !== 'AddingItems'
   ) {
     await transitionOrderToState('AddingItems', {
