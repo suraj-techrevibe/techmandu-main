@@ -394,7 +394,7 @@ export function ProductRail({
 
 /* ---------------------------------------------------------------- Brands */
 
-export type BrandTile = { id: string; name: string; count: number };
+export type BrandTile = { id: string; name: string; count: number; logo?: string | null };
 
 export function BrandGrid({ brands }: { brands: BrandTile[] }) {
   if (brands.length < 4) return null;
@@ -407,9 +407,18 @@ export function BrandGrid({ brands }: { brands: BrandTile[] }) {
             <Link
               to={`/search?fvid=${b.id}`}
               prefetch="intent"
-              className="group/brand flex h-24 flex-col items-center justify-center bg-white transition-colors duration-base hover:bg-sand-50"
+              className="group/brand flex h-28 flex-col items-center justify-center gap-1 bg-white transition-colors duration-base hover:bg-sand-50"
             >
-              <span className="font-display text-title-lg text-ink-900 group-hover/brand:text-brand-700">{b.name}</span>
+              {b.logo ? (
+                <img
+                  src={`${b.logo}?preset=small&format=webp`}
+                  alt={b.name}
+                  loading="lazy"
+                  className="h-9 w-auto max-w-[120px] object-contain transition-transform duration-base group-hover/brand:scale-105"
+                />
+              ) : (
+                <span className="font-display text-title-lg text-ink-900 group-hover/brand:text-brand-700">{b.name}</span>
+              )}
               <span className="mt-0.5 text-small text-ink-500">
                 {b.count} product{b.count === 1 ? '' : 's'}
               </span>

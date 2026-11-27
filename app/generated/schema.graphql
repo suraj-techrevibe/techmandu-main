@@ -1439,7 +1439,7 @@ type FacetTranslation {
 type FacetValue implements Node {
   code: String!
   createdAt: DateTime!
-  customFields: JSON
+  customFields: FacetValueCustomFields
   facet: Facet!
   facetId: ID!
   id: ID!
@@ -1447,6 +1447,11 @@ type FacetValue implements Node {
   name: String!
   translations: [FacetValueTranslation!]!
   updatedAt: DateTime!
+}
+
+type FacetValueCustomFields {
+  logo: Asset
+  logoId: ID
 }
 
 """
@@ -1470,6 +1475,7 @@ input FacetValueFilterParameter {
   facetId: IDOperators
   id: IDOperators
   languageCode: StringOperators
+  logoId: IDOperators
   name: StringOperators
   updatedAt: DateOperators
 }
@@ -1512,6 +1518,8 @@ input FacetValueSortParameter {
   createdAt: SortOrder
   facetId: SortOrder
   id: SortOrder
+  logo: SortOrder
+  logoId: SortOrder
   name: SortOrder
   updatedAt: SortOrder
 }
@@ -4923,7 +4931,6 @@ type UpdateMultipleOrderItemsResult {
 input UpdateOrderCustomFieldsInput {
   destinationBranch: String
   estimatedDeliveryDate: DateTime
-  ncmQuote: String
   ncmTrackingId: String
   nearestNcmBranch: String
   orderNotes: String

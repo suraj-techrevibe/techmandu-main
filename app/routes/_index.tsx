@@ -93,7 +93,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       search.facetValues
         .filter((f) => f.facetValue.facet.name.toLowerCase() === 'brand' && f.count > 0)
         .sort((a, b) => b.count - a.count)
-        .map((f): BrandTile => ({ id: f.facetValue.id, name: f.facetValue.name, count: f.count })),
+        .map((f): BrandTile => ({ id: f.facetValue.id, name: f.facetValue.name, count: f.count, logo: f.facetValue.customFields?.logo?.preview })),
     )
     .catch(() => [] as BrandTile[]);
 
