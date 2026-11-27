@@ -15,7 +15,7 @@ import { Link } from 'react-router';
 import { Badge, Button, EmptyState } from '~/components/ds';
 import { TechCoinTransactionType, type TechcoinTrasnsactionsQuery } from '~/generated/graphql';
 import { cn } from '~/lib/utils';
-import { CtaBand, FeatureGrid, MarketingHero, Section, StepTimeline, Underlined, onNavyOutline } from './kit';
+import { CtaBand, FeatureGrid, MarketingHero, Section, StepTimeline, onNavyOutline } from './kit';
 
 type Transaction = TechcoinTrasnsactionsQuery['techcoinTrasnsactions'][number];
 
@@ -42,7 +42,7 @@ function CoinMark({ className }: { className?: string }) {
     <span
       aria-hidden="true"
       className={cn(
-        'flex items-center justify-center rounded-full bg-gradient-to-br from-flame-400 to-flame-700 text-white shadow-glow-flame ring-4 ring-white/10',
+        'flex items-center justify-center rounded-full bg-flame-500 text-white',
         className,
       )}
     >
@@ -53,15 +53,15 @@ function CoinMark({ className }: { className?: string }) {
 
 function BalanceCard({ balance }: { balance: number }) {
   return (
-    <div className="mx-auto w-full max-w-[460px] animate-rise rounded-sheet bg-white p-6 text-ink-900 shadow-e4 sm:p-8">
+    <div className="mx-auto w-full max-w-[460px] rounded-card bg-white p-6 text-ink-900 sm:p-8">
       <div className="flex items-center justify-between gap-4">
-        <p className="text-micro uppercase text-ink-500">Your balance</p>
+        <p className="text-body font-semibold text-ink-700">Your balance</p>
         <Badge tone="brand" size="sm">
           Tech Coins
         </Badge>
       </div>
       <div className="mt-4 flex items-center gap-4">
-        <CoinMark className="h-14 w-14 shrink-0 animate-pop" />
+        <CoinMark className="h-14 w-14 shrink-0" />
         <p className="min-w-0">
           <span className="ds-tabular block font-display text-display-xl text-ink-950">{fmt(balance)}</span>
           <span className="text-small text-ink-500">coins available</span>
@@ -106,15 +106,15 @@ function BalanceCard({ balance }: { balance: number }) {
 
 function TeaserCard() {
   return (
-    <div className="mx-auto w-full max-w-[460px] animate-rise rounded-sheet bg-white p-6 text-ink-900 shadow-e4 sm:p-8">
+    <div className="mx-auto w-full max-w-[460px] rounded-card bg-white p-6 text-ink-900 sm:p-8">
       <div className="flex items-center justify-between gap-4">
-        <p className="text-micro uppercase text-ink-500">Your balance</p>
+        <p className="text-body font-semibold text-ink-700">Your balance</p>
         <Lock className="h-4 w-4 text-ink-400" aria-hidden="true" />
       </div>
       <div className="mt-4 flex items-center gap-4">
         <CoinMark className="h-14 w-14 shrink-0" />
         <div className="min-w-0 flex-1">
-          <span aria-hidden="true" className="block h-9 w-32 rounded-control bg-gradient-to-r from-ink-100 via-ink-50 to-ink-100 bg-[length:200%_100%] animate-shimmer" />
+          <span aria-hidden="true" className="block font-display text-display-xl text-ink-300">–</span>
           <span className="mt-2 block text-small text-ink-500">Sign in to see your coins</span>
         </div>
       </div>
@@ -144,8 +144,8 @@ const typeMeta: Record<string, { label: string; tone: 'success' | 'warning' | 'n
 
 function Activity({ transactions }: { transactions: Transaction[] }) {
   return (
-    <Section eyebrow="Your rewards" title="Recent coin activity" tone="tint">
-      <div className="overflow-hidden rounded-card bg-white shadow-e1 ring-1 ring-ink-100">
+    <Section title="Recent coin activity" tone="tint">
+      <div className="overflow-hidden rounded-card border border-ink-200 bg-white">
         {transactions.length ? (
           <ul className="divide-y divide-ink-100">
             {transactions.slice(0, 10).map((t) => {
@@ -225,13 +225,13 @@ export function TechCoinsPage({
         pill={{ tag: 'Earn', text: 'Loyalty & Rewards' }}
         title={
           <>
-            Shop more, <Underlined>earn more.</Underlined>
+            Tech Coins
           </>
         }
         lede={
           signedIn
             ? `You have ${fmt(balance)} Tech Coins. Keep shopping to unlock free shipping and discounts.`
-            : "Join Tech Coins and get rewarded while you shop. You'll get 25 points for signing up. What are you waiting for?"
+            : 'Earn coins on every order and spend them on free shipping or a discount. You get 25 coins for signing up.'
         }
         actions={
           signedIn ? (
@@ -265,7 +265,7 @@ export function TechCoinsPage({
 
       {signedIn && <Activity transactions={transactions} />}
 
-      <Section id="earn" eyebrow="Earn Tech Coins" title="Ways to earn" lede="Coins land in your account as you shop and share TechMandu.">
+      <Section id="earn" title="Ways to earn">
         <FeatureGrid
           cols={4}
           items={EARN.map((e) => ({
@@ -281,19 +281,18 @@ export function TechCoinsPage({
         />
       </Section>
 
-      <Section id="rewards" eyebrow="Rewards" title="Spend your coins" tone="tint">
+      <Section id="rewards" title="Spend your coins" tone="tint">
         <ul className="grid gap-4 sm:grid-cols-3 lg:gap-5">
           {REWARDS.map((r, i) => (
             <li
               key={r.title}
               className={cn(
-                'group/reward relative isolate flex flex-col overflow-hidden rounded-sheet p-7 transition-[transform,box-shadow] duration-slow ease-out-expo hover:-translate-y-1 hover:shadow-e3',
-                i === 0 ? 'bg-brand-950 text-white' : 'bg-white shadow-e1 ring-1 ring-ink-100',
+                'relative flex flex-col overflow-hidden rounded-card p-6 sm:p-7',
+                i === 0 ? 'bg-brand-900 text-white' : 'border border-ink-200 bg-white',
               )}
             >
-              {i === 0 && <div className="absolute -right-16 -top-16 -z-10 h-48 w-48 rounded-full bg-flame-600/30 blur-[60px]" aria-hidden="true" />}
               <r.icon
-                className={cn('h-9 w-9 transition-transform duration-slower ease-spring group-hover/reward:-rotate-6 group-hover/reward:scale-110', i === 0 ? 'text-flame-400' : 'text-brand-700')}
+                className={cn('h-8 w-8', i === 0 ? 'text-flame-400' : 'text-brand-700')}
                 aria-hidden="true"
               />
               <h3 className={cn('mt-8 font-display text-title-lg', i === 0 ? 'text-white' : 'text-ink-950')}>{r.title}</h3>
@@ -311,7 +310,7 @@ export function TechCoinsPage({
         </ul>
       </Section>
 
-      <Section eyebrow="How it works" title="Three steps to your first reward">
+      <Section title="How it works">
         <StepTimeline
           steps={[
             { title: 'Create your account', text: 'Sign up and get 25 Tech Coins straight away.' },
@@ -324,8 +323,7 @@ export function TechCoinsPage({
       {signedIn ? (
         <CtaBand
           tone="flame"
-          eyebrow="Keep earning"
-          title="Your next reward is one order away."
+          title="Keep earning coins"
           actions={
             <Button asChild size="lg" className="bg-white text-flame-700 shadow-e2 hover:bg-flame-50">
               <Link to="/search" prefetch="intent">
@@ -338,9 +336,7 @@ export function TechCoinsPage({
       ) : (
         <CtaBand
           tone="flame"
-          eyebrow="Join Tech Coins"
-          title="Get 25 coins for signing up."
-          lede="Get rewarded while you shop."
+          title="Get 25 coins for signing up"
           actions={
             <>
               <Button asChild size="lg" className="bg-white text-flame-700 shadow-e2 hover:bg-flame-50">
