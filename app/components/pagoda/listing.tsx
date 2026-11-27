@@ -289,13 +289,12 @@ export function ProductListing({
   return (
     <div className="font-text text-ink-900 antialiased">
 
-      <section className="border-b border-ink-100 bg-ink-25">
+      <section className="border-b border-ink-100 bg-sand-50">
         <div className="container py-8 sm:py-10">
           <Breadcrumbs items={breadcrumbs} />
           <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
             <div>
-              {eyebrow && <p className="text-micro uppercase text-flame-600">{eyebrow}</p>}
-              <h1 className="mt-1 font-display text-display-xl text-ink-950">{title}</h1>
+              <h1 className="font-display text-display-xl text-ink-950">{title}</h1>
               {description && <p className="mt-2 max-w-2xl text-body-lg text-ink-600">{description}</p>}
             </div>
             <p className="ds-tabular text-body text-ink-500">

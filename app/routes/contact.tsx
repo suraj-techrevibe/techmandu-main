@@ -107,10 +107,9 @@ export default function ContactPage() {
                 </Surface>
 
                 <aside className="space-y-4 lg:sticky lg:top-28">
-                    <div className="relative overflow-hidden rounded-card bg-brand-950 p-6 text-white sm:p-8">
-                        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_70%_at_100%_0%,theme(colors.flame.500/0.3),transparent_60%)]" />
-                        <h2 className="relative font-display text-title-lg">Let&rsquo;s keep in touch</h2>
-                        <p className="relative mt-2 text-body text-brand-100">We would love to hear from you. Reach us whichever way suits you.</p>
+                    <div className="relative overflow-hidden rounded-card bg-brand-900 p-6 text-white sm:p-8">
+                        <h2 className="relative font-display text-title-lg">Contact details</h2>
+                        <p className="relative mt-2 text-body text-brand-100">Call, email or visit us.</p>
                         <ul className="relative mt-6 space-y-3">
                             {channels.map(({ icon: Icon, label, value, href }) => (
                                 <li key={label}>
