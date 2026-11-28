@@ -102,15 +102,6 @@ export function OrderConfirmation({
     <div className="mx-auto max-w-5xl space-y-6">
       {/* Hero: compact and horizontal, so the order itself stays above the fold. */}
       <section className="relative overflow-hidden rounded-sheet bg-white p-6 shadow-e2 ring-1 ring-ink-100 sm:p-8">
-        <div
-          aria-hidden="true"
-          className={cn(
-            'pointer-events-none absolute inset-0',
-            confirming
-              ? 'bg-[radial-gradient(50%_120%_at_0%_0%,theme(colors.brand.50),transparent_70%)]'
-              : 'bg-[radial-gradient(50%_120%_at_0%_0%,theme(colors.success.50),transparent_70%)]',
-          )}
-        />
         <div className="relative flex animate-rise flex-col gap-6 md:flex-row md:items-center">
           {confirming ? (
             <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-brand-50 ring-8 ring-brand-50/60">

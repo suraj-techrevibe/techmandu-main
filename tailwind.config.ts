@@ -11,14 +11,14 @@ export default {
       fontFamily: {
         outfit: ['Outfit', 'sans-serif'],
         // Design system (see /design)
-        display: ['"Space Grotesk"', 'Inter', 'system-ui', 'sans-serif'],
+        display: ['Archivo', 'Inter', 'system-ui', 'sans-serif'],
         text: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
       },
       fontSize: {
         // Fluid display sizes scale with the viewport; text sizes stay fixed for readability.
-        'display-2xl': ['clamp(2.5rem, 1.6rem + 3.2vw, 4rem)', { lineHeight: '1.04', letterSpacing: '-0.035em', fontWeight: '600' }],
-        'display-xl': ['clamp(2rem, 1.5rem + 2vw, 3rem)', { lineHeight: '1.08', letterSpacing: '-0.03em', fontWeight: '600' }],
-        'display-lg': ['clamp(1.625rem, 1.3rem + 1.2vw, 2.25rem)', { lineHeight: '1.15', letterSpacing: '-0.025em', fontWeight: '600' }],
+        'display-2xl': ['clamp(2.5rem, 1.6rem + 3.2vw, 4rem)', { lineHeight: '1.02', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-xl': ['clamp(2rem, 1.5rem + 2vw, 3rem)', { lineHeight: '1.05', letterSpacing: '-0.015em', fontWeight: '700' }],
+        'display-lg': ['clamp(1.5rem, 1.25rem + 1vw, 2rem)', { lineHeight: '1.12', letterSpacing: '-0.01em', fontWeight: '700' }],
         'title-lg': ['1.375rem', { lineHeight: '1.3', letterSpacing: '-0.015em', fontWeight: '600' }],
         title: ['1.125rem', { lineHeight: '1.35', letterSpacing: '-0.01em', fontWeight: '600' }],
         'body-lg': ['1.0625rem', { lineHeight: '1.6' }],
@@ -58,6 +58,8 @@ export default {
           500: '#F15A27', 600: '#C9400F', 700: '#B43714', 800: '#8E2D14', 900: '#732815', 950: '#3E1108',
           DEFAULT: '#F15A27',
         },
+        // Warm studio backdrop for product photos.
+        sand: { 50: '#F8F6F2', 100: '#F1EDE6', 200: '#E5DFD4', 300: '#D3CABA' },
         ink: {
           0: '#FFFFFF', 25: '#FBFBFD', 50: '#F6F7FA', 100: '#EEF0F5', 200: '#E1E4EC', 300: '#C9CEDA',
           400: '#9AA2B4', 500: '#6B7489', 600: '#4E566A', 700: '#394052', 800: '#252B3A', 900: '#161A25', 950: '#0C0F17',

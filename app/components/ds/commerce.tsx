@@ -16,7 +16,7 @@ export const badgeVariants = cva(
         brand: 'bg-brand-50 text-brand-700',
         sale: 'bg-flame-600 text-white',
         new: 'bg-brand-700 text-white',
-        hot: 'bg-gradient-to-r from-flame-600 to-flame-700 text-white',
+        hot: 'bg-flame-600 text-white',
         success: 'bg-success-50 text-success-700',
         warning: 'bg-warning-50 text-warning-700',
         danger: 'bg-danger-50 text-danger-700',

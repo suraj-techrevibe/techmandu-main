@@ -13,10 +13,9 @@ export default function NotFoundPage({
   code?: string;
 }) {
   return (
-    <div className="relative overflow-hidden bg-ink-25 font-text text-ink-900 antialiased">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_60%_at_50%_0%,theme(colors.brand.100),transparent_70%)]" />
+    <div className="relative overflow-hidden bg-sand-50 font-text text-ink-900 antialiased">
       <div className="container relative flex flex-col items-center py-16 text-center sm:py-24">
-        <p className="ds-tabular animate-rise bg-gradient-to-b from-brand-700 to-brand-400 bg-clip-text font-display text-[clamp(5rem,18vw,10rem)] font-bold leading-none text-transparent">
+        <p className="ds-tabular animate-rise font-display text-[clamp(5rem,18vw,10rem)] font-bold leading-none text-brand-800">
           {code}
         </p>
         <h1 className="mt-4 animate-rise font-display text-display-lg text-ink-950 [animation-delay:60ms]">{title}</h1>

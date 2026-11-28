@@ -1343,7 +1343,7 @@ export type FacetValue = Node & {
   __typename?: 'FacetValue';
   code: Scalars['String'];
   createdAt: Scalars['DateTime'];
-  customFields?: Maybe<Scalars['JSON']>;
+  customFields?: Maybe<FacetValueCustomFields>;
   facet: Facet;
   facetId: Scalars['ID'];
   id: Scalars['ID'];
@@ -1351,6 +1351,12 @@ export type FacetValue = Node & {
   name: Scalars['String'];
   translations: Array<FacetValueTranslation>;
   updatedAt: Scalars['DateTime'];
+};
+
+export type FacetValueCustomFields = {
+  __typename?: 'FacetValueCustomFields';
+  logo?: Maybe<Asset>;
+  logoId?: Maybe<Scalars['ID']>;
 };
 
 /**
@@ -1374,6 +1380,7 @@ export type FacetValueFilterParameter = {
   facetId?: InputMaybe<IdOperators>;
   id?: InputMaybe<IdOperators>;
   languageCode?: InputMaybe<StringOperators>;
+  logoId?: InputMaybe<IdOperators>;
   name?: InputMaybe<StringOperators>;
   updatedAt?: InputMaybe<DateOperators>;
 };
@@ -1412,6 +1419,8 @@ export type FacetValueSortParameter = {
   createdAt?: InputMaybe<SortOrder>;
   facetId?: InputMaybe<SortOrder>;
   id?: InputMaybe<SortOrder>;
+  logo?: InputMaybe<SortOrder>;
+  logoId?: InputMaybe<SortOrder>;
   name?: InputMaybe<SortOrder>;
   updatedAt?: InputMaybe<SortOrder>;
 };
@@ -4867,7 +4876,6 @@ export type UpdateMultipleOrderItemsResult = {
 export type UpdateOrderCustomFieldsInput = {
   destinationBranch?: InputMaybe<Scalars['String']>;
   estimatedDeliveryDate?: InputMaybe<Scalars['DateTime']>;
-  ncmQuote?: InputMaybe<Scalars['String']>;
   ncmTrackingId?: InputMaybe<Scalars['String']>;
   nearestNcmBranch?: InputMaybe<Scalars['String']>;
   orderNotes?: InputMaybe<Scalars['String']>;
@@ -5416,7 +5424,7 @@ export type SearchFacetValuesQueryVariables = Exact<{
 }>;
 
 
-export type SearchFacetValuesQuery = { __typename?: 'Query', search: { __typename?: 'SearchResponse', totalItems: number, facetValues: Array<{ __typename?: 'FacetValueResult', count: number, facetValue: { __typename?: 'FacetValue', id: string, name: string, facet: { __typename?: 'Facet', id: string, name: string } } }> } };
+export type SearchFacetValuesQuery = { __typename?: 'Query', search: { __typename?: 'SearchResponse', totalItems: number, facetValues: Array<{ __typename?: 'FacetValueResult', count: number, facetValue: { __typename?: 'FacetValue', id: string, name: string, customFields?: { __typename?: 'FacetValueCustomFields', logo?: { __typename?: 'Asset', preview: string } | null } | null, facet: { __typename?: 'Facet', id: string, name: string } } }> } };
 
 export type ProductsQueryVariables = Exact<{
   options?: InputMaybe<ProductListOptions>;
@@ -6485,6 +6493,11 @@ export const SearchFacetValuesDocument = gql`
       facetValue {
         id
         name
+        customFields {
+          logo {
+            preview
+          }
+        }
         facet {
           id
           name

@@ -1,8 +1,8 @@
-import { ArrowRight, BadgePercent, Briefcase, Mail, Sofa, Laptop, NotebookPen, Truck, Zap } from 'lucide-react';
+import { ArrowRight, BadgePercent, Briefcase, Mail, Sofa, Laptop, NotebookPen, Truck } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '~/components/ds';
 import BusinessHero from '~/assets/images/business_hero.png';
-import { CtaBand, FaqSection, FeatureGrid, MarketingHero, Section, StepTimeline, Underlined, onNavyOutline } from './kit';
+import { CtaBand, FaqSection, FeatureGrid, MarketingHero, Section, StepTimeline, onNavyOutline } from './kit';
 
 const FAQ = [
   {
@@ -26,7 +26,7 @@ const FAQ = [
 function HeroVisual() {
   return (
     <div className="relative mx-auto w-full max-w-[460px] animate-rise">
-      <div className="relative aspect-square overflow-hidden rounded-sheet shadow-e4 ring-1 ring-white/10">
+      <div className="relative aspect-square overflow-hidden rounded-card">
         <img src={BusinessHero} alt="Techmandu for Business" className="h-full w-full object-cover" />
       </div>
       <div className="absolute -bottom-5 left-4 flex items-center gap-3 rounded-card bg-white p-3 pr-5 text-ink-900 shadow-e3 sm:-left-8">
@@ -48,7 +48,7 @@ export function BusinessPage() {
         pill={{ tag: 'Business', text: 'Free to join, no upfront costs' }}
         title={
           <>
-            Techmandu <Underlined>for business</Underlined>
+            Techmandu for business
           </>
         }
         lede="We have taken a big leap by changing our main processes and products."
@@ -94,12 +94,11 @@ export function BusinessPage() {
       </Section>
 
       {/* Business essentials */}
-      <section className="bg-ink-25 py-16 sm:py-24">
+      <section className="bg-sand-50 py-14 sm:py-20">
         <div className="container">
-          <div className="relative isolate grid items-center gap-10 overflow-hidden rounded-sheet bg-white p-6 shadow-e2 ring-1 ring-ink-100 sm:p-10 lg:grid-cols-2 lg:p-14">
+          <div className="relative isolate grid items-center gap-10 overflow-hidden rounded-card border border-ink-200 bg-white p-6 sm:p-10 lg:grid-cols-2 lg:p-14">
             <div>
-              <p className="text-micro uppercase text-flame-600">Business essentials</p>
-              <h2 className="mt-1.5 font-display text-display-lg text-ink-950">Stock the office for less</h2>
+              <h2 className="font-display text-display-lg text-ink-950">Stock the office for less</h2>
               <p className="mt-4 max-w-lg text-body-lg text-ink-600">
                 Save now on thousands of business essentials from gadgets, furnitures, stationary and more.
               </p>
@@ -112,17 +111,17 @@ export function BusinessPage() {
             </div>
             <ul className="grid grid-cols-3 gap-3 sm:gap-4">
               {[
-                [Laptop, 'Gadgets', 'bg-brand-50 text-brand-700'],
-                [Sofa, 'Furniture', 'bg-flame-50 text-flame-600'],
-                [NotebookPen, 'Stationery', 'bg-success-50 text-success-700'],
+                [Laptop, 'Gadgets', 'bg-sand-100 text-brand-800'],
+                [Sofa, 'Furniture', 'bg-sand-100 text-brand-800'],
+                [NotebookPen, 'Stationery', 'bg-sand-100 text-brand-800'],
               ].map(([Icon, label, tint]) => {
                 const I = Icon as typeof Laptop;
                 return (
                   <li
                     key={label as string}
-                    className={`group/ess flex aspect-[3/4] flex-col items-center justify-center gap-3 rounded-card ${tint as string} transition-transform duration-slow ease-out-expo hover:-translate-y-1`}
+                    className={`flex aspect-[3/4] flex-col items-center justify-center gap-3 rounded-card ${tint as string}`}
                   >
-                    <I className="h-9 w-9 transition-transform duration-slower ease-spring group-hover/ess:-rotate-6 group-hover/ess:scale-110 sm:h-12 sm:w-12" aria-hidden="true" />
+                    <I className="h-9 w-9 sm:h-12 sm:w-12" aria-hidden="true" />
                     <span className="text-small font-semibold text-ink-900 sm:text-body">{label as string}</span>
                   </li>
                 );
@@ -132,7 +131,7 @@ export function BusinessPage() {
         </div>
       </section>
 
-      <Section eyebrow="Getting started" title="Up and running in minutes">
+      <Section title="How it works">
         <StepTimeline
           steps={[
             { title: 'Create a free account', text: 'No fees and no upfront costs to join.' },
@@ -157,9 +156,8 @@ export function BusinessPage() {
       />
 
       <CtaBand
-        eyebrow="Want to keep in touch?"
-        title="Yes please!"
-        lede="Keep me up to date on the latest products, eCatalogues, inspiration and more."
+        title="Stay in touch"
+        lede="Get the latest products and eCatalogues by email."
         actions={
           <>
             <Button asChild size="lg" variant="flame">
@@ -170,7 +168,6 @@ export function BusinessPage() {
             </Button>
             <Button asChild size="lg" variant="outline" className={onNavyOutline}>
               <Link to="/contact">
-                <Zap className="h-4 w-4" />
                 Talk to us
               </Link>
             </Button>

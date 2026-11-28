@@ -54,7 +54,7 @@ export function RouteProgress() {
       }}
     >
       <div
-        className="h-full origin-left bg-gradient-to-r from-flame-500 via-flame-400 to-brand-500 shadow-[0_0_10px_theme(colors.flame.400)]"
+        className="h-full origin-left bg-flame-500"
         style={{
           transform: `scaleX(${scale})`,
           transition:
