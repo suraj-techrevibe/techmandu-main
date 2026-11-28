@@ -174,3 +174,8 @@ html[data-repricing] .ds-price {
 @media (prefers-reduced-motion: reduce) {
   html[data-repricing] .ds-price { animation: none; opacity: 0.5; }
 }
+
+/* Archivo at a semi-condensed width: firm, shop-sign headings. */
+.font-display {
+  font-stretch: 87.5%;
+}

@@ -18,9 +18,9 @@ function Newsletter() {
   return (
     <fetcher.Form method="post" action="/api/newsletter" className="w-full max-w-md">
       <label htmlFor="footer-email" className="text-body font-semibold text-white">
-        Deals worth opening
+        Newsletter
       </label>
-      <p className="mt-1 text-small text-brand-200">New launches and real discounts, about once a week. No spam.</p>
+      <p className="mt-1 text-small text-brand-200">New products and offers, by email.</p>
       <div className="mt-4 flex h-12 items-center rounded-full bg-white/10 p-1 ring-1 ring-inset ring-white/15 transition-shadow focus-within:ring-2 focus-within:ring-flame-400">
         <input
           id="footer-email"
@@ -75,15 +75,6 @@ export function PagodaFooter() {
 
   return (
     <footer className="relative mt-24 overflow-hidden bg-brand-950 font-text text-brand-100">
-      <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.05]" aria-hidden="true">
-        <defs>
-          <pattern id="footer-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-            <path d="M40 0H0v40" fill="none" stroke="white" strokeWidth="1" />
-            <circle cx="0" cy="0" r="1.5" fill="white" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#footer-grid)" />
-      </svg>
       <div className="container relative py-16">
         <div className="flex flex-col justify-between gap-10 lg:flex-row lg:items-end">
           <div className="max-w-sm">

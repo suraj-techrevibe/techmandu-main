@@ -196,11 +196,7 @@ export function AccountShell({
         <div className="mt-6 grid gap-8 lg:mt-8 lg:grid-cols-[272px_minmax(0,1fr)] lg:items-start">
           {/* Desktop sidebar */}
           <aside className="sticky top-28 hidden overflow-hidden rounded-card bg-white shadow-e1 ring-1 ring-ink-100 lg:block">
-            <div className="relative bg-brand-950 px-5 pb-5 pt-6 text-white">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_90%_at_100%_0%,theme(colors.flame.500/0.28),transparent_60%),radial-gradient(70%_80%_at_0%_100%,theme(colors.brand.500/0.4),transparent_60%)]"
-              />
+            <div className="relative bg-brand-900 px-5 pb-5 pt-6 text-white">
               <div className="relative flex items-center gap-3">
                 <Avatar name={name} src={avatarUrl} />
                 <div className="min-w-0">

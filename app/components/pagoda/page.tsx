@@ -1,5 +1,5 @@
 import { useField } from '@rvf/react-router';
-import { CheckCircle2, ShieldCheck, Sparkles, Truck } from 'lucide-react';
+import { CheckCircle2, Coins, MapPin, Truck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Breadcrumbs, Input, Select, Textarea, type InputProps, type SelectProps, type TextareaProps } from '~/components/ds';
@@ -34,15 +34,9 @@ export function PageHeader({
     <section
       className={cn(
         'relative overflow-hidden border-b',
-        brand ? 'border-brand-900 bg-brand-950 text-white' : 'border-ink-100 bg-ink-25',
+        brand ? 'border-brand-900 bg-brand-900 text-white' : 'border-ink-100 bg-sand-50',
       )}
     >
-      {brand && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_85%_0%,theme(colors.flame.500/0.25),transparent_60%),radial-gradient(50%_70%_at_0%_100%,theme(colors.brand.500/0.35),transparent_60%)]"
-        />
-      )}
       <div className={cn('container relative', brand ? 'py-12 sm:py-16' : 'py-8 sm:py-10')}>
         {crumbs && (
           <div className={cn(brand && '[&_a]:text-brand-200 [&_a:hover]:text-white [&_li]:text-brand-100 [&_svg]:text-brand-400 [&_[aria-current=page]]:!text-white')}>
@@ -51,8 +45,7 @@ export function PageHeader({
         )}
         <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
           <div className="min-w-0 max-w-3xl">
-            {eyebrow && <p className={cn('text-micro uppercase', brand ? 'text-flame-300' : 'text-flame-600')}>{eyebrow}</p>}
-            <h1 className={cn('mt-1 font-display', brand ? 'text-display-2xl' : 'text-display-xl', brand ? 'text-white' : 'text-ink-950')}>
+            <h1 className={cn('font-display', brand ? 'text-display-2xl' : 'text-display-xl', brand ? 'text-white' : 'text-ink-950')}>
               {title}
             </h1>
             {lede && <p className={cn('mt-3 text-body-lg', brand ? 'text-brand-100' : 'text-ink-600')}>{lede}</p>}
@@ -91,15 +84,12 @@ export function Prose({ html, className }: { html: string; className?: string })
 /* ------------------------------------------------------------ Auth layout */
 
 const authPerks = [
-  { icon: Truck, text: 'Track every order from checkout to doorstep' },
-  { icon: Sparkles, text: 'Earn Tech Coins on every purchase' },
-  { icon: ShieldCheck, text: 'Saved addresses for one-tap checkout' },
+  { icon: Truck, text: 'Track your orders' },
+  { icon: Coins, text: 'Earn Tech Coins on every order' },
+  { icon: MapPin, text: 'Save addresses for faster checkout' },
 ];
 
-/**
- * Two-column auth shell: a navy story panel (desktop only) beside the form
- * card. On phones the form is the whole page, no scrolling past marketing.
- */
+/** Auth shell: one centred form card, with the account's benefits below it. */
 export function AuthLayout({
   title,
   lede,
@@ -114,31 +104,10 @@ export function AuthLayout({
   tabs?: 'sign-in' | 'sign-up';
 }) {
   return (
-    <div className="bg-ink-25 font-text text-ink-900 antialiased">
-      <div className="container grid items-stretch gap-8 py-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:gap-12 lg:py-16">
-        <aside className="relative hidden overflow-hidden rounded-sheet bg-brand-950 p-10 text-white lg:flex lg:flex-col lg:justify-between">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_100%_0%,theme(colors.flame.500/0.3),transparent_60%),radial-gradient(60%_60%_at_0%_100%,theme(colors.brand.500/0.4),transparent_60%)]"
-          />
-          <div className="relative">
-            <p className="text-micro uppercase text-flame-300">TechMandu account</p>
-            <p className="mt-3 max-w-md font-display text-display-lg">Nepal&rsquo;s tech store, with you in the loop.</p>
-          </div>
-          <ul className="relative mt-10 space-y-4">
-            {authPerks.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-3 text-body-lg text-brand-100">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-flame-300">
-                  <Icon className="h-5 w-5" />
-                </span>
-                {text}
-              </li>
-            ))}
-          </ul>
-        </aside>
-
+    <div className="bg-sand-50 font-text text-ink-900 antialiased">
+      <div className="container py-8 sm:py-12 lg:py-16">
         <div className="mx-auto w-full max-w-[480px]">
-          <div className="overflow-hidden rounded-sheet bg-white shadow-e2 ring-1 ring-ink-100">
+          <div className="overflow-hidden rounded-card border border-ink-200 bg-white">
             {tabs && (
               <nav aria-label="Account" className="grid grid-cols-2 border-b border-ink-100 p-1.5">
                 {(['sign-in', 'sign-up'] as const).map((t) => (
@@ -163,6 +132,14 @@ export function AuthLayout({
             </div>
           </div>
           {footer && <div className="mt-6 text-center text-small text-ink-600">{footer}</div>}
+          <ul className="mt-8 grid gap-3 border-t border-ink-200 pt-6 text-small text-ink-600 sm:grid-cols-3 sm:gap-4">
+            {authPerks.map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-center gap-2 sm:flex-col sm:text-center">
+                <Icon className="h-5 w-5 shrink-0 text-flame-600" aria-hidden="true" />
+                {text}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </div>

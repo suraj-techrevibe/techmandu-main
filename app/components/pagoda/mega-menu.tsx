@@ -202,19 +202,17 @@ export function MegaMenu({ categories }: { categories: MegaCategory[] }) {
               <Link
                 key={`f-${current.slug}`}
                 to={`/collections/${current.slug}`}
-                className="group/feat relative isolate flex min-h-[260px] animate-rise flex-col justify-end overflow-hidden rounded-sheet bg-brand-950 p-6 text-white"
+                className="group/feat relative isolate flex min-h-[260px] animate-rise flex-col justify-end overflow-hidden rounded-card bg-sand-100 p-6 text-ink-950"
               >
-                <div className="absolute -right-16 -top-16 -z-10 h-56 w-56 rounded-full bg-flame-600/40 blur-[70px] transition-transform duration-slower ease-out-expo group-hover/feat:scale-125" aria-hidden="true" />
                 {current.image && (
                   <img
                     src={`${current.image}?preset=medium&format=webp`}
                     alt=""
-                    className="absolute right-4 top-6 -z-10 max-h-[150px] w-auto object-contain drop-shadow-2xl transition-transform duration-slower ease-out-expo group-hover/feat:-translate-y-1 group-hover/feat:scale-105"
+                    className="absolute right-4 top-6 -z-10 max-h-[150px] w-auto object-contain mix-blend-multiply transition-transform duration-slower ease-out-expo group-hover/feat:-translate-y-1 group-hover/feat:scale-105"
                   />
                 )}
-                <p className="text-micro uppercase text-brand-300">Explore</p>
-                <p className="mt-1 font-display text-title-lg">{current.name}</p>
-                <span className="mt-3 inline-flex items-center gap-2 text-small font-semibold text-flame-300">
+                <p className="font-display text-title-lg">{current.name}</p>
+                <span className="mt-2 inline-flex items-center gap-2 text-small font-semibold text-brand-700">
                   {current.children.length ? `${current.children.length} categories` : 'Shop now'}
                   <ArrowRight className="h-4 w-4 transition-transform duration-base group-hover/feat:translate-x-1" />
                 </span>

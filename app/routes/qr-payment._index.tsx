@@ -169,8 +169,7 @@ export default function QRPayment() {
     <div className="bg-ink-25 font-text text-ink-900 antialiased">
       <div className="border-b border-ink-100 bg-white">
         <div className="container py-6 sm:py-8">
-          <p className="text-micro uppercase text-flame-600">QR payment</p>
-          <h1 className="mt-1 font-display text-display-lg text-ink-950">Scan, pay, then upload</h1>
+          <h1 className="font-display text-display-lg text-ink-950">QR payment</h1>
           <p className="mt-2 text-body text-ink-600">
             Order <span className="ds-tabular font-semibold text-ink-900">{orderCode}</span>
           </p>

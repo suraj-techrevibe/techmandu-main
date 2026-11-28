@@ -6,19 +6,16 @@ import { cn } from '~/lib/utils';
 /* ------------------------------------------------------------------- Hero */
 
 /**
- * The navy presence hero for marketing pages: the home hero's circuit grid
- * and glows, a pill eyebrow, a big display title and an optional aside
- * (image, balance card, stats) on the right.
+ * The hero for marketing pages: a flat navy band with a big title, an
+ * optional lede and actions, and an optional aside (image, card, stats).
+ * `pill` and `eyebrow` are accepted for older callers but not shown.
  */
 export function MarketingHero({
-  pill,
-  eyebrow,
   title,
   lede,
   actions,
   aside,
   footnote,
-  id = 'mk-grid',
 }: {
   pill?: { tag: string; text: ReactNode };
   eyebrow?: ReactNode;
@@ -30,37 +27,13 @@ export function MarketingHero({
   id?: string;
 }) {
   return (
-    <section className="relative isolate overflow-hidden bg-brand-950 text-white">
-      <svg className="absolute inset-0 -z-10 h-full w-full opacity-[0.08]" aria-hidden="true">
-        <defs>
-          <pattern id={id} width="44" height="44" patternUnits="userSpaceOnUse">
-            <path d="M44 0H0v44" fill="none" stroke="white" strokeWidth="1" />
-            <circle cx="0" cy="0" r="1.6" fill="white" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill={`url(#${id})`} />
-      </svg>
-      <div className="absolute -right-40 -top-40 -z-10 h-[520px] w-[520px] rounded-full bg-flame-600/25 blur-[120px]" aria-hidden="true" />
-      <div className="absolute -bottom-48 -left-24 -z-10 h-[460px] w-[460px] rounded-full bg-brand-500/30 blur-[120px]" aria-hidden="true" />
-
-      <div
-        className={cn(
-          'container grid items-center gap-12 py-14 sm:py-20 lg:py-24',
-          aside && 'lg:grid-cols-[1.1fr_1fr] lg:gap-14',
-        )}
-      >
-        <div className="min-w-0 animate-rise">
-          {pill && (
-            <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1 pl-1 pr-3 text-small text-brand-100 backdrop-blur">
-              <span className="shrink-0 rounded-full bg-flame-600 px-2 py-0.5 text-[11px] font-semibold text-white">{pill.tag}</span>
-              <span className="truncate">{pill.text}</span>
-            </span>
-          )}
-          {eyebrow && <p className="text-micro uppercase text-flame-300">{eyebrow}</p>}
-          <h1 className={cn('font-display text-display-2xl', (pill || eyebrow) && 'mt-5')}>{title}</h1>
-          {lede && <p className="mt-6 max-w-xl text-body-lg text-brand-100">{lede}</p>}
-          {actions && <div className="mt-9 flex flex-wrap gap-3">{actions}</div>}
-          {footnote && <div className="mt-12 max-w-lg border-t border-white/10 pt-6">{footnote}</div>}
+    <section className="bg-brand-900 text-white">
+      <div className={cn('container grid items-center gap-10 py-12 sm:py-16', aside && 'lg:grid-cols-[1.1fr_1fr] lg:gap-14')}>
+        <div className="min-w-0">
+          <h1 className="font-display text-display-2xl">{title}</h1>
+          {lede && <p className="mt-5 max-w-xl text-body-lg text-brand-100">{lede}</p>}
+          {actions && <div className="mt-8 flex flex-wrap gap-3">{actions}</div>}
+          {footnote && <div className="mt-10 max-w-lg border-t border-white/15 pt-5">{footnote}</div>}
         </div>
         {aside && <div className="min-w-0">{aside}</div>}
       </div>
@@ -71,26 +44,9 @@ export function MarketingHero({
 /** Outline button styling that reads on the navy hero. */
 export const onNavyOutline = 'border-white/20 bg-white/5 text-white shadow-none hover:border-white/40 hover:bg-white/10';
 
-/** A flame underline that draws itself under one hero word. */
+/** Kept for older callers: renders the words as they are. */
 export function Underlined({ children }: { children: ReactNode }) {
-  return (
-    <span className="relative inline-block">
-      {children}
-      <svg viewBox="0 0 300 16" className="absolute -bottom-2 left-0 h-3 w-full" preserveAspectRatio="none" aria-hidden="true">
-        <path
-          d="M2 11 C 80 3, 160 3, 298 9"
-          fill="none"
-          className="stroke-flame-500"
-          strokeWidth="5"
-          strokeLinecap="round"
-          pathLength={100}
-          strokeDasharray="100"
-          style={{ animation: 'mk-underline 900ms 400ms cubic-bezier(0.16,1,0.3,1) both' }}
-        />
-      </svg>
-      <style>{`@keyframes mk-underline { from { stroke-dashoffset: 100 } to { stroke-dashoffset: 0 } }`}</style>
-    </span>
-  );
+  return <>{children}</>;
 }
 
 /* ---------------------------------------------------------------- Section */
@@ -117,13 +73,12 @@ export function Section({
   id?: string;
 }) {
   return (
-    <section id={id} className={cn('py-16 sm:py-24', tone === 'tint' ? 'bg-ink-25' : 'bg-white', className)}>
+    <section id={id} className={cn('py-14 sm:py-20', tone === 'tint' ? 'bg-sand-50' : 'bg-white', className)}>
       <div className="container">
-        {(title || eyebrow) && (
+        {title && (
           <div className={cn('mb-10 flex flex-wrap items-end justify-between gap-4 sm:mb-12', center && 'flex-col items-center text-center')}>
             <div className={cn('max-w-2xl', center && 'mx-auto')}>
-              {eyebrow && <p className="text-micro uppercase text-flame-600">{eyebrow}</p>}
-              {title && <h2 className="mt-1.5 font-display text-display-lg text-ink-950">{title}</h2>}
+              <h2 className="font-display text-display-lg text-ink-950">{title}</h2>
               {lede && <p className="mt-3 text-body-lg text-ink-600">{lede}</p>}
             </div>
             {action}
@@ -139,7 +94,7 @@ export function Section({
 
 export type Feature = { icon: LucideIcon; title: ReactNode; text?: ReactNode; meta?: ReactNode };
 
-/** Icon cards. The icon tile tips and fills on hover, like the trust strip. */
+/** Plain bordered cards: an icon, a title and a line or two. */
 export function FeatureGrid({ items, cols = 3, className }: { items: Feature[]; cols?: 2 | 3 | 4; className?: string }) {
   return (
     <ul
@@ -153,12 +108,10 @@ export function FeatureGrid({ items, cols = 3, className }: { items: Feature[]; 
       {items.map(({ icon: Icon, title, text, meta }, i) => (
         <li
           key={i}
-          className="group/feat flex flex-col rounded-card bg-white p-6 shadow-e1 ring-1 ring-ink-100 transition-[transform,box-shadow] duration-slow ease-out-expo hover:-translate-y-1 hover:shadow-e3 sm:p-7"
+          className="flex flex-col rounded-card border border-ink-200 bg-white p-5 sm:p-6"
         >
-          <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-brand-50 text-brand-700 transition-[transform,background-color,color] duration-slow ease-spring group-hover/feat:-rotate-6 group-hover/feat:scale-110 group-hover/feat:bg-brand-700 group-hover/feat:text-white">
-            <Icon className="h-6 w-6" aria-hidden="true" />
-          </span>
-          <h3 className="mt-5 font-display text-title text-ink-950">{title}</h3>
+          <Icon className="h-6 w-6 text-flame-600" aria-hidden="true" />
+          <h3 className="mt-4 text-title text-ink-950">{title}</h3>
           {text && <p className="mt-2 text-body text-ink-600">{text}</p>}
           {meta && <div className="mt-auto pt-5">{meta}</div>}
         </li>
@@ -207,11 +160,10 @@ export function FaqSection({
   tone?: 'white' | 'tint';
 }) {
   return (
-    <section className={cn('py-16 sm:py-24', tone === 'tint' ? 'bg-ink-25' : 'bg-white')}>
+    <section className={cn('py-14 sm:py-20', tone === 'tint' ? 'bg-sand-50' : 'bg-white')}>
       <div className="container grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div>
-          <p className="text-micro uppercase text-flame-600">Got questions?</p>
-          <h2 className="mt-1.5 font-display text-display-lg text-ink-950">{title}</h2>
+          <h2 className="font-display text-display-lg text-ink-950">{title}</h2>
           {lede && <p className="mt-3 max-w-md text-body-lg text-ink-600">{lede}</p>}
           {aside && <div className="mt-8">{aside}</div>}
         </div>
@@ -223,9 +175,8 @@ export function FaqSection({
 
 /* --------------------------------------------------------------- CTA band */
 
-/** The closing call to action every marketing page ends on. */
+/** The closing call to action every marketing page ends on: a flat colour block. */
 export function CtaBand({
-  eyebrow,
   title,
   lede,
   actions,
@@ -238,37 +189,19 @@ export function CtaBand({
   tone?: 'navy' | 'flame';
 }) {
   return (
-    <section className="bg-white py-16 sm:py-20">
+    <section className="bg-white py-14 sm:py-16">
       <div className="container">
         <div
           className={cn(
-            'relative isolate overflow-hidden rounded-sheet px-6 py-12 text-white sm:px-12 sm:py-16',
-            tone === 'navy' ? 'bg-brand-950' : 'bg-gradient-to-br from-flame-500 to-flame-700',
+            'flex flex-col gap-6 rounded-card px-6 py-10 text-white sm:px-10 sm:py-12 lg:flex-row lg:items-center lg:justify-between',
+            tone === 'navy' ? 'bg-brand-900' : 'bg-flame-500',
           )}
         >
-          <svg className="absolute inset-0 -z-10 h-full w-full opacity-[0.1]" aria-hidden="true">
-            <defs>
-              <pattern id={`cta-dots-${tone}`} width="28" height="28" patternUnits="userSpaceOnUse">
-                <circle cx="2" cy="2" r="1.5" fill="white" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill={`url(#cta-dots-${tone})`} />
-          </svg>
-          <div
-            className={cn(
-              'absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full blur-[90px]',
-              tone === 'navy' ? 'bg-flame-600/35' : 'bg-white/25',
-            )}
-            aria-hidden="true"
-          />
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-2xl">
-              {eyebrow && <p className={cn('text-micro uppercase', tone === 'navy' ? 'text-flame-300' : 'text-flame-100')}>{eyebrow}</p>}
-              <h2 className="mt-1.5 font-display text-display-lg">{title}</h2>
-              {lede && <p className={cn('mt-3 text-body-lg', tone === 'navy' ? 'text-brand-100' : 'text-flame-50')}>{lede}</p>}
-            </div>
-            <div className="flex flex-wrap gap-3 lg:shrink-0">{actions}</div>
+          <div className="max-w-2xl">
+            <h2 className="font-display text-display-lg">{title}</h2>
+            {lede && <p className={cn('mt-2 text-body-lg', tone === 'navy' ? 'text-brand-100' : 'text-white/90')}>{lede}</p>}
           </div>
+          <div className="flex flex-wrap gap-3 lg:shrink-0">{actions}</div>
         </div>
       </div>
     </section>

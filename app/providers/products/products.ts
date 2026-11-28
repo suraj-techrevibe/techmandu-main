@@ -186,6 +186,11 @@ gql`
         facetValue {
           id
           name
+          customFields {
+            logo {
+              preview
+            }
+          }
           facet {
             id
             name
