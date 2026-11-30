@@ -308,3 +308,23 @@ export async function getProductPromotions(productId: string, options: QueryOpti
     return [];
   }
 }
+
+/** variantId → the percentage every shopper gets off it, and the promotion name. */
+export type PromotedPrices = Record<string, { percent: number; name: string }>;
+
+/**
+ * Variants with an unconditional percentage promotion, so prices can show
+ * it up front. Never fails the page: no data just means list prices.
+ */
+export async function getPromotedPrices(options: QueryOptions): Promise<PromotedPrices> {
+  try {
+    const res = await rawQuery<{ promotedVariants: { variantId: string; percent: number; name: string }[] }>(
+      `query promotedVariants { promotedVariants { variantId percent name } }`,
+      undefined,
+      options,
+    );
+    return Object.fromEntries((res.data?.promotedVariants ?? []).map((v) => [v.variantId, { percent: v.percent, name: v.name }]));
+  } catch {
+    return {};
+  }
+}

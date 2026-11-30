@@ -42,6 +42,7 @@ import { CompareFloatingButton } from '~/components/compare/CompareFloatingButto
 import { getActiveOrder } from './providers/orders/order';
 import { transitionOrderToState } from './providers/checkout/checkout';
 import { vendurePublicUrl } from './env.server';
+import { getPromotedPrices, type PromotedPrices } from '~/providers/products/products';
 
 // Cart actions whose errors (e.g. out of stock) are shown as a toast. Checkout
 // and coupon actions display their errors inline, so they're not listed here.
@@ -114,6 +115,8 @@ export type RootLoaderData = {
   locale: string;
   /** Public backend origin, for uploads the browser sends straight to Vendure. */
   backendUrl: string;
+  /** Promotion prices by variant (unconditional percentage promotions). */
+  promoted: PromotedPrices;
 };
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -174,6 +177,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     locale,
     allCollections: collections,
     backendUrl: vendurePublicUrl(),
+    promoted: await getPromotedPrices({ request }),
   };
 
   const headers = new Headers(activeCustomer._headers);
