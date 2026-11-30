@@ -8,7 +8,7 @@ import { PaymentMarks } from '~/components/pagoda/payment-marks';
 import { APP_META_TITLE, PLACEHOLDER_IMAGE } from '~/constants';
 import { cn } from '~/lib/utils';
 import type { OutletContext } from '~/types';
-import { lineSaving, orderTotals } from '~/utils/order-totals';
+import { linePaid, orderTotals } from '~/utils/order-totals';
 import { useCartPending } from '~/utils/use-cart-pending';
 
 export const meta: MetaFunction = () => [{ title: `Your cart - ${APP_META_TITLE}` }, { name: 'robots', content: 'noindex' }];
@@ -89,13 +89,8 @@ export default function CartPage() {
                               {line.productVariant.name}
                             </Link>
                             <p className="ds-tabular mt-1 text-small text-ink-500">
-                              {formatMoney(line.unitPriceWithTax, currency)} each
+                              {formatMoney(Math.round(linePaid(line) / line.quantity), currency)} each
                             </p>
-                            {lineSaving(line) > 0 && (
-                              <p className="ds-tabular mt-1 text-small font-semibold text-success-700">
-                                Promotion −{formatMoney(lineSaving(line), currency)}
-                              </p>
-                            )}
                           </div>
                           <RemoveButton
                             label={`Remove ${line.productVariant.name}`}
@@ -106,7 +101,7 @@ export default function CartPage() {
                         </div>
                         <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
                           <QuantityStepper value={line.quantity} min={1} onChange={(q) => adjustOrderLine(line.id, q)} pending={cart.adjusting(line.id)} />
-                          <Price amount={line.linePriceWithTax} currency={currency} showSavings={false} />
+                          <Price amount={linePaid(line)} compareAt={line.linePriceWithTax} currency={currency} />
                         </div>
                       </div>
                     </li>

@@ -1,10 +1,10 @@
 import { ArrowRight, ShoppingBag } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
-import { Button, EmptyState, formatMoney, Price, QuantityStepper, RemoveButton, Sheet } from '~/components/ds';
+import { Button, EmptyState, Price, QuantityStepper, RemoveButton, Sheet } from '~/components/ds';
 import { PLACEHOLDER_IMAGE } from '~/constants';
 import { cn } from '~/lib/utils';
 import type { CartLoaderData } from '~/routes/api.active-order';
-import { lineSaving } from '~/utils/order-totals';
+import { linePaid } from '~/utils/order-totals';
 import { useCartPending } from '~/utils/use-cart-pending';
 
 /**
@@ -112,11 +112,8 @@ export function CartDrawer({
                     ) : (
                       <span className="text-small text-ink-500">Qty {line.quantity}</span>
                     )}
-                    <Price amount={line.linePriceWithTax} currency={currency} size="sm" showSavings={false} />
+                    <Price amount={linePaid(line)} compareAt={line.linePriceWithTax} currency={currency} size="sm" showSavings={false} />
                   </div>
-                  {lineSaving(line) > 0 && (
-                    <p className="ds-tabular text-small font-semibold text-success-700">Promotion −{formatMoney(lineSaving(line), currency)}</p>
-                  )}
                 </div>
               </li>
             );

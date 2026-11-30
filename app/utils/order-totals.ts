@@ -26,6 +26,11 @@ export function orderTotals(order: Order) {
   return { items, delivery, discounts };
 }
 
+/** What the shopper pays for this line after promotions on it. */
+export function linePaid(line: Line) {
+  return line.discountedLinePriceWithTax ?? line.linePriceWithTax;
+}
+
 /** How much a promotion takes off this line (0 when none applies). */
 export function lineSaving(line: Line) {
   return line.discountedLinePriceWithTax == null ? 0 : Math.max(0, line.linePriceWithTax - line.discountedLinePriceWithTax);
