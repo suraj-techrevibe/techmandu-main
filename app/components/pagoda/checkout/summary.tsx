@@ -5,7 +5,7 @@ import { formatMoney, QuantityStepper, RemoveButton } from '~/components/ds';
 import { PLACEHOLDER_IMAGE } from '~/constants';
 import type { OrderDetailFragment } from '~/generated/graphql';
 import { cn } from '~/lib/utils';
-import { lineSaving, orderTotals } from '~/utils/order-totals';
+import { linePaid, lineSaving, orderTotals } from '~/utils/order-totals';
 import { useCartPending } from '~/utils/use-cart-pending';
 
 type Order = Pick<
@@ -54,13 +54,11 @@ export function SummaryLines({
                 <Link to={href} className="line-clamp-2 text-small font-medium text-ink-900 hover:text-brand-700">
                   {line.productVariant.name}
                 </Link>
-                <span className="ds-tabular shrink-0 text-small font-semibold text-ink-950">{formatMoney(line.linePriceWithTax, currency)}</span>
-              </div>
-              {lineSaving(line) > 0 && (
-                <span className="ds-tabular text-micro font-semibold normal-case tracking-normal text-success-700">
-                  Promotion −{formatMoney(lineSaving(line), currency)}
+                <span className="ds-tabular shrink-0 text-right text-small">
+                  <span className={cn('block font-semibold', lineSaving(line) > 0 ? 'text-flame-600' : 'text-ink-950')}>{formatMoney(linePaid(line), currency)}</span>
+                  {lineSaving(line) > 0 && <s className="block text-micro font-normal normal-case tracking-normal text-ink-500">{formatMoney(line.linePriceWithTax, currency)}</s>}
                 </span>
-              )}
+              </div>
               {editable ? (
                 <div className="flex items-center justify-between gap-2">
                   <QuantityStepper size="sm" value={line.quantity} min={1} onChange={(q) => adjustOrderLine?.(line.id, q)} pending={cart.adjusting(line.id)} />
