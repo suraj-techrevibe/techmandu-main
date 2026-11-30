@@ -18,6 +18,26 @@ function Block({ icon, title, aside, children }: { icon: ReactNode; title: strin
   );
 }
 
+/** The coupon's frame: its own card, or a small heading inside the order summary. */
+function CouponShell({ bare, children }: { bare?: boolean; children: ReactNode }) {
+  if (!bare) {
+    return (
+      <Block icon={<TicketPercent />} title="Coupon code">
+        {children}
+      </Block>
+    );
+  }
+  return (
+    <div>
+      <p className="mb-2 flex items-center gap-2 text-small font-semibold text-ink-900">
+        <TicketPercent className="h-[18px] w-[18px] text-flame-600" aria-hidden="true" />
+        Have a coupon?
+      </p>
+      {children}
+    </div>
+  );
+}
+
 /** Coupon entry with the applied codes as removable chips. */
 export function CouponField({
   codes,
@@ -26,7 +46,10 @@ export function CouponField({
   error,
   onApply,
   onRemove,
+  bare,
 }: {
+  /** Inside the order summary: no card of its own, a small heading. */
+  bare?: boolean;
   codes: string[];
   disabled?: boolean;
   pending?: 'apply' | 'remove' | null;
@@ -36,7 +59,7 @@ export function CouponField({
 }) {
   const [code, setCode] = useState('');
   return (
-    <Block icon={<TicketPercent />} title="Coupon code">
+    <CouponShell bare={bare}>
       <form
         className="flex items-start gap-2"
         onSubmit={(e) => {
@@ -89,7 +112,7 @@ export function CouponField({
           ))}
         </ul>
       )}
-    </Block>
+    </CouponShell>
   );
 }
 
