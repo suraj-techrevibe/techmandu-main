@@ -164,7 +164,7 @@ function StripeCardForm({ orderCode, total }: { orderCode: string; total: string
       <ExpressCheckoutElement
         options={{
           buttonHeight: 52,
-          buttonType: { applePay: 'buy', googlePay: 'buy' },
+          buttonType: { applePay: 'plain', googlePay: 'plain' },
           paymentMethods: { applePay: 'always', googlePay: 'always', link: 'never', paypal: 'never', amazonPay: 'never', klarna: 'never' },
         }}
         onReady={({ availablePaymentMethods }) => setHasWallet(!!availablePaymentMethods && Object.values(availablePaymentMethods).some(Boolean))}
