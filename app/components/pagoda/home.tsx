@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Button, Price } from '~/components/ds';
 import { cn } from '~/lib/utils';
-import { StoreProductCard, type StoreCard } from './store-product';
+import { StoreProductCard, usePromotedCard, type StoreCard } from './store-product';
 
 /*
  * The storefront home. It leads with products, not slogans: the store's own
@@ -161,7 +161,8 @@ function BannerCarousel({ banners }: { banners: HomeBanner[] }) {
 }
 
 /** The lead product: big photo on a white stage, name, price, buy. */
-function LeadTile({ product }: { product: StoreCard }) {
+function LeadTile({ product: listed }: { product: StoreCard }) {
+  const product = usePromotedCard(listed);
   return (
     <Link
       to={product.href!}
@@ -195,7 +196,7 @@ function LeadTile({ product }: { product: StoreCard }) {
  * phones (photo on top); text beside a curved photo stage on wider screens.
  */
 function SideTile({
-  product,
+  product: listed,
   label,
   stamp,
   tone,
@@ -205,6 +206,7 @@ function SideTile({
   stamp?: string;
   tone: 'flame' | 'navy';
 }) {
+  const product = usePromotedCard(listed);
   return (
     <Link
       to={product.href!}

@@ -18,6 +18,23 @@ export function applyDiscount(base: number, off?: number | null, pct?: number | 
   return base;
 }
 
+/** A price with a percentage promotion taken off (rounded like Vendure does). */
+export function promotedPrice(price: number, percent?: number) {
+  return percent ? Math.round(price * (1 - percent / 100)) : price;
+}
+
+/**
+ * The card with any promotion every shopper gets shown up front: the
+ * promotion price, the old price struck through, and the percentage off.
+ */
+export function usePromotedCard<T extends StoreCard>(card: T): T {
+  const promo = useRootLoader().promoted?.[card.variantId ?? ''];
+  if (!promo) return card;
+  const price = promotedPrice(card.price, promo.percent);
+  const was = card.compareAt ?? card.price;
+  return { ...card, price, compareAt: was, badge: { tone: 'sale', label: `${Math.round((1 - price / was) * 100)}% off` } };
+}
+
 const image = (url?: string | null) => (url ? [`${url}?preset=medium&format=webp`] : []);
 
 /** A `products` query item (home shelves) as card props. */
@@ -64,7 +81,8 @@ export function fromSearchProduct(p: SearchProduct): StoreCard {
  * shared cart fetcher (so the header count and toast update), and the heart
  * saves to the wishlist, sending guests to sign in first.
  */
-export function StoreProductCard({ product, priority }: { product: StoreCard; priority?: boolean }) {
+export function StoreProductCard({ product: listed, priority }: { product: StoreCard; priority?: boolean }) {
+  const product = usePromotedCard(listed);
   const { activeOrderFetcher } = useOutletContext<OutletContext>();
   const wishlist = useFetcher();
   const navigate = useNavigate();

@@ -16,7 +16,8 @@ import { OrderTimeline } from '~/components/pagoda/track-order';
 import { Surface } from '~/components/pagoda/page';
 import { OrderAddress } from '~/generated/graphql';
 import { getOrderByCode } from '~/providers/orders/order';
-import { lineSaving, orderTotals } from '~/utils/order-totals';
+import { cn } from '~/lib/utils';
+import { linePaid, lineSaving, orderTotals } from '~/utils/order-totals';
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const { orderId } = params;
@@ -103,11 +104,11 @@ export default function OrderDetails() {
                     <p className="ds-tabular mt-0.5 text-small text-ink-500">
                       {line.quantity} × {money(line.unitPriceWithTax)}
                     </p>
-                    {lineSaving(line) > 0 && (
-                      <p className="ds-tabular text-small font-semibold text-success-700">Promotion −{money(lineSaving(line))}</p>
-                    )}
                   </div>
-                  <p className="ds-tabular shrink-0 text-body font-semibold text-ink-950">{money(line.linePriceWithTax)}</p>
+                  <p className="ds-tabular shrink-0 sm:text-right">
+                    <span className={cn('block text-body font-semibold', lineSaving(line) > 0 ? 'text-flame-600' : 'text-ink-950')}>{money(linePaid(line))}</span>
+                    {lineSaving(line) > 0 && <s className="block text-small text-ink-500">{money(line.linePriceWithTax)}</s>}
+                  </p>
                 </div>
               </li>
             ))}
