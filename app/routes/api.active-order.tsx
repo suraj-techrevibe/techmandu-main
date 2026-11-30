@@ -144,6 +144,12 @@ async function rememberCheckoutAddress(
   }
 }
 
+/** A redirect that also commits the session (and so the Vendure token). */
+async function redirectWithSession(request: Request, to: string) {
+  const { session, sessionStorage } = await getRequestSession(request);
+  return redirect(to, { headers: { 'Set-Cookie': await sessionStorage.commitSession(session) } });
+}
+
 export async function loader({ request }: LoaderFunctionArgs) {
   return {
     activeOrder: await getActiveOrder({ request }),
@@ -308,7 +314,9 @@ export async function action({ request, params }: ActionFunctionArgs) {
       if (result.addItemToOrder.__typename === 'Order') {
         shouldRedirect = true;
         activeOrder = result.addItemToOrder;
-        return redirect('/checkout');
+        // Keep the session cookie: for a new visitor it holds the cart this
+        // just created, and without it checkout finds no cart.
+        return redirectWithSession(request, '/checkout');
       } else {
         error = toAddItemError(result.addItemToOrder);
       }
@@ -366,7 +374,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
         shippingAddressResult.setOrderShippingAddress.__typename === 'Order'
       ) {
         activeOrder = shippingAddressResult.setOrderShippingAddress;
-        return redirect('/checkout/payment');
+        return redirectWithSession(request, '/checkout/payment');
       } else {
         error = shippingAddressResult.setOrderShippingAddress;
       }
