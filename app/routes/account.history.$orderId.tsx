@@ -16,6 +16,7 @@ import { OrderTimeline } from '~/components/pagoda/track-order';
 import { Surface } from '~/components/pagoda/page';
 import { OrderAddress } from '~/generated/graphql';
 import { getOrderByCode } from '~/providers/orders/order';
+import { lineSaving, orderTotals } from '~/utils/order-totals';
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const { orderId } = params;
@@ -102,6 +103,9 @@ export default function OrderDetails() {
                     <p className="ds-tabular mt-0.5 text-small text-ink-500">
                       {line.quantity} × {money(line.unitPriceWithTax)}
                     </p>
+                    {lineSaving(line) > 0 && (
+                      <p className="ds-tabular text-small font-semibold text-success-700">Promotion −{money(lineSaving(line))}</p>
+                    )}
                   </div>
                   <p className="ds-tabular shrink-0 text-body font-semibold text-ink-950">{money(line.linePriceWithTax)}</p>
                 </div>
@@ -113,16 +117,16 @@ export default function OrderDetails() {
         <Surface>
           <CardHeading icon={<Receipt />}>Summary</CardHeading>
           <dl className="space-y-2.5">
-            <SummaryRow label="Subtotal" value={money(order.subTotalWithTax)} />
-            {order.discounts?.map((d, i) => (
-              <SummaryRow key={i} label={d.description || 'Discount'} value={`−${money(Math.abs(d.amountWithTax))}`} tone="success" />
+            <SummaryRow label="Subtotal" value={money(orderTotals(order).items)} />
+            {orderTotals(order).discounts.map((d, i) => (
+              <SummaryRow key={i} label={d.label} value={`−${money(d.amount)}`} tone="success" />
             ))}
             {order.surcharges?.map((s) => (
               <SummaryRow key={s.id} label={s.description} value={money(s.priceWithTax)} />
             ))}
             <SummaryRow
               label={shipping?.shippingMethod?.name ? `Delivery · ${shipping.shippingMethod.name}` : 'Delivery'}
-              value={order.shippingWithTax ? money(order.shippingWithTax) : 'Free'}
+              value={orderTotals(order).delivery ? money(orderTotals(order).delivery) : 'Free'}
             />
             <div className="border-t border-ink-100 pt-3">
               <SummaryRow label="Total" value={money(order.totalWithTax)} strong />

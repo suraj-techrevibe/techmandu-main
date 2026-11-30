@@ -6,6 +6,7 @@ import { OrderColumns, OrderDetailsCard, OrderItemsCard, OrderStatusCard } from 
 import type { OrderDetailFragment } from '~/generated/graphql';
 import { cn } from '~/lib/utils';
 import { hasAddressValue } from '~/utils/address';
+import { lineSaving, orderTotals } from '~/utils/order-totals';
 
 type Order = OrderDetailFragment & { orderPlacedAt?: string | null };
 
@@ -162,12 +163,13 @@ export function OrderConfirmation({
             quantity: l.quantity,
             unitPrice: l.unitPriceWithTax,
             linePrice: l.linePriceWithTax,
+            saving: lineSaving(l),
           }))}
           totals={{
-            subtotal: order.subTotalWithTax,
-            shipping: order.shippingWithTax,
+            subtotal: orderTotals(order).items,
+            shipping: orderTotals(order).delivery,
             adjustments: [
-              ...order.discounts.map((d) => ({ label: d.description, amount: -Math.abs(d.amountWithTax) })),
+              ...orderTotals(order).discounts.map((d) => ({ label: d.label, amount: -d.amount })),
               ...(order.surcharges ?? []).map((x) => ({ label: x.description, amount: x.priceWithTax })),
             ],
             total: order.totalWithTax,

@@ -1,5 +1,5 @@
 import gql from 'graphql-tag';
-import { QueryOptions, sdk } from '../../graphqlWrapper';
+import { QueryOptions, rawQuery, sdk } from '../../graphqlWrapper';
 import { ProductListOptions, SearchQueryVariables } from '~/generated/graphql';
 
 export function search(variables: SearchQueryVariables, options: QueryOptions) {
@@ -283,3 +283,28 @@ gql`
     }
   }
 `;
+
+export type ProductPromotion = {
+  id: string;
+  name: string;
+  label: string;
+  variantIds: string[];
+  orderWide: boolean;
+};
+
+/**
+ * Live promotions (no coupon needed) on a product. Never fails the page:
+ * an older backend without the query just means no badges.
+ */
+export async function getProductPromotions(productId: string, options: QueryOptions): Promise<ProductPromotion[]> {
+  try {
+    const res = await rawQuery<{ productPromotions: ProductPromotion[] }>(
+      `query productPromotions($productId: ID!) { productPromotions(productId: $productId) { id name label variantIds orderWide } }`,
+      { productId },
+      options,
+    );
+    return res.data?.productPromotions ?? [];
+  } catch {
+    return [];
+  }
+}

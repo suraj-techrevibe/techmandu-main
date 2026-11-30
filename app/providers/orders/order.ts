@@ -268,6 +268,7 @@ gql`
       id
       unitPriceWithTax
       linePriceWithTax
+      discountedLinePriceWithTax
       quantity
       featuredAsset {
         id
@@ -379,10 +380,14 @@ gql`
         quantity
         unitPriceWithTax
         linePriceWithTax
+        discountedLinePriceWithTax
       }
       subTotal
       subTotalWithTax
       shippingWithTax
+      shippingLines {
+        priceWithTax
+      }
       discounts {
         description
         amountWithTax

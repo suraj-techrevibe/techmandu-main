@@ -5,6 +5,7 @@ import { formatMoney, QuantityStepper, RemoveButton } from '~/components/ds';
 import { PLACEHOLDER_IMAGE } from '~/constants';
 import type { OrderDetailFragment } from '~/generated/graphql';
 import { cn } from '~/lib/utils';
+import { lineSaving, orderTotals } from '~/utils/order-totals';
 import { useCartPending } from '~/utils/use-cart-pending';
 
 type Order = Pick<
@@ -55,6 +56,11 @@ export function SummaryLines({
                 </Link>
                 <span className="ds-tabular shrink-0 text-small font-semibold text-ink-950">{formatMoney(line.linePriceWithTax, currency)}</span>
               </div>
+              {lineSaving(line) > 0 && (
+                <span className="ds-tabular text-micro font-semibold normal-case tracking-normal text-success-700">
+                  Promotion −{formatMoney(lineSaving(line), currency)}
+                </span>
+              )}
               {editable ? (
                 <div className="flex items-center justify-between gap-2">
                   <QuantityStepper size="sm" value={line.quantity} min={1} onChange={(q) => adjustOrderLine?.(line.id, q)} pending={cart.adjusting(line.id)} />
@@ -77,17 +83,18 @@ export function SummaryLines({
 export function SummaryTotals({ order, className }: { order?: Order | null; className?: string }) {
   const currency = order?.currencyCode ?? 'NPR';
   const hasShipping = (order?.shippingLines?.length ?? 0) > 0;
+  const totals = order ? orderTotals(order) : { items: 0, delivery: 0, discounts: [] };
   const row = 'flex items-baseline justify-between gap-4 text-body';
   return (
     <dl className={cn('ds-tabular space-y-2.5', className)}>
       <div className={row}>
         <dt className="text-ink-600">Subtotal</dt>
-        <dd className="font-medium text-ink-900">{formatMoney(order?.subTotalWithTax ?? 0, currency)}</dd>
+        <dd className="font-medium text-ink-900">{formatMoney(totals.items, currency)}</dd>
       </div>
-      {(order?.discounts ?? []).map((d, i) => (
-        <div key={`${d.description}-${i}`} className={row}>
-          <dt className="min-w-0 truncate text-success-700">{d.description || 'Discount'}</dt>
-          <dd className="font-medium text-success-700">−{formatMoney(Math.abs(d.amountWithTax), currency)}</dd>
+      {totals.discounts.map((d, i) => (
+        <div key={`${d.label}-${i}`} className={row}>
+          <dt className="min-w-0 truncate text-success-700">{d.label}</dt>
+          <dd className="font-medium text-success-700">−{formatMoney(d.amount, currency)}</dd>
         </div>
       ))}
       {(order?.surcharges ?? []).map((s) => (
@@ -102,7 +109,7 @@ export function SummaryTotals({ order, className }: { order?: Order | null; clas
       <div className={row}>
         <dt className="text-ink-600">Delivery</dt>
         <dd className="font-medium text-ink-900">
-          {hasShipping ? (order!.shippingWithTax ? formatMoney(order!.shippingWithTax, currency) : 'Free') : <span className="text-small font-normal text-ink-500">Calculated next</span>}
+          {hasShipping ? (totals.delivery ? formatMoney(totals.delivery, currency) : 'Free') : <span className="text-small font-normal text-ink-500">Calculated next</span>}
         </dd>
       </div>
       <div className="flex items-baseline justify-between gap-4 border-t border-ink-100 pt-3.5">

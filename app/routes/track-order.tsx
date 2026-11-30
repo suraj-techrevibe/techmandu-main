@@ -8,6 +8,7 @@ import { TrackOrderForm } from '~/components/pagoda/track-order';
 import { APP_META_TITLE } from '~/constants';
 import { getActiveCustomer } from '~/providers/customer/customer';
 import { getOrderByCode, getTrackMyOrder } from '~/providers/orders/order';
+import { lineSaving, orderTotals } from '~/utils/order-totals';
 
 export const meta: MetaFunction = () => [{ title: `Track your order - ${APP_META_TITLE}` }, { name: 'robots', content: 'noindex' }];
 
@@ -122,12 +123,13 @@ function OrderResult({ order }: { order: Order }) {
             quantity: l.quantity,
             unitPrice: l.unitPriceWithTax,
             linePrice: l.linePriceWithTax,
+            saving: lineSaving(l),
           }))}
           totals={{
-            subtotal: order.subTotalWithTax,
-            shipping: order.shippingWithTax,
+            subtotal: orderTotals(order).items,
+            shipping: orderTotals(order).delivery,
             adjustments: [
-              ...order.discounts.map((d) => ({ label: d.description, amount: -Math.abs(d.amountWithTax) })),
+              ...orderTotals(order).discounts.map((d) => ({ label: d.label, amount: -d.amount })),
               ...(full.surcharges ?? []).map((x) => ({ label: x.description, amount: x.priceWithTax })),
             ],
             total: order.totalWithTax,
