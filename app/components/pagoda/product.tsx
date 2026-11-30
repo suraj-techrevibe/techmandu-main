@@ -331,6 +331,54 @@ function OptionPicker({ product, variant, onSelect }: { product: Product; varian
   );
 }
 
+/* ---------------------------------------------------------------- Buy now */
+
+/**
+ * Buy now goes straight to checkout. If the cart holds other items, ask
+ * first: check out just this one (the others are removed) or everything.
+ */
+function useBuyNow(variant: Variant) {
+  const { activeOrderFetcher, activeOrder } = useOutletContext<OutletContext>();
+  const [pending, setPending] = useState<number | null>(null);
+  const others = (activeOrder?.lines ?? []).filter((l) => l.productVariant.id !== variant.id);
+  const otherCount = others.reduce((n, l) => n + l.quantity, 0);
+  const loading = activeOrderFetcher.state !== 'idle' && activeOrderFetcher.formData?.get('action') === 'addItemToOrderAndCheckout';
+
+  const submit = (quantity: number, only: boolean) => {
+    setPending(null);
+    activeOrderFetcher.submit(
+      { action: 'addItemToOrderAndCheckout', variantId: variant.id, quantity: String(quantity), ...(only ? { only: '1' } : {}) },
+      { method: 'post', action: '/api/active-order' },
+    );
+  };
+  const buy = (quantity: number) => (others.length ? setPending(quantity) : submit(quantity, false));
+
+  const dialog = (
+    <Dialog.Root open={pending !== null} onOpenChange={(o) => !o && setPending(null)}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-[80] bg-ink-950/40 backdrop-blur-[2px] data-[state=closed]:animate-overlay-out data-[state=open]:animate-overlay-in" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-[81] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-card bg-white p-6 font-text text-ink-900 shadow-e4 focus-visible:outline-none data-[state=open]:animate-overlay-in">
+          <Dialog.Title className="font-display text-title-lg text-ink-950">Check out only this item?</Dialog.Title>
+          <Dialog.Description className="mt-2 text-body text-ink-600">
+            Your cart has {otherCount} other {otherCount === 1 ? 'item' : 'items'}. Buy only this one and they'll be removed from your
+            cart, or check out everything together.
+          </Dialog.Description>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <Button variant="flame" size="lg" block onClick={() => pending !== null && submit(pending, true)}>
+              Buy only this
+            </Button>
+            <Button variant="outline" size="lg" block onClick={() => pending !== null && submit(pending, false)}>
+              Check out all
+            </Button>
+          </div>
+          <Dialog.Close className="mt-3 w-full rounded-control py-2 text-small font-medium text-ink-500 hover:text-ink-900">Cancel</Dialog.Close>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+  return { buy, loading, dialog };
+}
+
 /* ---------------------------------------------------------------- Buy box */
 
 function finalPrice(v: Variant) {
@@ -358,7 +406,7 @@ export function BuyBox({ product, variant, onVariant }: { product: Product; vari
   const brand = product.facetValues.find((f) => f.facet.code === 'brand');
   const pinned = (variant.customFields?.specification ?? []).filter((s) => s.isPinned);
   const inCompare = isInCompare(variant.id);
-  const buyingNow = activeOrderFetcher.state !== 'idle' && activeOrderFetcher.formData?.get('action') === 'addItemToOrderAndCheckout';
+  const buyNow = useBuyNow(variant);
 
   const add = () =>
     activeOrderFetcher.submit(
@@ -431,19 +479,15 @@ export function BuyBox({ product, variant, onVariant }: { product: Product; vari
               variant="flame"
               size="lg"
               block
-              loading={buyingNow}
+              loading={buyNow.loading}
               leadingIcon={<Zap className="h-[18px] w-[18px]" aria-hidden="true" />}
-              onClick={() =>
-                activeOrderFetcher.submit(
-                  { action: 'addItemToOrderAndCheckout', variantId: variant.id, quantity: String(qty) },
-                  { method: 'post', action: '/api/active-order' },
-                )
-              }
+              onClick={() => buyNow.buy(qty)}
             >
               Buy now
             </Button>
           </div>
         )}
+        {buyNow.dialog}
         {line && (
           <p className="flex animate-rise items-center gap-1.5 text-small text-ink-600">
             <Check className="h-4 w-4 text-success-600" />
@@ -513,6 +557,7 @@ export function BuyBox({ product, variant, onVariant }: { product: Product; vari
 export function MobileBuyBar({ product, variant, watch }: { product: Product; variant: Variant; watch: RefObject<HTMLElement | null> }) {
   const [show, setShow] = useState(false);
   const { activeOrderFetcher } = useOutletContext<OutletContext>();
+  const buyNow = useBuyNow(variant);
   useEffect(() => {
     const el = watch.current;
     if (!el) return;
@@ -540,15 +585,14 @@ export function MobileBuyBar({ product, variant, watch }: { product: Product; va
             variant="flame"
             size="lg"
             block
-            loading={activeOrderFetcher.state !== 'idle' && activeOrderFetcher.formData?.get('action') === 'addItemToOrderAndCheckout'}
-            onClick={() =>
-              activeOrderFetcher.submit({ action: 'addItemToOrderAndCheckout', variantId: variant.id, quantity: '1' }, { method: 'post', action: '/api/active-order' })
-            }
+            loading={buyNow.loading}
+            onClick={() => buyNow.buy(1)}
           >
             Buy now
           </Button>
         </div>
       )}
+      {buyNow.dialog}
     </div>
   );
 }
