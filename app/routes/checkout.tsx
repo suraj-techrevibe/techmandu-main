@@ -221,6 +221,20 @@ export default function Checkout() {
       adjustOrderLine={adjustOrderLine}
     />
   );
+  // Coupon sits in the summary on every step, right above the totals it changes.
+  const coupon = (
+    <div className="mt-5 border-t border-ink-100 pt-5">
+      <CouponField
+        bare
+        codes={activeOrder?.couponCodes ?? []}
+        disabled={isLoyaltyApplied}
+        pending={couponPending}
+        error={couponError}
+        onApply={applyCoupon}
+        onRemove={removeCoupon}
+      />
+    </div>
+  );
   const totals = <SummaryTotals order={activeOrder} className="mt-5 border-t border-ink-100 pt-5" />;
 
   return (
@@ -251,6 +265,7 @@ export default function Checkout() {
               <div className="lg:hidden">
                 <MobileSummary total={total} count={count}>
                   {lines}
+                  {coupon}
                   {totals}
                 </MobileSummary>
               </div>
@@ -262,20 +277,13 @@ export default function Checkout() {
                 <div className="hidden lg:block">
                   <OrderSummaryCard count={count}>
                     <div className="-mt-2 max-h-[42vh] overflow-y-auto overscroll-contain pr-2 pt-2">{lines}</div>
+                    {coupon}
                     {totals}
                   </OrderSummaryCard>
                 </div>
               )}
               {state === 'payment' && (
                 <>
-                  <CouponField
-                    codes={activeOrder?.couponCodes ?? []}
-                    disabled={isLoyaltyApplied}
-                    pending={couponPending}
-                    error={couponError}
-                    onApply={applyCoupon}
-                    onRemove={removeCoupon}
-                  />
                   <TechCoinsField
                     signedIn={!!activeCustomer}
                     available={activeCustomer?.availableLoyaltyPoints}
