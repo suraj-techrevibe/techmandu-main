@@ -7,6 +7,7 @@ import { AddToCartButton, Badge, Button, Price, QuantityStepper, StockIndicator,
 import { PLACEHOLDER_IMAGE } from '~/constants';
 import type { DetailedProductFragment } from '~/generated/graphql';
 import type { ProductPromotion } from '~/providers/products/products';
+import { promotedPrice } from './store-product';
 import { cn } from '~/lib/utils';
 import type { OutletContext } from '~/types';
 import { useCompare } from '~/utils/use-compare';
@@ -401,7 +402,6 @@ export function BuyBox({
   promotions?: ProductPromotion[];
   onVariant: (v: Variant) => void;
 }) {
-  const offers = promotions.filter((p) => p.variantIds.includes(variant.id));
   const { activeOrderFetcher, activeOrder } = useOutletContext<OutletContext>();
   const signedIn = !!useRootLoader().activeCustomer?.activeCustomer?.id;
   const navigate = useNavigate();
@@ -413,7 +413,15 @@ export function BuyBox({
 
   const line = activeOrder?.lines?.find((l) => l.productVariant.id === variant.id);
   const out = variant.stockLevel === 'OUT_OF_STOCK';
-  const { price, base } = finalPrice(variant);
+  const listed = finalPrice(variant);
+  // A promotion every shopper gets is part of the price, Amazon / Flipkart style.
+  const promo = useRootLoader().promoted?.[variant.id];
+  const price = promotedPrice(listed.price, promo?.percent);
+  const base = listed.base;
+  // Offers not already in the price (conditions, order-wide, free delivery…).
+  const offers = promotions.filter(
+    (p) => p.variantIds.includes(variant.id) && !(promo && !p.orderWide && promo.name.split(' + ').includes(p.name)),
+  );
   const currency = variant.currencyCode;
   const brand = product.facetValues.find((f) => f.facet.code === 'brand');
   const pinned = (variant.customFields?.specification ?? []).filter((s) => s.isPinned);
@@ -455,9 +463,14 @@ export function BuyBox({
 
       <div className="flex flex-col gap-3">
         <Price amount={price} compareAt={price < base ? base : undefined} currency={currency} size="xl" />
-        {price < base && <p className="text-small font-semibold text-success-700">You save {formatMoney(base - price, currency)}</p>}
+        {price < base && (
+          <p className="text-small font-semibold text-success-700">
+            You save {formatMoney(base - price, currency)}
+            {promo && <span className="font-normal"> · incl. {promo.name}</span>}
+          </p>
+        )}
         {offers.length > 0 && (
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-2" aria-label="Available offers">
             {offers.map((o) => (
               <li key={o.id} className="flex items-start gap-2.5 rounded-control bg-success-50 px-3 py-2.5 text-small text-success-700 ring-1 ring-inset ring-success-100">
                 <TicketPercent className="mt-px h-4 w-4 shrink-0 text-success-600" aria-hidden="true" />
