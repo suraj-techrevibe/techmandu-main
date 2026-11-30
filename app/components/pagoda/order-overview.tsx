@@ -23,6 +23,8 @@ export type OverviewLine = {
   quantity: number;
   unitPrice: number;
   linePrice: number;
+  /** Taken off by a promotion. */
+  saving?: number;
 };
 
 export type OverviewTotals = {
@@ -107,6 +109,7 @@ export function OrderItemsCard({ lines, currency, totals }: { lines: OverviewLin
               <p className="ds-tabular mt-0.5 text-small text-ink-500">
                 {l.quantity} × {money(l.unitPrice)}
               </p>
+              {l.saving ? <p className="ds-tabular text-small font-semibold text-success-700">Promotion −{money(l.saving)}</p> : null}
             </div>
             <p className="ds-tabular shrink-0 text-body font-semibold text-ink-950">{money(l.linePrice)}</p>
           </li>

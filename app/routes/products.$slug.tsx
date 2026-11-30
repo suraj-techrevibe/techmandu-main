@@ -7,7 +7,7 @@ import { BuyBox, Gallery, MobileBuyBar, ProductDetails } from '~/components/pago
 import { fromListProduct } from '~/components/pagoda/store-product';
 import { APP_META_TITLE } from '~/constants';
 import type { ProductsQuery } from '~/generated/graphql';
-import { getProductBySlug, getRelatedProducts } from '~/providers/products/products';
+import { getProductBySlug, getProductPromotions, getRelatedProducts } from '~/providers/products/products';
 import { getSessionStorage } from '~/sessions';
 import { pickPurchasableVariant } from '~/utils/stock';
 
@@ -64,6 +64,8 @@ export async function loader({ params, request }: LoaderFunctionArgs) {
     });
   }
 
+  const promotions = await getProductPromotions(product.id, { request });
+
   const sessionStorage = await getSessionStorage();
   const session = await sessionStorage.getSession(
     request?.headers.get('Cookie'),
@@ -72,6 +74,7 @@ export async function loader({ params, request }: LoaderFunctionArgs) {
   return data(
     {
       product: product!,
+      promotions,
       error,
       relatedProducts: relatedProducts.relatedProducts,
     },
@@ -86,7 +89,7 @@ export async function loader({ params, request }: LoaderFunctionArgs) {
 export const shouldRevalidate: ShouldRevalidateFunction = () => true;
 
 export default function ProductSlug() {
-  const { product, relatedProducts } = useLoaderData<typeof loader>();
+  const { product, relatedProducts, promotions } = useLoaderData<typeof loader>();
   const [params, setParams] = useSearchParams();
   // Default to a variant that can be bought, so the page opens ready to add to cart.
   const variant = product.variants.find((v) => v.id === params.get('variant')) ?? pickPurchasableVariant(product.variants) ?? product.variants[0];
@@ -109,6 +112,7 @@ export default function ProductSlug() {
             <BuyBox
               product={product}
               variant={variant}
+              promotions={promotions}
               onVariant={(v) =>
                 setParams(
                   (p) => {

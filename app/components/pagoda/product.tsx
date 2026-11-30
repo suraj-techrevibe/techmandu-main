@@ -1,4 +1,4 @@
-import { ArrowLeftRight, BadgeCheck, Check, ChevronLeft, ChevronRight, Expand, Heart, PlayCircle, Share2, ShieldCheck, Truck, X, Zap } from 'lucide-react';
+import { ArrowLeftRight, BadgeCheck, Check, ChevronLeft, ChevronRight, Expand, Heart, PlayCircle, Share2, ShieldCheck, TicketPercent, Truck, X, Zap } from 'lucide-react';
 import { Dialog } from 'radix-ui';
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
 import { Link, useFetcher, useNavigate, useOutletContext } from 'react-router';
@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { AddToCartButton, Badge, Button, Price, QuantityStepper, StockIndicator, Tabs, formatMoney } from '~/components/ds';
 import { PLACEHOLDER_IMAGE } from '~/constants';
 import type { DetailedProductFragment } from '~/generated/graphql';
+import type { ProductPromotion } from '~/providers/products/products';
 import { cn } from '~/lib/utils';
 import type { OutletContext } from '~/types';
 import { useCompare } from '~/utils/use-compare';
@@ -389,7 +390,18 @@ function finalPrice(v: Variant) {
   return { price: base, base };
 }
 
-export function BuyBox({ product, variant, onVariant }: { product: Product; variant: Variant; onVariant: (v: Variant) => void }) {
+export function BuyBox({
+  product,
+  variant,
+  promotions = [],
+  onVariant,
+}: {
+  product: Product;
+  variant: Variant;
+  promotions?: ProductPromotion[];
+  onVariant: (v: Variant) => void;
+}) {
+  const offers = promotions.filter((p) => p.variantIds.includes(variant.id));
   const { activeOrderFetcher, activeOrder } = useOutletContext<OutletContext>();
   const signedIn = !!useRootLoader().activeCustomer?.activeCustomer?.id;
   const navigate = useNavigate();
@@ -444,6 +456,20 @@ export function BuyBox({ product, variant, onVariant }: { product: Product; vari
       <div className="flex flex-col gap-3">
         <Price amount={price} compareAt={price < base ? base : undefined} currency={currency} size="xl" />
         {price < base && <p className="text-small font-semibold text-success-700">You save {formatMoney(base - price, currency)}</p>}
+        {offers.length > 0 && (
+          <ul className="flex flex-col gap-2">
+            {offers.map((o) => (
+              <li key={o.id} className="flex items-start gap-2.5 rounded-control bg-success-50 px-3 py-2.5 text-small text-success-700 ring-1 ring-inset ring-success-100">
+                <TicketPercent className="mt-px h-4 w-4 shrink-0 text-success-600" aria-hidden="true" />
+                <span>
+                  <span className="font-semibold text-ink-950">{o.label}</span>
+                  {o.name && o.name !== o.label && <span className="text-success-700"> · {o.name}</span>}
+                  <span className="block text-success-700">{o.orderWide ? 'Taken off your order at checkout.' : 'Taken off in your cart.'}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
         <StockIndicator quantity={out ? 0 : variant.stockLevel === 'LOW_STOCK' ? 3 : 99} />
       </div>
 
