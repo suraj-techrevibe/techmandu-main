@@ -8,6 +8,7 @@ import { PaymentMarks } from '~/components/pagoda/payment-marks';
 import { APP_META_TITLE, PLACEHOLDER_IMAGE } from '~/constants';
 import { cn } from '~/lib/utils';
 import type { OutletContext } from '~/types';
+import { lineSaving, orderTotals } from '~/utils/order-totals';
 import { useCartPending } from '~/utils/use-cart-pending';
 
 export const meta: MetaFunction = () => [{ title: `Your cart - ${APP_META_TITLE}` }, { name: 'robots', content: 'noindex' }];
@@ -32,7 +33,7 @@ export default function CartPage() {
     if (action === 'applyCouponCode') setCoupon('');
   };
 
-  const discount = (activeOrder?.discounts ?? []).reduce((sum, d) => sum + Math.abs(d.amountWithTax), 0);
+  const totals = activeOrder ? orderTotals(activeOrder) : { items: 0, delivery: 0, discounts: [] };
 
   return (
     <div className="font-text text-ink-900 antialiased">
@@ -90,6 +91,11 @@ export default function CartPage() {
                             <p className="ds-tabular mt-1 text-small text-ink-500">
                               {formatMoney(line.unitPriceWithTax, currency)} each
                             </p>
+                            {lineSaving(line) > 0 && (
+                              <p className="ds-tabular mt-1 text-small font-semibold text-success-700">
+                                Promotion −{formatMoney(lineSaving(line), currency)}
+                              </p>
+                            )}
                           </div>
                           <RemoveButton
                             label={`Remove ${line.productVariant.name}`}
@@ -116,19 +122,19 @@ export default function CartPage() {
               <Surface>
                 <h2 className="font-display text-title-lg text-ink-950">Order summary</h2>
                 <dl className="ds-tabular mt-5 space-y-3 text-body">
-                  <Row label={`Subtotal (${count} item${count === 1 ? '' : 's'})`}>{formatMoney(activeOrder?.subTotalWithTax ?? 0, currency)}</Row>
+                  <Row label={`Subtotal (${count} item${count === 1 ? '' : 's'})`}>{formatMoney(totals.items, currency)}</Row>
                   <Row label="Delivery">
-                    {activeOrder?.shippingWithTax ? (
-                      formatMoney(activeOrder.shippingWithTax, currency)
+                    {activeOrder?.shippingLines?.length ? (
+                      totals.delivery ? formatMoney(totals.delivery, currency) : 'Free'
                     ) : (
                       <span className="text-small text-ink-500">Calculated at checkout</span>
                     )}
                   </Row>
-                  {discount > 0 && (
-                    <Row label="Discount" className="text-success-700">
-                      −{formatMoney(discount, currency)}
+                  {totals.discounts.map((d, i) => (
+                    <Row key={`${d.label}-${i}`} label={d.label} className="text-success-700">
+                      −{formatMoney(d.amount, currency)}
                     </Row>
-                  )}
+                  ))}
                   {(activeOrder?.surcharges ?? []).map((s) => (
                     <Row key={s.id} label={s.description}>
                       {formatMoney(s.priceWithTax, currency)}
