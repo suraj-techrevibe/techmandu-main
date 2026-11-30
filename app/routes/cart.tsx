@@ -142,6 +142,57 @@ export default function CartPage() {
                 </dl>
                 <p className="mt-1 text-small text-ink-500">Taxes included.</p>
 
+                {/* Coupon sits above the button, so the discount lands in the totals right above it. */}
+                <div className="mt-5 border-t border-ink-100 pt-5">
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      submitCoupon('applyCouponCode', coupon);
+                    }}
+                  >
+                    <p className="mb-2 flex items-center gap-2 text-small font-semibold text-ink-900">
+                      <TicketPercent className="h-[18px] w-[18px] text-flame-600" />
+                      Have a coupon?
+                    </p>
+                    <div className="flex items-start gap-2">
+                      <Input
+                        aria-label="Coupon code"
+                        value={coupon}
+                        onChange={(e) => setCoupon(e.target.value.toUpperCase())}
+                        placeholder="Enter code"
+                        autoComplete="off"
+                        fieldClassName="flex-1"
+                        className="uppercase tracking-wide"
+                      />
+                      <Button type="submit" variant="outline" disabled={!coupon.trim()} loading={couponAction === 'applyCouponCode'}>
+                        Apply
+                      </Button>
+                    </div>
+                    {couponError && (
+                      <p role="alert" className="mt-2 text-small text-danger-600">
+                        {couponError}
+                      </p>
+                    )}
+                  </form>
+                  {(activeOrder?.couponCodes ?? []).length > 0 && (
+                    <ul className="mt-4 flex flex-wrap gap-2">
+                      {activeOrder!.couponCodes.map((code) => (
+                        <li key={code} className="inline-flex animate-pop items-center gap-1 rounded-full bg-success-50 py-1 pl-3 pr-1 text-small font-semibold text-success-700 ring-1 ring-success-100">
+                          {code}
+                          <RemoveButton
+                            icon="x"
+                            size="sm"
+                            label={`Remove coupon ${code}`}
+                            onClick={() => submitCoupon('removeCouponCode', code)}
+                            pending={couponAction === 'removeCouponCode' && couponCodeBusy === code}
+                            className="text-success-700 hover:bg-success-100 hover:text-success-800"
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
                 <Button asChild block size="lg" className="mt-6">
                   <Link to="/checkout">
                     <Lock className="h-4 w-4" />
@@ -151,55 +202,6 @@ export default function CartPage() {
                 <PaymentMarks size="sm" className="mt-5 justify-center" />
               </Surface>
 
-              <Surface className="sm:p-6">
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    submitCoupon('applyCouponCode', coupon);
-                  }}
-                >
-                  <p className="mb-2 flex items-center gap-2 text-small font-semibold text-ink-900">
-                    <TicketPercent className="h-[18px] w-[18px] text-flame-600" />
-                    Have a coupon?
-                  </p>
-                  <div className="flex items-start gap-2">
-                    <Input
-                      aria-label="Coupon code"
-                      value={coupon}
-                      onChange={(e) => setCoupon(e.target.value.toUpperCase())}
-                      placeholder="Enter code"
-                      autoComplete="off"
-                      fieldClassName="flex-1"
-                      className="uppercase tracking-wide"
-                    />
-                    <Button type="submit" variant="outline" disabled={!coupon.trim()} loading={couponAction === 'applyCouponCode'}>
-                      Apply
-                    </Button>
-                  </div>
-                  {couponError && (
-                    <p role="alert" className="mt-2 text-small text-danger-600">
-                      {couponError}
-                    </p>
-                  )}
-                </form>
-                {(activeOrder?.couponCodes ?? []).length > 0 && (
-                  <ul className="mt-4 flex flex-wrap gap-2">
-                    {activeOrder!.couponCodes.map((code) => (
-                      <li key={code} className="inline-flex animate-pop items-center gap-1 rounded-full bg-success-50 py-1 pl-3 pr-1 text-small font-semibold text-success-700 ring-1 ring-success-100">
-                        {code}
-                        <RemoveButton
-                          icon="x"
-                          size="sm"
-                          label={`Remove coupon ${code}`}
-                          onClick={() => submitCoupon('removeCouponCode', code)}
-                          pending={couponAction === 'removeCouponCode' && couponCodeBusy === code}
-                          className="text-success-700 hover:bg-success-100 hover:text-success-800"
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </Surface>
             </aside>
 
             {/* Phones: total and checkout always in reach. */}
