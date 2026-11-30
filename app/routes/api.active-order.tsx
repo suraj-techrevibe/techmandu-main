@@ -158,7 +158,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export async function action({ request, params }: ActionFunctionArgs) {
   const body = await request.formData();
-  let shouldRedirect = false;
   const formAction = body.get('action');
   let addedProductInfo: any = undefined;
   let activeOrder: OrderDetailFragment | undefined = undefined;
@@ -308,19 +307,27 @@ export async function action({ request, params }: ActionFunctionArgs) {
           `Invalid input: variantId ${variantId}, quantity ${quantity}`,
         );
       }
-      const result = await addItemToOrder(variantId, quantity, {
-        request,
-      });
-      if (result.addItemToOrder.__typename === 'Order') {
-        shouldRedirect = true;
-        activeOrder = result.addItemToOrder;
-        // Keep the session cookie: for a new visitor it holds the cart this
-        // just created, and without it checkout finds no cart.
-        return redirectWithSession(request, '/checkout');
-      } else {
-        error = toAddItemError(result.addItemToOrder);
+      // Buy now sets the quantity rather than adding to it, so an item
+      // already in the cart isn't doubled.
+      const current = await getActiveOrder({ request });
+      const existing = current?.lines.find((l) => l.productVariant.id === variantId);
+      const result = existing
+        ? (await adjustOrderLine(existing.id, quantity, { request })).adjustOrderLine
+        : (await addItemToOrder(variantId, quantity, { request })).addItemToOrder;
+      if (result.__typename !== 'Order') {
+        error = toAddItemError(result as Parameters<typeof toAddItemError>[0]);
+        break;
       }
-      break;
+      // "Buy only this": the shopper agreed to drop the other items. Done
+      // after the item is in, so a stock error never empties the cart.
+      if (body.get('only') === '1') {
+        for (const l of result.lines) {
+          if (l.productVariant.id !== variantId) await removeOrderLine(l.id, { request });
+        }
+      }
+      // Keep the session cookie: for a new visitor it holds the cart this
+      // just created, and without it checkout finds no cart.
+      return redirectWithSession(request, '/checkout');
     }
     case 'addPaymentToOrder': {
     }
