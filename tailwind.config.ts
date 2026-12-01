@@ -9,10 +9,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        outfit: ['Outfit', 'sans-serif'],
-        // Design system (see /design)
-        display: ['Archivo', 'Inter', 'system-ui', 'sans-serif'],
-        text: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        // Brand font: Poppins for headings and text alike.
+        display: ['Poppins', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        text: ['Poppins', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
       },
       fontSize: {
         // Fluid display sizes scale with the viewport; text sizes stay fixed for readability.
