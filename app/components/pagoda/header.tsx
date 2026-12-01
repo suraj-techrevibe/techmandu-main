@@ -9,7 +9,7 @@ import type { RootLoaderData } from '~/root';
 import { useRootLoader } from '~/utils/use-root-loader';
 import { MegaMenu, type MegaCategory } from './mega-menu';
 import { PagodaSearch } from './search';
-import logo from '~/assets/images/navLogo.png';
+import logoMark from '~/assets/images/logo-mark.png';
 
 /** Second-level collections (Mobile Phones, Laptops…) with their children and photos, as the nav shows them. */
 function navCollections(data: RootLoaderData): MegaCategory[] {
@@ -139,8 +139,8 @@ export function PagodaHeader({ cartCount, onCartClick }: { cartCount: number; on
             <Menu className="h-6 w-6" />
           </button>
           <Link to="/" aria-label="TechMandu home" className="flex shrink-0 items-center gap-2.5 rounded-control focus-visible:outline-none focus-visible:shadow-focus">
-            <img src={logo} alt="" width={44} height={44} className="h-11 w-11 object-contain" />
-            <span className="hidden font-display text-[22px] font-bold tracking-[-0.03em] text-brand-700 sm:block">
+            <img src={logoMark} alt="" width={306} height={288} className="h-9 w-auto sm:h-10" />
+            <span className="font-display text-[20px] font-bold tracking-[-0.03em] text-brand-700 sm:text-[22px]">
               Tech<span className="text-flame-600">Mandu</span>
             </span>
           </Link>
