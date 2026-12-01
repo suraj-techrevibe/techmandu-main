@@ -167,18 +167,18 @@ function LeadTile({ product: listed }: { product: StoreCard }) {
     <Link
       to={product.href!}
       prefetch="intent"
-      className="group/lead relative col-span-2 flex flex-col gap-5 overflow-hidden rounded-card bg-sand-100 p-4 sm:p-6 lg:row-span-2 lg:min-h-[520px] lg:flex-row lg:items-stretch lg:gap-8 lg:p-8"
+      className="group/lead relative col-span-2 flex flex-col gap-5 overflow-hidden rounded-card bg-brand-50 p-4 sm:p-6 lg:row-span-2 lg:min-h-[520px] lg:flex-row lg:items-stretch lg:gap-8 lg:p-8"
     >
       <div className="order-2 flex flex-col justify-center px-1 pb-1 lg:order-1 lg:w-[42%] lg:px-0 lg:pb-0">
-        {product.brand && <p className="text-body font-semibold text-flame-700">{product.brand}</p>}
-        <h1 className="font-display text-display-lg text-ink-950 lg:text-display-xl">{product.name}</h1>
+        {product.brand && <p className="text-small font-semibold uppercase tracking-wide text-flame-600">{product.brand}</p>}
+        <h1 className="mt-1 line-clamp-3 font-display text-title-lg font-semibold text-ink-950 sm:text-display-lg sm:font-semibold">{product.name}</h1>
         <Price amount={product.price} compareAt={product.compareAt} currency={product.currency} size="xl" className="mt-3 lg:mt-4" />
-        <span className="mt-5 inline-flex h-12 w-fit items-center gap-2 rounded-control bg-ink-950 px-6 text-body font-semibold text-white transition-colors duration-base group-hover/lead:bg-brand-800 lg:mt-7">
+        <span className="mt-5 inline-flex h-11 w-fit items-center gap-2 rounded-control bg-brand-700 px-6 text-body font-semibold text-white transition-colors duration-base group-hover/lead:bg-brand-800 lg:mt-7">
           Shop now
           <ArrowRight className="h-4 w-4 transition-transform duration-base group-hover/lead:translate-x-0.5" />
         </span>
       </div>
-      <div className="order-1 flex h-48 items-center justify-center rounded-[12px] bg-white p-5 sm:h-72 lg:order-2 lg:h-auto lg:flex-1 lg:rounded-[20px]">
+      <div className="order-1 flex h-48 items-center justify-center rounded-[12px] bg-white p-5 sm:h-72 lg:order-2 lg:h-auto lg:flex-1">
         <img
           src={large(product.images[0])}
           alt={product.name}
@@ -193,7 +193,7 @@ function LeadTile({ product: listed }: { product: StoreCard }) {
 
 /**
  * A smaller, flat-colour tile: a deal or a new arrival. Two side by side on
- * phones (photo on top); text beside a curved photo stage on wider screens.
+ * phones (photo on top); text beside an inset photo stage on wider screens.
  */
 function SideTile({
   product: listed,
@@ -213,10 +213,10 @@ function SideTile({
       prefetch="intent"
       className={cn(
         'group/side relative flex flex-col overflow-hidden rounded-card p-3 text-white sm:min-h-[230px] sm:p-6',
-        tone === 'flame' ? 'bg-flame-500' : 'bg-brand-800',
+        tone === 'flame' ? 'bg-flame-600' : 'bg-brand-700',
       )}
     >
-      <div className="mb-3 flex h-28 items-center justify-center rounded-[10px] bg-white p-3 sm:absolute sm:-right-2 sm:bottom-0 sm:top-0 sm:mb-0 sm:h-auto sm:w-[50%] sm:rounded-none sm:rounded-l-[48px] sm:p-5">
+      <div className="mb-3 flex h-28 items-center justify-center rounded-[10px] bg-white p-3 sm:absolute sm:bottom-4 sm:right-4 sm:top-4 sm:mb-0 sm:h-auto sm:w-[44%] sm:rounded-[12px] sm:p-4">
         <img
           src={product.images[0]}
           alt=""
@@ -224,9 +224,9 @@ function SideTile({
           loading="eager"
         />
       </div>
-      <div className="relative z-10 flex flex-1 flex-col sm:w-[48%]">
+      <div className="relative z-10 flex flex-1 flex-col sm:w-[50%]">
         <p className="text-small font-semibold text-white/80">{label}</p>
-        {stamp && <p className="mt-0.5 font-display text-title-lg leading-none sm:mt-1 sm:text-display-xl">{stamp}</p>}
+        {stamp && <p className="mt-0.5 font-display text-title-lg font-bold leading-tight sm:mt-1 xl:text-display-lg">{stamp}</p>}
         <p className="mt-1.5 line-clamp-2 text-small font-semibold sm:mt-2 sm:text-body">{product.name}</p>
         <Price amount={product.price} compareAt={product.compareAt} currency={product.currency} size="sm" showSavings={false} className="mt-auto pt-2 sm:pt-3 [&_*]:!text-white [&_s]:!text-white/60" />
       </div>
