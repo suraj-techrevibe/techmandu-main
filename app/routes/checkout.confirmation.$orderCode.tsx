@@ -6,7 +6,9 @@ import { getActiveOrder, getOrderByCode } from '~/providers/orders/order';
 import type { OrderDetailFragment } from '~/generated/graphql';
 import { SearchX, XCircle } from 'lucide-react';
 import { Button, EmptyState, PagodaLoader } from '~/components/ds';
-import { OrderConfirmation } from '~/components/pagoda/checkout/confirmation';
+import { GiftConfirmation, OrderConfirmation } from '~/components/pagoda/checkout/confirmation';
+import { withAreaNames } from '~/utils/area-names.server';
+import { isGiftOrder } from '~/utils/lucky-draw';
 
 // Helper function to calculate delivery date range (3-4 days from order placement)
 function getDeliveryDateRange(orderDate: string): string {
@@ -29,7 +31,10 @@ function getDeliveryDateRange(orderDate: string): string {
 export async function loader({ params, request }: LoaderFunctionArgs) {
   try {
     const order = await getOrderByCode(params.orderCode!, { request });
-    return { order, error: false };
+    // Lucky-draw gift: the recipient's area, by name.
+    const giftAreaName =
+      order && isGiftOrder(order) && order.shippingAddress ? (await withAreaNames([order.shippingAddress]))[0]?.areaName ?? null : null;
+    return { order, error: false, giftAreaName };
   } catch (ex) {
     // Card payments settle by webhook a moment after the redirect, and
     // Vendure won't look up an unplaced order by code. If it's this shopper's
@@ -37,14 +42,14 @@ export async function loader({ params, request }: LoaderFunctionArgs) {
     // until the payment lands and the order is placed.
     const active = await getActiveOrder({ request }).catch(() => null);
     if (active?.code === params.orderCode) {
-      return { order: { ...(active as OrderDetailFragment), orderPlacedAt: null as string | null }, error: false };
+      return { order: { ...(active as OrderDetailFragment), orderPlacedAt: null as string | null }, error: false, giftAreaName: null };
     }
-    return { order: null, error: true };
+    return { order: null, error: true, giftAreaName: null };
   }
 }
 
 export default function CheckoutConfirmation() {
-  const { order, error } = useLoaderData<typeof loader>();
+  const { order, error, giftAreaName } = useLoaderData<typeof loader>();
   const revalidator = useRevalidator();
   const [retries, setRetries] = useState(1);
   const { t } = useTranslation();
@@ -149,6 +154,10 @@ export default function CheckoutConfirmation() {
         <p className="text-body-lg text-ink-600">{t('checkout.orderProcessing')}</p>
       </div>
     );
+  }
+
+  if (!order!.active && isGiftOrder(order)) {
+    return <GiftConfirmation order={order!} areaName={giftAreaName} />;
   }
 
   const deliveryDateRange = getDeliveryDateRange(order!.orderPlacedAt ?? new Date().toISOString());

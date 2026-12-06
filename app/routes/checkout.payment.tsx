@@ -23,6 +23,7 @@ import { stripePublishableKey as configuredStripeKey } from '~/env.server';
 import { Alert, Button, EmptyState, formatMoney } from '~/components/ds';
 import { PaymentMethods } from '~/components/pagoda/checkout/payment';
 import { PaymentMarks } from '~/components/pagoda/payment-marks';
+import { hasGiftVoucher, isGiftOrder } from '~/utils/lucky-draw';
 
 export async function loader({ params, request }: LoaderFunctionArgs) {
   const session = await getSessionStorage().then((sessionStorage) =>
@@ -38,6 +39,12 @@ export async function loader({ params, request }: LoaderFunctionArgs) {
     activeOrder.lines.length === 0
   ) {
     return redirect('/');
+  }
+
+  // Lucky-draw gift: the total is 0, so there is nothing to pay. The gift
+  // checkout places it from its review step; never offer Khalti, card or QR.
+  if (hasGiftVoucher(activeOrder)) {
+    return redirect(isGiftOrder(activeOrder) ? '/checkout?step=review' : '/checkout');
   }
 
   const { eligiblePaymentMethods } = await getEligiblePaymentMethods({
@@ -83,6 +90,9 @@ export async function action({ params, request }: ActionFunctionArgs) {
   const body = await request.formData();
   const paymentMethodCode = body.get('paymentMethodCode');
   const paymentNonce = body.get('paymentNonce');
+  if (hasGiftVoucher(await getActiveOrder({ request }))) {
+    return redirect('/checkout');
+  }
   if (typeof paymentMethodCode === 'string') {
     const { nextOrderStates } = await getNextOrderStates({
       request,

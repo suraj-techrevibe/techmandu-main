@@ -15,6 +15,7 @@ import { googleClientId } from '~/env.server';
 import { ErrorResult } from '~/generated/graphql';
 import { login } from '~/providers/account/account';
 import { getActiveCustomer } from '~/providers/customer/customer';
+import { GIFT_MESSAGES, LUCKY_DRAW_PATH } from '~/utils/lucky-draw';
 
 export const meta = () => authMeta('Sign in');
 
@@ -51,6 +52,8 @@ export default function SignInPage() {
   const { googleClientId } = useLoaderData<typeof loader>();
   const redirectTo = searchParams.get('redirectTo') ?? undefined;
   const busy = login.state !== 'idle';
+  // Sent here from the lucky-draw gift: the winner has an account set up for them.
+  const forGift = !!redirectTo?.startsWith(LUCKY_DRAW_PATH);
 
   return (
     <AuthLayout
@@ -66,6 +69,12 @@ export default function SignInPage() {
       <login.Form method="post">
         <fieldset disabled={busy} className="space-y-5">
           <input type="hidden" name="redirectTo" value={redirectTo} />
+
+          {forGift && (
+            <Alert tone="info" title="Redeeming your lucky draw gift?">
+              {GIFT_MESSAGES.signIn}
+            </Alert>
+          )}
 
           <Input
             label="Email address"

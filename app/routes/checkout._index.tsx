@@ -17,6 +17,7 @@ import {
   formatAddress,
   useAreaNames,
 } from '~/components/pagoda/checkout/forms';
+import { GiftCheckout } from '~/components/pagoda/checkout/gift';
 import { DateTimeSelector } from '~/components/DateTimeSelector';
 import {
   EligibleShippingMethodsQuery,
@@ -33,6 +34,7 @@ import {
   setPickUpDateTime,
 } from '~/providers/orders/order';
 import { CHECKOUT_STEPS, OutletContext, StepTypes } from '~/types';
+import { hasGiftVoucher } from '~/utils/lucky-draw';
 import { REQUIRED_SHIPPING_ADDRESS_FIELDS } from '~/utils/validation';
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -188,6 +190,19 @@ export default function CheckoutShipping() {
           Add items to your cart to check out.
         </EmptyState>
       </div>
+    );
+  }
+
+  // Lucky-draw gift (voucher TEKYSYD): its own steps, and no payment.
+  if (hasGiftVoucher(activeOrder)) {
+    return (
+      <GiftCheckout
+        order={activeOrder as OrderDetailFragment}
+        signedIn={isSignedIn}
+        deliveryAreas={deliveryAreas}
+        shippingMethods={eligibleShippingMethods}
+        activeOrderFetcher={activeOrderFetcher}
+      />
     );
   }
 

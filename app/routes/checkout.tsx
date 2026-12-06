@@ -5,18 +5,21 @@ import {
   useOutletContext,
   useLoaderData,
   useFetcher,
+  useRouteLoaderData,
 } from 'react-router';
-import { data, LoaderFunctionArgs } from 'react-router';
+import { data, LoaderFunctionArgs, redirect } from 'react-router';
 import { useEffect, useState } from 'react';
-import { Lock } from 'lucide-react';
+import { Gift, Lock, Ticket } from 'lucide-react';
 import { formatMoney, Stepper } from '~/components/ds';
 import { CouponField, TechCoinsField } from '~/components/pagoda/checkout/rewards';
 import { MobileSummary, OrderSummaryCard, SummaryLines, SummaryTotals } from '~/components/pagoda/checkout/summary';
 import { getActiveCustomer } from '~/providers/customer/customer';
-import { getLoaylityCouponCodes } from '~/providers/orders/order';
+import { getActiveOrder, getLoaylityCouponCodes } from '~/providers/orders/order';
 import { OutletContext } from '~/types';
 import { cn } from '~/lib/utils';
+import { GIFT_SIGN_IN_URL, giftOrderProblem, hasGiftVoucher, isGiftOrder, LUCKY_DRAW_VOUCHER } from '~/utils/lucky-draw';
 import type { RedeemTechCoinsResponse } from './api.redeem-tech-coins';
+import type { loader as confirmationLoader } from './checkout.confirmation.$orderCode';
 
 export const shouldRevalidate: ShouldRevalidateFunction = ({
   nextUrl,
@@ -33,6 +36,16 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { activeCustomer } = await getActiveCustomer({ request });
+
+  // Lucky-draw gift (voucher TEKYSYD): the discount only applies to the
+  // winner's account, so a signed-out shopper signs in first. Sign-in keeps the cart.
+  if (!new URL(request.url).pathname.startsWith('/checkout/confirmation')) {
+    const activeOrder = await getActiveOrder({ request });
+    if (giftOrderProblem(activeOrder, !!activeCustomer) === 'signed-out') {
+      return redirect(GIFT_SIGN_IN_URL);
+    }
+  }
+
   let loyaltyCouponCodes: string[] = [];
   if (activeCustomer) {
     try {
@@ -52,6 +65,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 const STEPS = ['Shipping', 'Payment', 'Done'];
+/** Lucky-draw gift: no payment step (the total is 0), a review instead. */
+const GIFT_STEPS = ['Details', 'Review', 'Done'];
 
 export default function Checkout() {
   const { activeCustomer } = useLoaderData<typeof loader>();
@@ -208,7 +223,24 @@ export default function Checkout() {
     state = 'confirmation';
   }
   const isConfirmationPage = state === 'confirmation';
-  const stepIndex = state === 'shipping' ? 0 : state === 'payment' ? 1 : STEPS.length;
+  const isGift = !isConfirmationPage && hasGiftVoucher(activeOrder);
+  // After placing, the cart is empty: the placed order comes from the
+  // confirmation page's own loader.
+  const confirmed = useRouteLoaderData<typeof confirmationLoader>('routes/checkout.confirmation.$orderCode')?.order;
+  const isGiftConfirmation = isConfirmationPage && !!confirmed && !confirmed.active && isGiftOrder(confirmed);
+  const giftHeader = isGift || isGiftConfirmation;
+  const steps = giftHeader ? GIFT_STEPS : STEPS;
+  const stepIndex = isConfirmationPage
+    ? steps.length
+    : isGift
+    ? new URLSearchParams(location.search).get('step') === 'review'
+      ? 1
+      : 0
+    : state === 'shipping'
+    ? 0
+    : state === 'payment'
+    ? 1
+    : STEPS.length;
   const hasLines = (activeOrder?.lines?.length ?? 0) > 0;
   const count = activeOrder?.totalQuantity ?? 0;
   const total = formatMoney(activeOrder?.totalWithTax ?? 0, activeOrder?.currencyCode ?? 'NPR');
@@ -216,13 +248,24 @@ export default function Checkout() {
   const lines = (
     <SummaryLines
       order={activeOrder}
-      editable={state === 'shipping' && !isLoyaltyApplied}
+      editable={state === 'shipping' && !isLoyaltyApplied && !isGift}
       removeItem={removeItem}
       adjustOrderLine={adjustOrderLine}
     />
   );
   // Coupon sits in the summary on every step, right above the totals it changes.
-  const coupon = (
+  // A gift order shows its voucher instead: it can't be swapped for another code.
+  const coupon = isGift ? (
+    <div className="mt-5 flex items-center gap-3 border-t border-ink-100 pt-5">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-flame-50 text-flame-700">
+        <Ticket className="h-[18px] w-[18px]" aria-hidden="true" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-small text-ink-500">Gift voucher</p>
+        <p className="ds-tabular font-semibold tracking-wide text-ink-900">{LUCKY_DRAW_VOUCHER}</p>
+      </div>
+    </div>
+  ) : (
     <div className="mt-5 border-t border-ink-100 pt-5">
       <CouponField
         bare
@@ -243,15 +286,15 @@ export default function Checkout() {
         <div className="container flex flex-col gap-5 py-5 sm:py-7 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center justify-between gap-4 md:block">
             <h1 className="font-display text-display-lg text-ink-950">
-              {isConfirmationPage ? 'Order confirmation' : 'Checkout'}
+              {isGiftConfirmation ? 'Gift redeemed' : isConfirmationPage ? 'Order confirmation' : isGift ? 'Redeem your gift' : 'Checkout'}
             </h1>
             <p className="flex items-center gap-1.5 text-small font-medium text-ink-500 md:mt-1">
-              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-              Secure checkout
+              {giftHeader ? <Gift className="h-3.5 w-3.5" aria-hidden="true" /> : <Lock className="h-3.5 w-3.5" aria-hidden="true" />}
+              {giftHeader ? 'Dhyantada Sydney lucky draw' : 'Secure checkout'}
             </p>
           </div>
           <nav aria-label="Checkout progress" className="w-full md:max-w-md">
-            <Stepper steps={STEPS} current={stepIndex} />
+            <Stepper steps={steps} current={stepIndex} />
           </nav>
         </div>
       </div>
