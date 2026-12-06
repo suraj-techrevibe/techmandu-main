@@ -6,6 +6,7 @@ import { LoaderFunctionArgs } from 'react-router';
 import { SortOrder } from '~/generated/graphql';
 import { nprPerUnit } from '~/utils/currency';
 import { getStorefrontCurrencies, resolveCurrency } from '~/utils/currency.server';
+import { isUnlisted, UNLISTED_FACET_VALUE_IDS } from '~/utils/lucky-draw';
 
 /**
  * This loader deals with loading product searches, which is used in both the search page and the
@@ -116,16 +117,41 @@ export function filteredSearchLoaderFromPagination(
           { request },
         ).catch(() => null);
 
-      const [[result, resultWithoutFacetValueFilters], low, high] = await Promise.all([
+      // Unlisted products (e.g. the lucky-draw gift combos) never show in
+      // listings. Search can't exclude a facet value, so they're dropped from
+      // the page below, and counted here to take them off the totals.
+      const unlistedCount = (withFacets: boolean) =>
+        search(
+          {
+            input: {
+              groupByProduct: true,
+              term,
+              facetValueFilters: [...(withFacets ? [{ or: facetValueIds }] : []), { or: UNLISTED_FACET_VALUE_IDS }],
+              ...collectionFilter,
+              take: 0,
+              ...(withFacets && priceRangeWithTax ? { priceRangeWithTax } : {}),
+            },
+          },
+          { request },
+        )
+          .then((r) => r.search.totalItems)
+          .catch(() => 0);
+      const filtersApplied = facetValueIds.length > 0 || !!priceRangeWithTax;
+
+      const [[result, resultWithoutFacetValueFilters], low, high, unlistedAll, unlistedFiltered] = await Promise.all([
         Promise.all(resultPromises),
         boundQuery(SortOrder.Asc),
         boundQuery(SortOrder.Desc),
+        unlistedCount(false),
+        filtersApplied ? unlistedCount(true) : null,
       ]);
       const priceOf = (r: Awaited<ReturnType<typeof boundQuery>>, end: 'min' | 'max') => {
         const p = r?.search.items[0]?.priceWithTax;
         if (!p) return undefined;
         return p.__typename === 'PriceRange' ? p[end] : 'value' in p ? p.value : undefined;
       };
+      const listed = result.search.items.filter((item) => !isUnlisted(item));
+      const hidden = Math.max(unlistedFiltered ?? unlistedAll, result.search.items.length - listed.length);
       const lo = priceOf(low, 'min');
       const hi = priceOf(high, 'max');
       // Whole units in the visitor's currency, like minPrice/maxPrice.
@@ -134,8 +160,11 @@ export function filteredSearchLoaderFromPagination(
       return {
         term,
         facetValueIds,
-        result: result.search,
-        resultWithoutFacetValueFilters: resultWithoutFacetValueFilters.search,
+        result: { ...result.search, items: listed, totalItems: Math.max(0, result.search.totalItems - hidden) },
+        resultWithoutFacetValueFilters: {
+          ...resultWithoutFacetValueFilters.search,
+          totalItems: Math.max(0, resultWithoutFacetValueFilters.search.totalItems - unlistedAll),
+        },
         appliedPaginationLimit: zodResult.data.limit,
         appliedPaginationPage: zodResult.data.page,
         priceBounds,

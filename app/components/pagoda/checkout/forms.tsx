@@ -88,7 +88,7 @@ export function CheckoutSection({
 
 /* --------------------------------------------------------- RVF select */
 
-function AddressSelect({
+export function AddressSelect({
   name,
   label,
   placeholder,

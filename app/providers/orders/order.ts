@@ -306,6 +306,7 @@ gql`
     customFields {
       estimatedDeliveryDate
       pickupTime
+      orderNotes
     }
   }
 `;

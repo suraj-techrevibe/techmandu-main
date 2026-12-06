@@ -3886,6 +3886,22 @@ type ProductOptionTranslation {
   updatedAt: DateTime!
 }
 
+"""A promotion a shopper gets on a product, worded for the storefront."""
+type ProductPromotion {
+  description: String!
+  id: ID!
+
+  """Short wording for a badge, e.g. '10% off' or 'Free delivery'."""
+  label: String!
+  name: String!
+
+  """True when it discounts the whole order rather than this item."""
+  orderWide: Boolean!
+
+  """Variants of the product it applies to."""
+  variantIds: [ID!]!
+}
+
 type ProductReview implements Node {
   authorLocation: String
   authorName: String!
@@ -4121,6 +4137,17 @@ type ProductVariantTranslation {
   updatedAt: DateTime!
 }
 
+"""
+A variant every shopper gets a percentage off, with no condition to meet.
+"""
+type PromotedVariant {
+  name: String!
+
+  """Total percentage off from all such promotions."""
+  percent: Float!
+  variantId: ID!
+}
+
 type Promotion implements Node {
   actions: [ConfigurableOperation!]!
   conditions: [ConfigurableOperation!]!
@@ -4243,8 +4270,6 @@ type Query {
   """A list of Facets available to the shop"""
   facets(options: FacetListOptions): FacetList!
   generateBraintreeClientToken: String
-  getAllProductsOnSale: [ProductVariant!]
-  getAllPromotionsForProduct(productId: ID!): [Promotion!]
   getOrderStatus(orderId: ID!): OrderStatus!
   heroSectionBanner(id: ID!): Banner
   heroSectionBanners: [Banner!]!
@@ -4287,11 +4312,19 @@ type Query {
   Get a Product either by id or slug. If neither 'id' nor 'slug' is specified, an error will result.
   """
   product(id: ID, slug: String): Product
+
+  """Live promotions (no coupon needed) that apply to a product."""
+  productPromotions(productId: ID!): [ProductPromotion!]!
   productReview(id: ID!): ProductReview
   productReviews(options: ProductReviewListOptions): ProductReviewList!
 
   """Get a list of Products"""
   products(options: ProductListOptions): ProductList!
+
+  """
+  Variants with an unconditional percentage promotion, for showing promotion prices.
+  """
+  promotedVariants: [PromotedVariant!]!
   questionForProduct(id: ID!): [Question!]!
   questionForVariant(id: ID!): [Question!]!
   relatedProducts(productSlug: String!): [Product!]!

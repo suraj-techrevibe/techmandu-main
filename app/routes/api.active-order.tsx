@@ -1,4 +1,4 @@
-import { ActionFunctionArgs, LoaderFunctionArgs, data, redirect } from 'react-router';
+import { ActionFunctionArgs, LoaderFunctionArgs, data } from 'react-router';
 import {
   CreateAddressInput,
   CreateCustomerInput,
@@ -6,10 +6,7 @@ import {
   ErrorResult,
   OrderDetailFragment,
 } from '~/generated/graphql';
-import {
-  getAvailableCountries,
-  transitionOrderToState,
-} from '~/providers/checkout/checkout';
+import { getAvailableCountries } from '~/providers/checkout/checkout';
 import {
   addItemToOrder,
   adjustOrderLine,
@@ -24,29 +21,10 @@ import {
 import { getRequestSession } from '~/graphqlWrapper';
 import { createCustomerAddress, updateCustomerAddress } from '~/providers/account/account';
 import { getActiveCustomerAddresses } from '~/providers/customer/customer';
+import { ensureOrderIsModifiable, redirectWithSession, setCartLine, toAddItemError } from '~/utils/active-order.server';
 import { shippingFormDataIsValid } from '~/utils/validation';
 
 export type CartLoaderData = Awaited<ReturnType<typeof loader>>;
-
-/**
- * Vendure's default stock message ("Only 0 items were added to the order due
- * to insufficient stock") isn't shopper-friendly, so replace it.
- */
-function toAddItemError(error: {
-  errorCode: ErrorCode;
-  message: string;
-  quantityAvailable?: number;
-}): ErrorResult {
-  if (error.errorCode !== ErrorCode.InsufficientStockError) {
-    return { errorCode: error.errorCode, message: error.message };
-  }
-  return {
-    errorCode: error.errorCode,
-    message: error.quantityAvailable
-      ? `Only ${error.quantityAvailable} of this product could be added to your cart due to limited stock.`
-      : 'Sorry, this product is out of stock and cannot be added to your cart.',
-  };
-}
 
 // Actions that change the order lines. Vendure only allows these while the
 // order is in the "AddingItems" state.
@@ -56,35 +34,6 @@ const CART_MODIFYING_ACTIONS = [
   'adjustItem',
   'removeItem',
 ];
-
-/**
- * If checkout was left part-way (e.g. the order already moved to
- * "ArrangingPayment"), the order is locked and the cart can't be changed.
- * Move it back to "AddingItems" so the shopper can keep editing their cart.
- * Returns an error only if the order can't be moved back.
- */
-async function ensureOrderIsModifiable(
-  request: Request,
-): Promise<ErrorResult | undefined> {
-  const activeOrder = await getActiveOrder({ request });
-  if (!activeOrder || activeOrder.state === 'AddingItems') {
-    return undefined;
-  }
-
-  const notModifiableError: ErrorResult = {
-    errorCode: ErrorCode.OrderStateTransitionError,
-    message:
-      "Your cart can't be changed right now because payment for this order is already in progress.",
-  };
-  try {
-    const result = await transitionOrderToState('AddingItems', { request });
-    return result.transitionOrderToState?.__typename === 'Order'
-      ? undefined
-      : notModifiableError;
-  } catch (e) {
-    return notModifiableError;
-  }
-}
 
 /** Only the address fields, without the form's own (action, flags). */
 function toAddressInput(f: CreateAddressInput): CreateAddressInput {
@@ -142,12 +91,6 @@ async function rememberCheckoutAddress(
   } catch {
     // Saving to the address book is a convenience only.
   }
-}
-
-/** A redirect that also commits the session (and so the Vendure token). */
-async function redirectWithSession(request: Request, to: string) {
-  const { session, sessionStorage } = await getRequestSession(request);
-  return redirect(to, { headers: { 'Set-Cookie': await sessionStorage.commitSession(session) } });
 }
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -307,23 +250,12 @@ export async function action({ request, params }: ActionFunctionArgs) {
           `Invalid input: variantId ${variantId}, quantity ${quantity}`,
         );
       }
-      // Buy now sets the quantity rather than adding to it, so an item
-      // already in the cart isn't doubled.
-      const current = await getActiveOrder({ request });
-      const existing = current?.lines.find((l) => l.productVariant.id === variantId);
-      const result = existing
-        ? (await adjustOrderLine(existing.id, quantity, { request })).adjustOrderLine
-        : (await addItemToOrder(variantId, quantity, { request })).addItemToOrder;
-      if (result.__typename !== 'Order') {
-        error = toAddItemError(result as Parameters<typeof toAddItemError>[0]);
+      // Buy now sets the quantity rather than adding to it; "buy only this"
+      // (the shopper agreed) also drops the other items.
+      const bought = await setCartLine(request, variantId, quantity, body.get('only') === '1');
+      if (bought.error) {
+        error = bought.error;
         break;
-      }
-      // "Buy only this": the shopper agreed to drop the other items. Done
-      // after the item is in, so a stock error never empties the cart.
-      if (body.get('only') === '1') {
-        for (const l of result.lines) {
-          if (l.productVariant.id !== variantId) await removeOrderLine(l.id, { request });
-        }
       }
       // Keep the session cookie: for a new visitor it holds the cart this
       // just created, and without it checkout finds no cart.
