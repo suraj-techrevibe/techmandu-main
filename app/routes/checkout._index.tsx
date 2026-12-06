@@ -41,7 +41,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const [activeOrder, { availableCountries }, { eligibleShippingMethods }, { activeCustomer }, deliveryAreas] = await Promise.all([
     getActiveOrder({ request }),
     getAvailableCountries({ request }),
-    getEligibleShippingMethods({ request }),
+    // A shipping error shows "no delivery options" rather than failing the page.
+    getEligibleShippingMethods({ request }).catch(() => ({ eligibleShippingMethods: [] })),
     getActiveCustomerAddresses({ request }),
     getDeliveryAreas(),
   ]);
@@ -105,10 +106,25 @@ export default function CheckoutShipping() {
   const isBillingAddressFormComplete = isAddressComplete(billingAddress);
 
   // Every step is walked through; saved addresses are preselected in them.
+  // The URL's ?step= is only a request: it never opens a step past the first
+  // one still to fill in (a fresh order, a stale link, browser history),
+  // otherwise the earlier steps stay shut with no way to open them.
   function getCurrentStep(): StepTypes {
-    const step = searchParams.get('step') as StepTypes;
-    if (step) return step;
-    return isSignedIn ? CHECKOUT_STEPS.BILLING : CHECKOUT_STEPS.CUSTOMER;
+    const order: StepTypes[] = [CHECKOUT_STEPS.CUSTOMER, CHECKOUT_STEPS.BILLING, CHECKOUT_STEPS.ADDRESS, CHECKOUT_STEPS.SHIPPING];
+    const firstToFill: StepTypes =
+      !isSignedIn && !isCustomerFormComplete
+        ? CHECKOUT_STEPS.CUSTOMER
+        : !isBillingAddressFormComplete
+          ? CHECKOUT_STEPS.BILLING
+          : !isShippingAddressFormComplete
+            ? CHECKOUT_STEPS.ADDRESS
+            : CHECKOUT_STEPS.SHIPPING;
+    const requested = searchParams.get('step') as StepTypes | null;
+    const fallback = isSignedIn ? CHECKOUT_STEPS.BILLING : CHECKOUT_STEPS.CUSTOMER;
+    const step = requested && order.includes(requested) ? requested : fallback;
+    // Signed-in shoppers have no contact step to open.
+    if (isSignedIn && step === CHECKOUT_STEPS.CUSTOMER) return CHECKOUT_STEPS.BILLING;
+    return order.indexOf(step) > order.indexOf(firstToFill) ? firstToFill : step;
   }
   const currentStep = getCurrentStep();
 
