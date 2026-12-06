@@ -141,6 +141,7 @@ export const listedProductFragment = gql`
     productName
     slug
     inStock
+    facetValueIds
     productAsset {
       id
       preview

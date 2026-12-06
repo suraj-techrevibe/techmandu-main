@@ -99,6 +99,10 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
     // currency changed: prices, rates and active order must be reloaded
     return true;
   }
+  if (formAction === '/api/lucky-draw') {
+    // lucky-draw gift: the cart was changed on the server (or the gift placed)
+    return true;
+  }
   return false;
 };
 

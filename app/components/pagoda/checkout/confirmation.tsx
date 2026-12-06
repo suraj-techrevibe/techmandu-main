@@ -1,11 +1,12 @@
-import { ArrowRight, Check, Copy, PackageSearch } from 'lucide-react';
-import { useState, type CSSProperties } from 'react';
+import { ArrowRight, Check, Copy, Gift, MapPin, PackageSearch, Truck, UserRound } from 'lucide-react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Button, PagodaLoader } from '~/components/ds';
 import { OrderColumns, OrderDetailsCard, OrderItemsCard, OrderStatusCard } from '~/components/pagoda/order-overview';
 import type { OrderDetailFragment } from '~/generated/graphql';
 import { cn } from '~/lib/utils';
 import { hasAddressValue } from '~/utils/address';
+import { giftComboLines, LUCKY_DRAW_VOUCHER, parseStreetLine2 } from '~/utils/lucky-draw';
 import { lineSaving, orderTotals } from '~/utils/order-totals';
 
 type Order = OrderDetailFragment & { orderPlacedAt?: string | null };
@@ -46,7 +47,7 @@ function SuccessMark() {
   );
 }
 
-function CopyCode({ code }: { code: string }) {
+function CopyCode({ code, label = 'Order' }: { code: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -58,9 +59,9 @@ function CopyCode({ code }: { code: string }) {
         });
       }}
       className="inline-flex h-10 items-center gap-2 rounded-full bg-ink-50 px-4 text-small font-semibold text-ink-900 ring-1 ring-ink-200 transition-colors hover:bg-ink-100 focus-visible:outline-none focus-visible:shadow-focus"
-      aria-label={`Copy order code ${code}`}
+      aria-label={`Copy ${label.toLowerCase()} ${code}`}
     >
-      <span className="text-ink-500">Order</span>
+      <span className="text-ink-500">{label}</span>
       <span className="ds-tabular tracking-wide">{code}</span>
       {copied ? <Check className="h-4 w-4 text-success-600" /> : <Copy className="h-4 w-4 text-ink-400" />}
     </button>
@@ -191,6 +192,95 @@ export function OrderConfirmation({
           }
         />
       </OrderColumns>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------- Lucky-draw gift */
+
+function GiftDetail({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+  return (
+    <li className="flex gap-4 py-4 first:pt-0 last:pb-0">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink-50 text-ink-600 [&_svg]:h-[18px] [&_svg]:w-[18px]">{icon}</span>
+      <div className="min-w-0 pt-0.5">
+        <p className="text-micro uppercase text-ink-500">{title}</p>
+        <div className="mt-0.5 text-body text-ink-800 [overflow-wrap:anywhere]">{children}</div>
+      </div>
+    </li>
+  );
+}
+
+/**
+ * Confirmation for the Dhyantada Sydney lucky-draw gift: the order code is
+ * the redemption reference.
+ */
+export function GiftConfirmation({ order, areaName }: { order: Order; areaName?: string | null }) {
+  const combo = giftComboLines(order)[0];
+  const recipient = order.shippingAddress;
+  const street = parseStreetLine2(recipient?.streetLine2);
+  const place = [areaName, street.ward && `Ward ${street.ward}`, street.tole, street.landmark, recipient?.city, recipient?.province]
+    .filter(hasAddressValue)
+    .join(', ');
+  const method = order.shippingLines?.[0]?.shippingMethod?.name;
+  const firstName = order.customer?.firstName;
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <section className="rounded-sheet bg-white p-6 text-center shadow-e2 ring-1 ring-ink-100 sm:p-10">
+        <div className="animate-rise">
+          <SuccessMark />
+          <p className="mt-6 text-micro uppercase tracking-[0.12em] text-flame-700">Dhyantada Sydney • Lucky Draw</p>
+          <h1 className="mt-2 font-display text-display-lg text-ink-950">Your gift is on its way{firstName ? `, ${firstName}` : ''}!</h1>
+          <p className="mx-auto mt-3 max-w-xl text-body-lg text-ink-600">
+            Thank you for redeeming your voucher. Our team will prepare your gift and deliver it to{' '}
+            <span className="font-semibold text-ink-900">{recipient?.fullName || 'your recipient'}</span>
+            {recipient?.city ? ` in ${recipient.city}` : ''}. We&rsquo;ve emailed the confirmation to {order.customer?.emailAddress ?? 'you'}.
+          </p>
+          <div className="mt-5 flex flex-col items-center gap-2">
+            <p className="text-small text-ink-500">Your redemption reference</p>
+            <CopyCode code={order.code} label="Reference" />
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Gift details" className="rounded-card bg-white p-5 shadow-e1 ring-1 ring-ink-100 sm:p-7">
+        <h2 className="font-display text-title-lg text-ink-950">Gift details</h2>
+        <ul className="mt-4 divide-y divide-ink-100">
+          <GiftDetail icon={<Gift />} title="Your gift">
+            <span className="block font-semibold text-ink-950">{combo?.productVariant.name ?? 'Gift combo'}</span>
+            Voucher <span className="ds-tabular font-semibold tracking-wide">{LUCKY_DRAW_VOUCHER}</span> · nothing to pay
+          </GiftDetail>
+          <GiftDetail icon={<MapPin />} title="Recipient in Nepal">
+            <address className="not-italic">
+              <span className="block font-semibold text-ink-950">{recipient?.fullName}</span>
+              {[recipient?.phoneNumber, place].filter(hasAddressValue).join(' · ')}
+            </address>
+            {order.customFields?.orderNotes && <span className="mt-1 block text-small italic text-ink-600">&ldquo;{order.customFields.orderNotes}&rdquo;</span>}
+          </GiftDetail>
+          <GiftDetail icon={<Truck />} title="Delivery">
+            {method ? `${method} · ` : ''}Free
+          </GiftDetail>
+          <GiftDetail icon={<UserRound />} title="From">
+            {order.billingAddress?.fullName || [order.customer?.firstName, order.customer?.lastName].filter(Boolean).join(' ')}
+            {order.customer?.emailAddress ? ` · ${order.customer.emailAddress}` : ''}
+          </GiftDetail>
+        </ul>
+      </section>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <Button asChild size="lg">
+          <Link to={`/track-order?ordercode=${encodeURIComponent(order.code)}`}>
+            <PackageSearch className="h-[18px] w-[18px]" />
+            Track your gift
+          </Link>
+        </Button>
+        <Button asChild size="lg" variant="outline">
+          <Link to="/">
+            Visit TechMandu
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </Button>
+      </div>
     </div>
   );
 }

@@ -18,6 +18,16 @@ import { getBanner } from '~/providers/channel/channel';
 import { getFacets } from '~/providers/facets/facets';
 import { getProducts, search, searchFacetValues } from '~/providers/products/products';
 import { useRootLoader } from '~/utils/use-root-loader';
+import { isUnlisted } from '~/utils/lucky-draw';
+
+const SECTION_SIZE = 8;
+/** Asks for a few extra, so hiding unlisted products still fills a section. */
+const SECTION_FETCH = SECTION_SIZE + 3;
+
+/** Drops unlisted products (e.g. the lucky-draw gift combos) from a section. */
+function listed<T extends { slug: string }>(list: { items: T[]; totalItems: number }) {
+  return { ...list, items: list.items.filter((p) => !isUnlisted(p)).slice(0, SECTION_SIZE) };
+}
 
 export const meta: MetaFunction = () => [
   { title: 'TechMandu: genuine phones, laptops and accessories in Nepal' },
@@ -61,7 +71,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       sort: {
         popularityScore: SortOrder.Desc,
       },
-      take: 8,
+      take: SECTION_FETCH,
     },
     { request },
   );
@@ -70,13 +80,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
       sort: {
         createdAt: SortOrder.Desc,
       },
-      take: 8,
+      take: SECTION_FETCH,
     },
     { request },
   );
   const featuredProductsPromise = getProducts(
     {
-      take: 8,
+      take: SECTION_FETCH,
       filter: {
         isFeatured: { eq: true },
       },
@@ -117,10 +127,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
     brands,
     onSaleFacetId,
     banners,
-    featuredProducts: featuredProducts.products,
-    popularProducts: popularProducts.products,
-    newArrivalProducts: newArrivalProducts.products,
-    productsOnSale: productsOnSale?.search?.items,
+    featuredProducts: listed(featuredProducts.products),
+    popularProducts: listed(popularProducts.products),
+    newArrivalProducts: listed(newArrivalProducts.products),
+    productsOnSale: productsOnSale?.search?.items.filter((item) => !isUnlisted(item)),
   };
 }
 
