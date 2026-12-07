@@ -17,7 +17,6 @@ import {
   giftComboLines,
   giftOrderProblem,
   LUCKY_DRAW_PATH,
-  LUCKY_DRAW_VOUCHER,
   parseStreetLine2,
   type GiftOrderProblem,
 } from '~/utils/lucky-draw';
@@ -83,7 +82,7 @@ function GiftProblem({ problem }: { problem: GiftOrderProblem }) {
       alert = (
         <Alert
           tone="warning"
-          title={`Voucher ${LUCKY_DRAW_VOUCHER} is only for the Dhyantada Sydney gift`}
+          title="This voucher is only for the Dhyantada Sydney gift"
           action={
             <div className="flex flex-wrap gap-2">
               {removeButton('voucher', 'Remove the voucher')}
@@ -460,7 +459,7 @@ export function GiftCheckout({
                 <div className="min-w-0">
                   <p className="font-semibold text-ink-950">{combo?.productVariant.name}</p>
                   <p className="text-small text-ink-600">
-                    Voucher <span className="ds-tabular font-semibold tracking-wide text-ink-900">{LUCKY_DRAW_VOUCHER}</span>
+                    Lucky draw voucher applied
                   </p>
                 </div>
               </div>

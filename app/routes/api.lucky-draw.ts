@@ -55,7 +55,7 @@ async function respond(request: Request, body: LuckyDrawResponse) {
 }
 
 const PROBLEM_MESSAGES: Record<GiftOrderProblem, string> = {
-  'no-combo': 'Voucher TEKYSYD is only for the Dhyantada Sydney gift.',
+  'no-combo': 'This voucher is only for the Dhyantada Sydney gift.',
   'signed-out': GIFT_MESSAGES.signIn,
   'not-winner': GIFT_MESSAGES.notWinner,
   'not-only-combo': 'Your gift order can only hold your one gift combo.',
