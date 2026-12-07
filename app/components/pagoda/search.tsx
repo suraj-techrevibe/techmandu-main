@@ -1,7 +1,7 @@
 import { ArrowUpRight, Search as SearchIcon, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Form, Link, useFetcher, useNavigate, useSearchParams } from 'react-router';
-import { formatMoney, Kbd, Spinner } from '~/components/ds';
+import { formatMoney, Spinner } from '~/components/ds';
 import { cn } from '~/lib/utils';
 import type { action as searchAction } from '~/routes/api.search';
 
@@ -130,12 +130,6 @@ export function PagodaSearch({ className, autoFocus }: { className?: string; aut
             >
               <X className="h-4 w-4" />
             </button>
-          )}
-          {!q && (
-            <span className="hidden items-center gap-1 pr-2 lg:flex" aria-hidden="true">
-              <Kbd>⌘</Kbd>
-              <Kbd>K</Kbd>
-            </span>
           )}
           <button
             type="submit"

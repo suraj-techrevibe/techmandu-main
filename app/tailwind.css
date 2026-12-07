@@ -1,5 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,100;1,200;1,300;1,400;1,500&display=swap');
-
+/* Poppins is loaded once, from pagodaFontLinks (app/components/pagoda/fonts.ts). */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -137,7 +136,7 @@ html {
   }
   .ds-tabular {
     font-variant-numeric: tabular-nums;
-    font-feature-settings: 'tnum' 1, 'cv11' 1;
+    font-feature-settings: 'tnum' 1;
   }
 }
 
@@ -173,9 +172,4 @@ html[data-repricing] .ds-price {
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-repricing] .ds-price { animation: none; opacity: 0.5; }
-}
-
-/* Archivo at a semi-condensed width: firm, shop-sign headings. */
-.font-display {
-  font-stretch: 87.5%;
 }

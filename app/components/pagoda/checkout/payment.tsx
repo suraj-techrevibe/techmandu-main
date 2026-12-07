@@ -74,14 +74,14 @@ function getStripe(publishableKey: string) {
 }
 
 /**
- * Stripe's fields restyled to match our own inputs (DS `Input`): Inter, 44px
+ * Stripe's fields restyled to match our own inputs (DS `Input`): Poppins, 44px
  * fields, ink borders, the brand focus ring and our label style.
  */
 const stripeAppearance: StripeElementsOptions['appearance'] = {
   theme: 'flat',
   labels: 'above',
   variables: {
-    fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif',
+    fontFamily: 'Poppins, ui-sans-serif, system-ui, sans-serif',
     fontSizeBase: '15px',
     fontWeightNormal: '400',
     fontWeightMedium: '500',
@@ -321,7 +321,7 @@ export function PaymentMethods({
                 options={{
                   clientSecret: stripe.clientSecret,
                   appearance: stripeAppearance,
-                  fonts: [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap' }],
+                  fonts: [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap' }],
                 }}
               >
                 <StripeCardForm orderCode={orderCode} total={total} />
