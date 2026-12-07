@@ -1,5 +1,5 @@
 import { ArrowRight, Gift, PackageSearch, Ticket } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useFetcher, useLoaderData, type LoaderFunctionArgs, type MetaFunction } from 'react-router';
 import { Alert, Button, EmptyState, Input } from '~/components/ds';
 import { ComboCard, JourneySteps, LuckyDrawHero, StepHeading } from '~/components/pagoda/lucky-draw';
@@ -60,7 +60,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
   };
 }
 
-type VoucherState = { status: 'idle' } | { status: 'ok' } | { status: 'error'; message: string };
+/** The voucher is only checked when the winner redeems, so it's never "ok" here. */
+type VoucherState = { status: 'idle' } | { status: 'error'; message: string };
 
 export default function LuckyDrawPage() {
   const { combos, signedIn, firstName, redeemed, initialCombo, initialVoucher, voucherError, otherItems } = useLoaderData<typeof loader>();
@@ -68,13 +69,11 @@ export default function LuckyDrawPage() {
   const [voucherState, setVoucherState] = useState<VoucherState>(voucherError ? { status: 'error', message: voucherError } : { status: 'idle' });
   const [selected, setSelected] = useState<string | null>(initialCombo);
   const [formError, setFormError] = useState<string | null>(null);
-  const check = useFetcher<LuckyDrawResponse>();
   const redeem = useFetcher<LuckyDrawResponse>();
   const voucherRef = useRef<HTMLInputElement>(null);
   const redeemRef = useRef<HTMLElement>(null);
 
   const selectedCombo = combos.find((c) => c.slug === selected);
-  const checking = check.state !== 'idle';
   // A redeem that succeeds navigates to checkout: stay busy until it lands.
   const redeeming = redeem.state !== 'idle';
 
@@ -82,11 +81,6 @@ export default function LuckyDrawPage() {
     redeemRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     window.setTimeout(() => voucherRef.current?.focus({ preventScroll: true }), 450);
   };
-
-  useEffect(() => {
-    if (check.state !== 'idle' || !check.data) return;
-    setVoucherState(check.data.ok ? { status: 'ok' } : { status: 'error', message: check.data.message ?? GIFT_MESSAGES.invalid });
-  }, [check.state, check.data]);
 
   useEffect(() => {
     if (redeem.state !== 'idle' || !redeem.data || redeem.data.ok) return;
@@ -98,16 +92,6 @@ export default function LuckyDrawPage() {
       setFormError(message);
     }
   }, [redeem.state, redeem.data]);
-
-  const submitCheck = (e: FormEvent) => {
-    e.preventDefault();
-    if (!voucher.trim()) {
-      setVoucherState({ status: 'error', message: GIFT_MESSAGES.emptyCode });
-      voucherRef.current?.focus();
-      return;
-    }
-    check.submit({ intent: 'checkVoucher', voucher: voucher.trim() }, { method: 'post', action: '/api/lucky-draw' });
-  };
 
   const submitRedeem = () => {
     setFormError(null);
@@ -176,15 +160,16 @@ export default function LuckyDrawPage() {
               </Alert>
             )}
 
-            {/* Step 1: the voucher, checked on the server. */}
+            {/* Step 1: the voucher from the winner's email, checked when they redeem. */}
             <div className="rounded-card bg-white p-5 shadow-e1 ring-1 ring-ink-100 sm:p-7">
-              <StepHeading n={1} title="Enter your voucher" lede="You need the voucher code we sent you by email when you won. Enter it below." done={voucherState.status === 'ok'} />
-              <form onSubmit={submitCheck} noValidate className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:pl-[52px]">
+              <StepHeading n={1} title="Enter your voucher" lede="Please check your email for your voucher code: we sent it to you as the winner. Enter it below." />
+              <div className="mt-5 sm:pl-[52px]">
                 <Input
                   ref={voucherRef}
                   name="voucher"
                   label="Voucher code"
-                  placeholder="Enter your voucher code"
+                  placeholder="Enter the code from your email"
+                  hint="We check it when you redeem your gift."
                   autoComplete="off"
                   autoCapitalize="characters"
                   spellCheck={false}
@@ -195,14 +180,10 @@ export default function LuckyDrawPage() {
                     setVoucherState({ status: 'idle' });
                   }}
                   error={voucherState.status === 'error' ? voucherState.message : undefined}
-                  success={voucherState.status === 'ok' ? 'Voucher accepted. Now choose your gift combo.' : undefined}
-                  fieldClassName="flex-1"
+                  fieldClassName="max-w-md"
                   className="ds-tabular uppercase tracking-[0.12em] placeholder:normal-case placeholder:tracking-normal"
                 />
-                <Button type="submit" size="md" variant="secondary" loading={checking} className="sm:mt-[26px]">
-                  Apply voucher
-                </Button>
-              </form>
+              </div>
             </div>
 
             {/* Step 2: exactly one combo, changeable until the gift is confirmed. */}
