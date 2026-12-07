@@ -130,7 +130,7 @@ export default function LuckyDrawPage() {
 
   return (
     <div className="font-text text-ink-900 antialiased">
-      <LuckyDrawHero code={LUCKY_DRAW_VOUCHER} onRedeem={scrollToVoucher} />
+      <LuckyDrawHero onRedeem={scrollToVoucher} />
 
       <section ref={redeemRef} id="redeem" className="scroll-mt-28 bg-sand-50 py-12 sm:py-16">
         <div className="container">
@@ -178,7 +178,7 @@ export default function LuckyDrawPage() {
 
             {/* Step 1: the voucher, checked on the server. */}
             <div className="rounded-card bg-white p-5 shadow-e1 ring-1 ring-ink-100 sm:p-7">
-              <StepHeading n={1} title="Enter your voucher" lede="Type the voucher code from your winner’s message." done={voucherState.status === 'ok'} />
+              <StepHeading n={1} title="Enter your voucher" lede="You need the voucher code we sent you by email when you won. Enter it below." done={voucherState.status === 'ok'} />
               <form onSubmit={submitCheck} noValidate className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:pl-[52px]">
                 <Input
                   ref={voucherRef}

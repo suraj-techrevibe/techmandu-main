@@ -25,6 +25,12 @@ export const UNLISTED_FACET_VALUE_IDS = ['90'];
 /** Where the gift checkout sends a signed-out winner. */
 export const GIFT_SIGN_IN_URL = `/sign-in?redirectTo=${LUCKY_DRAW_PATH}`;
 
+/**
+ * Show the campaign in the homepage's big hero tile, in place of the lead
+ * product. Set to false once the gift has been redeemed.
+ */
+export const LUCKY_DRAW_ON_HOME = true;
+
 export const GIFT_MESSAGES = {
   signIn: 'Sign in with the account we set up for you as the winner.',
   emptyCode: 'Please enter your voucher code.',

@@ -1,9 +1,10 @@
-import { Check, Copy, Gift, PackageCheck, Sparkles, Ticket, Truck } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { ArrowRight, Check, Gift, Mail, PackageCheck, Sparkles, Truck } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import { Button } from '~/components/ds';
 import { Prose } from '~/components/pagoda/page';
 import { cn } from '~/lib/utils';
-import type { GiftCombo } from '~/utils/lucky-draw';
+import { LUCKY_DRAW_PATH, type GiftCombo } from '~/utils/lucky-draw';
 
 /* ---------------------------------------------------------- Decoration */
 
@@ -21,9 +22,9 @@ const confetti: { left: string; top: string; size: number; shape: 'dot' | 'squar
   { left: '95%', top: '60%', size: 9, shape: 'dot', tone: 'bg-brand-300', rotate: 0 },
 ];
 
-function Confetti() {
+function Confetti({ className }: { className?: string }) {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+    <div aria-hidden="true" className={cn('pointer-events-none absolute inset-0 overflow-hidden', className)}>
       {confetti.map((c, i) => (
         <span
           key={i}
@@ -63,63 +64,22 @@ export function GiftArt({ className, tone = 'flame' }: { className?: string; ton
 
 /* ------------------------------------------------------------------ Hero */
 
-function CopyVoucher({ code }: { code: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <button
-      type="button"
-      onClick={() =>
-        navigator.clipboard?.writeText(code).then(() => {
-          setCopied(true);
-          setTimeout(() => setCopied(false), 1600);
-        })
-      }
-      className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-ink-50 px-4 text-small font-semibold text-ink-900 ring-1 ring-ink-200 transition-colors hover:bg-ink-100 focus-visible:outline-none focus-visible:shadow-focus"
-      aria-label={`Copy voucher code ${code}`}
-    >
-      {copied ? <Check className="h-4 w-4 text-success-600" /> : <Copy className="h-4 w-4 text-ink-500" />}
-      {copied ? 'Copied' : 'Copy'}
-    </button>
-  );
-}
-
-/** The voucher, shown like a ticket: big code, a perforation, the one-use note. */
-export function VoucherTicket({ code }: { code: string }) {
-  return (
-    <div className="relative rounded-sheet bg-white text-ink-950 shadow-e4">
-      <div className="px-6 pb-5 pt-6 sm:px-8 sm:pt-7">
-        <p className="flex items-center gap-2 text-micro uppercase text-ink-500">
-          <Ticket className="h-4 w-4 text-flame-600" aria-hidden="true" />
-          Your voucher code
-        </p>
-        <p className="ds-tabular mt-2 font-display text-[clamp(2.25rem,1.5rem+2.6vw,3.5rem)] font-bold leading-none tracking-[0.16em] text-brand-800">
-          {code}
-        </p>
-      </div>
-      <div className="relative mx-6 border-t-2 border-dashed border-ink-200 sm:mx-8" aria-hidden="true">
-        <span className="absolute -left-[38px] -top-3 h-6 w-6 rounded-full bg-brand-900 sm:-left-[46px]" />
-        <span className="absolute -right-[38px] -top-3 h-6 w-6 rounded-full bg-brand-900 sm:-right-[46px]" />
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 px-6 pb-6 pt-4 sm:px-8">
-        <p className="text-small font-medium text-ink-700">Valid for one redemption only.</p>
-        <CopyVoucher code={code} />
-      </div>
-    </div>
-  );
-}
-
-export function LuckyDrawHero({ code, onRedeem }: { code: string; onRedeem: () => void }) {
+/**
+ * The campaign hero. Anyone can open the page, so it never shows the voucher
+ * code: the winner gets it by email and types it in step 1.
+ */
+export function LuckyDrawHero({ onRedeem }: { onRedeem: () => void }) {
   return (
     <section className="relative overflow-hidden bg-brand-900 text-white">
-      <Confetti />
+      {/* Below lg the text spans the hero and the dots would land on the heading. */}
+      <Confetti className="hidden lg:block" />
       <div className="container relative grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:py-20">
         <div className="min-w-0 animate-rise">
           <p className="inline-flex max-w-full items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-micro uppercase tracking-[0.12em] text-brand-100 ring-1 ring-white/15">
             <Sparkles className="h-3.5 w-3.5 shrink-0 text-flame-300" aria-hidden="true" />
             <span className="truncate">Dhyantada Sydney • Lucky Draw Special</span>
           </p>
-          <h1 className="mt-5 font-display text-display-2xl">Congratulations, Lucky Winner!</h1>
-          <p className="mt-3 font-display text-title-lg text-flame-300">Your Special Gift Awaits</p>
+          <h1 className="mt-5 font-display text-display-2xl text-flame-300">Your Special Gift Awaits</h1>
           <p className="mt-4 max-w-xl text-body-lg text-brand-100">
             Choose one of our three exclusive gift combos worth approximately A$200 and send your gift to someone special in Nepal.
           </p>
@@ -140,14 +100,60 @@ export function LuckyDrawHero({ code, onRedeem }: { code: string; onRedeem: () =
               <Check className="h-4 w-4 text-flame-300" aria-hidden="true" />
               Nothing to pay
             </li>
+            <li className="flex items-center gap-2">
+              <Mail className="h-4 w-4 text-flame-300" aria-hidden="true" />
+              Voucher code sent to the winner by email
+            </li>
           </ul>
         </div>
-        <div className="relative mx-auto w-full max-w-md animate-rise [animation-delay:120ms]">
-          <GiftArt className="relative z-10 mx-auto -mb-8 h-36 w-36 drop-shadow-xl sm:h-44 sm:w-44" />
-          <VoucherTicket code={code} />
+        <div className="relative mx-auto flex w-full max-w-md animate-rise justify-center [animation-delay:120ms]">
+          <span aria-hidden="true" className="absolute inset-x-8 top-1/2 h-40 -translate-y-1/2 rounded-full bg-flame-500/25 blur-3xl lg:h-56" />
+          <GiftArt className="relative h-36 w-36 drop-shadow-xl sm:h-48 sm:w-48 lg:h-72 lg:w-72" />
         </div>
       </div>
     </section>
+  );
+}
+
+/* ------------------------------------------------------------ Home tile */
+
+/**
+ * The campaign in the homepage's big hero tile, one tap from the page. Every
+ * shopper sees it, signed in or not, so it invites rather than congratulates,
+ * and the voucher code stays on the campaign page.
+ */
+export function LuckyDrawHomeTile() {
+  return (
+    <Link
+      to={LUCKY_DRAW_PATH}
+      prefetch="intent"
+      className="group/gift relative col-span-2 flex flex-col overflow-hidden rounded-card bg-brand-900 p-4 text-white focus-visible:outline-none focus-visible:shadow-focus sm:p-8 lg:row-span-2 lg:min-h-[520px] lg:flex-row lg:items-center lg:gap-10 lg:p-10"
+    >
+      {/* Below lg the text spans the tile and the dots would sit behind it. */}
+      <Confetti className="hidden lg:block" />
+      <div className="relative order-2 min-w-0 lg:order-1 lg:flex-1">
+        {/* Tighter on phones so the whole label fits inside the tile's padding. */}
+        <p className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-micro uppercase tracking-[0.04em] text-brand-100 ring-1 ring-white/15 sm:gap-2 sm:px-3.5 sm:tracking-[0.12em]">
+          <Sparkles className="h-3.5 w-3.5 shrink-0 text-flame-300" aria-hidden="true" />
+          <span className="truncate">Dhyantada Sydney • Lucky Draw</span>
+        </p>
+        <h2 className="mt-4 font-display text-display-lg lg:text-display-xl">
+          You might be our <span className="whitespace-nowrap text-flame-300">lucky winner</span>
+        </h2>
+        <p className="mt-3 max-w-lg text-body text-brand-100 sm:text-body-lg">
+          Everyone who registered at Dhyantada Sydney went into our lucky draw. The winner gets a gift combo worth about A$200, delivered free to someone special in Nepal.
+        </p>
+        <span className="mt-6 inline-flex h-[52px] w-fit items-center gap-2 rounded-[12px] bg-flame-600 px-6 text-body-lg font-semibold text-white shadow-e1 transition-colors duration-base group-hover/gift:bg-flame-700 lg:mt-8">
+          <Gift className="h-5 w-5" aria-hidden="true" />
+          Redeem Your Gift
+          <ArrowRight className="h-4 w-4 transition-transform duration-base group-hover/gift:translate-x-0.5" aria-hidden="true" />
+        </span>
+      </div>
+      <div className="relative order-1 mb-4 flex justify-center lg:order-2 lg:mb-0 lg:w-[38%]">
+        <span aria-hidden="true" className="absolute inset-x-8 top-1/2 h-32 -translate-y-1/2 rounded-full bg-flame-500/25 blur-3xl lg:h-48" />
+        <GiftArt className="relative h-28 w-28 drop-shadow-xl transition-transform duration-slower ease-out-expo group-hover/gift:-rotate-3 group-hover/gift:scale-105 sm:h-36 sm:w-36 lg:h-60 lg:w-60" />
+      </div>
+    </Link>
   );
 }
 

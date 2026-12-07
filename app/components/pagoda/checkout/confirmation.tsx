@@ -6,7 +6,7 @@ import { OrderColumns, OrderDetailsCard, OrderItemsCard, OrderStatusCard } from 
 import type { OrderDetailFragment } from '~/generated/graphql';
 import { cn } from '~/lib/utils';
 import { hasAddressValue } from '~/utils/address';
-import { giftComboLines, LUCKY_DRAW_VOUCHER, parseStreetLine2 } from '~/utils/lucky-draw';
+import { giftComboLines, parseStreetLine2 } from '~/utils/lucky-draw';
 import { lineSaving, orderTotals } from '~/utils/order-totals';
 
 type Order = OrderDetailFragment & { orderPlacedAt?: string | null };
@@ -248,7 +248,7 @@ export function GiftConfirmation({ order, areaName }: { order: Order; areaName?:
         <ul className="mt-4 divide-y divide-ink-100">
           <GiftDetail icon={<Gift />} title="Your gift">
             <span className="block font-semibold text-ink-950">{combo?.productVariant.name ?? 'Gift combo'}</span>
-            Voucher <span className="ds-tabular font-semibold tracking-wide">{LUCKY_DRAW_VOUCHER}</span> · nothing to pay
+            Lucky draw voucher · nothing to pay
           </GiftDetail>
           <GiftDetail icon={<MapPin />} title="Recipient in Nepal">
             <address className="not-italic">

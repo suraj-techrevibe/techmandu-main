@@ -239,11 +239,14 @@ export function Showcase({
   lead,
   deal,
   fresh,
+  feature,
 }: {
   banners: HomeBanner[];
   lead?: StoreCard;
   deal?: StoreCard;
   fresh?: StoreCard;
+  /** Takes the lead tile's place: a campaign rather than a product. */
+  feature?: ReactNode;
 }) {
   const withImages = banners.filter((b) => b.image?.preview);
   if (withImages.length) {
@@ -253,11 +256,19 @@ export function Showcase({
       </section>
     );
   }
-  if (!lead) return null;
+  if (!lead && !feature) return null;
   const pct = deal ? percentOff(deal) : 0;
   return (
     <section className="container grid grid-cols-2 gap-3 pt-4 sm:pt-6 lg:grid-cols-3 lg:grid-rows-2">
-      <LeadTile product={lead} />
+      {feature ? (
+        <>
+          {/* The lead product's name is the page heading; a campaign tile isn't one. */}
+          <h1 className="sr-only">TechMandu: genuine phones, laptops and accessories in Nepal</h1>
+          {feature}
+        </>
+      ) : (
+        lead && <LeadTile product={lead} />
+      )}
       {deal && <SideTile product={deal} label={pct ? 'Deal of the week' : 'Popular'} stamp={pct ? `${pct}% off` : undefined} tone="flame" />}
       {fresh && <SideTile product={fresh} label="Just in" tone="navy" />}
     </section>

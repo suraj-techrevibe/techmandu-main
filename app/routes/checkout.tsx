@@ -17,7 +17,7 @@ import { getActiveCustomer } from '~/providers/customer/customer';
 import { getActiveOrder, getLoaylityCouponCodes } from '~/providers/orders/order';
 import { OutletContext } from '~/types';
 import { cn } from '~/lib/utils';
-import { GIFT_SIGN_IN_URL, giftOrderProblem, hasGiftVoucher, isGiftOrder, LUCKY_DRAW_VOUCHER } from '~/utils/lucky-draw';
+import { GIFT_SIGN_IN_URL, giftOrderProblem, hasGiftVoucher, isGiftOrder } from '~/utils/lucky-draw';
 import type { RedeemTechCoinsResponse } from './api.redeem-tech-coins';
 import type { loader as confirmationLoader } from './checkout.confirmation.$orderCode';
 
@@ -254,7 +254,8 @@ export default function Checkout() {
     />
   );
   // Coupon sits in the summary on every step, right above the totals it changes.
-  // A gift order shows its voucher instead: it can't be swapped for another code.
+  // A gift order says its voucher is applied, without the code: it can't be
+  // swapped for another one.
   const coupon = isGift ? (
     <div className="mt-5 flex items-center gap-3 border-t border-ink-100 pt-5">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-flame-50 text-flame-700">
@@ -262,7 +263,7 @@ export default function Checkout() {
       </span>
       <div className="min-w-0">
         <p className="text-small text-ink-500">Gift voucher</p>
-        <p className="ds-tabular font-semibold tracking-wide text-ink-900">{LUCKY_DRAW_VOUCHER}</p>
+        <p className="font-semibold text-ink-900">Applied</p>
       </div>
     </div>
   ) : (
