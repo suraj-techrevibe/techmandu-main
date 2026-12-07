@@ -1,6 +1,10 @@
-import { Link, Outlet, useLoaderData } from '@remix-run/react';
-import { LoaderFunctionArgs } from '@remix-run/router';
-import { ActionFunctionArgs, json } from '@remix-run/server-runtime';
+import { MapPin, Plus } from 'lucide-react';
+import { Link, Outlet, useLoaderData } from 'react-router';
+import { LoaderFunctionArgs } from 'react-router';
+import { ActionFunctionArgs, data } from 'react-router';
+import { Button, EmptyState } from '~/components/ds';
+import { AddressCard } from '~/components/pagoda/account/address';
+import { AccountHeading } from '~/components/pagoda/account/shell';
 import { ErrorCode, ErrorResult } from '~/generated/graphql';
 import { getFixedT } from '~/i18next.server';
 import {
@@ -8,12 +12,15 @@ import {
   updateCustomerAddress,
 } from '~/providers/account/account';
 import { getActiveCustomerAddresses } from '~/providers/customer/customer';
-import { hasAddressValue } from '~/utils/address';
+import { withAreaNames } from '~/utils/area-names.server';
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const res = await getActiveCustomerAddresses({ request });
-  const activeCustomerAddresses = res.activeCustomer;
-  return json({ activeCustomerAddresses });
+  const activeCustomerAddresses = res.activeCustomer && {
+    ...res.activeCustomer,
+    addresses: await withAreaNames(res.activeCustomer.addresses ?? []),
+  };
+  return data({ activeCustomerAddresses });
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -24,7 +31,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
   // Verify that id is set
   if (!id || id.length === 0) {
-    return json<ErrorResult>(
+    return data<ErrorResult>(
       {
         errorCode: ErrorCode.IdentifierChangeTokenInvalidError, // TODO: I dont think this error is 100% appropriate - decide later
         message: t('address.idError'),
@@ -35,22 +42,26 @@ export async function action({ request }: ActionFunctionArgs) {
     );
   }
 
+  // Awaited so the list revalidates after the change has landed.
   if (_action === 'setDefaultShipping') {
-    updateCustomerAddress({ id, defaultShippingAddress: true }, { request });
+    await updateCustomerAddress({ id, defaultShippingAddress: true }, { request });
     return null;
   }
 
   if (_action === 'setDefaultBilling') {
-    updateCustomerAddress({ id, defaultBillingAddress: true }, { request });
+    await updateCustomerAddress({ id, defaultBillingAddress: true }, { request });
     return null;
   }
 
   if (_action === 'deleteAddress') {
     const { success } = await deleteCustomerAddress(id, { request });
-    return json(null, { status: success ? 200 : 400 });
+    return data(
+      success ? null : { errorCode: ErrorCode.UnknownError, message: t('common.defaultError') },
+      { status: success ? 200 : 400 },
+    );
   }
 
-  return json<ErrorResult>(
+  return data<ErrorResult>(
     {
       message: t('common.unknowError'),
       errorCode: ErrorCode.UnknownError,
@@ -63,91 +74,58 @@ export async function action({ request }: ActionFunctionArgs) {
 
 export default function AccountAddresses() {
   const { activeCustomerAddresses } = useLoaderData<typeof loader>();
+  const addresses = [...(activeCustomerAddresses?.addresses ?? [])].sort(
+    (a, b) =>
+      Number(b.defaultShippingAddress) - Number(a.defaultShippingAddress) ||
+      Number(b.defaultBillingAddress) - Number(a.defaultBillingAddress),
+  );
+
+  const addButton = (
+    <Button asChild>
+      <Link to="/account/addresses/new" preventScrollReset>
+        <Plus className="h-4 w-4" />
+        Add address
+      </Link>
+    </Button>
+  );
 
   return (
-    <>
+    <div>
+      <AccountHeading
+        title="Addresses"
+        lede="Saved addresses make checkout a tap."
+        actions={addresses.length > 0 ? addButton : undefined}
+      />
+
+      {addresses.length === 0 ? (
+        <div className="rounded-card bg-white shadow-e1 ring-1 ring-ink-100">
+          <EmptyState icon={<MapPin />} title="No saved addresses" action={addButton}>
+            Add one now and it will be ready at checkout.
+          </EmptyState>
+        </div>
+      ) : (
+        <ul className="grid gap-4 md:grid-cols-2">
+          {addresses.map((address, i) => (
+            <li key={address.id} className="flex">
+              <AddressCard address={address} className="w-full" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }} />
+            </li>
+          ))}
+          <li className="flex">
+            <Link
+              to="/account/addresses/new"
+              preventScrollReset
+              className="flex min-h-[180px] w-full flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed border-ink-200 p-5 text-body font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50/40 hover:text-brand-700"
+            >
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink-100 text-ink-600">
+                <Plus className="h-5 w-5" />
+              </span>
+              Add another address
+            </Link>
+          </li>
+        </ul>
+      )}
+
       <Outlet />
-      <div className="w-full">
-        <div className="flex flex-col md:flex-row justify-end items-center gap-4 mb-8">
-          <Link
-            to="/account/addresses/new"
-            className="flex items-center gap-2 px-6 py-2.5 rounded-lg border-2 border-[#544E93] text-[#544E93] font-semibold text-sm hover:bg-[#544E93] hover:text-white transition-colors"
-          >
-            Add New Address{' '}
-            <span className="text-xl leading-none font-light block pb-0.5">
-              +
-            </span>
-          </Link>
-          
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {activeCustomerAddresses?.addresses!.map((address) => {
-            const isDefault =
-              address.defaultBillingAddress || address.defaultShippingAddress;
-            const title = address.defaultBillingAddress
-              ? 'Billing Address'
-              : address.defaultShippingAddress
-              ? 'Shipping Address'
-              : 'Address';
-
-            return (
-              <div
-                key={address.id}
-                className="bg-[#F1F3FB] rounded-xl p-6 relative flex flex-col gap-4"
-              >
-                <div className="flex justify-between items-start">
-                  <h3 className="text-lg font-bold text-gray-900">{title}</h3>
-                  {address.defaultBillingAddress && (
-                    <span className="px-3 py-1 bg-[#aeb3bb] text-[#544E93] text-xs font-bold rounded-md uppercase tracking-wider">
-                      Default
-                    </span>
-                  )}
-                  {address.defaultShippingAddress &&
-                    !address.defaultBillingAddress && (
-                      <span className="px-3 py-1 bg-[#aeb3bb] text-[#544E93] text-xs font-bold rounded-md uppercase tracking-wider">
-                        Default
-                      </span>
-                    )}
-                </div>
-
-                <div className="flex flex-col gap-1 text-sm text-gray-800">
-                  <p className="font-bold text-base mb-1">{address.fullName}</p>
-                  <p className="leading-relaxed">
-                    {[
-                      address.streetLine1,
-                      address.streetLine2,
-                      address.city,
-                      address.province,
-                      address.country?.name,
-                    ]
-                      .filter(hasAddressValue)
-                      .join(', ')}
-                  </p>
-                  {address.phoneNumber && (
-                    <p className="mt-1">Phone Number: {address.phoneNumber}</p>
-                  )}
-                  {/* Email is not strictly on address object usually, but image shows it. 
-                           Order has customer email. Address might not. 
-                           We'll check if we have it, otherwise omit or use a placeholder if required? 
-                           The type Address usually doesn't have email. 
-                           However, image shows 'Jimmy.smith1996@gmail.com'. 
-                           If unavailable, we hide it. */}
-                </div>
-
-                <div className="mt-auto pt-4">
-                  <Link
-                    to={`/account/addresses/${address.id}`}
-                    className="inline-block px-8 py-2.5 rounded-lg border-2 border-[#544E93] text-[#544E93] font-medium text-sm hover:bg-[#544E93] hover:text-white transition-colors"
-                  >
-                    Edit Address
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </>
+    </div>
   );
 }

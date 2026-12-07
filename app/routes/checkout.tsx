@@ -5,23 +5,21 @@ import {
   useOutletContext,
   useLoaderData,
   useFetcher,
-} from '@remix-run/react';
-import { json, LoaderFunctionArgs } from '@remix-run/server-runtime';
+  useRouteLoaderData,
+} from 'react-router';
+import { data, LoaderFunctionArgs, redirect } from 'react-router';
 import { useEffect, useState } from 'react';
-import { CircleAlert, Coins, TicketPercent, X } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { CartContents } from '~/components/cart/CartContents';
-import { CheckoutProgress } from '~/components/checkout/CheckoutProgress';
-import { CartTotals } from '~/components/cart/CartTotals';
-import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
-import { OrderDetailFragment } from '~/generated/graphql';
+import { Gift, Lock, Ticket } from 'lucide-react';
+import { formatMoney, Stepper } from '~/components/ds';
+import { CouponField, TechCoinsField } from '~/components/pagoda/checkout/rewards';
+import { MobileSummary, OrderSummaryCard, SummaryLines, SummaryTotals } from '~/components/pagoda/checkout/summary';
 import { getActiveCustomer } from '~/providers/customer/customer';
-import { getLoaylityCouponCodes } from '~/providers/orders/order';
-import { getTechcoinTrasnsactions } from '~/providers/tech-coins/TechCoins';
+import { getActiveOrder, getLoaylityCouponCodes } from '~/providers/orders/order';
 import { OutletContext } from '~/types';
-import { classNames } from '~/utils/class-names';
+import { cn } from '~/lib/utils';
+import { GIFT_SIGN_IN_URL, giftOrderProblem, hasGiftVoucher, isGiftOrder } from '~/utils/lucky-draw';
 import type { RedeemTechCoinsResponse } from './api.redeem-tech-coins';
-const steps = ['shipping', 'payment', 'confirmation'];
+import type { loader as confirmationLoader } from './checkout.confirmation.$orderCode';
 
 export const shouldRevalidate: ShouldRevalidateFunction = ({
   nextUrl,
@@ -38,6 +36,16 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { activeCustomer } = await getActiveCustomer({ request });
+
+  // Lucky-draw gift (voucher TEKYSYD): the discount only applies to the
+  // winner's account, so a signed-out shopper signs in first. Sign-in keeps the cart.
+  if (!new URL(request.url).pathname.startsWith('/checkout/confirmation')) {
+    const activeOrder = await getActiveOrder({ request });
+    if (giftOrderProblem(activeOrder, !!activeCustomer) === 'signed-out') {
+      return redirect(GIFT_SIGN_IN_URL);
+    }
+  }
+
   let loyaltyCouponCodes: string[] = [];
   if (activeCustomer) {
     try {
@@ -50,11 +58,15 @@ export async function loader({ request }: LoaderFunctionArgs) {
     }
   }
 
-  return json({
+  return data({
     loyaltyCouponCodes,
     activeCustomer,
   });
 }
+
+const STEPS = ['Shipping', 'Payment', 'Done'];
+/** Lucky-draw gift: no payment step (the total is 0), a review instead. */
+const GIFT_STEPS = ['Details', 'Review', 'Done'];
 
 export default function Checkout() {
   const { activeCustomer } = useLoaderData<typeof loader>();
@@ -63,10 +75,9 @@ export default function Checkout() {
     outletContext;
   const techCoinsFetcher = useFetcher<RedeemTechCoinsResponse>();
   const location = useLocation();
-  const { t } = useTranslation();
-  const [couponCode, setCouponCode] = useState('');
-  const [techCoinsInput, setTechCoinsInput] = useState('');
   const [techCoinsError, setTechCoinsError] = useState<string | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [couponSubmitted, setCouponSubmitted] = useState(false);
   const [isLoyaltyApplied, setIsLoyaltyApplied] = useState(false);
 
   const hasCouponApplied =
@@ -80,8 +91,29 @@ export default function Checkout() {
     setIsLoyaltyApplied(hasLoyaltySurcharge);
   }, [hasLoyaltySurcharge, activeOrderFetcher, techCoinsFetcher]);
 
-  const applyCoupon = () => {
+  const couponAction =
+    activeOrderFetcher.state !== 'idle'
+      ? activeOrderFetcher.formData?.get('action')
+      : null;
+  const couponPending =
+    couponAction === 'applyCouponCode'
+      ? 'apply'
+      : couponAction === 'removeCouponCode'
+      ? 'remove'
+      : null;
+
+  // /api/coupon-code answers with { activeOrder, errorMessage } on the shared fetcher.
+  useEffect(() => {
+    if (!couponSubmitted || activeOrderFetcher.state !== 'idle') return;
+    setCouponSubmitted(false);
+    const message = (activeOrderFetcher.data as { errorMessage?: string } | undefined)?.errorMessage;
+    setCouponError(message || null);
+  }, [couponSubmitted, activeOrderFetcher.state, activeOrderFetcher.data]);
+
+  const applyCoupon = (couponCode: string) => {
     if (couponCode.trim() && activeOrderFetcher) {
+      setCouponError(null);
+      setCouponSubmitted(true);
       activeOrderFetcher.submit(
         {
           action: 'applyCouponCode',
@@ -93,11 +125,12 @@ export default function Checkout() {
         },
       );
     }
-    setCouponCode('');
   };
 
   const removeCoupon = (code: string) => {
     if (code.trim() && activeOrderFetcher) {
+      setCouponError(null);
+      setCouponSubmitted(true);
       activeOrderFetcher.submit(
         {
           action: 'removeCouponCode',
@@ -111,21 +144,20 @@ export default function Checkout() {
     }
   };
 
+  // /api/redeem-tech-coins answers with { success, message }. Show failures inline,
+  // and refresh the shared order on success so the totals pick up the surcharge.
   useEffect(() => {
-    const data = techCoinsFetcher.data as
-      | { errorMessage?: string | null }
-      | undefined;
-
-    if (data?.errorMessage) {
-      setTechCoinsError(data.errorMessage);
-      const timeout = setTimeout(() => {
-        setTechCoinsError(null);
-      }, 5000);
-      return () => clearTimeout(timeout);
+    const result = techCoinsFetcher.data;
+    if (techCoinsFetcher.state !== 'idle' || !result) return;
+    if (result.success === false) {
+      setTechCoinsError(result.message);
+    } else {
+      activeOrderFetcher.load('/api/active-order');
     }
-  }, [techCoinsFetcher.data]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [techCoinsFetcher.state, techCoinsFetcher.data]);
 
-  const redeemTechCoins = () => {
+  const redeemTechCoins = (techCoinsInput: string) => {
     setTechCoinsError(null);
 
     if (!activeCustomer) {
@@ -190,227 +222,132 @@ export default function Checkout() {
   } else if (location.pathname.startsWith('/checkout/confirmation')) {
     state = 'confirmation';
   }
-  let isConfirmationPage = state === 'confirmation';
+  const isConfirmationPage = state === 'confirmation';
+  const isGift = !isConfirmationPage && hasGiftVoucher(activeOrder);
+  // After placing, the cart is empty: the placed order comes from the
+  // confirmation page's own loader.
+  const confirmed = useRouteLoaderData<typeof confirmationLoader>('routes/checkout.confirmation.$orderCode')?.order;
+  const isGiftConfirmation = isConfirmationPage && !!confirmed && !confirmed.active && isGiftOrder(confirmed);
+  const giftHeader = isGift || isGiftConfirmation;
+  const steps = giftHeader ? GIFT_STEPS : STEPS;
+  const stepIndex = isConfirmationPage
+    ? steps.length
+    : isGift
+    ? new URLSearchParams(location.search).get('step') === 'review'
+      ? 1
+      : 0
+    : state === 'shipping'
+    ? 0
+    : state === 'payment'
+    ? 1
+    : STEPS.length;
+  const hasLines = (activeOrder?.lines?.length ?? 0) > 0;
+  const count = activeOrder?.totalQuantity ?? 0;
+  const total = formatMoney(activeOrder?.totalWithTax ?? 0, activeOrder?.currencyCode ?? 'NPR');
+
+  const lines = (
+    <SummaryLines
+      order={activeOrder}
+      editable={state === 'shipping' && !isLoyaltyApplied && !isGift}
+      removeItem={removeItem}
+      adjustOrderLine={adjustOrderLine}
+    />
+  );
+  // Coupon sits in the summary on every step, right above the totals it changes.
+  // A gift order says its voucher is applied, without the code: it can't be
+  // swapped for another one.
+  const coupon = isGift ? (
+    <div className="mt-5 flex items-center gap-3 border-t border-ink-100 pt-5">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-flame-50 text-flame-700">
+        <Ticket className="h-[18px] w-[18px]" aria-hidden="true" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-small text-ink-500">Gift voucher</p>
+        <p className="font-semibold text-ink-900">Applied</p>
+      </div>
+    </div>
+  ) : (
+    <div className="mt-5 border-t border-ink-100 pt-5">
+      <CouponField
+        bare
+        codes={activeOrder?.couponCodes ?? []}
+        disabled={isLoyaltyApplied}
+        pending={couponPending}
+        error={couponError}
+        onApply={applyCoupon}
+        onRemove={removeCoupon}
+      />
+    </div>
+  );
+  const totals = <SummaryTotals order={activeOrder} className="mt-5 border-t border-ink-100 pt-5" />;
 
   return (
-    <>
-      <div className="bg-white">
-        <div className={classNames('container pb-4')}>
-          <div className="mt-4">
-            <CustomBreadCrumb
-              items={
-                state === 'shipping'
-                  ? [{ name: 'Checkout', href: '/checkout' }]
-                  : state === 'payment'
-                  ? [
-                      { name: 'Checkout', href: '/checkout' },
-                      { name: 'Payment', href: '/checkout/payment' },
-                    ]
-                  : [
-                      { name: 'Checkout', href: '/checkout' },
-                      { name: 'Payment', href: '/checkout/payment' },
-                      { name: 'Confirmation', href: '#' },
-                    ]
-              }
-            />
+    <div className="min-h-[70vh] bg-ink-25 font-text text-ink-900 antialiased">
+      <div className="border-b border-ink-100 bg-white">
+        <div className="container flex flex-col gap-5 py-5 sm:py-7 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-center justify-between gap-4 md:block">
+            <h1 className="font-display text-display-lg text-ink-950">
+              {isGiftConfirmation ? 'Gift redeemed' : isConfirmationPage ? 'Order confirmation' : isGift ? 'Redeem your gift' : 'Checkout'}
+            </h1>
+            <p className="flex items-center gap-1.5 text-small font-medium text-ink-500 md:mt-1">
+              {giftHeader ? <Gift className="h-3.5 w-3.5" aria-hidden="true" /> : <Lock className="h-3.5 w-3.5" aria-hidden="true" />}
+              {giftHeader ? 'Dhyantada Sydney lucky draw' : 'Secure checkout'}
+            </p>
           </div>
-          <h2 className="sr-only">{t('cart.checkout')}</h2>
-          {isConfirmationPage ? null : (
-            <CheckoutProgress
-              current={state === 'payment' ? 'payment' : 'shipping'}
-              className="py-6 sm:py-10"
-            />
-          )}
-          <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-12 xl:gap-x-16">
-            {/* Left side: Forms */}
-            <div className={isConfirmationPage ? 'lg:col-span-2' : ''}>
-              <Outlet context={outletContext} />
-            </div>
-
-            {/* Right side: Order summary + Coupons */}
-            {!isConfirmationPage && (
-              <div className="mt-8 lg:mt-0 space-y-6">
-                <section className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-6">
-                  <h2 className="text-lg font-semibold text-gray-900 mb-6">
-                    {t('order.summary')}
-                  </h2>
-
-                  <CartContents
-                    orderLines={activeOrder?.lines ?? []}
-                    currencyCode={activeOrder?.currencyCode!}
-                    editable={state === 'shipping'}
-                    removeItem={removeItem}
-                    adjustOrderLine={adjustOrderLine}
-                  />
-
-                  <CartTotals order={activeOrder as OrderDetailFragment} />
-                </section>
-
-                {state === 'payment' && (
-                  <>
-                    {/* Coupon Code */}
-                    <section className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
-                      <h3 className="text-base font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                        <TicketPercent className="w-5 h-5 text-primary" />
-                        Coupon Code
-                      </h3>
-
-                      <form
-                        className="flex gap-2"
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          applyCoupon();
-                        }}
-                      >
-                        <label htmlFor="checkout-coupon" className="sr-only">
-                          Coupon code
-                        </label>
-                        <input
-                          id="checkout-coupon"
-                          type="text"
-                          value={couponCode}
-                          onChange={(e) => setCouponCode(e.target.value)}
-                          placeholder="Enter a coupon code"
-                          autoComplete="off"
-                          disabled={isLoyaltyApplied}
-                          className="min-w-0 flex-1 px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
-                        />
-                        <button
-                          type="submit"
-                          disabled={isLoyaltyApplied || !couponCode.trim()}
-                          className="flex-shrink-0 py-2.5 px-4 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-[#1a2654] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          Apply
-                        </button>
-                      </form>
-                      {isLoyaltyApplied && (
-                        <p className="mt-2 text-xs text-gray-500">
-                          Coupons can't be combined with Tech Coins.
-                        </p>
-                      )}
-
-                      <div>
-                        {activeOrder?.couponCodes &&
-                          activeOrder.couponCodes.length > 0 && (
-                            <div className="mt-4">
-                              <ul className="flex flex-wrap gap-2">
-                                {activeOrder.couponCodes.map((code) => (
-                                  <li
-                                    key={code}
-                                    className="inline-flex items-center gap-1.5 rounded-full border border-green-200 bg-green-50 py-1 pl-3 pr-1 text-sm font-medium text-green-700"
-                                  >
-                                    {code}
-                                    <button
-                                      type="button"
-                                      onClick={() => removeCoupon(code)}
-                                      aria-label={`Remove coupon ${code}`}
-                                      className="flex h-6 w-6 items-center justify-center rounded-full hover:bg-green-100"
-                                    >
-                                      <X className="h-3.5 w-3.5" />
-                                    </button>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-                      </div>
-                    </section>
-
-                    {/* TechCoins */}
-                    <section className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
-                      <h3 className="text-base font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                        <Coins className="w-5 h-5 text-primary" />
-                        Tech Coins
-                      </h3>
-
-                      {!activeCustomer ? (
-                        <div className="flex items-start gap-2 text-sm text-gray-700">
-                          <CircleAlert className="w-4 h-4 mt-0.5 text-amber-500" />
-                          <p>
-                            You need to sign in to use Tech Coins.{' '}
-                            <a
-                              href="/sign-in"
-                              className="text-primary underline underline-offset-2"
-                            >
-                              Log in
-                            </a>{' '}
-                            to earn and redeem rewards.
-                          </p>
-                        </div>
-                      ) : (
-                        <>
-                          <p className="text-sm text-gray-700 mb-3">
-                            You have{' '}
-                            <span className="font-semibold">
-                              {activeCustomer.availableLoyaltyPoints}
-                            </span>{' '}
-                            Tech Coins available. You can redeem them in
-                            multiples of 50.
-                          </p>
-
-                          <div className="flex flex-col gap-2 sm:flex-row">
-                            <input
-                              type="number"
-                              min={0}
-                              step={50}
-                              value={techCoinsInput}
-                              onChange={(e) =>
-                                setTechCoinsInput(e.target.value)
-                              }
-                              placeholder="Enter Tech Coins to use"
-                              disabled={hasCouponApplied || isLoyaltyApplied}
-                              className="min-w-0 flex-1 px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
-                            />
-                            <button
-                              type="button"
-                              onClick={redeemTechCoins}
-                              disabled={hasCouponApplied || isLoyaltyApplied}
-                              className="flex-shrink-0 py-2.5 px-4 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-[#1a2654] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-                            >
-                              Apply Tech Coins
-                            </button>
-                          </div>
-
-                          {hasCouponApplied && (
-                            <p className="mt-2 text-xs text-amber-600">
-                              Tech Coins are disabled because a coupon code is
-                              applied. Remove the coupon to use Tech Coins.
-                            </p>
-                          )}
-
-                          {isLoyaltyApplied && !hasCouponApplied && (
-                            <p className="mt-2 text-xs text-emerald-700">
-                              Tech Coins have been applied to this order. To add
-                              or remove Items please remove the Tech Coins.
-                            </p>
-                          )}
-
-                          {techCoinsError && (
-                            <p className="mt-2 text-xs text-red-600">
-                              {techCoinsError}
-                            </p>
-                          )}
-
-                          {isLoyaltyApplied && (
-                            <button
-                              type="button"
-                              onClick={removeTechCoins}
-                              className="mt-3 inline-flex items-center px-3 py-1.5 text-xs font-medium text-red-600 border border-red-300 rounded-full hover:bg-red-50 transition-colors"
-                            >
-                              <span className="mr-1">×</span>
-                              Remove Tech Coins
-                            </button>
-                          )}
-                        </>
-                      )}
-                    </section>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
+          <nav aria-label="Checkout progress" className="w-full md:max-w-md">
+            <Stepper steps={steps} current={stepIndex} />
+          </nav>
         </div>
       </div>
-    </>
+
+      <div className="container py-6 sm:py-10">
+        {isConfirmationPage ? (
+          <Outlet context={outletContext} />
+        ) : (
+          <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-10 xl:grid-cols-[minmax(0,1fr)_440px]">
+            {hasLines && (
+              <div className="lg:hidden">
+                <MobileSummary total={total} count={count}>
+                  {lines}
+                  {coupon}
+                  {totals}
+                </MobileSummary>
+              </div>
+            )}
+
+            {/* On phones the rewards sit above the payment choices; on desktop they join the sticky summary. */}
+            <aside className={cn('space-y-4 lg:sticky lg:top-[96px] lg:col-start-2 lg:row-start-1', state !== 'payment' && 'hidden lg:block')}>
+              {hasLines && (
+                <div className="hidden lg:block">
+                  <OrderSummaryCard count={count}>
+                    <div className="-mt-2 max-h-[42vh] overflow-y-auto overscroll-contain pr-2 pt-2">{lines}</div>
+                    {coupon}
+                    {totals}
+                  </OrderSummaryCard>
+                </div>
+              )}
+              {state === 'payment' && (
+                <>
+                  <TechCoinsField
+                    signedIn={!!activeCustomer}
+                    available={activeCustomer?.availableLoyaltyPoints}
+                    applied={isLoyaltyApplied}
+                    couponApplied={hasCouponApplied}
+                    pending={techCoinsFetcher.state !== 'idle'}
+                    error={techCoinsError}
+                    onRedeem={redeemTechCoins}
+                    onRemove={removeTechCoins}
+                  />
+                </>
+              )}
+            </aside>
+
+            <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+              <Outlet context={outletContext} />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

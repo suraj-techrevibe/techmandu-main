@@ -1,11 +1,18 @@
-import { ActionFunctionArgs, json } from '@remix-run/server-runtime';
+import { ActionFunctionArgs, data } from 'react-router';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { createContact } from '~/providers/channel/channel';
 
-import { useFetcher } from '@remix-run/react';
+import { useFetcher, type MetaFunction } from 'react-router';
 import { useEffect, useRef } from 'react';
-import { toast } from 'sonner';
-import { CustomBreadCrumb } from '~/components/CustomBreadCrumb';
+import { CheckCircle2 } from 'lucide-react';
+import { Alert, Button, Input, Textarea } from '~/components/ds';
+import { PageHeader, Surface } from '~/components/pagoda/page';
+import { APP_META_TITLE } from '~/constants';
+
+export const meta: MetaFunction = () => [
+    { title: `Contact us - ${APP_META_TITLE}` },
+    { name: 'description', content: 'Questions about an order or a product? Call, email or message the TechMandu team in Kathmandu.' },
+];
 
 export async function action({ request }: ActionFunctionArgs) {
     const formData = await request.formData();
@@ -29,16 +36,16 @@ export async function action({ request }: ActionFunctionArgs) {
             message,
         }, { request })
 
-        return json({ success: true, data: response });
+        return data({ success: true, data: response });
     } catch (error) {
         console.error('Error in action:', error);
         if (error instanceof Error) {
-            return json(
+            return data(
                 { success: false, error: error.message || 'Unknown error' },
                 { status: 500 },
             );
         }
-        return json(
+        return data(
             { success: false, error: 'Unknown error' },
             { status: 500 },
         );
@@ -46,171 +53,92 @@ export async function action({ request }: ActionFunctionArgs) {
 
 }
 
-const contact = () => {
+const channels = [
+    { icon: Phone, label: 'Call us', value: '+977 982-5284717', href: 'tel:+9779825284717' },
+    { icon: Mail, label: 'Email', value: 'inquiry@techmandu.com.np', href: 'mailto:inquiry@techmandu.com.np' },
+    { icon: MapPin, label: 'Visit', value: 'Maharajgunj, Kathmandu, Nepal', href: 'https://maps.google.com/?q=Maharajgunj,+Kathmandu' },
+];
+
+export default function ContactPage() {
     const fetcher = useFetcher<typeof action>();
     const formRef = useRef<HTMLFormElement | null>(null);
+    const busy = fetcher.state !== 'idle';
+    const result = fetcher.state === 'idle' ? fetcher.data : undefined;
+    const sent = !!result && 'success' in result && result.success;
+    const error = result && 'error' in result ? result.error : undefined;
 
     useEffect(() => {
-        const d = fetcher.data;
-        if (!d) return;
-
-        // success with returned contact object
-        if ('success' in d && d.success && 'data' in d && d.data) {
-            toast('Your Message has been submitted. We will get back to you soon.');
-            formRef.current?.reset();
-            return;
-        }
-
-        // server returned structured error payload: { success: false, error: string }
-        if ('success' in d && !d.success && 'error' in d && d.error) {
-            toast.error('Error: ' + d.error);
-            return;
-        }
-
-        // legacy / other error shape: { error: string }
-        if ('error' in d && d.error) {
-            toast.error('Error: ' + d.error);
-            return;
-        }
-
-        // fallback to fetcher.errors if present (non-JSON validation errors)
-        // fetcher.errors is not part of the action return type but may exist from Remix
-        // keep it as a last-resort diagnostic
-        // @ts-ignore
-        if (fetcher.errors && Array.isArray(fetcher.errors) && fetcher.errors.length > 0) {
-            // @ts-ignore
-            toast.error('Error: ' + (fetcher.errors[0]?.message || 'Failed to submit the form.'));
-        }
-    }, [fetcher.data]);
-
+        if (sent) formRef.current?.reset();
+    }, [sent]);
 
     return (
-        <div className='max-w-7xl mx-auto px-4 py-6 md:py-8'>
-            <CustomBreadCrumb items={[{ name: 'Contact Us', href: '/contact' }]} />
-            <div className='grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12'>
-                {/* Left Side - Contact Form */}
-                <div className='bg-white'>
-                    <h2 className='text-3xl md:text-4xl font-bold text-gray-900 mb-3'>Contact Us</h2>
-                    <p className='text-gray-600 mb-8'>Have any questions for us? Don't hesitate to contact us.</p>
-
-                    <fetcher.Form ref={formRef} method='post' className='space-y-6'>
-                        {/* Name Field */}
-                        <div>
-                            <label htmlFor="name" className='block text-sm font-medium text-gray-700 mb-2'>
-                                Name <span className='text-red-500'>*</span>
-                            </label>
-                            <input
-                                type="text"
-                                id='name'
-                                name='name'
-                                placeholder='Enter your name'
-                                className='w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition'
-                                required
-                            />
-                        </div>
-
-                        {/* Phone and Email Row */}
-                        <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-                            <div>
-                                <label htmlFor="phone" className='block text-sm font-medium text-gray-700 mb-2'>
-                                    Phone Number
-                                </label>
-                                <input
-                                    type="text"
-                                    id='phone'
-                                    name='phone'
-                                    placeholder='Enter your name'
-                                    className='w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition'
-                                />
-                            </div>
-                            <div>
-                                <label htmlFor="email" className='block text-sm font-medium text-gray-700 mb-2'>
-                                    Email Address <span className='text-red-500'>*</span>
-                                </label>
-                                <input
-                                    type="email"
-                                    id='email'
-                                    name='email'
-                                    placeholder='Enter your name'
-                                    className='w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition'
-                                    required
-                                />
-                            </div>
-                        </div>
-
-                        {/* Subject Field */}
-                        <div>
-                            <label htmlFor="subject" className='block text-sm font-medium text-gray-700 mb-2'>
-                                Subject
-                            </label>
-                            <input
-                                type="text"
-                                name='subject'
-                                id='subject'
-                                placeholder='Enter Subject'
-                                className='w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition'
-                            />
-                        </div>
-
-                        {/* Message Field */}
-                        <div>
-                            <label htmlFor="message" className='block text-sm font-medium text-gray-700 mb-2'>
-                                Message <span className='text-red-500'>*</span>
-                            </label>
-                            <textarea
-                                name="message"
-                                id="message"
-                                rows={6}
-                                placeholder='Enter your message...'
-                                className='w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none'
-                                required
-                            ></textarea>
-                        </div>
-
-                        {/* Submit Button */}
-                        <div>
-                            <button
-                                type='submit'
-                                disabled={fetcher.state === 'submitting' || fetcher.state === 'loading'}
-                                className='w-full md:w-auto px-8 py-3 bg-primary text-white font-medium rounded-lg hover:bg-blue-800 transition duration-200 shadow-sm disabled:opacity-60'
-                            >
-                                {fetcher.state === 'submitting' || fetcher.state === 'loading' ? 'Sending...' : 'Submit'}
-                            </button>
+        <div className="font-text text-ink-900 antialiased">
+            <PageHeader
+                crumbs={[{ label: 'Contact' }]}
+                eyebrow="We're here to help"
+                title="Contact us"
+                lede="Questions about an order, a product or a bulk quote? Send us a note and we'll get back to you."
+            />
+            <div className="container grid items-start gap-8 py-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12">
+                <Surface>
+                    <h2 className="font-display text-title-lg text-ink-950">Send a message</h2>
+                    <fetcher.Form ref={formRef} method="post" className="mt-6 grid gap-5 sm:grid-cols-2">
+                        <Input label="Name" name="name" autoComplete="name" required fieldClassName="sm:col-span-2" />
+                        <Input label="Phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required />
+                        <Input label="Email" name="email" type="email" autoComplete="email" required />
+                        <Input label="Subject" name="subject" required fieldClassName="sm:col-span-2" />
+                        <Textarea label="Message" name="message" rows={6} maxLength={2000} showCount={false} required fieldClassName="sm:col-span-2" />
+                        <div className="space-y-4 sm:col-span-2">
+                            {sent && (
+                                <Alert tone="success" title="Message sent">
+                                    Thanks for reaching out. We'll get back to you soon.
+                                </Alert>
+                            )}
+                            {error && (
+                                <Alert tone="danger" title="We couldn't send your message">
+                                    {error}
+                                </Alert>
+                            )}
+                            <Button type="submit" size="lg" loading={busy} className="w-full sm:w-auto">
+                                Send message
+                            </Button>
                         </div>
                     </fetcher.Form>
-                </div>
+                </Surface>
 
-                {/* Right Side - Contact Info */}
-                <div className='bg-gray-50 rounded-2xl p-8 md:p-10 h-fit'>
-                    <h2 className='text-2xl md:text-3xl font-bold text-gray-900 mb-4'>Let's Keep in Touch!</h2>
-                    <p className='text-gray-600 mb-8'>
-                        We would love to hear from you. Contact us for any inquiries you might have for us.
-                    </p>
-
-                    <ul className='space-y-6'>
-                        <li className='flex items-start gap-4'>
-                            <div className='flex-shrink-0 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm'>
-                                <Phone className='w-5 h-5 text-primary' />
-                            </div>
-                            <p className='text-gray-900 pt-2 font-medium'>+977 982-5284717</p>
-                        </li>
-                        <li className='flex items-start gap-4'>
-                            <div className='flex-shrink-0 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm'>
-                                <Mail className='w-5 h-5 text-primary' />
-                            </div>
-                            <p className='text-gray-900 pt-2 font-medium'>inquiry@techmandu.com.np</p>
-                        </li>
-                        <li className='flex items-start gap-4'>
-                            <div className='flex-shrink-0 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm'>
-                                <MapPin className='w-5 h-5 text-primary' />
-                            </div>
-                            <p className='text-gray-900 pt-2 font-medium'>Maharajgunj, Kathmandu, Nepal</p>
-                        </li>
-                    </ul>
-                </div>
-            </div >
-        </div >
-    )
+                <aside className="space-y-4 lg:sticky lg:top-28">
+                    <div className="relative overflow-hidden rounded-card bg-brand-900 p-6 text-white sm:p-8">
+                        <h2 className="relative font-display text-title-lg">Contact details</h2>
+                        <p className="relative mt-2 text-body text-brand-100">Call, email or visit us.</p>
+                        <ul className="relative mt-6 space-y-3">
+                            {channels.map(({ icon: Icon, label, value, href }) => (
+                                <li key={label}>
+                                    <a
+                                        href={href}
+                                        target={href.startsWith('http') ? '_blank' : undefined}
+                                        rel={href.startsWith('http') ? 'noreferrer' : undefined}
+                                        className="group/ch flex items-center gap-4 rounded-control bg-white/5 p-3 ring-1 ring-white/10 transition-[background-color,transform] duration-base ease-out-expo hover:-translate-y-0.5 hover:bg-white/10"
+                                    >
+                                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-flame-300">
+                                            <Icon className="h-5 w-5" />
+                                        </span>
+                                        <span className="min-w-0">
+                                            <span className="block text-micro uppercase text-brand-200">{label}</span>
+                                            <span className="block truncate text-body font-semibold">{value}</span>
+                                        </span>
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                    <div className="flex items-start gap-3 rounded-card bg-ink-25 p-5 ring-1 ring-ink-100">
+                        <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success-600" />
+                        <p className="text-small text-ink-600">
+                            Checking on an order? <a href="/track-order" className="font-semibold text-brand-700 hover:underline">Track it here</a> with your order code.
+                        </p>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    );
 }
-
-export default contact

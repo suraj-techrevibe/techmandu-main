@@ -1,38 +1,30 @@
-import { Link } from '@remix-run/react';
-import { ArrowsRightLeftIcon } from '@heroicons/react/24/outline';
+import { GitCompareArrows } from 'lucide-react';
+import { Link, useLocation } from 'react-router';
 import { useCompare } from '~/utils/use-compare';
 
+/** Appears once two products are picked for comparison. */
 export function CompareFloatingButton() {
   const { items } = useCompare();
+  const { pathname } = useLocation();
+  const valid = items.filter((item) => item && item.productSlug && item.productVariantId);
 
-  const validItems = items.filter(
-    (item) => item && item.productSlug && item.productVariantId,
-  );
+  // Hidden where it would cover a primary action (checkout, the compare page
+  // itself, product pages with their own sticky buy bar on phones).
+  if (valid.length < 2 || pathname.startsWith('/compare') || pathname.startsWith('/checkout')) return null;
 
-  if (validItems.length < 2) return null;
-
-  const compareUrl =
-    '/compare?' +
-    validItems
-      .map(
-        (item, index) =>
-          `slug${index + 1}=${item.productSlug}&vid${index + 1}=${item.productVariantId}`,
-      )
-      .join('&');
+  const href =
+    '/compare?' + valid.map((item, i) => `slug${i + 1}=${item.productSlug}&vid${i + 1}=${item.productVariantId}`).join('&');
 
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
+    <div className={`fixed right-4 z-40 animate-rise sm:bottom-6 sm:right-6 ${pathname.startsWith('/products/') ? 'bottom-24 md:bottom-6' : 'bottom-4'}`}>
       <Link
-        to={compareUrl}
-        aria-label={`View compared list (${validItems.length} items)`}
-        className="flex items-center gap-2 bg-primary hover:bg-[#1a2654] text-white px-4 sm:px-6 py-3 rounded-full shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95 font-semibold"
+        to={href}
+        aria-label={`Compare ${valid.length} products`}
+        className="flex h-12 items-center gap-2.5 rounded-full bg-brand-700 pl-4 pr-2 font-text text-small font-semibold text-white shadow-e4 transition-[transform,background-color] duration-base ease-out-expo hover:-translate-y-0.5 hover:bg-brand-800 active:scale-[0.97]"
       >
-        <ArrowsRightLeftIcon className="w-5 h-5" />
-        <span className="hidden sm:inline">View Compared List</span>
-        <span className="sm:hidden">Compare</span>
-        <span className="bg-white text-primary rounded-full w-6 h-6 flex items-center justify-center text-xs">
-          {validItems.length}
-        </span>
+        <GitCompareArrows className="h-[18px] w-[18px]" />
+        Compare
+        <span className="ds-tabular flex h-8 min-w-8 items-center justify-center rounded-full bg-flame-600 px-2 text-small">{valid.length}</span>
       </Link>
     </div>
   );

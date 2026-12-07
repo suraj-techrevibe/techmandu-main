@@ -1,18 +1,39 @@
-import { useLoaderData } from '@remix-run/react';
-import { LoaderFunctionArgs } from '@remix-run/server-runtime';
-import Collections from '~/components/collections/collections';
-import Banners from '~/components/HomePage/Banners';
-import FeaturedProducts from '~/components/HomePage/FeaturedProducts';
-import Hero from '~/components/HomePage/Hero/Hero';
-import NewArrivals from '~/components/HomePage/NewArrivals';
-import PopularProducts from '~/components/HomePage/PopularProducts';
-import ProductsOnSale from '~/components/HomePage/ProductsOnSale';
-import SubContainer from '~/components/HomePage/SubContainer';
-import TrackOrder from '~/components/TrackOrder/TrackOrder';
+import type { LoaderFunctionArgs, MetaFunction } from 'react-router';
+import { useLoaderData } from 'react-router';
+import {
+  BrandGrid,
+  CategoryStrip,
+  ProductGrid,
+  ProductRail,
+  Services,
+  Showcase,
+  StoreFacts,
+  type BrandTile,
+  type CategoryTile,
+} from '~/components/pagoda/home';
+import { fromListProduct, fromSearchProduct } from '~/components/pagoda/store-product';
+import { APP_META_DESCRIPTION } from '~/constants';
 import { SearchQuery, SortOrder } from '~/generated/graphql';
 import { getBanner } from '~/providers/channel/channel';
 import { getFacets } from '~/providers/facets/facets';
-import { getProducts, search } from '~/providers/products/products';
+import { getProducts, search, searchFacetValues } from '~/providers/products/products';
+import { useRootLoader } from '~/utils/use-root-loader';
+import { isUnlisted } from '~/utils/lucky-draw';
+
+const SECTION_SIZE = 8;
+/** Asks for a few extra, so hiding unlisted products still fills a section. */
+const SECTION_FETCH = SECTION_SIZE + 3;
+
+/** Drops unlisted products (e.g. the lucky-draw gift combos) from a section. */
+function listed<T extends { slug: string }>(list: { items: T[]; totalItems: number }) {
+  return { ...list, items: list.items.filter((p) => !isUnlisted(p)).slice(0, SECTION_SIZE) };
+}
+
+export const meta: MetaFunction = () => [
+  { title: 'TechMandu: genuine phones, laptops and accessories in Nepal' },
+  { name: 'description', content: APP_META_DESCRIPTION },
+];
+
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const facets = await getFacets(
@@ -50,7 +71,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       sort: {
         popularityScore: SortOrder.Desc,
       },
-      take: 8,
+      take: SECTION_FETCH,
     },
     { request },
   );
@@ -59,13 +80,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
       sort: {
         createdAt: SortOrder.Desc,
       },
-      take: 8,
+      take: SECTION_FETCH,
     },
     { request },
   );
   const featuredProductsPromise = getProducts(
     {
-      take: 8,
+      take: SECTION_FETCH,
       filter: {
         isFeatured: { eq: true },
       },
@@ -76,13 +97,25 @@ export async function loader({ request }: LoaderFunctionArgs) {
     { request },
   );
 
+  // Brands that have products, most stocked first.
+  const brandsPromise = searchFacetValues({ input: { take: 0, groupByProduct: true } }, { request })
+    .then(({ search }) =>
+      search.facetValues
+        .filter((f) => f.facetValue.facet.name.toLowerCase() === 'brand' && f.count > 0)
+        .sort((a, b) => b.count - a.count)
+        .map((f): BrandTile => ({ id: f.facetValue.id, name: f.facetValue.name, count: f.count, logo: f.facetValue.customFields?.logo?.preview })),
+    )
+    .catch(() => [] as BrandTile[]);
+
   const [
+    brands,
     banners,
     featuredProducts,
     popularProducts,
     newArrivalProducts,
     productsOnSale,
   ] = await Promise.all([
+    brandsPromise,
     bannersPromise,
     featuredProductsPromise,
     popularProductsPromise,
@@ -91,64 +124,50 @@ export async function loader({ request }: LoaderFunctionArgs) {
   ]);
 
   return {
+    brands,
+    onSaleFacetId,
     banners,
-    featuredProducts: featuredProducts.products,
-    popularProducts: popularProducts.products,
-    newArrivalProducts: newArrivalProducts.products,
-    productsOnSale: productsOnSale?.search?.items,
+    featuredProducts: listed(featuredProducts.products),
+    popularProducts: listed(popularProducts.products),
+    newArrivalProducts: listed(newArrivalProducts.products),
+    productsOnSale: productsOnSale?.search?.items.filter((item) => !isUnlisted(item)),
   };
 }
 
 export default function Index() {
-  const {
-    banners,
-    featuredProducts,
-    popularProducts,
-    newArrivalProducts,
-    productsOnSale,
-  } = useLoaderData<typeof loader>();
+  const { banners, brands, onSaleFacetId, featuredProducts, popularProducts, newArrivalProducts, productsOnSale } =
+    useLoaderData<typeof loader>();
+  const { allCollections } = useRootLoader();
+
+  const featured = (featuredProducts?.items ?? []).map(fromListProduct);
+  const popular = (popularProducts?.items ?? []).map(fromListProduct);
+  const fresh = (newArrivalProducts?.items ?? []).map(fromListProduct);
+  const deals = (productsOnSale ?? []).map(fromSearchProduct);
+
+  // Categories with a photo, below the top level (Mobile Phones, Laptops…).
+  const categories: CategoryTile[] = allCollections
+    .filter((c) => c.featuredAsset && c.parent?.name && c.parent.name !== '__root_collection__')
+    .map((c) => ({ name: c.name, slug: c.slug, image: c.featuredAsset?.preview }));
+
+  // Showcase: the lead featured product, the deepest discount, the newest item.
+  const withPhoto = (list: typeof featured) => list.filter((p) => p.images.length);
+  const lead = withPhoto(featured)[0] ?? withPhoto(popular)[0];
+  const off = (p: (typeof deals)[number]) => (p.compareAt ? 1 - p.price / p.compareAt : 0);
+  const deal =
+    withPhoto(deals).sort((a, b) => off(b) - off(a))[0] ??
+    withPhoto(popular).find((p) => p.href !== lead?.href);
+  const newest = withPhoto(fresh).find((p) => p.href !== lead?.href && p.href !== deal?.href);
 
   return (
-    <div>
-      <section className="mx-4 lg:mx-10 my-5 lg:my-10 rounded-md">
-        <Hero />
-      </section>
-
-      <section>
-        <Collections />
-      </section>
-
-      <section>
-        <FeaturedProducts products={featuredProducts?.items ?? []} />
-      </section>
-
-      {/* Banner Remaining */}
-      <section>
-        <Banners banners={banners} />
-      </section>
-
-      <section>
-        <PopularProducts products={popularProducts.items} />
-      </section>
-
-      <section
-        id="track-order"
-        className="container my-5 md:my-10 scroll-mt-20 md:scroll-mt-60"
-      >
-        <TrackOrder />
-      </section>
-
-      <section>
-        <NewArrivals products={newArrivalProducts.items} />
-      </section>
-
-      <section>
-        <SubContainer />
-      </section>
-
-      <section className="container">
-        <ProductsOnSale productsOnSale={productsOnSale} />
-      </section>
+    <div className="font-text text-ink-900 antialiased">
+      <Showcase banners={banners ?? []} lead={lead} deal={deal} fresh={newest} />
+      <CategoryStrip categories={categories} />
+      <ProductRail title="Deals" products={deals} to={onSaleFacetId ? `/search?fvid=${onSaleFacetId}` : '/search'} />
+      <ProductGrid title="Popular right now" products={popular} to="/search" />
+      <BrandGrid brands={brands} />
+      <ProductRail title="New arrivals" products={fresh} to="/search" />
+      <Services />
+      <StoreFacts />
     </div>
   );
 }

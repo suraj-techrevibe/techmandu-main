@@ -37,6 +37,54 @@ export const phoneNumberSchema = z
     message: 'Please enter a valid phone number',
   });
 
+/** International numbers (the lucky-draw winner may be abroad): 7–15 digits, optional +. */
+const INTERNATIONAL_PHONE_REGEX = /^\+?\d{7,15}$/;
+/**
+ * The gift recipient's Nepal mobile, which the courier calls: 10 digits
+ * starting with 9, optionally after +977. Stricter than PHONE_NUMBER_REGEX
+ * so a winner abroad can't pass their own local number (e.g. 04XX XXX XXX).
+ */
+const NEPAL_MOBILE_REGEX = /^(?:\+?977)?9\d{9}$/;
+const stripPhone = (value: string) => value.replace(/[\s\-()]/g, '');
+
+/**
+ * Lucky-draw gift checkout: the winner (contact, billing) and the recipient
+ * in Nepal (shipping), entered separately.
+ */
+export const GiftDetailsSchema = z.object({
+  winnerName: z.string().trim().min(1, { message: 'Please enter your full name' }).max(100),
+  winnerPhone: z
+    .string()
+    .trim()
+    .max(30)
+    .optional()
+    .refine((v) => !v || INTERNATIONAL_PHONE_REGEX.test(stripPhone(v)), {
+      message: 'Please enter a valid phone number, with the country code',
+    }),
+  recipientName: z.string().trim().min(1, { message: "Please enter the recipient's full name" }).max(100),
+  recipientPhone: z
+    .string()
+    .trim()
+    .min(1, { message: "Please enter the recipient's mobile number" })
+    .refine((v) => NEPAL_MOBILE_REGEX.test(stripPhone(v)), {
+      message: 'Please enter a Nepal mobile number, e.g. 98XXXXXXXX or +977 98XXXXXXXX',
+    }),
+  // A select that's still disabled isn't submitted at all, so set the
+  // "missing" message too, not only the "empty" one.
+  province: z.string({ required_error: 'Please choose a province' }).min(1, { message: 'Please choose a province' }),
+  city: z.string({ required_error: 'Please choose a district or city' }).min(1, { message: 'Please choose a district or city' }),
+  area: z.string({ required_error: 'Please choose the municipality or area' }).min(1, { message: 'Please choose the municipality or area' }),
+  ward: z
+    .string()
+    .trim()
+    .regex(/^(?:[1-9]|[1-3]\d)$/, { message: 'Please enter the ward number, e.g. 4' }),
+  tole: z.string().trim().min(1, { message: 'Please enter the street or tole' }).max(100),
+  landmark: z.string().trim().max(100).optional(),
+  instructions: z.string().trim().max(250, { message: 'Please keep the instructions under 250 characters' }).optional(),
+});
+
+export type GiftDetails = z.infer<typeof GiftDetailsSchema>;
+
 export const CustomerForOrderSchema = z.object({
   emailAddress: z.string().email({ message: 'Email is invalid' }),
   firstName: z.string().min(1, { message: 'First name is required' }),
@@ -72,7 +120,7 @@ export const ShippingAdressFormSchema = z.object({
     : z.string().optional(),
 
   streetLine1: REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('streetLine1')
-    ? z.string().min(1, { message: 'Street line 1 is required' })
+    ? z.string().min(1, { message: 'Please choose your area' })
     : z.string().optional(),
 
   phoneNumber: REQUIRED_SHIPPING_ADDRESS_FIELDS.includes('phoneNumber')

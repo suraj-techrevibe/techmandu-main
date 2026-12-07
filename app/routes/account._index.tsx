@@ -1,21 +1,26 @@
 import {
+  ActionFunctionArgs,
   useActionData,
   useFetcher,
   useLoaderData,
   useNavigation,
-} from '@remix-run/react';
-import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
-import { withZod } from '@remix-validated-form/with-zod';
+} from 'react-router';
+import { LoaderFunctionArgs, data, redirect } from 'react-router';
+import { withZod } from '@rvf/zod';
+import { KeyRound, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { validationError } from 'remix-validated-form';
+import { validationError } from '@rvf/react-router';
 import { z } from 'zod';
-import { AccountDetailsSection } from '~/components/account/AccountDetailsSection';
-import { DeleteAccountSection } from '~/components/account/DeleteAccountSection';
-import { EmailUpdateModal } from '~/components/account/EmailUpdateModal';
-import { PasswordSection } from '~/components/account/PasswordSection';
-import { ProfileHeader } from '~/components/account/ProfileHeader';
-import { ProfilePictureUploadModal } from '~/components/account/ProfilePictureUploadModal';
+import {
+  AvatarSheet,
+  DeleteAccountCard,
+  DetailsForm,
+  EmailSheet,
+  PasswordForm,
+  ProfileCard,
+  Section,
+} from '~/components/pagoda/account/profile';
+import { AccountHeading, Avatar } from '~/components/pagoda/account/shell';
 import {
   requestUpdateCustomerEmailAddress,
   updateCustomer,
@@ -66,12 +71,12 @@ const emailUpdateValidator = withZod(
   }),
 );
 
-export async function loader({ request }: DataFunctionArgs) {
+export async function loader({ request }: LoaderFunctionArgs) {
   const { activeCustomer } = await getActiveCustomerDetails({ request });
   if (!activeCustomer) {
     return redirect('/sign-in');
   }
-  return json({ activeCustomer });
+  return data({ activeCustomer });
 }
 
 type FormError = {
@@ -108,12 +113,12 @@ function isPasswordUpdatedResponse(
   return (response as PasswordUpdatedResponse).passwordUpdated !== undefined;
 }
 
-export async function action({ request }: DataFunctionArgs) {
+export async function action({ request }: ActionFunctionArgs) {
   const body = await request.formData();
   const intent = body.get('intent') as FormIntent | null;
 
   const formError = (formError: FormError, init?: number | ResponseInit) => {
-    return json<FormError>(formError, init);
+    return data<FormError>(formError, init);
   };
 
   if (intent === FormIntent.UpdateDetails) {
@@ -134,7 +139,7 @@ export async function action({ request }: DataFunctionArgs) {
       { request },
     );
 
-    return json({
+    return data({
       customerUpdated: true,
     });
   }
@@ -163,13 +168,13 @@ export async function action({ request }: DataFunctionArgs) {
       });
     }
 
-    return json({
+    return data({
       passwordUpdated: true,
     });
   }
 
   if (intent === FormIntent.DeleteAccount) {
-    return json({
+    return data({
       accountDeleted: true,
     });
   }
@@ -196,7 +201,7 @@ export async function action({ request }: DataFunctionArgs) {
       });
     }
 
-    return json({
+    return data({
       emailUpdateRequested: true,
       newEmail,
     });
@@ -208,19 +213,21 @@ export async function action({ request }: DataFunctionArgs) {
 export default function AccountDetails() {
   const { activeCustomer } = useLoaderData<typeof loader>();
   const actionDataHook = useActionData<typeof action>();
-  const { t } = useTranslation();
 
   const { firstName, lastName, phoneNumber, emailAddress, id, customFields } =
     activeCustomer;
-  const fullName = `${firstName} ${lastName}`;
+  const fullName = [firstName, lastName].filter(Boolean).join(' ') || emailAddress;
 
-  const { state } = useNavigation();
+  const navigation = useNavigation();
+  const pendingIntent =
+    navigation.state === 'submitting' ? (navigation.formData?.get('intent') as string | null) : null;
   const updateEmailFetcher = useFetcher<
     EmailUpdateRequestedResponse | FormError
   >();
 
   const [formError, setFormError] = useState<FormError>();
   const [passwordSuccess, setPasswordSuccess] = useState(false);
+  const [detailsSaved, setDetailsSaved] = useState(false);
   const [showProfilePictureModal, setShowProfilePictureModal] = useState(false);
   const [showEmailUpdateModal, setShowEmailUpdateModal] = useState(false);
   const [pendingEmail, setPendingEmail] = useState<string | undefined>();
@@ -232,15 +239,16 @@ export default function AccountDetails() {
 
     if (isCustomerUpdatedResponse(actionDataHook)) {
       setFormError(undefined);
-      return;
+      setDetailsSaved(true);
+      const t = setTimeout(() => setDetailsSaved(false), 3000);
+      return () => clearTimeout(t);
     }
 
     if (isPasswordUpdatedResponse(actionDataHook)) {
       setFormError(undefined);
       setPasswordSuccess(true);
-      // Clear success message after 3 seconds
-      setTimeout(() => setPasswordSuccess(false), 3000);
-      return;
+      const t = setTimeout(() => setPasswordSuccess(false), 5000);
+      return () => clearTimeout(t);
     }
 
     if (isFormError(actionDataHook)) {
@@ -249,26 +257,7 @@ export default function AccountDetails() {
     }
   }, [actionDataHook]);
 
-  const handleChangeProfilePicture = () => {
-    setShowProfilePictureModal(true);
-  };
-
-  const handleUpdateEmail = () => {
-    setShowEmailUpdateModal(true);
-  };
-
-  const handleEmailUpdate = (newEmail: string, password: string) => {
-    updateEmailFetcher.submit(
-      {
-        intent: FormIntent.RequestUpdateEmail,
-        newEmail,
-        password,
-      },
-      { method: 'post' },
-    );
-  };
-
-  // Close modal on success
+  // Close the sheet once the confirmation email is on its way.
   useEffect(() => {
     if (updateEmailFetcher.state === 'idle' && updateEmailFetcher.data) {
       if ('emailUpdateRequested' in updateEmailFetcher.data) {
@@ -278,6 +267,14 @@ export default function AccountDetails() {
     }
   }, [updateEmailFetcher.state, updateEmailFetcher.data]);
 
+  const emailError =
+    updateEmailFetcher.state === 'idle' &&
+    updateEmailFetcher.data &&
+    'message' in updateEmailFetcher.data &&
+    updateEmailFetcher.data.intent === FormIntent.RequestUpdateEmail
+      ? updateEmailFetcher.data.message
+      : undefined;
+
   const handleDeleteAccount = () => {
     // TODO: Implement account deletion
     console.log('Delete account requested');
@@ -285,80 +282,61 @@ export default function AccountDetails() {
 
   return (
     <div className="space-y-6">
-      {/* Profile Header */}
-      <div className="bg-[#F1F3FB] rounded-lg border border-gray-200 p-6">
-        <ProfileHeader
+      <AccountHeading title="Profile" lede="Your details, email and password." />
+
+      {/* Profile */}
+      <Section icon={<UserRound />} title="Personal details">
+        <ProfileCard
           name={fullName}
           email={emailAddress}
-          phone={phoneNumber || undefined}
-          onChangeProfilePicture={handleChangeProfilePicture}
-          onUpdateEmail={handleUpdateEmail}
+          phone={phoneNumber}
           pendingEmail={pendingEmail}
-          avatarUrl={customFields?.avatarUrl?.preview}
+          avatar={<Avatar name={fullName} src={customFields?.avatarUrl?.preview} size="lg" />}
+          onChangePhoto={() => setShowProfilePictureModal(true)}
+          onChangeEmail={() => setShowEmailUpdateModal(true)}
         />
-      </div>
+        <div className="mt-6 border-t border-ink-100 pt-6">
+          <DetailsForm
+            validator={detailsValidator}
+            firstName={firstName}
+            lastName={lastName}
+            phoneNumber={phoneNumber || ''}
+            pending={pendingIntent === FormIntent.UpdateDetails}
+            saved={detailsSaved}
+          />
+        </div>
+      </Section>
 
-      {/* Email Update Modal */}
-      <EmailUpdateModal
-        isOpen={showEmailUpdateModal}
-        onClose={() => setShowEmailUpdateModal(false)}
+      {/* Password */}
+      <Section icon={<KeyRound />} title="Password" lede="Use a long password that's unique to TechMandu.">
+        <PasswordForm
+          validator={passwordValidator}
+          intent={FormIntent.UpdatePassword}
+          showRules
+          pending={pendingIntent === FormIntent.UpdatePassword}
+          error={formError?.intent === FormIntent.UpdatePassword ? formError.message : undefined}
+          success={passwordSuccess}
+        />
+      </Section>
+
+      <DeleteAccountCard onConfirm={handleDeleteAccount} pending={pendingIntent === FormIntent.DeleteAccount} />
+
+      <EmailSheet
+        open={showEmailUpdateModal}
+        onOpenChange={setShowEmailUpdateModal}
         currentEmail={emailAddress}
-        onSubmit={handleEmailUpdate}
-        isSubmitting={updateEmailFetcher.state === 'submitting'}
-        error={
-          updateEmailFetcher.data &&
-          'message' in updateEmailFetcher.data &&
-          updateEmailFetcher.data.intent === FormIntent.RequestUpdateEmail
-            ? updateEmailFetcher.data.message
-            : undefined
-        }
-        success={
-          updateEmailFetcher.state === 'idle' &&
-          updateEmailFetcher.data &&
-          'emailUpdateRequested' in updateEmailFetcher.data
-            ? true
-            : false
-        }
+        validator={emailUpdateValidator}
+        fetcher={updateEmailFetcher as any}
+        error={emailError}
       />
 
-      <ProfilePictureUploadModal
-        isOpen={showProfilePictureModal}
-        onClose={() => setShowProfilePictureModal(false)}
+      <AvatarSheet
+        open={showProfilePictureModal}
+        onOpenChange={setShowProfilePictureModal}
         userId={id}
-        onSuccess={(imageUrl) => {
-          // You might want to refresh the page or update local state
+        onSuccess={() => {
           window.location.reload();
         }}
-      />
-
-      {/* Account Details Section */}
-      <AccountDetailsSection
-        firstName={firstName}
-        lastName={lastName}
-        email={emailAddress}
-        phoneNumber={phoneNumber || ''}
-        validator={detailsValidator}
-        isSubmitting={state === 'submitting'}
-      />
-
-      {/* Password Section */}
-      <PasswordSection
-        validator={passwordValidator}
-        isSubmitting={state === 'submitting'}
-        apiError={
-          formError?.intent === FormIntent.UpdatePassword
-            ? formError.message
-            : undefined
-        }
-        successMessage={
-          passwordSuccess ? 'Password updated successfully' : undefined
-        }
-      />
-
-      {/* Delete Account Section */}
-      <DeleteAccountSection
-        onDeleteAccount={handleDeleteAccount}
-        isDeleting={state === 'submitting'}
       />
     </div>
   );

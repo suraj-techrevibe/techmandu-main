@@ -1,37 +1,31 @@
-import {
-  IS_CF_PAGES,
-  safeRequireNodeDependency,
-} from '~/utils/platform-adapter';
-import { SessionStorage } from '@remix-run/server-runtime/dist/sessions';
+import { createCookieSessionStorage, type SessionStorage } from 'react-router';
 import { ErrorResult } from '~/generated/graphql';
-import { createCookieSessionStorage } from '@remix-run/cloudflare';
-import { CreateCookieSessionStorageFunction } from '@remix-run/server-runtime';
 
-async function getCookieSessionStorageFactory(): Promise<CreateCookieSessionStorageFunction> {
-  if (IS_CF_PAGES) {
-    return createCookieSessionStorage;
-  } else {
-    return safeRequireNodeDependency('@remix-run/node').then(
-      (module) => module.createCookieSessionStorage,
-    );
-  }
-}
-let sessionStorage: SessionStorage<
-  { activeOrderError: ErrorResult } & Record<string, any>
->;
+type SessionData = { activeOrderError: ErrorResult } & Record<string, any>;
+
+/**
+ * The secret that signed sessions before SESSION_SECRET existed. Still
+ * accepted (not used to sign) so current carts and logins survive the switch;
+ * remove it once those sessions have rotated.
+ */
+const LEGACY_SESSION_SECRET = 'awdbhbjahdbaw';
+
+let sessionStorage: SessionStorage<SessionData> | undefined;
 
 export async function getSessionStorage() {
-  if (sessionStorage) {
-    return sessionStorage;
+  if (sessionStorage) return sessionStorage;
+  const secret = process.env.SESSION_SECRET;
+  if (!secret && process.env.NODE_ENV === 'production') {
+    console.warn('SESSION_SECRET is not set; sessions are signed with the legacy secret.');
   }
-  const factory = await getCookieSessionStorageFactory();
-  sessionStorage = factory({
+  sessionStorage = createCookieSessionStorage<SessionData>({
     cookie: {
       name: 'vendure_remix_session',
       httpOnly: true,
       path: '/',
       sameSite: 'lax',
-      secrets: ['awdbhbjahdbaw'],
+      // The first secret signs new cookies; all of them are accepted.
+      secrets: secret ? [secret, LEGACY_SESSION_SECRET] : [LEGACY_SESSION_SECRET],
     },
   });
   return sessionStorage;

@@ -1,4 +1,4 @@
-import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
+import { ActionFunctionArgs, LoaderFunctionArgs, data } from 'react-router';
 import {
   CreateAddressInput,
   CreateCustomerInput,
@@ -6,10 +6,7 @@ import {
   ErrorResult,
   OrderDetailFragment,
 } from '~/generated/graphql';
-import {
-  getAvailableCountries,
-  transitionOrderToState,
-} from '~/providers/checkout/checkout';
+import { getAvailableCountries } from '~/providers/checkout/checkout';
 import {
   addItemToOrder,
   adjustOrderLine,
@@ -21,30 +18,13 @@ import {
   setOrderShippingMethod,
   setPickUpDateTime,
 } from '~/providers/orders/order';
-import { getSessionStorage } from '~/sessions';
+import { getRequestSession } from '~/graphqlWrapper';
+import { createCustomerAddress, updateCustomerAddress } from '~/providers/account/account';
+import { getActiveCustomerAddresses } from '~/providers/customer/customer';
+import { ensureOrderIsModifiable, redirectWithSession, setCartLine, toAddItemError } from '~/utils/active-order.server';
 import { shippingFormDataIsValid } from '~/utils/validation';
 
 export type CartLoaderData = Awaited<ReturnType<typeof loader>>;
-
-/**
- * Vendure's default stock message ("Only 0 items were added to the order due
- * to insufficient stock") isn't shopper-friendly, so replace it.
- */
-function toAddItemError(error: {
-  errorCode: ErrorCode;
-  message: string;
-  quantityAvailable?: number;
-}): ErrorResult {
-  if (error.errorCode !== ErrorCode.InsufficientStockError) {
-    return { errorCode: error.errorCode, message: error.message };
-  }
-  return {
-    errorCode: error.errorCode,
-    message: error.quantityAvailable
-      ? `Only ${error.quantityAvailable} of this product could be added to your cart due to limited stock.`
-      : 'Sorry, this product is out of stock and cannot be added to your cart.',
-  };
-}
 
 // Actions that change the order lines. Vendure only allows these while the
 // order is in the "AddingItems" state.
@@ -55,44 +35,72 @@ const CART_MODIFYING_ACTIONS = [
   'removeItem',
 ];
 
-/**
- * If checkout was left part-way (e.g. the order already moved to
- * "ArrangingPayment"), the order is locked and the cart can't be changed.
- * Move it back to "AddingItems" so the shopper can keep editing their cart.
- * Returns an error only if the order can't be moved back.
- */
-async function ensureOrderIsModifiable(
-  request: Request,
-): Promise<ErrorResult | undefined> {
-  const activeOrder = await getActiveOrder({ request });
-  if (!activeOrder || activeOrder.state === 'AddingItems') {
-    return undefined;
-  }
-
-  const notModifiableError: ErrorResult = {
-    errorCode: ErrorCode.OrderStateTransitionError,
-    message:
-      "Your cart can't be changed right now because payment for this order is already in progress.",
+/** Only the address fields, without the form's own (action, flags). */
+function toAddressInput(f: CreateAddressInput): CreateAddressInput {
+  return {
+    city: f.city,
+    company: f.company,
+    countryCode: f.countryCode,
+    customFields: f.customFields,
+    fullName: f.fullName,
+    phoneNumber: f.phoneNumber,
+    postalCode: f.postalCode,
+    province: f.province,
+    streetLine1: f.streetLine1,
+    streetLine2: f.streetLine2,
   };
+}
+
+/**
+ * After a checkout address is set: remember it as the signed-in customer's
+ * default (billing or delivery), so next time checkout fills it in.
+ * Best effort: a failure here must not block checkout.
+ */
+async function rememberCheckoutAddress(
+  request: Request,
+  body: FormData,
+  input: CreateAddressInput,
+  kind: 'billing' | 'shipping',
+) {
+  const flag = kind === 'billing' ? 'defaultBillingAddress' : 'defaultShippingAddress';
   try {
-    const result = await transitionOrderToState('AddingItems', { request });
-    return result.transitionOrderToState?.__typename === 'Order'
-      ? undefined
-      : notModifiableError;
-  } catch (e) {
-    return notModifiableError;
+    const existingId = body.get('defaultAddressId');
+    if (typeof existingId === 'string' && existingId) {
+      await updateCustomerAddress({ id: existingId, [flag]: true }, { request });
+      return;
+    }
+    if (body.get('saveAsDefault') !== '1') return;
+    const { activeCustomer } = await getActiveCustomerAddresses({ request });
+    if (!activeCustomer) return;
+    const saved = activeCustomer.addresses ?? [];
+    const match = saved.find(
+      (a) =>
+        a.streetLine1 === input.streetLine1 &&
+        (a.city ?? '') === (input.city ?? '') &&
+        (a.fullName ?? '') === (input.fullName ?? '') &&
+        (a.phoneNumber ?? '') === (input.phoneNumber ?? ''),
+    );
+    // The first address also becomes the default for the other kind.
+    const alsoOther = !saved.some((a) => (kind === 'billing' ? a.defaultShippingAddress : a.defaultBillingAddress));
+    const flags = {
+      [flag]: true,
+      ...(alsoOther ? { [kind === 'billing' ? 'defaultShippingAddress' : 'defaultBillingAddress']: true } : {}),
+    };
+    if (match) await updateCustomerAddress({ id: match.id, ...flags }, { request });
+    else await createCustomerAddress({ ...input, ...flags }, { request });
+  } catch {
+    // Saving to the address book is a convenience only.
   }
 }
 
-export async function loader({ request }: DataFunctionArgs) {
+export async function loader({ request }: LoaderFunctionArgs) {
   return {
     activeOrder: await getActiveOrder({ request }),
   };
 }
 
-export async function action({ request, params }: DataFunctionArgs) {
+export async function action({ request, params }: ActionFunctionArgs) {
   const body = await request.formData();
-  let shouldRedirect = false;
   const formAction = body.get('action');
   let addedProductInfo: any = undefined;
   let activeOrder: OrderDetailFragment | undefined = undefined;
@@ -114,22 +122,12 @@ export async function action({ request, params }: DataFunctionArgs) {
           body.entries(),
         ) as CreateAddressInput;
         const result = await setOrderShippingAddress(
-          {
-            city: shippingFormData.city,
-            company: shippingFormData.company,
-            countryCode: shippingFormData.countryCode,
-            customFields: shippingFormData.customFields,
-            fullName: shippingFormData.fullName,
-            phoneNumber: shippingFormData.phoneNumber,
-            postalCode: shippingFormData.postalCode,
-            province: shippingFormData.province,
-            streetLine1: shippingFormData.streetLine1,
-            streetLine2: shippingFormData.streetLine2,
-          },
+          toAddressInput(shippingFormData),
           { request },
         );
         if (result.setOrderShippingAddress.__typename === 'Order') {
           activeOrder = result.setOrderShippingAddress;
+          await rememberCheckoutAddress(request, body, toAddressInput(shippingFormData), 'shipping');
         } else {
           error = result.setOrderShippingAddress;
         }
@@ -141,22 +139,12 @@ export async function action({ request, params }: DataFunctionArgs) {
           body.entries(),
         ) as CreateAddressInput;
         const result = await setOrderBillingAddress(
-          {
-            city: billingFormData.city,
-            company: billingFormData.company,
-            countryCode: billingFormData.countryCode,
-            customFields: billingFormData.customFields,
-            fullName: billingFormData.fullName,
-            phoneNumber: billingFormData.phoneNumber,
-            postalCode: billingFormData.postalCode,
-            province: billingFormData.province,
-            streetLine1: billingFormData.streetLine1,
-            streetLine2: billingFormData.streetLine2,
-          },
+          toAddressInput(billingFormData),
           { request },
         );
         if (result.setOrderBillingAddress.__typename === 'Order') {
           activeOrder = result.setOrderBillingAddress;
+          await rememberCheckoutAddress(request, body, toAddressInput(billingFormData), 'billing');
         } else {
           error = result.setOrderBillingAddress;
         }
@@ -256,23 +244,22 @@ export async function action({ request, params }: DataFunctionArgs) {
     }
     case 'addItemToOrderAndCheckout': {
       const variantId = body.get('variantId')?.toString();
-      const quantity = 1;
+      const quantity = Number(body.get('quantity') ?? 1) || 1;
       if (!variantId || !(quantity > 0)) {
         throw new Error(
           `Invalid input: variantId ${variantId}, quantity ${quantity}`,
         );
       }
-      const result = await addItemToOrder(variantId, quantity, {
-        request,
-      });
-      if (result.addItemToOrder.__typename === 'Order') {
-        shouldRedirect = true;
-        activeOrder = result.addItemToOrder;
-        return redirect('/checkout');
-      } else {
-        error = toAddItemError(result.addItemToOrder);
+      // Buy now sets the quantity rather than adding to it; "buy only this"
+      // (the shopper agreed) also drops the other items.
+      const bought = await setCartLine(request, variantId, quantity, body.get('only') === '1');
+      if (bought.error) {
+        error = bought.error;
+        break;
       }
-      break;
+      // Keep the session cookie: for a new visitor it holds the cart this
+      // just created, and without it checkout finds no cart.
+      return redirectWithSession(request, '/checkout');
     }
     case 'addPaymentToOrder': {
     }
@@ -326,7 +313,7 @@ export async function action({ request, params }: DataFunctionArgs) {
         shippingAddressResult.setOrderShippingAddress.__typename === 'Order'
       ) {
         activeOrder = shippingAddressResult.setOrderShippingAddress;
-        return redirect('/checkout/payment');
+        return redirectWithSession(request, '/checkout/payment');
       } else {
         error = shippingAddressResult.setOrderShippingAddress;
       }
@@ -337,10 +324,8 @@ export async function action({ request, params }: DataFunctionArgs) {
     // Don't do anything
   }
   let headers: ResponseInit['headers'] = {};
-  const sessionStorage = await getSessionStorage();
-  const session = await sessionStorage.getSession(
-    request?.headers.get('Cookie'),
-  );
+  // Includes the Vendure token if this action just started a guest session.
+  const { session, sessionStorage } = await getRequestSession(request);
   if (error) {
     session.flash('activeOrderError', error);
   }
@@ -350,7 +335,7 @@ export async function action({ request, params }: DataFunctionArgs) {
 
   // Prepare product info for toast if addItemToOrder was successful
 
-  return json(
+  return data(
     {
       activeOrder: activeOrder || (await getActiveOrder({ request })),
       errorMessage: error?.message,

@@ -1,9 +1,7 @@
-import { cssBundleHref } from '@remix-run/css-bundle';
 import {
   isRouteErrorResponse,
   Link,
   Links,
-  LiveReload,
   Meta,
   MetaFunction,
   Outlet,
@@ -12,37 +10,39 @@ import {
   ShouldRevalidateFunction,
   useLoaderData,
   useRouteError,
-} from '@remix-run/react';
+} from 'react-router';
 import {
-  DataFunctionArgs,
-  json,
+  LoaderFunctionArgs,
+  data,
   LinksFunction,
-} from '@remix-run/server-runtime';
+} from 'react-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useChangeLanguage } from 'remix-i18next';
 import { toast, Toaster } from 'sonner';
 import 'sonner/dist/styles.css';
-import { CartTray } from '~/components/cart/CartTray';
 import { APP_META_DESCRIPTION, APP_META_TITLE } from '~/constants';
-import { getI18NextServer } from '~/i18next.server';
 import { activeChannel, getSocialLinks } from '~/providers/channel/channel';
 import { getCollections } from '~/providers/collections/collections';
 import { getActiveCustomer } from '~/providers/customer/customer';
 import { useActiveOrder } from '~/utils/use-active-order';
-import NewFooter from './components/footer/NewFooter';
-import { Header } from './components/header/Header';
-import NewsLetter from './components/NewsLetter/NewsLetter';
+import { CartDrawer } from './components/pagoda/cart-drawer';
+import { PagodaFooter } from './components/pagoda/footer';
+import { PagodaHeader } from './components/pagoda/header';
+import { pagodaFontLinks } from './components/pagoda/fonts';
+import { RouteProgress } from './components/pagoda/route-progress';
+import NotFoundPage from './components/NotFoundPage';
 import { OrderDetailFragment, SortOrder } from './generated/graphql';
 import { getStaticPages } from './providers/pages/pages';
 import { CurrencyProvider } from './contexts/currencyContext';
 import { getStorefrontCurrencies, resolveCurrency } from './utils/currency.server';
 import { serializeCurrencyCookie, StorefrontCurrency } from './utils/currency';
 import { CurrencyCode } from './generated/graphql';
-import stylesheet from './tailwind.css';
+import stylesheet from './tailwind.css?url';
 import { CompareFloatingButton } from '~/components/compare/CompareFloatingButton';
 import { getActiveOrder } from './providers/orders/order';
 import { transitionOrderToState } from './providers/checkout/checkout';
+import { vendurePublicUrl } from './env.server';
+import { getPromotedPrices, type PromotedPrices } from '~/providers/products/products';
 
 // Cart actions whose errors (e.g. out of stock) are shown as a toast. Checkout
 // and coupon actions display their errors inline, so they're not listed here.
@@ -54,12 +54,18 @@ const CART_TOAST_ERROR_ACTIONS = [
 ];
 
 export const meta: MetaFunction = () => {
-  return [{ title: APP_META_TITLE }, { description: APP_META_DESCRIPTION }];
+  return [
+    { title: APP_META_TITLE },
+    { name: 'description', content: APP_META_DESCRIPTION },
+  ];
 };
+
+/** Where a customer lands while a payment is still being confirmed. */
+const PAYMENT_PATHS = ['/checkout/payment', '/checkout/confirmation', '/payment/callback', '/qr-payment'];
 
 export const links: LinksFunction = () => [
   { rel: 'stylesheet', href: stylesheet },
-  ...(cssBundleHref ? [{ rel: 'stylesheet', href: cssBundleHref }] : []),
+  ...pagodaFontLinks(),
 ];
 
 // The root data does not change once loaded.
@@ -93,6 +99,10 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
     // currency changed: prices, rates and active order must be reloaded
     return true;
   }
+  if (formAction === '/api/lucky-draw') {
+    // lucky-draw gift: the cart was changed on the server (or the gift placed)
+    return true;
+  }
   return false;
 };
 
@@ -107,11 +117,16 @@ export type RootLoaderData = {
   staticPages: Awaited<ReturnType<typeof getStaticPages>>;
   socialLinks: Awaited<ReturnType<typeof getSocialLinks>>;
   locale: string;
+  /** Public backend origin, for uploads the browser sends straight to Vendure. */
+  backendUrl: string;
+  /** Promotion prices by variant (unconditional percentage promotions). */
+  promoted: PromotedPrices;
 };
 
-export async function loader({ request }: DataFunctionArgs) {
+export async function loader({ request }: LoaderFunctionArgs) {
+  // Enough to give every nav category and subcategory its image (mega menu).
   const collections = await getCollections(request, {
-    take: 20,
+    take: 60,
     sort: {
       popularityScore: SortOrder.Desc,
     },
@@ -127,11 +142,17 @@ export async function loader({ request }: DataFunctionArgs) {
   // This section is to ensure that if user redeems techcoins and redirects to any other page from /checkout/payment, the order is set to AddingItems and User can still add / remove items.
 
   const url = new URL(request.url);
-  const pathname = url.pathname;
+  // Data requests (revalidation, client navigation) come in as `/page.data`
+  // (and `/_root.data` for the home page): normalise to the page path.
+  const pathname = url.pathname.replace(/\.data$/, '').replace(/^\/_root$/, '/');
   const activeOrder = await getActiveOrder({ request });
+  // Never reset on the pages a payment lands on: the Stripe webhook or the
+  // Khalti callback may still be settling the order, and pulling it back to
+  // AddingItems there strands a paid order in the cart.
+  const paymentLanding = PAYMENT_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   if (
     activeOrder &&
-    pathname !== '/checkout/payment' &&
+    !paymentLanding &&
     activeOrder.state !== 'AddingItems'
   ) {
     await transitionOrderToState('AddingItems', {
@@ -145,9 +166,7 @@ export async function loader({ request }: DataFunctionArgs) {
     (collection) => collection.parent?.name === '__root_collection__',
   );
   const activeCustomer = await getActiveCustomer({ request });
-  const locale = await getI18NextServer().then((i18next) =>
-    i18next.getLocale(request),
-  );
+  const locale = 'en';
 
   const { currency, detected } = await resolveCurrency(request);
 
@@ -161,6 +180,8 @@ export async function loader({ request }: DataFunctionArgs) {
     socialLinks: socialLinks,
     locale,
     allCollections: collections,
+    backendUrl: vendurePublicUrl(),
+    promoted: await getPromotedPrices({ request }),
   };
 
   const headers = new Headers(activeCustomer._headers);
@@ -168,7 +189,7 @@ export async function loader({ request }: DataFunctionArgs) {
     // Remember the detected currency so we only geo-locate once per visitor.
     headers.append('Set-Cookie', serializeCurrencyCookie(currency));
   }
-  return json(loaderData, { headers });
+  return data(loaderData, { headers });
 }
 
 export default function App() {
@@ -190,15 +211,13 @@ export default function App() {
     removeItem,
     refresh,
   } = useActiveOrder();
-  useChangeLanguage(locale);
   useEffect(() => {
-    // When the loader has run, this implies we should refresh the contents
-    // of the activeOrder as the user may have signed in or out.
-    // We only refresh if the activeOrderFetcher is idle and doesn't have action data
-    if (
-      activeOrderFetcher.state === 'idle' &&
-      !(activeOrderFetcher.data as any)?.success
-    ) {
+    // The root loader runs on every navigation and revalidation: sign in/out,
+    // and an order being placed (Khalti return, card confirmation, pickup).
+    // Refresh the cart each time so a placed order's items don't linger.
+    // Skipped only while a cart action is still in flight; its result toast
+    // has already been shown by then (see below), so replacing data is safe.
+    if (activeOrderFetcher.state === 'idle') {
       refresh();
     }
   }, [loaderData]);
@@ -245,13 +264,14 @@ export default function App() {
         <Meta />
         <Links />
       </head>
-      <body>
+      <body className="bg-white font-text text-ink-900 antialiased">
         <Toaster position="top-left" richColors closeButton />
         <CurrencyProvider currency={loaderData.currency}>
-        <Header
-          onCartIconClick={() => setOpen(!open)}
-          cartQuantity={activeOrder?.totalQuantity ?? 0}
-        />
+        <RouteProgress />
+        <PagodaHeader
+            cartCount={activeOrder?.totalQuantity ?? 0}
+            onCartClick={() => setOpen(!open)}
+          />
         <main className="">
           <Outlet
             context={{
@@ -262,18 +282,16 @@ export default function App() {
             }}
           />
         </main>
-        <CartTray
-          open={open}
-          onClose={setOpen}
-          activeOrder={activeOrder as OrderDetailFragment}
-          adjustOrderLine={adjustOrderLine}
-          removeItem={removeItem}
-        />
+        <CartDrawer
+            open={open}
+            onClose={setOpen}
+            activeOrder={activeOrder as OrderDetailFragment}
+            adjustOrderLine={adjustOrderLine}
+            removeItem={removeItem}
+          />
         <ScrollRestoration />
         <Scripts />
-        <NewsLetter />
-        <NewFooter staticPages={staticPages} socialLinks={socialLinks} />
-        <LiveReload />
+        <PagodaFooter />
         <CompareFloatingButton />
         </CurrencyProvider>
       </body>
@@ -307,29 +325,10 @@ function DefaultSparseErrorPage({
         <Meta />
         <Links />
       </head>
-      <body>
-        <main className="flex flex-col items-center px-4 py-16 sm:py-32 text-center">
-          <span className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
-            {tagline}
-          </span>
-          <h1 className="mt-2 font-bold text-gray-900 tracking-tight text-4xl sm:text-5xl">
-            {headline}
-          </h1>
-          <p className="mt-4 text-base text-gray-500 max-w-full break-words">
-            {description}
-          </p>
-          <div className="mt-6">
-            <Link
-              to="/"
-              className="text-base font-medium text-primary-600 hover:text-primary-500 inline-flex gap-2"
-            >
-              Go back home
-            </Link>
-          </div>
-        </main>
+      <body className="bg-white font-text text-ink-900 antialiased">
+        <NotFoundPage code={tagline} title={headline} message={description} />
         <ScrollRestoration />
         <Scripts />
-        <LiveReload />
       </body>
     </html>
   );
@@ -339,15 +338,20 @@ function DefaultSparseErrorPage({
  * As mentioned in the jsdoc for `DefaultSparseErrorPage` you should replace this to suit your needs.
  */
 export function ErrorBoundary() {
-  let tagline = 'Oopsy daisy';
-  let headline = 'Unexpected error';
-  let description = "We couldn't handle your request. Please try again later.";
+  let tagline = 'Oops';
+  let headline = 'Something went wrong';
+  let description = "We couldn't load this page. Please try again in a moment.";
 
   const error = useRouteError();
   if (isRouteErrorResponse(error)) {
-    tagline = `${error.status} error`;
-    headline = error.statusText;
-    description = error.data;
+    tagline = String(error.status);
+    if (error.status === 404) {
+      headline = 'We couldn’t find that page';
+      description = 'The link may be old, or the page may have moved. Try a search, or head back to the shop.';
+    } else {
+      headline = error.statusText || headline;
+      description = typeof error.data === 'string' && error.data ? error.data : description;
+    }
   }
 
   return (

@@ -1,5 +1,5 @@
 import gql from 'graphql-tag';
-import { QueryOptions, sdk } from '../../graphqlWrapper';
+import { QueryOptions, rawQuery, sdk } from '../../graphqlWrapper';
 import { ProductListOptions, SearchQueryVariables } from '~/generated/graphql';
 
 export function search(variables: SearchQueryVariables, options: QueryOptions) {
@@ -141,6 +141,7 @@ export const listedProductFragment = gql`
     productName
     slug
     inStock
+    facetValueIds
     productAsset {
       id
       preview
@@ -186,6 +187,11 @@ gql`
         facetValue {
           id
           name
+          customFields {
+            logo {
+              preview
+            }
+          }
           facet {
             id
             name
@@ -278,3 +284,48 @@ gql`
     }
   }
 `;
+
+export type ProductPromotion = {
+  id: string;
+  name: string;
+  label: string;
+  variantIds: string[];
+  orderWide: boolean;
+};
+
+/**
+ * Live promotions (no coupon needed) on a product. Never fails the page:
+ * an older backend without the query just means no badges.
+ */
+export async function getProductPromotions(productId: string, options: QueryOptions): Promise<ProductPromotion[]> {
+  try {
+    const res = await rawQuery<{ productPromotions: ProductPromotion[] }>(
+      `query productPromotions($productId: ID!) { productPromotions(productId: $productId) { id name label variantIds orderWide } }`,
+      { productId },
+      options,
+    );
+    return res.data?.productPromotions ?? [];
+  } catch {
+    return [];
+  }
+}
+
+/** variantId → the percentage every shopper gets off it, and the promotion name. */
+export type PromotedPrices = Record<string, { percent: number; name: string }>;
+
+/**
+ * Variants with an unconditional percentage promotion, so prices can show
+ * it up front. Never fails the page: no data just means list prices.
+ */
+export async function getPromotedPrices(options: QueryOptions): Promise<PromotedPrices> {
+  try {
+    const res = await rawQuery<{ promotedVariants: { variantId: string; percent: number; name: string }[] }>(
+      `query promotedVariants { promotedVariants { variantId percent name } }`,
+      undefined,
+      options,
+    );
+    return Object.fromEntries((res.data?.promotedVariants ?? []).map((v) => [v.variantId, { percent: v.percent, name: v.name }]));
+  } catch {
+    return {};
+  }
+}

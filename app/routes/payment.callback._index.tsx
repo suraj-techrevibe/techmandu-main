@@ -1,10 +1,10 @@
-import { useLoaderData, useNavigate } from '@remix-run/react';
-import { Loader2 } from 'lucide-react';
+import { useLoaderData, useNavigate } from 'react-router';
+import { PagodaLoader } from '~/components/ds';
 import { useEffect, useState } from 'react';
-import { KHALTI_CALLBACK_URL } from '~/constants';
+import { publicBackendUrl } from '~/env.server';
 
 export async function loader() {
-  return { khaltiUrl: KHALTI_CALLBACK_URL };
+  return { khaltiUrl: publicBackendUrl('/payment/callback') };
 }
 
 export default function KhaltiVerification() {
@@ -64,26 +64,21 @@ export default function KhaltiVerification() {
   }, []);
 
   return (
-    <div className="flex items-center justify-center min-h-[300px] size-full">
-      {isLoading ? <ProcessingPayment /> : <Redirecting />}
-    </div>
-  );
-}
-
-function ProcessingPayment() {
-  return (
-    <div className="flex flex-col gap-6 items-center justify-center">
-      <h1>Processing Payment</h1>
-      <Loader2 className="animate-spin" />
-    </div>
-  );
-}
-
-function Redirecting() {
-  return (
-    <div className="flex flex-col gap-6 items-center justify-center">
-      <h1>Redirecting to Order Confirmation</h1>
-      <Loader2 className="animate-spin" />
+    <div className="bg-ink-25 font-text text-ink-900 antialiased">
+      <div className="container flex min-h-[60vh] items-center justify-center py-12">
+        <div
+          aria-live="polite"
+          className="flex w-full max-w-md animate-rise flex-col items-center rounded-sheet bg-white px-8 py-12 text-center shadow-e2 ring-1 ring-ink-100"
+        >
+          <PagodaLoader label={isLoading ? 'Confirming payment' : 'Redirecting'} />
+          <h1 className="mt-6 font-display text-title-lg text-ink-950">
+            {isLoading ? 'Confirming your Khalti payment' : 'Taking you to your order'}
+          </h1>
+          <p className="mt-2 text-body text-ink-600">
+            Please keep this page open while we check with Khalti.
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,28 +1,14 @@
-import {
-  useActionData,
-  useLoaderData,
-  useNavigate,
-  useSubmit,
-  useNavigation,
-} from '@remix-run/react';
-import { DataFunctionArgs, json, redirect } from '@remix-run/server-runtime';
-import { useRef, useEffect } from 'react';
-import { validationError } from 'remix-validated-form';
-import { Button } from '~/components/Button';
-import Modal from '~/components/modal/Modal';
-import { HighlightedButton } from '~/components/HighlightedButton';
+import { ActionFunctionArgs, useActionData, useLoaderData } from 'react-router';
+import { LoaderFunctionArgs, data, redirect } from 'react-router';
+import { validationError } from '@rvf/react-router';
+import { addressValidator as validator, AddressSheet } from '~/components/pagoda/account/address';
 import { Address } from '~/generated/graphql';
-import useToggleState from '~/utils/use-toggle-state';
-import CustomerAddressForm, {
-  validator,
-} from '~/components/account/CustomerAddressForm';
 import { updateCustomerAddress } from '~/providers/account/account';
 import { getAvailableCountries } from '~/providers/checkout/checkout';
 import { getActiveCustomerAddresses } from '~/providers/customer/customer';
-import { useTranslation } from 'react-i18next';
 import { getDeliveryAreas } from '~/providers/orders/order';
 
-export async function loader({ request, params }: DataFunctionArgs) {
+export async function loader({ request, params }: LoaderFunctionArgs) {
   const { activeCustomer } = await getActiveCustomerAddresses({ request });
   const address = activeCustomer?.addresses?.find(
     (address) => address.id === params.addressId,
@@ -35,10 +21,10 @@ export async function loader({ request, params }: DataFunctionArgs) {
   const { availableCountries } = await getAvailableCountries({ request });
   const deliveryAreas = await getDeliveryAreas();
 
-  return json({ address, availableCountries, deliveryAreas });
+  return data({ address, availableCountries, deliveryAreas });
 }
 
-export async function action({ request, params }: DataFunctionArgs) {
+export async function action({ request, params }: ActionFunctionArgs) {
   const body = await request.formData();
 
   const result = await validator.validate(body);
@@ -64,63 +50,21 @@ export async function action({ request, params }: DataFunctionArgs) {
     { request },
   );
 
-  return json({
-    saved: true,
-  });
+  return { saved: true };
 }
 
 export default function EditAddress() {
-  const { address, availableCountries, deliveryAreas } =
-    useLoaderData<typeof loader>();
-  const actionData = useActionData();
-  const navigation = useNavigation();
-  const navigate = useNavigate();
-  const { state, close } = useToggleState(true);
-  const formRef = useRef<HTMLFormElement>(null);
-  const { t } = useTranslation();
-
-  const submit = useSubmit();
-
-  useEffect(() => {
-    if (actionData?.saved) {
-      close();
-    }
-  }, [actionData]);
-
-  const submitForm = () => {
-    submit(formRef.current);
-  };
-
-  const afterClose = () => {
-    navigate(-1);
-  };
+  const { address, availableCountries, deliveryAreas } = useLoaderData<typeof loader>();
+  const actionData = useActionData<typeof action>();
 
   return (
-    <div>
-      <Modal isOpen={state} close={close} afterClose={afterClose}>
-        <Modal.Title>{t('address.edit')}</Modal.Title>
-        <Modal.Body>
-          <CustomerAddressForm
-            address={address as Address}
-            availableCountries={availableCountries}
-            formRef={formRef}
-            submit={submitForm}
-            deliveryAreas={deliveryAreas}
-          ></CustomerAddressForm>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button type="button" onClick={close}>
-            {t('common.cancel')}
-          </Button>
-          <HighlightedButton
-            isSubmitting={navigation.state === 'submitting'}
-            type="submit"
-            onClick={submitForm}
-          >
-            Save Changes
-          </HighlightedButton>
-        </Modal.Footer>
-      </Modal>
-    </div>
+    <AddressSheet
+      key={address.id}
+      title="Edit address"
+      address={address as Address}
+      availableCountries={availableCountries}
+      deliveryAreas={deliveryAreas}
+      saved={!!actionData && 'saved' in actionData && actionData.saved}
+    />
   );
 }

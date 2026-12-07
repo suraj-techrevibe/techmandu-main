@@ -268,6 +268,7 @@ gql`
       id
       unitPriceWithTax
       linePriceWithTax
+      discountedLinePriceWithTax
       quantity
       featuredAsset {
         id
@@ -305,6 +306,7 @@ gql`
     customFields {
       estimatedDeliveryDate
       pickupTime
+      orderNotes
     }
   }
 `;
@@ -363,6 +365,7 @@ gql`
       orderPlacedAt
       currencyCode
       totalWithTax
+      totalQuantity
       lines {
         id
         featuredAsset {
@@ -378,8 +381,25 @@ gql`
         quantity
         unitPriceWithTax
         linePriceWithTax
+        discountedLinePriceWithTax
       }
       subTotal
+      subTotalWithTax
+      shippingWithTax
+      shippingLines {
+        priceWithTax
+      }
+      discounts {
+        description
+        amountWithTax
+      }
+      shippingAddress {
+        fullName
+        streetLine1
+        streetLine2
+        city
+        province
+      }
       customFields {
         estimatedDeliveryDate
       }
