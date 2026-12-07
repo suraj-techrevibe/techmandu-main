@@ -18,8 +18,7 @@ import { getBanner } from '~/providers/channel/channel';
 import { getFacets } from '~/providers/facets/facets';
 import { getProducts, search, searchFacetValues } from '~/providers/products/products';
 import { useRootLoader } from '~/utils/use-root-loader';
-import { isUnlisted, LUCKY_DRAW_ON_HOME } from '~/utils/lucky-draw';
-import { LuckyDrawHomeTile } from '~/components/pagoda/lucky-draw';
+import { isUnlisted } from '~/utils/lucky-draw';
 
 const SECTION_SIZE = 8;
 /** Asks for a few extra, so hiding unlisted products still fills a section. */
@@ -161,13 +160,7 @@ export default function Index() {
 
   return (
     <div className="font-text text-ink-900 antialiased">
-      <Showcase
-        banners={banners ?? []}
-        lead={lead}
-        deal={deal}
-        fresh={newest}
-        feature={LUCKY_DRAW_ON_HOME ? <LuckyDrawHomeTile /> : undefined}
-      />
+      <Showcase banners={banners ?? []} lead={lead} deal={deal} fresh={newest} />
       <CategoryStrip categories={categories} />
       <ProductRail title="Deals" products={deals} to={onSaleFacetId ? `/search?fvid=${onSaleFacetId}` : '/search'} />
       <ProductGrid title="Popular right now" products={popular} to="/search" />

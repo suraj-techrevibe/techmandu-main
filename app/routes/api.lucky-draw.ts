@@ -33,7 +33,7 @@ import {
 import { getGiftCombos } from '~/utils/lucky-draw.server';
 import { GiftDetailsSchema } from '~/utils/validation';
 
-export type LuckyDrawIntent = 'checkVoucher' | 'redeem' | 'setGiftDetails' | 'placeGiftOrder' | 'removeGift';
+export type LuckyDrawIntent = 'redeem' | 'setGiftDetails' | 'placeGiftOrder' | 'removeGift';
 
 export type LuckyDrawResponse = {
   intent: LuckyDrawIntent;
@@ -94,8 +94,6 @@ export async function action({ request }: ActionFunctionArgs) {
   const body = await request.formData();
   const intent = String(body.get('intent')) as LuckyDrawIntent;
   switch (intent) {
-    case 'checkVoucher':
-      return checkVoucher(request, body);
     case 'redeem':
       return redeem(request, body);
     case 'setGiftDetails':
@@ -110,30 +108,10 @@ export async function action({ request }: ActionFunctionArgs) {
 }
 
 /**
- * Step 1 on the campaign page: is the voucher valid, active and unused?
- * Only a check: unless the order is already the gift order, the voucher is
- * taken off again, so a normal cart is left as it was.
- */
-async function checkVoucher(request: Request, body: FormData) {
-  const reply = (ok: boolean, message?: string) => respond(request, { intent: 'checkVoucher', ok, field: 'voucher', message });
-  const invalid = readVoucher(body);
-  if (invalid) return reply(false, invalid);
-
-  const locked = await ensureOrderIsModifiable(request);
-  if (locked) return reply(false, locked.message);
-
-  const message = await applyGiftVoucher(request);
-  if (message) return reply(false, message);
-
-  const order = await getActiveOrder({ request });
-  if (giftComboLines(order).length === 0) await removeGiftVoucher(request, order);
-  return reply(true);
-}
-
-/**
- * Redeem: one action on the server. Checks the voucher again, empties the
- * cart down to the chosen combo (quantity 1: the promotion makes every combo
- * line free), and sends the winner to checkout.
+ * Redeem: one action on the server, and the only place the campaign page
+ * checks the voucher. Empties the cart down to the chosen combo (quantity 1:
+ * the promotion makes every combo line free) and sends the winner to
+ * checkout. Signed out, nothing goes in the cart: sign in first.
  */
 async function redeem(request: Request, body: FormData) {
   const reply = (field: LuckyDrawResponse['field'], message: string) =>
@@ -146,15 +124,9 @@ async function redeem(request: Request, body: FormData) {
 
   const { activeCustomer } = await getActiveCustomer({ request });
   if (!activeCustomer) {
-    // The discount only applies to the winner's account. Check the voucher
-    // first (so a used one says so now), then sign in and come back with
-    // the choice kept.
-    const locked = await ensureOrderIsModifiable(request);
-    if (locked) return reply('form', locked.message);
-    const message = await applyGiftVoucher(request);
-    const order = await getActiveOrder({ request });
-    if (giftComboLines(order).length === 0) await removeGiftVoucher(request, order);
-    if (message) return reply('voucher', message);
+    // The discount only applies to the winner's account, so a combo never
+    // goes in a signed-out cart. Sign in, then come back with the choice
+    // kept; the voucher is checked when they redeem again.
     const back = `${LUCKY_DRAW_PATH}?combo=${encodeURIComponent(slug)}&voucher=${LUCKY_DRAW_VOUCHER}`;
     return redirectWithSession(request, `/sign-in?redirectTo=${encodeURIComponent(back)}`);
   }

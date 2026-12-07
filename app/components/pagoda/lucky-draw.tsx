@@ -1,10 +1,9 @@
-import { ArrowRight, Check, Gift, Mail, PackageCheck, Sparkles, Truck } from 'lucide-react';
+import { Check, Gift, Mail, PackageCheck, Sparkles, Truck } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
 import { Button } from '~/components/ds';
 import { Prose } from '~/components/pagoda/page';
 import { cn } from '~/lib/utils';
-import { LUCKY_DRAW_PATH, type GiftCombo } from '~/utils/lucky-draw';
+import type { GiftCombo } from '~/utils/lucky-draw';
 
 /* ---------------------------------------------------------- Decoration */
 
@@ -112,48 +111,6 @@ export function LuckyDrawHero({ onRedeem }: { onRedeem: () => void }) {
         </div>
       </div>
     </section>
-  );
-}
-
-/* ------------------------------------------------------------ Home tile */
-
-/**
- * The campaign in the homepage's big hero tile, one tap from the page. Every
- * shopper sees it, signed in or not, so it invites rather than congratulates,
- * and the voucher code stays on the campaign page.
- */
-export function LuckyDrawHomeTile() {
-  return (
-    <Link
-      to={LUCKY_DRAW_PATH}
-      prefetch="intent"
-      className="group/gift relative col-span-2 flex flex-col overflow-hidden rounded-card bg-brand-900 p-4 text-white focus-visible:outline-none focus-visible:shadow-focus sm:p-8 lg:row-span-2 lg:min-h-[520px] lg:flex-row lg:items-center lg:gap-10 lg:p-10"
-    >
-      {/* Below lg the text spans the tile and the dots would sit behind it. */}
-      <Confetti className="hidden lg:block" />
-      <div className="relative order-2 min-w-0 lg:order-1 lg:flex-1">
-        {/* Tighter on phones so the whole label fits inside the tile's padding. */}
-        <p className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-micro uppercase tracking-[0.04em] text-brand-100 ring-1 ring-white/15 sm:gap-2 sm:px-3.5 sm:tracking-[0.12em]">
-          <Sparkles className="h-3.5 w-3.5 shrink-0 text-flame-300" aria-hidden="true" />
-          <span className="truncate">Dhyantada Sydney • Lucky Draw</span>
-        </p>
-        <h2 className="mt-4 font-display text-display-lg lg:text-display-xl">
-          You might be our <span className="whitespace-nowrap text-flame-300">lucky winner</span>
-        </h2>
-        <p className="mt-3 max-w-lg text-body text-brand-100 sm:text-body-lg">
-          Everyone who registered at Dhyantada Sydney went into our lucky draw. The winner gets a gift combo worth about A$200, delivered free to someone special in Nepal.
-        </p>
-        <span className="mt-6 inline-flex h-[52px] w-fit items-center gap-2 rounded-[12px] bg-flame-600 px-6 text-body-lg font-semibold text-white shadow-e1 transition-colors duration-base group-hover/gift:bg-flame-700 lg:mt-8">
-          <Gift className="h-5 w-5" aria-hidden="true" />
-          Redeem Your Gift
-          <ArrowRight className="h-4 w-4 transition-transform duration-base group-hover/gift:translate-x-0.5" aria-hidden="true" />
-        </span>
-      </div>
-      <div className="relative order-1 mb-4 flex justify-center lg:order-2 lg:mb-0 lg:w-[38%]">
-        <span aria-hidden="true" className="absolute inset-x-8 top-1/2 h-32 -translate-y-1/2 rounded-full bg-flame-500/25 blur-3xl lg:h-48" />
-        <GiftArt className="relative h-28 w-28 drop-shadow-xl transition-transform duration-slower ease-out-expo group-hover/gift:-rotate-3 group-hover/gift:scale-105 sm:h-36 sm:w-36 lg:h-60 lg:w-60" />
-      </div>
-    </Link>
   );
 }
 
