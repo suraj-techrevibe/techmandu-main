@@ -253,11 +253,12 @@ export default function Checkout() {
       adjustOrderLine={adjustOrderLine}
     />
   );
-  // Coupon sits in the summary on every step, right above the totals it changes.
+  // The coupon is on every step: on desktop in the summary, right above the
+  // totals it changes; on phones in its own card, outside the folded summary.
   // A gift order says its voucher is applied, without the code: it can't be
   // swapped for another one.
-  const coupon = isGift ? (
-    <div className="mt-5 flex items-center gap-3 border-t border-ink-100 pt-5">
+  const couponBody = isGift ? (
+    <div className="flex items-center gap-3">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-flame-50 text-flame-700">
         <Ticket className="h-[18px] w-[18px]" aria-hidden="true" />
       </span>
@@ -267,18 +268,17 @@ export default function Checkout() {
       </div>
     </div>
   ) : (
-    <div className="mt-5 border-t border-ink-100 pt-5">
-      <CouponField
-        bare
-        codes={activeOrder?.couponCodes ?? []}
-        disabled={isLoyaltyApplied}
-        pending={couponPending}
-        error={couponError}
-        onApply={applyCoupon}
-        onRemove={removeCoupon}
-      />
-    </div>
+    <CouponField
+      bare
+      codes={activeOrder?.couponCodes ?? []}
+      disabled={isLoyaltyApplied}
+      pending={couponPending}
+      error={couponError}
+      onApply={applyCoupon}
+      onRemove={removeCoupon}
+    />
   );
+  const coupon = <div className="mt-5 border-t border-ink-100 pt-5">{couponBody}</div>;
   const totals = <SummaryTotals order={activeOrder} className="mt-5 border-t border-ink-100 pt-5" />;
 
   return (
@@ -306,12 +306,13 @@ export default function Checkout() {
         ) : (
           <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-10 xl:grid-cols-[minmax(0,1fr)_440px]">
             {hasLines && (
-              <div className="lg:hidden">
+              <div className="space-y-3 lg:hidden">
                 <MobileSummary total={total} count={count}>
                   {lines}
-                  {coupon}
                   {totals}
                 </MobileSummary>
+                {/* Not folded away with the summary: shoppers should see they can use a code. */}
+                <div className="rounded-card bg-white p-4 shadow-e1 ring-1 ring-ink-100">{couponBody}</div>
               </div>
             )}
 
