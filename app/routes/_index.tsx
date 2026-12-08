@@ -18,7 +18,7 @@ import { getBanner } from '~/providers/channel/channel';
 import { getFacets } from '~/providers/facets/facets';
 import { getProducts, search, searchFacetValues } from '~/providers/products/products';
 import { useRootLoader } from '~/utils/use-root-loader';
-import { isUnlisted } from '~/utils/lucky-draw';
+import { GIFT_COMBO_SLUGS, isUnlisted } from '~/utils/lucky-draw';
 
 const SECTION_SIZE = 8;
 /** Asks for a few extra, so hiding unlisted products still fills a section. */
@@ -97,6 +97,16 @@ export async function loader({ request }: LoaderFunctionArgs) {
     { request },
   );
 
+  // The Dhyantada combos get their own shelf, in slug order. The other
+  // shelves leave them out (they're unlisted everywhere else).
+  const comboOrder = (slug: string) => (GIFT_COMBO_SLUGS as readonly string[]).indexOf(slug);
+  const combosPromise = getProducts(
+    { filter: { slug: { in: [...GIFT_COMBO_SLUGS] } }, take: GIFT_COMBO_SLUGS.length },
+    { request },
+  )
+    .then(({ products }) => [...products.items].sort((a, b) => comboOrder(a.slug) - comboOrder(b.slug)))
+    .catch(() => []);
+
   // Brands that have products, most stocked first.
   const brandsPromise = searchFacetValues({ input: { take: 0, groupByProduct: true } }, { request })
     .then(({ search }) =>
@@ -114,6 +124,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     popularProducts,
     newArrivalProducts,
     productsOnSale,
+    dhyantadaCombos,
   ] = await Promise.all([
     brandsPromise,
     bannersPromise,
@@ -121,10 +132,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
     popularProductsPromise,
     newArrivalPromise,
     productOnSalePromise,
+    combosPromise,
   ]);
 
   return {
     brands,
+    dhyantadaCombos,
     onSaleFacetId,
     banners,
     featuredProducts: listed(featuredProducts.products),
@@ -135,7 +148,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export default function Index() {
-  const { banners, brands, onSaleFacetId, featuredProducts, popularProducts, newArrivalProducts, productsOnSale } =
+  const { banners, brands, dhyantadaCombos, onSaleFacetId, featuredProducts, popularProducts, newArrivalProducts, productsOnSale } =
     useLoaderData<typeof loader>();
   const { allCollections } = useRootLoader();
 
@@ -143,6 +156,7 @@ export default function Index() {
   const popular = (popularProducts?.items ?? []).map(fromListProduct);
   const fresh = (newArrivalProducts?.items ?? []).map(fromListProduct);
   const deals = (productsOnSale ?? []).map(fromSearchProduct);
+  const combos = (dhyantadaCombos ?? []).map(fromListProduct);
 
   // Categories with a photo, below the top level (Mobile Phones, Laptops…).
   const categories: CategoryTile[] = allCollections
@@ -162,6 +176,8 @@ export default function Index() {
     <div className="font-text text-ink-900 antialiased">
       <Showcase banners={banners ?? []} lead={lead} deal={deal} fresh={newest} />
       <CategoryStrip categories={categories} />
+      {/* Hidden when none of the three combos exist. */}
+      <ProductRail title="Dhyantada Combo" products={combos} />
       <ProductRail title="Deals" products={deals} to={onSaleFacetId ? `/search?fvid=${onSaleFacetId}` : '/search'} />
       <ProductGrid title="Popular right now" products={popular} to="/search" />
       <BrandGrid brands={brands} />

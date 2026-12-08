@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import { Heart, Minus, Plus, ShoppingBag, Star, Trash2, X } from 'lucide-react';
+import { Heart, ImageOff, Minus, Plus, ShoppingBag, Star, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigation } from 'react-router';
 import { cn } from '~/lib/utils';
@@ -425,17 +425,24 @@ export function ProductCard({
   return (
     <article className={cn('group/card relative flex flex-col gap-3 transition-transform duration-base ease-out-expo', opening && 'scale-[0.98]')}>
       <div className="relative aspect-square overflow-hidden rounded-card bg-ink-50">
-        <img
-          src={primary}
-          alt={product.name}
-          loading={priority ? 'eager' : 'lazy'}
-          className={cn(
-            'absolute inset-0 h-full w-full object-contain p-6 mix-blend-multiply transition-[opacity,transform] duration-slower ease-out-expo',
-            'group-hover/card:scale-[1.04]',
-            secondary && 'group-hover/card:opacity-0',
-            out && 'opacity-60 grayscale',
-          )}
-        />
+        {primary ? (
+          <img
+            src={primary}
+            alt={product.name}
+            loading={priority ? 'eager' : 'lazy'}
+            className={cn(
+              'absolute inset-0 h-full w-full object-contain p-6 mix-blend-multiply transition-[opacity,transform] duration-slower ease-out-expo',
+              'group-hover/card:scale-[1.04]',
+              secondary && 'group-hover/card:opacity-0',
+              out && 'opacity-60 grayscale',
+            )}
+          />
+        ) : (
+          // No photo yet: a quiet placeholder rather than the browser's broken image.
+          <span role="img" aria-label={product.name} className="absolute inset-0 flex items-center justify-center text-ink-300">
+            <ImageOff className="h-10 w-10" strokeWidth={1.5} aria-hidden="true" />
+          </span>
+        )}
         {secondary && (
           <img
             src={secondary}
