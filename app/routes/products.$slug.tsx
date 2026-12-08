@@ -1,5 +1,5 @@
 import type { LoaderFunctionArgs, MetaFunction, ShouldRevalidateFunction } from 'react-router';
-import { data, redirect, useLoaderData, useSearchParams } from 'react-router';
+import { data, useLoaderData, useSearchParams } from 'react-router';
 import { useRef } from 'react';
 import { Breadcrumbs } from '~/components/ds';
 import { ProductRail } from '~/components/pagoda/home';
@@ -10,7 +10,7 @@ import type { ProductsQuery } from '~/generated/graphql';
 import { getProductBySlug, getProductPromotions, getRelatedProducts } from '~/providers/products/products';
 import { getSessionStorage } from '~/sessions';
 import { pickPurchasableVariant } from '~/utils/stock';
-import { isGiftComboSlug, isUnlisted, LUCKY_DRAW_PATH } from '~/utils/lucky-draw';
+import { isUnlisted } from '~/utils/lucky-draw';
 
 
 const plain = (html?: string | null) => (html ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -51,10 +51,6 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
 };
 
 export async function loader({ params, request }: LoaderFunctionArgs) {
-  // The lucky-draw gift combos aren't for sale: they're redeemed on their own page.
-  if (isGiftComboSlug(params.slug)) {
-    throw redirect(LUCKY_DRAW_PATH);
-  }
   const productPromise = getProductBySlug(params.slug!, { request });
   const relatedProductsPromise = getRelatedProducts(params.slug!, { request });
 
