@@ -1,7 +1,7 @@
 import { ArrowRight, Coins, Heart, LayoutGrid, Menu, Truck, User } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import { Link, useFetcher, useLocation } from 'react-router';
-import { Accordion, CartIndicator, CurrencyFlag, SegmentedControl, SelectMenu, Sheet, Spinner } from '~/components/ds';
+import { Accordion, buttonVariants, CartIndicator, CurrencyFlag, SegmentedControl, SelectMenu, Sheet, Spinner } from '~/components/ds';
 import { useCurrency } from '~/contexts/currencyContext';
 import type { CurrencyCode } from '~/generated/graphql';
 import { cn } from '~/lib/utils';
@@ -159,14 +159,27 @@ export function PagodaHeader({ cartCount, onCartClick }: { cartCount: number; on
             <Link to={customer ? '/account/wishlist' : '/sign-in'} aria-label="Wishlist" className={cn(iconLink, 'hidden w-11 justify-center px-0 sm:flex')}>
               <Heart className="h-[22px] w-[22px]" />
             </Link>
-            <Link to={customer ? '/account' : '/sign-in'} className={cn(iconLink, 'px-2 sm:px-3')}>
-              {customer?.customFields?.avatarUrl?.preview ? (
-                <img src={`${customer.customFields.avatarUrl.preview}?preset=tiny`} alt="" className="h-7 w-7 rounded-full object-cover ring-2 ring-white" />
-              ) : (
-                <User className="h-[22px] w-[22px]" aria-hidden="true" />
-              )}
-              <span className="hidden lg:block">{customer ? `Hi, ${customer.firstName}` : 'Sign in'}</span>
-            </Link>
+            {customer ? (
+              <Link to="/account" className={cn(iconLink, 'px-2 sm:px-3')}>
+                {customer.customFields?.avatarUrl?.preview ? (
+                  <img src={`${customer.customFields.avatarUrl.preview}?preset=tiny`} alt="" className="h-7 w-7 rounded-full object-cover ring-2 ring-white" />
+                ) : (
+                  <User className="h-[22px] w-[22px]" aria-hidden="true" />
+                )}
+                <span className="hidden whitespace-nowrap lg:block">Hi, {customer.firstName}</span>
+              </Link>
+            ) : (
+              // An outlined button on every screen. Phones under 360px have no room
+              // for the label next to the cart, so they get the icon alone.
+              <Link
+                to="/sign-in"
+                aria-label="Sign in"
+                className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'mr-1 gap-1 px-2 shadow-none min-[360px]:px-2.5 sm:gap-2 sm:px-3')}
+              >
+                <User className="h-[18px] w-[18px]" aria-hidden="true" />
+                <span className="hidden min-[360px]:inline">Sign in</span>
+              </Link>
+            )}
             <CartIndicator count={cartCount} onClick={onCartClick} busy={cartBusy} />
           </nav>
         </div>
